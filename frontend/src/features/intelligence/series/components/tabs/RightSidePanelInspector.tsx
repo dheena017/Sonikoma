@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import {
   Sparkles,
-  MessageSquare,
   Camera,
   ChevronRight,
   ChevronLeft,
@@ -13,10 +12,8 @@ import {
 import type {
   AISeriesPanel,
   CharacterDNA,
-  InteractiveSpeechBubble,
 } from "@/features/intelligence/series/api/aiSeries";
 import VisualsTab from "./VisualsTab";
-import SpeechTab from "./SpeechTab";
 import CastDNATab from "./CastDNATab";
 import WorldBibleTab from "./WorldBibleTab";
 
@@ -39,7 +36,6 @@ export interface RightSidePanelInspectorProps {
   onSelectPanelIdx: (idx: number) => void;
   onUpdatePanel: (updated: Partial<AISeriesPanel>) => void;
   onRegenerateVisual: (prompt: string, model?: string) => Promise<void>;
-  onSynthesizeAudio?: (speaker: string, text: string) => Promise<void>;
   onClose?: () => void;
   addNotification?: (
     message: string,
@@ -49,7 +45,7 @@ export interface RightSidePanelInspectorProps {
   isSynthesizingVisuals?: boolean;
   onSynthesizeChapterAudio?: () => Promise<void>;
   isSynthesizingAudio?: boolean;
-  onAddShot?: () => void;
+  onAddShot?: (prompt?: string) => void;
   onOpenVisualStudio?: () => void;
 }
 
@@ -72,7 +68,6 @@ export const RightSidePanelInspector: React.FC<RightSidePanelInspectorProps> = (
   onSelectPanelIdx,
   onUpdatePanel,
   onRegenerateVisual,
-  onSynthesizeAudio,
   onClose,
   addNotification,
   onSynthesizeChapterVisuals,
@@ -82,21 +77,12 @@ export const RightSidePanelInspector: React.FC<RightSidePanelInspectorProps> = (
   onAddShot,
   onOpenVisualStudio,
 }) => {
-  const [activeTab, setActiveTab] = useState<
-    "visual" | "dialogue" | "cast" | "world"
-  >("visual");
+  const [activeTab, setActiveTab] = useState<"visual" | "cast" | "world">("visual");
 
   // Local editing states
   const [prompt, setPrompt] = useState(panel?.prompt || "");
   const [cameraAngle, setCameraAngle] = useState(panel?.camera_angle || "medium_shot_entry");
   const [motionPrompt, setMotionPrompt] = useState(panel?.motion_prompt || "");
-  const [speaker, setSpeaker] = useState(
-    panel?.speech_bubbles?.[0]?.speaker_name || "Hero"
-  );
-  const [speechText, setSpeechText] = useState(panel?.speech_text || "");
-  const [bubbleType, setBubbleType] = useState<string>(
-    panel?.speech_bubbles?.[0]?.bubble_type || "speech"
-  );
 
   // Sync state whenever panel changes
   useEffect(() => {
@@ -104,12 +90,6 @@ export const RightSidePanelInspector: React.FC<RightSidePanelInspectorProps> = (
       setPrompt(panel.prompt || "");
       setCameraAngle(panel.camera_angle || "medium_shot_entry");
       setMotionPrompt(panel.motion_prompt || "");
-      setSpeechText(panel.speech_text || "");
-      const b = panel.speech_bubbles?.[0];
-      if (b) {
-        setSpeaker(b.speaker_name || "Hero");
-        setBubbleType(b.bubble_type || "speech");
-      }
     }
   }, [panel, selectedPanelIdx]);
 
@@ -127,30 +107,12 @@ export const RightSidePanelInspector: React.FC<RightSidePanelInspectorProps> = (
       return;
     }
 
-    const updatedBubble: InteractiveSpeechBubble = {
-      bubble_id: panel?.speech_bubbles?.[0]?.bubble_id || `bubble_${Date.now()}`,
-      speaker_name: speaker,
-      text: speechText,
-      bubble_type: bubbleType,
-      pos_x: panel?.speech_bubbles?.[0]?.pos_x ?? 0.5,
-      pos_y: panel?.speech_bubbles?.[0]?.pos_y ?? 0.75,
-      width: panel?.speech_bubbles?.[0]?.width ?? 220,
-      height: panel?.speech_bubbles?.[0]?.height ?? 90,
-      font_family: "font-comic",
-      font_size: 14,
-      bg_color: bubbleType === "shout" ? "#FFE4E6" : "#FFFFFF",
-      text_color: "#0F172A",
-      border_color: "#1E293B",
-    };
-
     onUpdatePanel({
       prompt,
       camera_angle: cameraAngle,
       motion_prompt: motionPrompt,
-      speech_text: speechText,
-      speech_bubbles: [updatedBubble],
     });
-  }, [prompt, cameraAngle, motionPrompt, speaker, speechText, bubbleType, selectedPanelIdx]);
+  }, [prompt, cameraAngle, motionPrompt, selectedPanelIdx]);
 
   return (
     <div className="h-full min-h-0 max-h-full flex shrink-0 z-20">
@@ -189,7 +151,7 @@ export const RightSidePanelInspector: React.FC<RightSidePanelInspectorProps> = (
           <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
-              onClick={onAddShot}
+              onClick={() => onAddShot?.()}
               aria-label="Add new shot"
               className="p-1 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white transition-colors cursor-pointer"
               title="Add New Blank Shot"
@@ -231,7 +193,7 @@ export const RightSidePanelInspector: React.FC<RightSidePanelInspectorProps> = (
         <div
           role="tablist"
           aria-label="Inspector tabs"
-          className="grid grid-cols-4 p-1.5 gap-1 border-b border-[#262626] bg-[#141414] shrink-0"
+          className="grid grid-cols-3 p-1.5 gap-1 border-b border-[#262626] bg-[#141414] shrink-0"
         >
           {[
             {
@@ -241,15 +203,6 @@ export const RightSidePanelInspector: React.FC<RightSidePanelInspectorProps> = (
               icon: Sparkles,
               onClick: () => setActiveTab("visual"),
               isActive: activeTab === "visual",
-              activeCls: "bg-blue-600/25 border-blue-500/50 text-blue-200",
-            },
-            {
-              id: "dialogue",
-              label: "Speech",
-              title: "Speech",
-              icon: MessageSquare,
-              onClick: () => setActiveTab("dialogue"),
-              isActive: activeTab === "dialogue",
               activeCls: "bg-blue-600/25 border-blue-500/50 text-blue-200",
             },
             {
@@ -352,29 +305,18 @@ export const RightSidePanelInspector: React.FC<RightSidePanelInspectorProps> = (
               isSynthesizingVisuals={isSynthesizingVisuals}
               addNotification={addNotification}
               onOpenVisualStudio={onOpenVisualStudio}
+              onAddShot={onAddShot}
             />
           )}
 
-          {/* TAB: DIALOGUE & SPEECH */}
-          {activeTab === "dialogue" && (
-            <SpeechTab
+          {activeTab === "cast" && (
+            <CastDNATab
+              cast={cast || []}
               seriesId={seriesId}
-              chapterNumber={chapterNumber}
-              selectedPanelIdx={selectedPanelIdx}
-              panel={panel}
-              cast={cast}
-              speaker={speaker}
-              setSpeaker={setSpeaker}
-              speechText={speechText}
-              setSpeechText={setSpeechText}
-              bubbleType={bubbleType}
-              setBubbleType={setBubbleType}
-              onUpdatePanel={onUpdatePanel}
+              imageModel={imageModel}
               addNotification={addNotification}
             />
           )}
-
-          {activeTab === "cast" && <CastDNATab cast={cast} />}
           {activeTab === "world" && (
             <WorldBibleTab logline={logline} worldBible={worldBible} />
           )}

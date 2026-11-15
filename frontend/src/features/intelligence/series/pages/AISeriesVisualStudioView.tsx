@@ -19,7 +19,6 @@ interface AISeriesVisualStudioViewProps {
   prompt: string;
   isGenerating: boolean;
   isSynthesizingAll: boolean;
-  isDemoMode?: boolean;
   onBack: () => void;
   onSelectPanel: (index: number) => void;
   onPromptChange: (value: string) => void;
@@ -34,7 +33,6 @@ const AISeriesVisualStudioView: React.FC<AISeriesVisualStudioViewProps> = ({
   prompt,
   isGenerating,
   isSynthesizingAll,
-  isDemoMode = false,
   onBack,
   onSelectPanel,
   onPromptChange,
@@ -230,30 +228,24 @@ const AISeriesVisualStudioView: React.FC<AISeriesVisualStudioViewProps> = ({
               <button
                 type="button"
                 onClick={() => onGenerateShot(prompt)}
-                disabled={isDemoMode || !activePanel || !prompt.trim() || isGenerating}
-                title={isDemoMode ? "Generation is disabled in the demo preview" : undefined}
+                disabled={!activePanel || !prompt.trim() || isGenerating}
                 className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#3B82F6]/50 bg-[#3B82F6] px-4 text-xs font-mono font-bold text-white transition-colors hover:bg-[#2563EB] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 {isGenerating ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
                 {isGenerating
                   ? "Generating shot..."
-                  : isDemoMode
-                    ? "Generation disabled in preview"
-                    : `Generate shot ${selectedPanelIdx + 1}`}
+                  : `Generate shot ${selectedPanelIdx + 1}`}
               </button>
               <button
                 type="button"
                 onClick={onSynthesizeAll}
-                disabled={isDemoMode || !panels.length || isSynthesizingAll}
-                title={isDemoMode ? "Generation is disabled in the demo preview" : undefined}
+                disabled={!panels.length || isSynthesizingAll}
                 className="flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#2F2F2F] bg-[#141414] px-4 text-xs font-mono font-semibold text-neutral-300 transition-colors hover:border-neutral-500 hover:bg-[#1E1E1E] hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
               >
                 {isSynthesizingAll ? <Loader2 className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5 text-blue-400" />}
                 {isSynthesizingAll
                   ? "Synthesizing chapter..."
-                  : isDemoMode
-                    ? "Synthesis disabled in preview"
-                    : `Synthesize all ${panels.length} shots`}
+                  : `Synthesize all ${panels.length} shots`}
               </button>
             </div>
           </div>

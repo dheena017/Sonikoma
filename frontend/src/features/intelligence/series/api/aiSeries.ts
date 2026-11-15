@@ -11,6 +11,7 @@ export interface CharacterDNA {
   id?: string;
   character_id?: string;
   name: string;
+  character_name?: string;
   role: string;
   visual_summary?: string;
   visual_prompt?: string;
@@ -21,6 +22,19 @@ export interface CharacterDNA {
   voice_id?: string;
   gender?: string;
   reference_image_url?: string;
+  character_image_url?: string;
+  age?: number | string;
+  build?: string;
+  accessories?: string[];
+  visual_appearance?: {
+    age?: number | string;
+    face?: string;
+    hair?: string;
+    eyes?: string;
+    build?: string;
+    clothing?: string;
+    accessories?: string[];
+  };
 }
 
 export interface InteractivePoint {
@@ -153,21 +167,100 @@ export const aiSeriesApi = {
   },
 
   async createSeries(payload: CreateAISeriesPayload): Promise<AISeriesProject> {
-    const res = await fetchWithInterceptor(`${BASE_URL}/create`, {
+    const res = await fetchWithInterceptor(`${BASE_URL}/generate-series`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
     if (!res.ok) {
-      let detail = "Failed to create AI Generated Series";
-      try {
-        const errJson = await res.json();
-        if (errJson?.detail) detail = errJson.detail;
-      } catch {
-        if (res.statusText) detail = `${detail} (${res.status} ${res.statusText})`;
+      // Fallback attempt to /create
+      const fallbackRes = await fetchWithInterceptor(`${BASE_URL}/create`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!fallbackRes.ok) {
+        let detail = "Failed to create AI Generated Series";
+        try {
+          const errJson = await fallbackRes.json();
+          if (errJson?.detail) detail = errJson.detail;
+        } catch {
+          if (fallbackRes.statusText) detail = `${detail} (${fallbackRes.status} ${fallbackRes.statusText})`;
+        }
+        throw new Error(detail);
       }
-      throw new Error(detail);
+      return fallbackRes.json();
     }
+    return res.json();
+  },
+
+  // ── Stage 1-4 & Master 1-Click APIs (Ai Series Creative Master Plan) ──
+  async generateSeries(payload: CreateAISeriesPayload): Promise<AISeriesProject> {
+    return this.createSeries(payload);
+  },
+
+  async generateCharacterImage(
+    seriesId: string,
+    characterId: string,
+    imageModel: string = "flux-anime"
+  ): Promise<{ series_id: string; character_id: string; character_name: string; character_image_url: string; status: string }> {
+    const res = await fetchWithInterceptor(`${BASE_URL}/generate-character-image`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ series_id: seriesId, character_id: characterId, image_model: imageModel }),
+    });
+    if (!res.ok) throw new Error("Failed to generate isolated character concept art");
+    return res.json();
+  },
+
+  async generatePanelArtwork(payload: {
+    series_id: string;
+    chapter_number: number;
+    panel_number: number;
+    image_model?: string;
+    prompt?: string;
+  }): Promise<any> {
+    const res = await fetchWithInterceptor(`${BASE_URL}/generate-panel-image`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error("Failed to render 2:3 vertical manhwa panel");
+    return res.json();
+  },
+
+  async generateChapterPanelsBatch(
+    seriesId: string,
+    chapterNumber: number,
+    imageModel: string = "flux-anime"
+  ): Promise<any> {
+    const res = await fetchWithInterceptor(`${BASE_URL}/generate-chapter-images`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ series_id: seriesId, chapter_number: chapterNumber, image_model: imageModel }),
+    });
+    if (!res.ok) throw new Error("Failed to batch render chapter panel visuals");
+    return res.json();
+  },
+
+  async getChapterPanels(seriesId: string, chapterNumber: number): Promise<any> {
+    const res = await fetchWithInterceptor(`${BASE_URL}/${seriesId}/chapter/${chapterNumber}/panels`);
+    if (!res.ok) throw new Error(`Failed to load chapter ${chapterNumber} panels`);
+    return res.json();
+  },
+
+  async generateChapterMaster(payload: {
+    series_id: string;
+    chapter_number: number;
+    panel_count?: number;
+    image_model?: string;
+  }): Promise<any> {
+    const res = await fetchWithInterceptor(`${BASE_URL}/generate-chapter`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error("Failed to 1-click generate chapter script and panel artwork");
     return res.json();
   },
 

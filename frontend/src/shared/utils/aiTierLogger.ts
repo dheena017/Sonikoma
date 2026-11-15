@@ -13,22 +13,22 @@ export interface AITierCascade {
 
 const DEFAULT_CASCADES: Record<string, AITierCascade> = {
   panel_analysis: {
-    primary: "gemini-2.5-flash",
+    primary: "gemini-3.8-flash",
     fallback: "gemini-3.5-flash-lite",
     emergency: "gpt-4o",
   },
   batch_panel_analysis: {
-    primary: "gemini-2.5-flash",
+    primary: "gemini-3.8-flash",
     fallback: "gemini-3.5-flash-lite",
     emergency: "gpt-4o",
   },
   storyboard_narrative: {
-    primary: "gemini-2.5-flash",
+    primary: "gemini-3.8-flash",
     fallback: "claude-3-5-sonnet-20241022",
     emergency: "gpt-4o",
   },
   series_arc: {
-    primary: "gemini-2.5-flash",
+    primary: "gemini-3.8-flash",
     fallback: "claude-3-5-sonnet-20241022",
     emergency: "gpt-4o",
   },
@@ -58,32 +58,32 @@ const DEFAULT_CASCADES: Record<string, AITierCascade> = {
     emergency: "tts-1-hd",
   },
   translate: {
-    primary: "gemini-2.5-flash",
+    primary: "gemini-3.8-flash",
     fallback: "deepl-pro",
     emergency: "gpt-4o-mini",
   },
   character_persona: {
     primary: "claude-3-5-sonnet-20241022",
     fallback: "gpt-4o",
-    emergency: "gemini-2.5-flash",
+    emergency: "gemini-3.8-flash",
   },
   seo_optimization: {
     primary: "gpt-4o-mini",
-    fallback: "gemini-2.5-flash",
+    fallback: "gemini-3.8-flash",
     emergency: "deepseek-chat",
   },
   sfx_audio: {
-    primary: "gemini-2.5-flash",
+    primary: "gemini-3.8-flash",
     fallback: "gpt-4o-mini",
     emergency: "claude-3-5-haiku-20241022",
   },
   smart_crop: {
-    primary: "gemini-2.5-flash",
+    primary: "gemini-3.8-flash",
     fallback: "gpt-4o-mini",
     emergency: "opencv-local",
   },
   copyright_scrubber: {
-    primary: "gemini-2.5-flash",
+    primary: "gemini-3.8-flash",
     fallback: "gemini-2.0-flash",
     emergency: "gemini-1.5-flash",
   },
@@ -100,7 +100,7 @@ const DEFAULT_CASCADES: Record<string, AITierCascade> = {
 export function resolve3TierCascade(taskKey: string): AITierCascade {
   const normKey = taskKey.toLowerCase().replace(/[-\s]/g, "_");
   const fallback = DEFAULT_CASCADES[normKey] || {
-    primary: "gemini-2.5-flash",
+    primary: "gemini-3.8-flash",
     fallback: "gpt-4o-mini",
     emergency: "claude-3-5-sonnet-20241022",
   };

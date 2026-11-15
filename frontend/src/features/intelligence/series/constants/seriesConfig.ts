@@ -188,7 +188,7 @@ export const GENRE_OPTIONS: string[] = [
 ];
 
 export const STORYBOARD_MODELS = [
-  { id: "gemini-2.5-flash", label: "⚡ Google Gemini 2.5 Flash — Ultra-Fast Sub-Second Narrative (Recommended)", provider: "Google Gemini" },
+  { id: "gemini-3.8-flash", label: "⚡ Google Gemini 3.8 Flash — Ultra-Fast Sub-Second Narrative (Recommended)", provider: "Google Gemini" },
   { id: "gemini-1.5-pro", label: "🧠 Google Gemini 1.5 Pro — 2M Context Deep Lore & Arc Architecture", provider: "Google Gemini" },
   { id: "claude-3-5-sonnet-20241022", label: "🎭 Anthropic Claude 3.5 Sonnet — Nuanced Screenwriting & Persona Voice", provider: "Anthropic" },
   { id: "gpt-4o", label: "✨ OpenAI GPT-4o — Episodic Screenplay & Cinematic Continuity", provider: "OpenAI" },
@@ -198,11 +198,112 @@ export const STORYBOARD_MODELS = [
 ];
 
 export const DIFFUSION_MODELS = [
-  { id: "flux-anime", label: "🎨 Flux Anime — Authentic 2D Cel & Webtoon Manhwa (~12s, Recommended)", speed: "medium", provider: "Pollinations" },
-  { id: "flux", label: "⚡ Flux.1 Schnell — Fast & Razor Sharp 2D (~5s)", speed: "fast", provider: "Pollinations" },
-  { id: "turbo", label: "⚡ SDXL Turbo — Ultra-High Speed Draft (~3s)", speed: "fast", provider: "Pollinations" },
-  { id: "stable-diffusion", label: "🖼️ Stable Diffusion XL — Classic Manga Art Style (~15s)", speed: "medium", provider: "Pollinations" },
-  { id: "sana", label: "🌟 Sana Pollinations — 4K Efficient Generative Core (~15s)", speed: "medium", provider: "Pollinations" },
+  // ── Dedicated Manhwa & Webtoon Checkpoints (SDXL) ──────────────────────────
+  {
+    id: "John6666/toonystark-korean-webtoon-xl-pony10-sdxl",
+    label: "⚡ ToonyStark Korean Webtoon XL (Pony V6) — Dynamic Poses & Action Panels",
+    speed: "medium",
+    provider: "HuggingFace / SDXL",
+    category: "Dedicated Manhwa (SDXL)",
+    architecture: "Pony V6 SDXL",
+    trigger: "korean webtoon",
+  },
+  {
+    id: "John6666/mam-max-manhwa-v1-sdxl",
+    label: "🎨 MAM-MAX Manhwa V1 (SDXL) — Sharp Lineart & Modern Action/Fantasy Coloring",
+    speed: "medium",
+    provider: "HuggingFace / SDXL",
+    category: "Dedicated Manhwa (SDXL)",
+    architecture: "SDXL 1.0",
+    trigger: "manhwa style",
+  },
+  {
+    id: "yongjinchoi/sdxl-webtoon-model",
+    label: "📖 YongjinChoi SDXL Webtoon — Standard Characters & Episodic Scenes",
+    speed: "medium",
+    provider: "HuggingFace / SDXL",
+    category: "Dedicated Manhwa (SDXL)",
+    architecture: "SDXL 1.0",
+    trigger: "webtoon",
+  },
+
+  // ── FLUX.1 LoRAs (Next-Generation Quality) ──────────────────────────────────
+  {
+    id: "adarshnagrikar/studio-ai-manhwa",
+    label: "🌟 FLUX.1 Studio AI Manhwa LoRA — Studio Quality Cel Shading [Trigger: 'manhwa style']",
+    speed: "slow",
+    provider: "FLUX.1-dev LoRA",
+    category: "FLUX.1 LoRA",
+    architecture: "FLUX.1-dev",
+    trigger: "manhwa style",
+  },
+  {
+    id: "dandaodn/webtoon",
+    label: "📜 FLUX.1 Webtoon Strip LoRA — Vertical-Scrolling Comic Art [Trigger: 'webtoon']",
+    speed: "slow",
+    provider: "FLUX.1-dev LoRA",
+    category: "FLUX.1 LoRA",
+    architecture: "FLUX.1-dev",
+    trigger: "webtoon",
+  },
+  {
+    id: "jinwook28/HF-manhwa-1",
+    label: "✨ FLUX.1 Jinwook Manhwa-1 — High-Resolution Korean Webtoon Aesthetic",
+    speed: "slow",
+    provider: "FLUX.1-dev LoRA",
+    category: "FLUX.1 LoRA",
+    architecture: "FLUX.1-dev",
+    trigger: "manhwa",
+  },
+
+  // ── General Anime/Manga Powerhouses ────────────────────────────────────────
+  {
+    id: "cagliostrolab/animagine-xl-3.1",
+    label: "🔥 Animagine XL 3.1 — Industry Standard Anime & Webtoon Checkpoint",
+    speed: "medium",
+    provider: "HuggingFace / SDXL",
+    category: "Anime Powerhouse",
+    architecture: "SDXL 1.0 Anime",
+    trigger: "manhwa, webtoon, korean comic",
+  },
+  {
+    id: "parsee-mizuhashi/mangaka",
+    label: "✒️ Mangaka Monochrome Ink (SDXL) — B&W Comic Panels & Manga Screentone",
+    speed: "medium",
+    provider: "HuggingFace / SDXL",
+    category: "Manga & Monochrome",
+    architecture: "SDXL 1.0 Manga",
+    trigger: "monochrome, screentone, manga ink",
+  },
+
+  // ── Fast Free-Tier Default ────────────────────────────────────────────────
+  {
+    id: "flux-anime",
+    label: "🎨 Flux Anime 2D Webtoon (Fast Free Tier, Recommended)",
+    speed: "fast",
+    provider: "Pollinations Fast Tier",
+    category: "Fast Free Tier",
+    architecture: "Turbo Diffusion",
+    trigger: "korean manhwa",
+  },
+  {
+    id: "flux",
+    label: "⚡ Flux.1 Schnell — Razor Sharp 2D (~5s)",
+    speed: "fast",
+    provider: "Pollinations",
+    category: "Fast Free Tier",
+    architecture: "FLUX Schnell",
+    trigger: "manhwa",
+  },
+  {
+    id: "turbo",
+    label: "⚡ SDXL Turbo — Ultra-High Speed Draft (~3s)",
+    speed: "fast",
+    provider: "Pollinations",
+    category: "Fast Free Tier",
+    architecture: "SDXL Turbo",
+    trigger: "manhwa",
+  },
 ];
 
 export const ENHANCER_ENGINES = [
@@ -430,7 +531,7 @@ export const DEFAULT_SERIES_STATE = {
   logline: "",
   artStyle: "manhwa_action_hunter",
   imageModel: "flux-anime",
-  storyboardModel: "gemini-2.5-flash",
+  storyboardModel: "gemini-3.8-flash",
   voiceDubbing: "edge-tts" as const,
   totalSessions: 1,
   chaptersPerSession: 8,

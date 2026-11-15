@@ -53,6 +53,7 @@ api_router.include_router(export_router,         prefix="/api/v1/export", tags=[
 api_router.include_router(creative_router,       prefix="/api/v1", tags=["Creative: Suite & Agent"])
 api_router.include_router(health_router,         prefix="/api/v1/system", tags=["13. System Health & Telemetry"])
 api_router.include_router(ai_series_master_router, prefix="/api/v1/ai-series", tags=["14. AI Generated Series"])
+api_router.include_router(ai_series_master_router, prefix="/api/v1/series", tags=["14. AI Generated Series"])
 
 # ── Platform, Landing, Profile & Admin Governance Endpoints ──
 from features.landing.router import router as landing_router

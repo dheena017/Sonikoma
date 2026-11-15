@@ -24,7 +24,7 @@ export interface AIModelInfo {
   description?: string;
 }
 
-export const SYSTEM_DEFAULT_MODEL = "gemini-2.5-flash";
+export const SYSTEM_DEFAULT_MODEL = "gemini-3.8-flash";
 
 let _catalogLoaded = false;
 let _isCatalogFetching = false;

@@ -1611,7 +1611,11 @@ export default function AppRouter(props: AppRouterProps) {
 
         {/* PAGE VIEW 6: Creative Suite Unified Views */}
         {isCreativeSuitePath && (
-          <div className="page-transition w-full flex-1 flex flex-col min-h-0 h-full overflow-hidden">
+          <div
+            className={`page-transition w-full flex-1 flex flex-col min-h-0 ${
+              isAISeriesStudioPath ? "h-full overflow-hidden" : ""
+            }`}
+          >
             <CreativeSuiteLayout
               hideSidebarAndHeader={true}
               currentPath={currentPath}

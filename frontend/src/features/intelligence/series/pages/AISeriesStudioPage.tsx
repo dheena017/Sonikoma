@@ -45,7 +45,6 @@ import {
   InteractiveSpeechBubble,
   CharacterDNA,
 } from"@/features/intelligence/series/api/aiSeries";
-import { AI_SERIES_DEMO_PROJECT } from "../constants/seriesDemoData";
 import { NotificationType } from"@/features/platform/notifications";
 import RightSidePanelInspector from"../components/tabs/RightSidePanelInspector";
 import AISeriesVisualStudioView from"./AISeriesVisualStudioView";
@@ -70,21 +69,29 @@ interface StudioPanelImageProps {
 }
 
 export const formatModelBadge = (m?: string): string => {
-  if (!m) return"⚡ Sonikoma Studio 2D";
+  if (!m) return "⚡ Sonikoma Studio 2D";
   const lower = m.toLowerCase();
-  if (lower.includes("turbo") || lower.includes("sonikoma")) return"⚡ Sonikoma Studio 2D";
-  if (lower.includes("flux.1") || lower.includes("schnell")) return"⚡ Sonikoma Studio 2D";
-  if (lower.includes("flux-anime") || lower ==="flux_anime") return"🎨 FLUX Anime";
-  if (lower.includes("flux-realism")) return"📸 FLUX Real";
-  if (lower.includes("flux-pro")) return"✨ FLUX Pro";
-  if (lower.includes("flux")) return"⚡ Sonikoma Studio 2D";
-  if (lower.includes("sdxl") || lower.includes("stable-diffusion-xl")) return"🖼️ SDXL";
-  if (lower.includes("stable-diffusion") || lower.includes("diffusers")) return"🖼️ Stable Diffusion";
-  if (lower.includes("dall-e")) return"🎨 DALL-E 3";
-  if (lower.includes("midjourney")) return"🌌 Midjourney";
-  if (lower.includes("gemini")) return"✨ Gemini Vision";
+  if (lower.includes("toonystark") || lower.includes("pony10")) return "⚡ ToonyStark Webtoon XL";
+  if (lower.includes("mam-max") || lower.includes("mam_max")) return "🎨 MAM-MAX Manhwa V1";
+  if (lower.includes("yongjin") || lower.includes("sdxl-webtoon")) return "📖 SDXL Webtoon";
+  if (lower.includes("studio-ai-manhwa") || lower.includes("adarsh")) return "🌟 FLUX.1 Studio Manhwa";
+  if (lower.includes("dandaodn") || (lower.includes("webtoon") && lower.includes("flux"))) return "📜 FLUX.1 Webtoon Strip";
+  if (lower.includes("jinwook") || lower.includes("hf-manhwa")) return "✨ FLUX.1 Jinwook Manhwa";
+  if (lower.includes("animagine")) return "🔥 Animagine XL 3.1";
+  if (lower.includes("mangaka")) return "✒️ Mangaka Monochrome Ink";
+  if (lower.includes("flux-anime") || lower === "flux_anime") return "🎨 FLUX Anime";
+  if (lower.includes("turbo") || lower.includes("sonikoma")) return "⚡ Sonikoma Studio 2D";
+  if (lower.includes("flux.1") || lower.includes("schnell")) return "⚡ FLUX Schnell";
+  if (lower.includes("flux-realism")) return "📸 FLUX Real";
+  if (lower.includes("flux-pro")) return "✨ FLUX Pro";
+  if (lower.includes("flux")) return "⚡ FLUX";
+  if (lower.includes("sdxl") || lower.includes("stable-diffusion-xl")) return "🖼️ SDXL";
+  if (lower.includes("stable-diffusion") || lower.includes("diffusers")) return "🖼️ Stable Diffusion";
+  if (lower.includes("dall-e")) return "🎨 DALL-E 3";
+  if (lower.includes("midjourney")) return "🌌 Midjourney";
+  if (lower.includes("gemini")) return "✨ Gemini Vision";
   const clean = m.includes("/") ? m.split("/").pop() || m : m;
-  return`⚡ ${clean}`;
+  return `⚡ ${clean}`;
 };
 
 const StudioPanelImage: React.FC<StudioPanelImageProps> = ({
@@ -138,26 +145,12 @@ const StudioPanelImage: React.FC<StudioPanelImageProps> = ({
     }
   }, [src, cacheBuster]);
 
-  // Multi-stage pipeline during active visual generation
-  const GENERATION_STAGES = [
-    { name:"Scene Direction", desc:"Analyzing angle, character DNA & composition" },
-    { name:"Latent Diffusion", desc:"Synthesizing high-res 2D manhwa lineart" },
-    { name:"Cel Shading & Tone", desc:"Applying screentones & dynamic lighting" },
-    { name:"Media Finalization", desc:"Encoding frame & caching to studio disk" },
-  ];
-
-  const currentStageIndex =
-    elapsedSeconds >= 17 ? 3 :
-    elapsedSeconds >= 10 ? 2 :
-    elapsedSeconds >= 4 ? 1 : 0;
-  const currentStage = GENERATION_STAGES[currentStageIndex];
-
-  // 1. ACTIVE AI GENERATION PROCESS STATE (Live multi-stage progress)
+  // 1. ACTIVE AI GENERATION PROCESS STATE
   if (isActuallyProcessing) {
-    const progressPercent = Math.min(96, Math.max(10, Math.round((elapsedSeconds / 22) * 88) + 12));
-
     return (
       <div
+        role="status"
+        aria-live="polite"
         className={`w-full h-full min-h-[300px] ${aspectRatioClass} flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#181818] via-[#141414] to-[#101010] relative overflow-hidden select-none border border-cyan-500/30 shadow-[inset_0_0_30px_rgba(6,182,212,0.06)]`}
       >
         {/* Animated Scanning Beam */}
@@ -173,56 +166,32 @@ const StudioPanelImage: React.FC<StudioPanelImageProps> = ({
           <div className="absolute -inset-3.5 rounded-full border border-blue-500/20 border-b-blue-400 animate-spin [animation-duration:3s] pointer-events-none" />
         </div>
 
-        {/* Active Stage & Title Header */}
+        {/* Active generation status */}
         <div className="mb-3 space-y-1 z-10 max-w-[280px]">
-          <div className="flex items-center justify-center gap-1.5">
-            <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/30 text-[10px] font-mono font-bold text-cyan-300">
-              Stage {currentStageIndex + 1}/4
-            </span>
-            <span className="px-2 py-0.5 rounded-full bg-blue-600/20 border border-blue-500/30 text-[10px] font-mono font-bold text-blue-300">
-              {modelLabel}
-            </span>
-          </div>
-
           <span className="text-sm font-mono font-bold text-white block">
             Creating Shot #{shotIndex + 1}
           </span>
           <span className="text-xs font-mono font-semibold text-cyan-400 block">
-            {currentStage.name}
+            Generating artwork
           </span>
           <p className="text-[10px] font-mono text-neutral-400 truncate max-w-full">
-            {currentStage.desc}
+            {modelLabel}
           </p>
         </div>
 
-        {/* 4-Stage Step Indicators */}
-        <div className="flex items-center gap-2 mb-3.5 z-10">
-          {GENERATION_STAGES.map((st, i) => (
-            <div
-              key={st.name}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                i === currentStageIndex
-                  ?"w-8 bg-cyan-400"
-                  : i < currentStageIndex
-                  ?"w-4 bg-blue-500/80"
-                  :"w-3 bg-white/15"
-              }`}
-              title={`Step ${i + 1}: ${st.name}`}
-            />
-          ))}
-        </div>
-
-        {/* Cyber Progress Bar & Timer */}
+        {/* Indeterminate progress: the image service does not report a percentage. */}
         <div className="w-48 space-y-1.5 z-10">
-          <div className="h-1.5 w-full bg-[#252525] rounded-full overflow-hidden p-0.5 border border-white/10">
-            <div
-              className="h-full bg-gradient-to-r from-blue-600 via-cyan-400 to-indigo-500 rounded-full transition-all duration-500 ease-out"
-              style={{ width:`${progressPercent}%` }}
-            />
+          <div
+            className="relative h-1.5 w-full overflow-hidden rounded-full border border-white/10 bg-[#252525]"
+            role="progressbar"
+            aria-label={`Generating shot ${shotIndex + 1}`}
+            aria-valuetext="Generation in progress"
+          >
+            <div className="loading-progress-indeterminate" />
           </div>
           <div className="flex items-center justify-between text-[10px] font-mono text-neutral-400">
             <span className="text-cyan-400 font-semibold">{elapsedSeconds}s elapsed</span>
-            <span className="text-neutral-300 font-bold">{progressPercent}%</span>
+            <span className="text-neutral-300">Working…</span>
           </div>
         </div>
 
@@ -261,51 +230,47 @@ const StudioPanelImage: React.FC<StudioPanelImageProps> = ({
     };
 
     return (
-      <div
-        className={`w-full h-full min-h-[320px] ${aspectRatioClass} flex flex-col items-center justify-center p-6 text-center bg-[#111111] border border-[#2A2A2A] relative group select-none transition-all duration-200`}
-      >
-        <div className="mb-4 flex items-center justify-center">
-          <div className="w-14 h-14 rounded-2xl bg-[#1A1A1A] border border-[#2F2F2F] flex items-center justify-center shadow-sm">
-            <SonikomaLogo iconOnly size="md" />
-          </div>
+      <div className="relative flex h-full w-full min-h-0 flex-col items-center justify-center gap-4 overflow-hidden border border-border-subtle bg-canvas-subtle p-4 text-center transition-colors duration-200 sm:p-6">
+        <div className="flex items-center justify-center">
+          <SonikomaLogo iconOnly size="md" />
         </div>
 
-        <div className="mb-2 flex items-center justify-center gap-2 z-10">
-          <span className="px-2 py-0.5 rounded-full bg-[#1B2B3A] border border-[#315066] text-[10px] font-mono font-bold text-cyan-300">
+        <div className="z-10 flex flex-wrap items-center justify-center gap-2">
+          <span className="rounded-full border border-accent-blue/30 bg-accent-blue/10 px-2 py-0.5 font-mono text-[10px] font-bold text-accent-blue">
             Shot #{shotIndex + 1}
           </span>
           {cameraAngle && (
-            <span className="px-2 py-0.5 rounded-full bg-[#1A1A1A] border border-[#2F2F2F] text-[10px] font-mono text-neutral-300 capitalize truncate max-w-[140px]">
-              {cameraAngle.replace(/_/g, "")}
+            <span className="max-w-full truncate rounded-full border border-border-subtle bg-surface-panel px-2 py-0.5 font-mono text-[10px] capitalize text-text-secondary">
+              {cameraAngle.replace(/[_-]+/g, " ")}
             </span>
           )}
         </div>
 
-        <div className="mb-4 z-10">
-          <span className="text-sm font-mono font-bold text-neutral-100 block">
-            Visual Awaiting Generation
+        <div className="z-10 space-y-1">
+          <span className="block text-sm font-semibold text-text-primary">
+            {src ? "Preview unavailable" : "Image not generated"}
           </span>
-          <span className="text-[10px] font-mono text-neutral-400 block mt-1">
-            {modelLabel || "Ready for AI rendering"}
+          <span className="block text-xs text-text-secondary">
+            {modelLabel}
           </span>
         </div>
 
         {prompt && (
-          <div className="max-w-[280px] px-3 py-2 rounded-xl border border-[#2A2A2A] bg-[#171717] text-[10px] font-mono text-neutral-400 italic z-10">
-            "{prompt}"
-          </div>
+          <p className="z-10 line-clamp-3 max-w-sm rounded-xl border border-border-subtle bg-surface-panel/70 px-3 py-2 text-left text-xs italic text-text-secondary">
+            &ldquo;{prompt}&rdquo;
+          </p>
         )}
 
-        <div className="flex flex-wrap items-center justify-center gap-2 mt-5 z-10">
+        <div className="z-10 flex flex-wrap items-center justify-center gap-2">
           {onReload && (
             <button
               type="button"
               onClick={handleGenerateClick}
               disabled={isActuallyProcessing}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1E5EFF] hover:bg-[#245fe8] disabled:bg-[#1E5EFF]/60 text-white text-xs font-mono font-bold transition-all cursor-pointer shadow-sm active:scale-95 disabled:pointer-events-none"
+              className="btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-mono transition-transform active:scale-95 disabled:pointer-events-none"
               title="Synthesize Visual with AI Diffusion"
             >
-              <Zap className="w-3.5 h-3.5 text-yellow-300 fill-yellow-300" />
+              <Zap className="h-3.5 w-3.5" />
               <span>Generate Shot #{shotIndex + 1}</span>
             </button>
           )}
@@ -317,7 +282,7 @@ const StudioPanelImage: React.FC<StudioPanelImageProps> = ({
                 e.stopPropagation();
                 onOpenInspector();
               }}
-              className="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-[#1A1A1A] hover:bg-[#202020] border border-[#2F2F2F] text-neutral-300 hover:text-white text-xs font-mono transition-all cursor-pointer active:scale-95"
+              className="btn-secondary inline-flex items-center gap-1 px-2.5 py-2 text-xs font-mono active:scale-95"
               title="Open Shot Inspector"
             >
               <Sliders className="w-3.5 h-3.5" />
@@ -503,29 +468,24 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
         return parts[aiIdx + 1];
       }
     }
-    return"";
+    return "";
   }, [seriesIdFromRoute]);
-  const isDemoMode =
-    resolvedSeriesId === "demo-preview" ||
-    (typeof window !== "undefined" &&
-      new URLSearchParams(window.location.search).get("demo") === "1");
 
   // ── Core Project State ───────────────────────────────────────────────
   const [project, setProject] = useState<AISeriesProject | null>(() => {
-    if (isDemoMode) return AI_SERIES_DEMO_PROJECT;
     return resolvedSeriesId ? (studioSeriesProjectCache.get(resolvedSeriesId) || null) : null;
   });
   const [isLoading, setIsLoading] = useState<boolean>(() => {
-    if (isDemoMode) return false;
     return resolvedSeriesId ? !studioSeriesProjectCache.has(resolvedSeriesId) : true;
   });
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [hasNoSeries, setHasNoSeries] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   // ── Navigation & Selection State ─────────────────────────────────────
   const [selectedSessionNum, setSelectedSessionNum] = useState<number>(1);
   const [selectedChapterNum, setSelectedChapterNum] = useState<number>(1);
   const [currentChapter, setCurrentChapter] = useState<ChapterSession | null>(() => {
-    if (isDemoMode) return AI_SERIES_DEMO_PROJECT.sessions[0].chapters[0];
     return resolvedSeriesId ? (studioChapterCache.get(`${resolvedSeriesId}_1_1`) || null) : null;
   });
   const [selectedPanelIdx, setSelectedPanelIdx] = useState<number>(0);
@@ -578,6 +538,7 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
   // ── Fetch Project & Initialize Chapter ───────────────────────────────
   const fetchProjectData = useCallback(async (sId: string) => {
     try {
+      setHasNoSeries(false);
       if (!studioSeriesProjectCache.has(sId)) {
         setIsLoading(true);
       }
@@ -619,25 +580,8 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
   }, [addNotification]);
 
   useEffect(() => {
-    if (isDemoMode) {
-      const demoSession = AI_SERIES_DEMO_PROJECT.sessions[0];
-      const demoChapter = demoSession.chapters[0];
-      setProject(AI_SERIES_DEMO_PROJECT);
-      setCurrentChapter(demoChapter);
-      setSelectedSessionNum(demoSession.session_number);
-      setSelectedChapterNum(demoChapter.chapter_number);
-      setSelectedPanelIdx(0);
-      setViewportMode("strip");
-      setScreentoneFilter(false);
-      setEditingPrompt(demoChapter.panels[0]?.prompt || "");
-      setEditingSpeechText(demoChapter.panels[0]?.speech_text || "");
-      setEditingSpeaker(
-        demoChapter.panels[0]?.speech_bubbles?.[0]?.speaker_name || "Mira"
-      );
-      setLoadError(null);
-      setIsLoading(false);
-      return;
-    }
+    setHasNoSeries(false);
+    setLoadError(null);
 
     if (resolvedSeriesId) {
       fetchProjectData(resolvedSeriesId);
@@ -648,38 +592,25 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
           if (list && list.length > 0) {
             fetchProjectData(list[0].series_id);
           } else {
+            setHasNoSeries(true);
             setIsLoading(false);
-            setLoadError("No AI Series created yet. Use the Workspace to construct your first AI series."
-            );
           }
         })
-        .catch(() => {
+        .catch((err) => {
           setIsLoading(false);
-          setLoadError("No Series ID specified. Please select an AI Series from the Dashboard."
+          console.error("[AISeriesStudio] Series list load failure:", err);
+          setLoadError(
+            err instanceof Error
+              ? err.message
+              : "Could not load your AI Series. Please try again."
           );
+          addNotification("Could not load AI Series.", "error");
         });
     }
-  }, [resolvedSeriesId, fetchProjectData, isDemoMode]);
+  }, [resolvedSeriesId, fetchProjectData, loadAttempt, addNotification]);
 
   // ── Chapter Selector Handler ──────────────────────────────────────────
   const handleSelectChapter = async (sessNum: number, chapNum: number) => {
-    if (isDemoMode) {
-      const session = AI_SERIES_DEMO_PROJECT.sessions.find(
-        (item) => item.session_number === sessNum
-      );
-      const chapter = session?.chapters.find(
-        (item) => item.chapter_number === chapNum
-      );
-      if (!chapter) return;
-      setSelectedSessionNum(sessNum);
-      setSelectedChapterNum(chapNum);
-      setCurrentChapter(chapter);
-      setSelectedPanelIdx(0);
-      setEditingPrompt(chapter.panels[0]?.prompt || "");
-      setEditingSpeechText(chapter.panels[0]?.speech_text || "");
-      setEditingSpeaker(chapter.panels[0]?.speech_bubbles?.[0]?.speaker_name || "Mira");
-      return;
-    }
     if (!resolvedSeriesId) return;
     try {
       setSelectedSessionNum(sessNum);
@@ -713,10 +644,6 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
 
   // ── Visual Synthesis Actions ──────────────────────────────────────────
   const handleSynthesizeChapterVisuals = async (model?: string) => {
-    if (isDemoMode) {
-      addNotification("Visual generation is disabled in the demo preview.", "info");
-      return;
-    }
     if (!resolvedSeriesId || !project) return;
     const chosenModel = model || project.image_model ||"flux-anime";
     const taskKey = project.art_style ==="manhwa" ?"manhwa_diffusion" :"image_diffusion";
@@ -778,10 +705,6 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
 
   // ── Vocal Dubbing Synthesis Actions ───────────────────────────────────
   const handleSynthesizeAudio = async () => {
-    if (isDemoMode) {
-      addNotification("Audio generation is disabled in the demo preview.", "info");
-      return;
-    }
     if (!resolvedSeriesId) return;
     const cascade = logAITaskCascade("Voiceover Synthesis", {
       taskKey:"speech_synthesis",
@@ -826,10 +749,6 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
     overridePrompt?: string,
     overrideModel?: string
   ) => {
-    if (isDemoMode) {
-      addNotification("Image generation is disabled in the demo preview.", "info");
-      return;
-    }
     if (!resolvedSeriesId || !panels[idx]) return;
     const chosenModel = overrideModel || project?.image_model ||"flux-anime";
     const taskKey = project?.art_style ==="manhwa" ?"manhwa_diffusion" :"image_diffusion";
@@ -934,6 +853,33 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
     );
   }
 
+  if (hasNoSeries) {
+    return (
+      <div
+        role="status"
+        className="w-full flex-1 flex flex-col items-center justify-center min-h-[70vh] p-6"
+      >
+        <div className="w-full max-w-lg rounded-2xl border border-white/10 bg-gradient-to-b from-[#15161d] to-[#0d0e13] p-7 text-center shadow-2xl">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-500/30 bg-blue-500/10 text-blue-300">
+            <Film className="h-7 w-7" />
+          </div>
+          <h2 className="text-lg font-bold text-white">Your studio is ready</h2>
+          <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-neutral-400">
+            Create an AI Series to start building episodes, shots, and visuals. Your projects will appear here.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigateTo("/creative-suite/ai-series")}
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-500"
+          >
+            <Sparkles className="h-4 w-4" />
+            Create your first AI Series
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (loadError || !project) {
     return (
       <div className="w-full flex-1 flex flex-col items-center justify-center min-h-[70vh] p-6 max-w-lg mx-auto text-center space-y-5">
@@ -947,6 +893,16 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button
+            type="button"
+            onClick={() => {
+              setIsLoading(true);
+              setLoadAttempt((attempt) => attempt + 1);
+            }}
+            className="px-5 py-2.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white text-xs font-mono font-semibold transition-all flex items-center gap-2 cursor-pointer border border-neutral-700"
+          >
+            <RefreshCw className="w-4 h-4" /> Try Again
+          </button>
           <button
             type="button"
             onClick={() => navigateTo("/creative-suite")}
@@ -976,7 +932,7 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
   const chapters = currentSession?.chapters || [];
 
   // ── Create Blank Shot Action ──────────────────────────────────────────
-  const handleAddShot = () => {
+  const handleAddShot = (initialPrompt?: string) => {
     const newPanelIdx = panels.length;
     const newPanel: AISeriesPanel = {
       id: `panel_${Date.now()}`,
@@ -985,7 +941,7 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
       order_index: newPanelIdx,
       image_url: "",
       camera_angle: "medium_shot_entry",
-      prompt: `Cinematic 2D ${project.format_type || "manhwa"} panel, shot #${newPanelIdx + 1}, dynamic atmospheric lighting, detailed linework`,
+      prompt: initialPrompt?.trim() || `Cinematic 2D ${project.format_type || "manhwa"} panel, shot #${newPanelIdx + 1}, dynamic atmospheric lighting, detailed linework`,
       speech_text: "",
       speech_bubbles: [
         {
@@ -1014,6 +970,7 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
       });
     }
     setSelectedPanelIdx(newPanelIdx);
+    setEditingPrompt(newPanel.prompt);
     setIsPanelInspectorOpen(true);
     addNotification(`Created Shot #${newPanelIdx + 1}`, "success");
   };
@@ -1029,39 +986,6 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
     setCurrentChapter({ ...currentChapter, panels: updatedPanels });
   };
 
-  const handleToggleDemoPreview = () => {
-    if (typeof window === "undefined") return;
-
-    const params = new URLSearchParams(window.location.search);
-    if (isDemoMode) {
-      const returnTo = params.get("returnTo");
-      const safeReturnTo =
-        returnTo?.startsWith("/creative-suite/ai-series/") &&
-        !returnTo.includes("/demo-preview")
-          ? returnTo
-          : "/creative-suite/ai-series";
-      navigateTo(safeReturnTo);
-      return;
-    }
-
-    const returnParams = new URLSearchParams(window.location.search);
-    returnParams.delete("demo");
-    returnParams.delete("returnTo");
-    if (!returnParams.has("format")) {
-      returnParams.set("format", project?.format_type || "manhwa");
-    }
-    const returnTo = `${window.location.pathname}${
-      returnParams.toString() ? `?${returnParams.toString()}` : ""
-    }${window.location.hash}`;
-    const demoParams = new URLSearchParams({
-      demo: "1",
-      returnTo,
-    });
-    navigateTo(
-      `/creative-suite/ai-series/demo-preview?${demoParams.toString()}`
-    );
-  };
-
   if (visualStudioMode) {
     return (
       <AISeriesVisualStudioView
@@ -1070,13 +994,8 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
         prompt={editingPrompt}
         isGenerating={isRegeneratingPanel}
         isSynthesizingAll={isSynthesizingVisuals}
-        isDemoMode={isDemoMode}
         onBack={() =>
-          navigateTo(
-            `/creative-suite/ai-series/${resolvedSeriesId}${
-              isDemoMode ? window.location.search : ""
-            }`
-          )
+          navigateTo(`/creative-suite/ai-series/${resolvedSeriesId}`)
         }
         onSelectPanel={setSelectedPanelIdx}
         onPromptChange={handleUpdateVisualPrompt}
@@ -1112,11 +1031,6 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
                 {project.title || "AI Series Studio"}
               </h1>
             </div>
-            {isDemoMode && (
-              <span className="studio-header-demo-label shrink-0 rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-1 text-[9px] font-mono font-bold uppercase tracking-wider text-amber-200">
-                Demo · Sample data
-              </span>
-            )}
 
             <div className="studio-header-model-divider h-4 w-px bg-[#2F2F2F] shrink-0 hidden md:block" />
 
@@ -1147,24 +1061,6 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
 
           {/* Right: Inspector Toggle, Session and Episode / Chapter Selector */}
           <div className="studio-header-right flex items-center justify-end gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleToggleDemoPreview}
-              className={`studio-header-demo-action hidden sm:inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[10px] font-mono font-semibold transition-colors cursor-pointer ${
-                isDemoMode
-                  ? "border-amber-400/30 bg-amber-400/10 text-amber-100 hover:bg-amber-400/20"
-                  : "border-[#2F2F2F] bg-[#141414] text-neutral-300 hover:border-blue-400/50 hover:text-white"
-              }`}
-              title={
-                isDemoMode
-                  ? "Return to the series you were viewing"
-                  : "Open a sample series without changing your project"
-              }
-            >
-              <Sparkles className="h-3 w-3" />
-              <span className="studio-header-demo-action-label">{isDemoMode ? "Exit demo" : "Preview demo"}</span>
-            </button>
-
             {!isPanelInspectorOpen && (
               <button
                 type="button"
@@ -1353,7 +1249,7 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
 
                 <button
                   type="button"
-                  onClick={handleAddShot}
+                  onClick={() => handleAddShot()}
                   className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#181818] hover:bg-[#1E1E1E] text-neutral-200 hover:text-white text-xs font-mono font-bold flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"
                 >
                   <Plus className="w-4 h-4 text-neutral-300" />
@@ -1421,27 +1317,6 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
                         <span className="text-neutral-400 font-normal">| {panel.camera_angle.replace(/_/g,"")}</span>
                       )}
                     </div>
-
-                    {/* Speech Bubbles Layer */}
-                    {panel.speech_text && (
-                      <div className="absolute bottom-6 left-6 right-6 flex flex-col items-center pointer-events-auto z-10">
-                        <div className="max-w-[85%] px-4 py-2 rounded-2xl bg-white/95 text-neutral-900 border-2 border-neutral-900 shadow-2xl text-xs font-bold leading-snug tracking-tight text-center relative group-hover:scale-102 transition-transform">
-                          {panel.speech_bubbles?.[0]?.speaker_name && (
-                            <span className="block text-[9px] font-mono font-extrabold uppercase text-blue-600 mb-0.5">
-                              {panel.speech_bubbles[0].speaker_name}
-                            </span>
-                          )}
-                          <span>{panel.speech_text}</span>
-
-                          {/* Sound Effect Pill */}
-                          {panel.sound_effects && (
-                            <span className="absolute -top-3.5 right-2 px-2 py-0.5 rounded-md bg-amber-500 text-white font-mono text-[9px] font-extrabold uppercase shadow-md rotate-2">
-                              {panel.sound_effects}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    )}
 
                     {/* Audio Play Trigger Floating Button */}
                     {panel.audio_url && (
@@ -1675,13 +1550,6 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
             setEditingPrompt(newPrompt);
             await handleRegenerateActivePanel(newPrompt, newModel);
           }}
-          onSynthesizeAudio={async (spk, txt) => {
-            if (activePanel?.audio_url) {
-              handlePlayAudioLine(selectedPanelIdx, activePanel.audio_url);
-            } else {
-              addNotification("Synthesizing character vocal line...","info");
-            }
-          }}
           onSynthesizeChapterVisuals={handleSynthesizeChapterVisuals}
           isSynthesizingVisuals={isSynthesizingVisuals}
           onSynthesizeChapterAudio={handleSynthesizeAudio}
@@ -1689,9 +1557,7 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
           onAddShot={handleAddShot}
           onOpenVisualStudio={() =>
             navigateTo(
-              `/creative-suite/ai-series/${resolvedSeriesId}/visuals${
-                isDemoMode ? window.location.search : ""
-              }`
+              `/creative-suite/ai-series/${resolvedSeriesId}/visuals`
             )
           }
           onClose={() => setIsPanelInspectorOpen(false)}

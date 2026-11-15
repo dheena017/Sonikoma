@@ -11,6 +11,7 @@ from .chapter_writer import write_chapter
 from .panel_prompts import make_panel_prompts
 from .image_generator import make_panel_image
 from .voice_dubber import dub_chapter_voices
+from .repositories import ai_series_repo
 
 
 def _check_everything_ready(series_id: str, chapter_name: str) -> None:
@@ -39,9 +40,10 @@ async def build_full_chapter(
         panel_count=5
     )
 
+    proj = ai_series_repo.get_project(series_id) if series_id else None
     characters = [
-        {"name": "Protagonist", "gender": "male", "voice_id": "en-US-GuyNeural"},
-        {"name": "Rival", "gender": "male", "voice_id": "en-US-DavisNeural"}
+        {"name": c.character_name or c.name, "gender": c.gender or "neutral", "voice_id": c.voice_id}
+        for c in (proj.characters if proj and proj.characters else [])
     ]
 
     images = []

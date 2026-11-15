@@ -11,6 +11,7 @@ export interface VisualsTabProps {
   onRegenerateVisual: (prompt: string, model?: string) => Promise<void>;
   onSynthesizeChapterVisuals?: (model?: string) => Promise<void>;
   isSynthesizingVisuals?: boolean;
+  onAddShot?: (prompt?: string) => void;
   addNotification?: (
     message: string,
     type:"success" |"error" |"info" |"warning"
@@ -27,6 +28,7 @@ export const VisualsTab: React.FC<VisualsTabProps> = ({
   onRegenerateVisual,
   onSynthesizeChapterVisuals,
   isSynthesizingVisuals,
+  onAddShot,
   addNotification,
   onOpenVisualStudio,
 }) => {
@@ -88,7 +90,7 @@ export const VisualsTab: React.FC<VisualsTabProps> = ({
           {totalPanels === 0 && (
             <InspectorEmptyState
               title="Start your first shot"
-              description="Describe the opening visual below, then create a shot to begin your storyboard."
+              description="Describe the opening visual below, then create it to begin your storyboard."
             />
           )}
           <textarea
@@ -96,15 +98,27 @@ export const VisualsTab: React.FC<VisualsTabProps> = ({
             onChange={(e) => setPrompt(e.target.value)}
             rows={6}
             className="w-full p-3.5 rounded-xl bg-[#141414] border border-[#2F2F2F] text-xs font-mono text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#3B82F6] transition-colors resize-y min-h-[130px] leading-relaxed"
-            placeholder="2D Cel animation visual prompt..."
+            placeholder={
+              totalPanels === 0
+                ? "Describe the opening shot..."
+                : "2D Cel animation visual prompt..."
+            }
           />
 
           {/* Create / Synthesize Action Buttons */}
           <div className="space-y-2.5 pt-1">
             <button
               type="button"
-              onClick={() => onRegenerateVisual(prompt)}
-              disabled={isRegenerating || !prompt.trim()}
+              onClick={() =>
+                totalPanels === 0
+                  ? onAddShot?.(prompt)
+                  : onRegenerateVisual(prompt)
+              }
+              disabled={
+                isRegenerating ||
+                !prompt.trim() ||
+                (totalPanels === 0 && !onAddShot)
+              }
               className="w-full py-3 px-4 rounded-xl bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-50 disabled:cursor-not-allowed text-white font-mono font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg active:scale-[0.99] border border-[#3B82F6]/50"
             >
               {isRegenerating ? (
@@ -115,12 +129,16 @@ export const VisualsTab: React.FC<VisualsTabProps> = ({
               ) : (
                 <>
                   <Sparkles className="w-4 h-4 text-white" />
-                  <span>Create Shot #{selectedPanelIdx + 1}</span>
+                  <span>
+                    {totalPanels === 0
+                      ? "Create First Shot"
+                      : `Create Shot #${selectedPanelIdx + 1}`}
+                  </span>
                 </>
               )}
             </button>
 
-            {onSynthesizeChapterVisuals && (
+            {onSynthesizeChapterVisuals && totalPanels > 0 && (
               <button
                 type="button"
                 onClick={() => onSynthesizeChapterVisuals()}

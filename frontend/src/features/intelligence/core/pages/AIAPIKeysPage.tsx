@@ -64,8 +64,8 @@ const PROVIDER_METADATA: Record<string, ProviderMetadata> = {
     badge: "Official SDK",
     category: "Foundation Multimodal",
     console_url: "https://aistudio.google.com/app/apikey",
-    models: ["gemini-2.5-flash", "gemini-1.5-pro", "gemini-1.5-flash"],
-    primary_recommended_model: "gemini-2.5-flash",
+    models: ["gemini-3.8-flash", "gemini-1.5-pro", "gemini-1.5-flash"],
+    primary_recommended_model: "gemini-3.8-flash",
     placeholder: "Enter Google Gemini API Key (AIzaSy...)",
   },
   openai: {

@@ -130,13 +130,13 @@ except ValueError:
 # Models directory setup
 MODELS_DIR = os.path.join(PROJECT_ROOT, "data", "models")
 
-# AI Model Configuration — Unified single Gemini model
-GEMINI_MODEL_PRIMARY: str = os.getenv("GEMINI_MODEL_PRIMARY", "gemini-2.5-flash")
+# AI Model Configuration — Unified single Gemini model with robust fallbacks
+GEMINI_MODEL_PRIMARY: str = os.getenv("GEMINI_MODEL_PRIMARY", "gemini-3.8-flash")
 _fallback_env = os.getenv("GEMINI_FALLBACK_MODELS", "")
 GEMINI_FALLBACK_MODELS: list = (
     [m.strip() for m in _fallback_env.split(",") if m.strip()]
     if _fallback_env
-    else [GEMINI_MODEL_PRIMARY]
+    else [GEMINI_MODEL_PRIMARY, "gemini-2.0-flash", "gemini-flash-latest"]
 )
 
 # ── Gemini Client Initialization (Lazy-Loaded to reduce startup time) ─────────
@@ -192,29 +192,38 @@ try:
 except ImportError:
     pass
 
-# Global lock to serialize Gemini API calls and avoid concurrent 429 errors
-_gemini_global_lock = asyncio.Lock()
+# Concurrency semaphore to control Gemini API traffic without deadlocking the event loop
+_gemini_semaphore = asyncio.Semaphore(4)
 
 
 async def call_gemini_with_retry(
     fn: Callable[[], Any],
-    max_attempts: int = 2,
-    initial_delay_sec: float = 1.0
+    max_attempts: int = 3,
+    initial_delay_sec: float = 1.0,
+    timeout_sec: float = 65.0,
 ) -> Any:
     """
-    Resilient Gemini wrapper with exponential back-off + jitter.
-    Handles 429 (quota) and 503 (high demand) automatically with max 2 attempts for fast failover.
+    Resilient Gemini wrapper with exponential back-off + jitter and strict timeout enforcement.
+    Handles 429 (quota), 503 (high demand), network drops, and server disconnects automatically.
     """
     attempt = 0
     import inspect
 
-    async with _gemini_global_lock:
+    async with _gemini_semaphore:
         while True:
             try:
                 if inspect.iscoroutinefunction(fn):
-                    return await fn()
+                    return await asyncio.wait_for(fn(), timeout=timeout_sec)
+                elif callable(fn):
+                    # Could be a sync function or a callable returning a coroutine
+                    if inspect.iscoroutine(fn):
+                        return await asyncio.wait_for(fn, timeout=timeout_sec)
+                    res = await asyncio.wait_for(asyncio.to_thread(fn), timeout=timeout_sec)
+                    if inspect.iscoroutine(res):
+                        return await asyncio.wait_for(res, timeout=timeout_sec)
+                    return res
                 else:
-                    return await asyncio.to_thread(fn)
+                    raise ValueError(f"Invalid callable passed to call_gemini_with_retry: {fn}")
             except Exception as err:
                 attempt += 1
                 err_msg = str(err).lower()
@@ -241,6 +250,19 @@ async def call_gemini_with_retry(
                     "service unavailable" in err_msg
                 )
 
+                # Network protocol errors, remote disconnects, timeouts
+                is_network_disconnect = (
+                    "disconnected without sending a response" in err_msg or
+                    "remote protocol error" in err_msg or
+                    "remoteprotocolerror" in err_msg or
+                    "connection reset" in err_msg or
+                    "broken pipe" in err_msg or
+                    "connection refused" in err_msg or
+                    "getaddrinfo failed" in err_msg or
+                    isinstance(err, (asyncio.TimeoutError, TimeoutError)) or
+                    "timed out" in err_msg
+                )
+
                 is_daily_exhausted = (
                     "limit: 0" in err_msg or
                     "perday" in err_msg or
@@ -254,7 +276,7 @@ async def call_gemini_with_retry(
                 if is_daily_exhausted:
                     raise err
 
-                if (is_rate_limit or is_unavailable) and attempt < max_attempts:
+                if (is_rate_limit or is_unavailable or is_network_disconnect) and attempt < max_attempts:
                     delay = initial_delay_sec * (1.5 ** (attempt - 1)) + random.uniform(0.1, 0.5)
                     retry_match = re.search(r'please retry in\s+(\d+(?:\.\d+)?)s', str(err), re.IGNORECASE)
                     if retry_match:
@@ -271,7 +293,7 @@ async def call_gemini_with_retry(
                                 pass
 
                     logger.warning(
-                        f"[Gemini] Error (attempt {attempt}/{max_attempts}). Retrying in {delay:.2f}s... {err}"
+                        f"[Gemini] Transient error (attempt {attempt}/{max_attempts}). Retrying in {delay:.2f}s... {err}"
                     )
                     await asyncio.sleep(delay)
                 else:

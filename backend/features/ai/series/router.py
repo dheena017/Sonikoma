@@ -1,13 +1,16 @@
 """
 backend/features/ai/series/router.py
 ─────────────────────────────────────────────────────────────────────────────
-Canonical API Router for AI Generated Series Studio (/api/v1/ai-series).
+Canonical API Router for AI Generated Series Studio (/api/v1/ai-series & /api/v1/series).
 Handles multi-season & multi-chapter anime episodes, manhwa webtoons, and manga.
 ─────────────────────────────────────────────────────────────────────────────
 """
 
 import uuid
+import json
+import logging
 from typing import Dict, Any, List, Optional
+from pathlib import Path as FilePath
 from fastapi import APIRouter, HTTPException, Query, Body, Path
 from datetime import datetime, timezone
 
@@ -17,16 +20,41 @@ from features.ai.series.schemas import (
     ChapterSession,
     SeriesSession,
     CharacterDNA,
+    AISeriesPanel,
     InteractiveSpeechBubble,
     SeriesFormatType,
     SeriesArtStyle,
+    GenerateCharacterImageRequest,
+    GeneratePanelImageRequest,
+    GenerateChapterImagesRequest,
+    GenerateChapterRequest,
     utc_now,
 )
 from features.ai.series.repositories import ai_series_repo
 from features.ai.series.chapter_builder import build_full_chapter
-from features.ai.series.story_planner import plan_story_arc
+from features.ai.series.story_planner import generate_series, plan_story_arc
+from features.ai.series.image_generator import (
+    generate_character_portrait,
+    generate_panel_artwork,
+    generate_chapter_panels_batch,
+    make_panel_image,
+)
+from features.ai.series.chapter_writer import write_chapter_panels
+from features.ai.series.manhwa_models import get_manhwa_models_catalog_payload
 
 router = APIRouter()
+logger = logging.getLogger("sonikoma.features.ai.series.router")
+
+
+# ── Manhwa & Webtoon Diffusion Models Catalog ─────────────────────────────────
+
+@router.get("/models", summary="List dedicated manhwa & webtoon diffusion models")
+async def list_manhwa_diffusion_models() -> Dict[str, Any]:
+    """Returns dedicated SDXL checkpoints, FLUX.1 LoRAs, and Anime models for manhwa art."""
+    return {
+        "success": True,
+        "models": get_manhwa_models_catalog_payload()
+    }
 
 
 # ── Series Project CRUD ───────────────────────────────────────────────────────
@@ -42,62 +70,214 @@ async def list_series_projects(
     return ai_series_repo.list_projects(format_filter=format_type, limit=limit, offset=offset)
 
 
+@router.post("/generate-series", response_model=AISeriesProject, summary="Stage 1: Generate AI Series blueprint")
 @router.post("/create", response_model=AISeriesProject, summary="Create a new AI Generated Series")
 async def create_series_project(req: CreateAISeriesRequest) -> AISeriesProject:
-    """Architects and initializes a new multi-chapter AI Series project."""
-    series_id = f"ai_series_{uuid.uuid4().hex[:12]}"
+    """Stage 1: Generates Cast DNA Vault, World Bible & Populated Pilot Panels via Gemini 2.5 Flash."""
+    total_chap = req.total_chapters or req.chapters_per_session or 8
+    story_concept = req.story_concept or req.synopsis or req.logline or "A thrilling story arc."
     
-    # Generate initial session and chapter skeleton
-    sessions: List[SeriesSession] = []
-    for s_idx in range(1, req.total_sessions + 1):
-        chapters: List[ChapterSession] = []
-        for c_idx in range(1, req.chapters_per_session + 1):
-            chap_id = f"chap_{s_idx}_{c_idx}_{uuid.uuid4().hex[:8]}"
-            chapters.append(
-                ChapterSession(
-                    id=chap_id,
-                    chapter_id=chap_id,
-                    session_number=s_idx,
-                    chapter_number=c_idx,
-                    title=f"Episode {c_idx}" if str(req.format_type) == "anime" else f"Chapter {c_idx}",
-                    synopsis=f"Act {c_idx} of Season {s_idx}",
-                    status="draft",
-                    panels=[],
-                )
-            )
-        sessions.append(
-            SeriesSession(
-                id=f"session_{s_idx}",
-                session_number=s_idx,
-                title=f"Season {s_idx}",
-                synopsis=req.synopsis or "A thrilling story arc.",
-                total_chapters=req.chapters_per_session,
-                chapters=chapters,
-            )
-        )
-
-    project = AISeriesProject(
-        id=series_id,
-        series_id=series_id,
+    project = await generate_series(
         title=req.title,
-        synopsis=req.synopsis,
-        logline=req.logline or req.synopsis,
-        genre=req.genre or "action_fantasy",
-        format_type=req.format_type,
-        medium_type=req.medium_type or str(req.format_type),
-        art_style=req.art_style,
-        total_sessions=req.total_sessions,
-        chapters_per_session=req.chapters_per_session,
+        story_concept=story_concept,
+        genre=req.genre or "Otome Isekai / Romance",
+        art_style=str(req.art_style.value if hasattr(req.art_style, "value") else req.art_style),
+        total_chapters=total_chap,
         panels_per_chapter=req.panels_per_chapter or 8,
-        pacing=req.pacing,
-        dialogue_density=req.dialogue_density,
-        generation_priority=req.generation_priority,
-        sessions=sessions,
-        status="planning",
+        image_model=req.image_model or "flux-anime",
     )
 
     created = ai_series_repo.create_project(project)
     return created
+
+
+@router.post("/generate-character-image", summary="Stage 2: Generate background-free character concept art")
+async def generate_character_image_endpoint(req: GenerateCharacterImageRequest) -> Dict[str, Any]:
+    """Stage 2: Generates isolated character portrait on pure white background for visual consistency."""
+    proj = ai_series_repo.get_project(req.series_id)
+    if not proj:
+        raise HTTPException(status_code=404, detail=f"Series '{req.series_id}' not found")
+    
+    char = None
+    char_list = proj.characters or proj.cast or []
+    for c in char_list:
+        cid = c.character_id or c.id
+        if cid == req.character_id:
+            char = c
+            break
+
+    if not char:
+        raise HTTPException(status_code=404, detail=f"Character '{req.character_id}' not found in series '{req.series_id}'")
+
+    result = await generate_character_portrait(
+        series_id=req.series_id,
+        character=char,
+        art_style=str(proj.art_style),
+        image_model=req.image_model or proj.image_model or "flux-anime",
+    )
+
+    # Persist updated character image URL
+    char.character_image_url = result["character_image_url"]
+    char.reference_image_url = result["character_image_url"]
+    ai_series_repo.update_project(proj)
+
+    return result
+
+
+@router.post("/generate-panel-image", summary="Stage 3: Render single 2:3 vertical manhwa panel artwork")
+async def generate_panel_image_endpoint(req: GeneratePanelImageRequest) -> Dict[str, Any]:
+    """Stage 3: Renders 2:3 vertical manhwa artwork for an individual panel frame."""
+    proj = ai_series_repo.get_project(req.series_id)
+    if not proj:
+        raise HTTPException(status_code=404, detail=f"Series '{req.series_id}' not found")
+
+    chap = ai_series_repo.get_chapter(req.series_id, 1, req.chapter_number)
+    if not chap:
+        raise HTTPException(status_code=404, detail=f"Chapter {req.chapter_number} not found in series '{req.series_id}'")
+
+    target_panel = None
+    for p in chap.panels:
+        if (p.panel_number or p.panel_index) == req.panel_number:
+            target_panel = p
+            break
+
+    if not target_panel:
+        raise HTTPException(status_code=404, detail=f"Panel {req.panel_number} not found in chapter {req.chapter_number}")
+
+    if req.prompt:
+        target_panel.scene_description = req.prompt
+        target_panel.prompt = req.prompt
+
+    char_map = {c.character_id or c.id: c for c in (proj.characters or proj.cast or [])}
+    result = await generate_panel_artwork(
+        series_id=req.series_id,
+        chapter_number=req.chapter_number,
+        panel=target_panel,
+        character_map=char_map,
+        art_style=str(proj.art_style),
+        image_model=req.image_model or proj.image_model or "flux-anime",
+    )
+
+    ai_series_repo.update_chapter(req.series_id, chap)
+    return result
+
+
+@router.post("/generate-chapter-images", summary="Stage 3B: Batch render all panel visuals for a chapter")
+async def generate_chapter_images_endpoint(req: GenerateChapterImagesRequest) -> Dict[str, Any]:
+    """Stage 3B: Batch-renders all 2:3 vertical panel visuals for a chapter."""
+    proj = ai_series_repo.get_project(req.series_id)
+    if not proj:
+        raise HTTPException(status_code=404, detail=f"Series '{req.series_id}' not found")
+
+    chap = ai_series_repo.get_chapter(req.series_id, 1, req.chapter_number)
+    if not chap:
+        raise HTTPException(status_code=404, detail=f"Chapter {req.chapter_number} not found")
+
+    results = await generate_chapter_panels_batch(
+        series_id=req.series_id,
+        chapter_number=req.chapter_number,
+        chapter=chap,
+        characters=proj.characters or proj.cast or [],
+        art_style=str(proj.art_style),
+        image_model=req.image_model or proj.image_model or "flux-anime",
+    )
+
+    ai_series_repo.update_chapter(req.series_id, chap)
+    return {
+        "success": True,
+        "series_id": req.series_id,
+        "chapter_number": req.chapter_number,
+        "rendered_panels": len(results),
+        "panels": [p.model_dump() for p in chap.panels]
+    }
+
+
+@router.get("/{series_id}/chapter/{chapter_number}/panels", summary="Stage 4: Get chapter panels and speech bubbles")
+@router.get("/{series_id}/chapter/{chapter_number}", summary="Get chapter panels and speech bubbles", include_in_schema=False)
+async def get_chapter_panels_endpoint(
+    series_id: str,
+    chapter_number: int = Path(..., ge=1)
+) -> Dict[str, Any]:
+    """Stage 4: Hydrates Studio Canvas with the chapter's rendered panels, prompt data, and speech bubbles."""
+    proj = ai_series_repo.get_project(series_id)
+    if not proj:
+        raise HTTPException(status_code=404, detail=f"Series '{series_id}' not found")
+
+    chap = ai_series_repo.get_chapter(series_id, 1, chapter_number)
+    if not chap:
+        raise HTTPException(status_code=404, detail=f"Chapter {chapter_number} not found in series '{series_id}'")
+
+    return {
+        "series_id": series_id,
+        "chapter_number": chapter_number,
+        "chapter_title": chap.chapter_title or chap.title,
+        "synopsis": chap.synopsis,
+        "status": chap.status,
+        "panels": [p.model_dump() for p in chap.panels]
+    }
+
+
+@router.post("/generate-chapter", summary="Master 1-Click: Generate script + diffuse all panels for a chapter")
+async def generate_chapter_master_endpoint(req: GenerateChapterRequest) -> Dict[str, Any]:
+    """Master 1-Click Generation: writes panel breakdown and diffuses 2:3 vertical artwork for any chapter."""
+    proj = ai_series_repo.get_project(req.series_id)
+    if not proj:
+        raise HTTPException(status_code=404, detail=f"Series '{req.series_id}' not found")
+
+    chap = ai_series_repo.get_chapter(req.series_id, 1, req.chapter_number)
+    if not chap:
+        chap = ChapterSession(
+            id=f"chap_1_{req.chapter_number}_{uuid.uuid4().hex[:8]}",
+            chapter_id=f"chap_1_{req.chapter_number}_{uuid.uuid4().hex[:8]}",
+            session_number=1,
+            chapter_number=req.chapter_number,
+            title=f"Chapter {req.chapter_number}",
+            chapter_title=f"Chapter {req.chapter_number}",
+            synopsis=f"Episode {req.chapter_number} of {proj.title}",
+            status="draft",
+            panels=[]
+        )
+        if proj.sessions and proj.sessions[0].chapters:
+            proj.sessions[0].chapters.append(chap)
+        else:
+            proj.chapters.append(chap)
+
+    # Step 1: Synthesize panel breakdown and dialogues using Gemini
+    written_panels = await write_chapter_panels(
+        series_title=proj.title,
+        chapter_number=req.chapter_number,
+        chapter_title=chap.chapter_title or chap.title,
+        synopsis=chap.synopsis or f"Chapter {req.chapter_number}",
+        characters=proj.characters or proj.cast or [],
+        world_building=proj.world_building or proj.world_bible or {},
+        panel_count=req.panel_count or 8,
+    )
+    chap.panels = written_panels
+    chap.status = "scripting"
+
+    # Step 2: Batch diffuse panel artwork
+    await generate_chapter_panels_batch(
+        series_id=req.series_id,
+        chapter_number=req.chapter_number,
+        chapter=chap,
+        characters=proj.characters or proj.cast or [],
+        art_style=str(proj.art_style),
+        image_model=req.image_model or proj.image_model or "flux-anime",
+    )
+
+    chap.status = "ready"
+    ai_series_repo.update_chapter(req.series_id, chap)
+
+    return {
+        "success": True,
+        "series_id": req.series_id,
+        "chapter_number": req.chapter_number,
+        "chapter_title": chap.chapter_title or chap.title,
+        "synopsis": chap.synopsis,
+        "status": "ready",
+        "panel_count": len(chap.panels),
+        "panels": [p.model_dump() for p in chap.panels]
+    }
 
 
 @router.get("/presets", summary="List kinetic camera and visual presets")
@@ -318,11 +498,22 @@ async def get_story_timeline(series_id: str) -> Dict[str, Any]:
 @router.get("/{series_id}/epilogue-audit", summary="Get epilogue audit")
 async def get_epilogue_audit(series_id: str) -> Dict[str, Any]:
     """Audits unresolved plot threads and character arcs."""
+    proj = ai_series_repo.get_project(series_id)
+    if not proj:
+        raise HTTPException(status_code=404, detail=f"AI Series '{series_id}' not found")
+
+    total_chaps = len(proj.chapters)
+    completed_chaps = [c for c in proj.chapters if c.status == "ready"]
+    unresolved = [c.chapter_title for c in proj.chapters if c.status != "ready"]
+    resolved = [c.chapter_title for c in completed_chaps]
+    cohesion = round(len(completed_chaps) / max(total_chaps, 1), 2)
+
     return {
         "success": True,
-        "unresolved_threads": [],
-        "resolved_threads": ["Awakening", "First Dungeon Clear"],
-        "cohesion_score": 0.94,
+        "series_id": series_id,
+        "unresolved_threads": unresolved,
+        "resolved_threads": resolved,
+        "cohesion_score": cohesion,
     }
 
 
@@ -331,18 +522,47 @@ async def get_epilogue_audit(series_id: str) -> Dict[str, Any]:
 @router.get("/{series_id}/dubbing/available-voices", summary="List available dubbing voices")
 async def list_available_voices(series_id: str) -> List[Dict[str, Any]]:
     """Returns voice library for character dubbing."""
-    return [
-        {"id": "ja-JP-KeitaNeural", "name": "Keita (Male Shonen Hero)", "lang": "ja-JP"},
-        {"id": "ja-JP-NanamiNeural", "name": "Nanami (Female Heroine)", "lang": "ja-JP"},
-        {"id": "en-US-ChristopherNeural", "name": "Christopher (Authoritative Narrator)", "lang": "en-US"},
-        {"id": "en-US-JennyNeural", "name": "Jenny (Expressive Protagonist)", "lang": "en-US"},
-    ]
+    try:
+        from ai_engine.providers.edge_tts.client import EdgeTTSProvider
+        return EdgeTTSProvider.get_voice_list()
+    except Exception:
+        return [
+            {"id": "ja-JP-KeitaNeural", "name": "Keita (Male Shonen Hero)", "lang": "ja-JP"},
+            {"id": "ja-JP-NanamiNeural", "name": "Nanami (Female Heroine)", "lang": "ja-JP"},
+            {"id": "en-US-ChristopherNeural", "name": "Christopher (Authoritative Narrator)", "lang": "en-US"},
+            {"id": "en-US-JennyNeural", "name": "Jenny (Expressive Protagonist)", "lang": "en-US"},
+        ]
 
 
 @router.post("/{series_id}/dubbing/synthesize", summary="Synthesize custom voice line")
 async def synthesize_dubbing_line(series_id: str, payload: Dict[str, Any] = Body(...)) -> Dict[str, Any]:
     """Synthesizes speech audio for a character dialogue line."""
-    return {"success": True, "audio_url": "/media/audio/sample_dub.mp3", "duration": 2.5}
+    text = payload.get("text") or payload.get("dialogue") or ""
+    if not text.strip():
+        raise HTTPException(status_code=400, detail="Text is required for dubbing synthesis")
+    voice_id = payload.get("voice_id") or "en-US-JennyNeural"
+
+    audio_dir = FilePath(__file__).resolve().parent.parent.parent.parent / "data" / "media" / "series_audio" / series_id
+    audio_dir.mkdir(parents=True, exist_ok=True)
+    filename = f"line_{uuid.uuid4().hex[:8]}.mp3"
+    out_file = audio_dir / filename
+
+    try:
+        from ai_engine.providers.edge_tts.client import EdgeTTSProvider
+        provider = EdgeTTSProvider(voice=voice_id)
+        res = await provider.generate_to_file(text=text, output_path=str(out_file))
+        if not res or not out_file.exists():
+            raise RuntimeError("EdgeTTS synthesis returned no audio")
+    except Exception as e:
+        logger.error(f"TTS synthesis error: {e}")
+        raise HTTPException(status_code=500, detail=f"Audio synthesis failed: {e}")
+
+    return {
+        "success": True,
+        "audio_url": f"/media/series_audio/{series_id}/{filename}",
+        "voice_id": voice_id,
+        "text": text,
+    }
 
 
 @router.post("/{series_id}/chapters/{session_number}/{chapter_number}/synthesize-audio", summary="Synthesize full chapter audio")
@@ -353,9 +573,37 @@ async def synthesize_chapter_audio(
     body: Dict[str, Any] = Body(...),
 ) -> ChapterSession:
     """Synthesizes voice tracks and background atmosphere for all dialogue in a chapter."""
+    proj = ai_series_repo.get_project(series_id)
+    if not proj:
+        raise HTTPException(status_code=404, detail="Series not found")
     chap = ai_series_repo.get_chapter(series_id, session_number, chapter_number)
     if not chap:
         raise HTTPException(status_code=404, detail="Chapter not found")
+
+    audio_dir = FilePath(__file__).resolve().parent.parent.parent.parent / "data" / "media" / "series_audio" / series_id
+    audio_dir.mkdir(parents=True, exist_ok=True)
+
+    try:
+        from ai_engine.providers.edge_tts.client import EdgeTTSProvider
+        for p in chap.panels:
+            dial = p.dialogue_text or p.speech_text
+            if dial and dial.strip():
+                voice = "en-US-JennyNeural"
+                if p.character_id:
+                    for c in proj.characters:
+                        if (c.character_id == p.character_id or c.id == p.character_id) and c.voice_id:
+                            voice = c.voice_id
+                            break
+                p_num = p.panel_number or p.panel_index or 1
+                filename = f"ch_{chapter_number}_p_{p_num}_audio.mp3"
+                out_file = audio_dir / filename
+                provider = EdgeTTSProvider(voice=voice)
+                await provider.generate_to_file(text=dial, output_path=str(out_file))
+                p.audio_url = f"/media/series_audio/{series_id}/{filename}"
+        ai_series_repo.update_project(proj)
+    except Exception as err:
+        logger.warning(f"Failed to synthesize audio for chapter {chapter_number}: {err}")
+
     return chap
 
 
@@ -368,31 +616,131 @@ async def render_chapter_images(
     force: bool = Query(False),
 ) -> ChapterSession:
     """Batch-renders panel visuals for a chapter."""
+    proj = ai_series_repo.get_project(series_id)
+    if not proj:
+        raise HTTPException(status_code=404, detail="Series not found")
     chap = ai_series_repo.get_chapter(series_id, session_number, chapter_number)
     if not chap:
         raise HTTPException(status_code=404, detail="Chapter not found")
+
+    await generate_chapter_panels_batch(
+        series_id=series_id,
+        chapter_number=chapter_number,
+        chapter=chap,
+        characters=proj.characters,
+        art_style=proj.art_style or "korean_webtoon_clean",
+        image_model=image_model,
+    )
+    ai_series_repo.update_chapter(series_id, chap)
     return chap
 
 
 @router.post("/{series_id}/panels/{panel_id}/render-image", summary="Render single panel image")
 async def render_panel_image(series_id: str, panel_id: str, body: Dict[str, Any] = Body(...)) -> Dict[str, Any]:
     """Renders visual canvas for an individual panel."""
-    return {"success": True, "panel_id": panel_id, "image_url": f"/media/series_images/{panel_id}.png"}
+    proj = ai_series_repo.get_project(series_id)
+    if not proj:
+        raise HTTPException(status_code=404, detail=f"Series '{series_id}' not found")
+
+    target_panel = None
+    target_chap = None
+    target_chap_num = 1
+    for chap in proj.chapters:
+        for p in chap.panels:
+            if p.panel_id == panel_id or p.id == panel_id:
+                target_panel = p
+                target_chap = chap
+                target_chap_num = chap.chapter_number
+                break
+        if target_panel:
+            break
+
+    if not target_panel:
+        for sess in proj.sessions:
+            for chap in sess.chapters:
+                for p in chap.panels:
+                    if p.panel_id == panel_id or p.id == panel_id:
+                        target_panel = p
+                        target_chap = chap
+                        target_chap_num = chap.chapter_number
+                        break
+                if target_panel:
+                    break
+            if target_panel:
+                break
+
+    if not target_panel:
+        raise HTTPException(status_code=404, detail=f"Panel '{panel_id}' not found in series '{series_id}'")
+
+    char_map = {c.character_id or c.id: c for c in proj.characters}
+    image_model = body.get("image_model") or proj.image_model or "flux-anime"
+
+    res = await generate_panel_artwork(
+        series_id=series_id,
+        chapter_number=target_chap_num,
+        panel=target_panel,
+        character_map=char_map,
+        art_style=proj.art_style or "korean_webtoon_clean",
+        image_model=image_model,
+    )
+    if target_chap:
+        ai_series_repo.update_chapter(series_id, target_chap)
+    else:
+        ai_series_repo.update_project(proj)
+    return res
 
 
 @router.post("/{series_id}/vfx/generate-motion", summary="Generate kinetic video motion")
 async def generate_vfx_motion(series_id: str, payload: Dict[str, Any] = Body(...)) -> Dict[str, Any]:
     """Generates kinetic 2.5D camera movement track."""
-    return {"success": True, "motion_id": uuid.uuid4().hex[:8], "status": "COMPLETED"}
+    proj = ai_series_repo.get_project(series_id)
+    if not proj:
+        raise HTTPException(status_code=404, detail=f"Series '{series_id}' not found")
+
+    panel_id = payload.get("panel_id")
+    motion_type = payload.get("motion_type", "zoom_in")
+    duration = float(payload.get("duration", 4.0))
+    motion_id = f"motion_{uuid.uuid4().hex[:8]}"
+
+    if panel_id:
+        for chap in proj.chapters:
+            for p in chap.panels:
+                if p.panel_id == panel_id or p.id == panel_id:
+                    p.motion_type = motion_type
+                    p.duration_seconds = duration
+                    break
+        ai_series_repo.update_project(proj)
+
+    return {
+        "success": True,
+        "motion_id": motion_id,
+        "panel_id": panel_id,
+        "motion_type": motion_type,
+        "duration": duration,
+        "status": "COMPLETED",
+    }
 
 
 @router.post("/{series_id}/export", summary="Compile and export chapter")
 async def export_chapter_deliverable(series_id: str, payload: Dict[str, Any] = Body(...)) -> Dict[str, Any]:
-    """Compiles comic strip or video deliverable."""
+    """Compiles comic strip deliverable."""
+    proj = ai_series_repo.get_project(series_id)
+    if not proj:
+        raise HTTPException(status_code=404, detail=f"Series '{series_id}' not found")
+
+    export_format = payload.get("format", "manhwa_strip")
+    export_dir = FilePath(__file__).resolve().parent.parent.parent.parent / "data" / "media" / "exports"
+    export_dir.mkdir(parents=True, exist_ok=True)
+    filename = f"{series_id}_{export_format}.json"
+    out_file = export_dir / filename
+
+    with open(out_file, "w", encoding="utf-8") as f:
+        json.dump(proj.model_dump(), f, indent=2, default=str)
+
     return {
         "success": True,
-        "export_url": f"/media/exports/{series_id}_deliverable.zip",
-        "format": payload.get("format", "manhwa_strip"),
+        "export_url": f"/media/exports/{filename}",
+        "format": export_format,
     }
 
 
