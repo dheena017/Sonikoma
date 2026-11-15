@@ -182,7 +182,7 @@ const CreativeSuiteSidebar: React.FC<CreativeSuiteSidebarProps> = ({
           id: "ai-series",
           label: "AI Series Studio",
           icon: Film,
-          path: "/ai-series",
+          path: "/creative-suite/ai-series",
           requiresPanels: false,
         },
         {
@@ -223,8 +223,10 @@ const CreativeSuiteSidebar: React.FC<CreativeSuiteSidebarProps> = ({
         currentPath === "/creative-suite-dashboard"
       );
     }
-    if (path === "/ai-series") {
+    if (path === "/creative-suite/ai-series" || path === "/ai-series") {
       return (
+        currentPath === "/creative-suite/ai-series" ||
+        currentPath.startsWith("/creative-suite/ai-series") ||
         currentPath === "/ai-series" ||
         currentPath.startsWith("/ai-series") ||
         currentPath.startsWith("/studio/ai-series") ||
@@ -374,15 +376,15 @@ const CreativeSuiteSidebar: React.FC<CreativeSuiteSidebarProps> = ({
       {/* Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 transition-opacity animate-fade-in"
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 transition-opacity duration-300 ease-out animate-fade-in"
           onClick={onClose}
         />
       )}
 
       {/* Sidebar Drawer */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 h-screen w-[280px] sm:w-[300px] z-50 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] transform overflow-hidden ${
-          isOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed top-0 bottom-0 left-0 h-screen w-[280px] sm:w-[300px] z-50 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] transform overflow-hidden ${
+          isOpen ? "translate-x-0 shadow-[10px_0_40px_rgba(0,0,0,0.8)]" : "-translate-x-full"
         }`}
       >
         {sidebarContent}

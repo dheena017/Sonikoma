@@ -106,19 +106,34 @@ class MakeCoverIdeasRequest(BaseModel):
 
 class AnalyzeImageRequest(BaseModel):
     """Analyzes a single image URL for narration and model processing."""
-    url: str
+    url: Optional[str] = None
+    picture_url: Optional[str] = None
     model: Optional[str] = None
+    model_name: Optional[str] = None
     narrationStyle: Optional[str] = "long"
+    narration_style: Optional[str] = None
     voice: Optional[str] = None
     project_id: Optional[str] = None
     job_id: Optional[str] = None
     story_context: Optional[str] = None
-    story_memory: Optional[Dict[str, Any]] = None
+    story_notes: Optional[str] = None
+    story_memory: Optional[Union[Dict[str, Any], str]] = None
+    panel_index: Optional[int] = 0
     generate_audio: Optional[bool] = False
     generate_dialogue_audio: Optional[bool] = False
     generate_narrative_audio: Optional[bool] = False
     enableDialogueAudio: Optional[bool] = None
     enableNarrativeAudio: Optional[bool] = None
+
+    @model_validator(mode="after")
+    def unify_fields(self):
+        if not self.url and self.picture_url:
+            self.url = self.picture_url
+        if not self.story_context and self.story_notes:
+            self.story_context = self.story_notes
+        if not self.model and self.model_name:
+            self.model = self.model_name
+        return self
 
 
 class AnalyzeBatchRequest(BaseModel):
@@ -134,33 +149,48 @@ class AnalyzeBatchRequest(BaseModel):
 class AnalyzeSequenceRequest(BaseModel):
     """Evaluates sequential images via URLs or visual descriptions."""
     urls: Optional[List[str]] = None
+    panels: Optional[List[str]] = None
     visual_descriptions: Optional[List[str]] = None
     model: Optional[str] = None
     narrationStyle: Optional[str] = "long"
     voice: Optional[str] = "en-US-GuyNeural"
     project_id: Optional[str] = None
     job_id: Optional[str] = None
+    genre: Optional[str] = None
 
 
 class AnalyzePanelItem(BaseModel):
     """Individual panel item containing an ID and image URL."""
     id: Any = None
-    url: str
+    url: Optional[str] = None
+    image_url: Optional[str] = None
+    image: Optional[str] = None
     story_context: Optional[str] = None
     speaker_name: Optional[str] = None
+    voice: Optional[str] = None
+
+    @model_validator(mode="after")
+    def unify_url(self):
+        if not self.url:
+            self.url = self.image_url or self.image or ""
+        return self
 
 
 class AnalyzePanelSequenceRequest(BaseModel):
     """Evaluates a structured list of panel items."""
     panels: Optional[List[AnalyzePanelItem]] = None
     urls: Optional[List[str]] = None
+    images: Optional[List[str]] = None
     model: Optional[str] = None
+    model_name: Optional[str] = None
     narrationStyle: Optional[str] = "long"
+    narration_style: Optional[str] = None
     voice: Optional[str] = None
     project_id: Optional[str] = None
     job_id: Optional[str] = None
     story_context: Optional[str] = None
-    story_memory: Optional[Dict[str, Any]] = None
+    story_notes: Optional[str] = None
+    story_memory: Optional[Union[Dict[str, Any], str]] = None
     generate_audio: Optional[bool] = False
     generate_dialogue_audio: Optional[bool] = False
     generate_narrative_audio: Optional[bool] = False
@@ -169,11 +199,16 @@ class AnalyzePanelSequenceRequest(BaseModel):
 
     @model_validator(mode="after")
     def coerce_urls_to_panels(self):
-        if not self.panels and self.urls:
+        target_urls = self.urls or self.images
+        if not self.panels and target_urls:
             self.panels = [
-                AnalyzePanelItem(id=idx, url=url)
-                for idx, url in enumerate(self.urls)
+                AnalyzePanelItem(id=idx, url=u)
+                for idx, u in enumerate(target_urls)
             ]
+        elif self.panels:
+            for idx, p in enumerate(self.panels):
+                if p.id is None:
+                    p.id = idx
         return self
 
 
@@ -322,7 +357,9 @@ class TestModelLatencyRequest(BaseModel):
 
 
 class SmartCropRequest(BaseModel):
-    url: str
+    url: Optional[str] = None
+    image_url: Optional[str] = None
+    picture_url: Optional[str] = None
     model: Optional[str] = None
     strategy: Optional[str] = "ai"
     sensitivity: Optional[float] = 30.0
@@ -343,6 +380,12 @@ class SmartCropRequest(BaseModel):
     focusMode: Optional[str] = None
     project_id: Optional[str] = None
     job_id: Optional[str] = None
+
+    @model_validator(mode="after")
+    def unify_url(self):
+        if not self.url:
+            self.url = self.image_url or self.picture_url or ""
+        return self
 
 
 class SmartCropBatchRequest(BaseModel):
@@ -440,43 +483,5 @@ class SeriesArcRequest(BaseModel):
     job_id: Optional[str] = None
 
 
-class AnalyzeImageRequest(BaseModel):
-    url: str
-    model: Optional[str] = None
-    voice: Optional[str] = None
-    narration_style: Optional[str] = None
-    story_context: Optional[str] = None
-    story_memory: Optional[str] = None
-    panel_index: Optional[int] = 0
-    generate_audio: Optional[bool] = True
 
-
-class AnalyzeSequenceRequest(BaseModel):
-    panels: List[str] = []
-    genre: Optional[str] = None
-
-
-class SmartCropRequest(BaseModel):
-    url: str
-    aspect_ratio: Optional[str] = "free"
-    model: Optional[str] = None
-    strategy: Optional[str] = "local-cv"
-
-
-class ListModelsRequest(BaseModel):
-    provider: Optional[str] = "gemini"
-    apiKey: Optional[str] = None
-
-
-class EnhancePromptRequest(BaseModel):
-    prompt: str
-    target: Optional[str] = "image"
-    style: Optional[str] = "anime"
-    provider: Optional[str] = "gemini"
-    api_key: Optional[str] = None
-
-
-class TestModelLatencyRequest(BaseModel):
-    provider: str = "gemini"
-    model: Optional[str] = None
 

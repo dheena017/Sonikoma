@@ -20,28 +20,16 @@ export default defineConfig(({ mode, command }) => {
     !isDevServer;
 
   const backendPortStr =
-    env.BACKEND_PORT || process.env.BACKEND_PORT || process.env.PORT;
-  if (!backendPortStr && isDevServer) {
-    throw new Error(
-      "Configuration Error: Neither BACKEND_PORT nor PORT environment variables are defined!\n" +
-        "Please define BACKEND_PORT or PORT in your .env file."
-    );
-  }
-  const backendPort = backendPortStr ? parseInt(backendPortStr, 10) : 0;
+    env.BACKEND_PORT || process.env.BACKEND_PORT || process.env.PORT || "8006";
+  const backendPort = backendPortStr ? parseInt(backendPortStr, 10) : 8006;
   if ((isNaN(backendPort) || backendPort <= 0) && isDevServer) {
     throw new Error(
       `Configuration Error: BACKEND_PORT/PORT must be a valid positive integer, got "${backendPortStr}"`
     );
   }
 
-  const frontendPortStr = env.FRONTEND_PORT || process.env.FRONTEND_PORT;
-  if (!frontendPortStr && isDevServer) {
-    throw new Error(
-      "Configuration Error: FRONTEND_PORT environment variable is missing!\n" +
-        "Please define FRONTEND_PORT in your .env file."
-    );
-  }
-  const frontendPort = frontendPortStr ? parseInt(frontendPortStr, 10) : 0;
+  const frontendPortStr = env.FRONTEND_PORT || process.env.FRONTEND_PORT || "5176";
+  const frontendPort = frontendPortStr ? parseInt(frontendPortStr, 10) : 5176;
   if ((isNaN(frontendPort) || frontendPort <= 0) && isDevServer) {
     throw new Error(
       `Configuration Error: FRONTEND_PORT must be a valid positive integer, got "${frontendPortStr}"`

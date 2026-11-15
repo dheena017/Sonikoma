@@ -184,7 +184,7 @@ const CreativeSuiteHeader: React.FC<CreativeSuiteHeaderProps> = ({
   return (
     <header
       id="creative_header_pane"
-      className="relative w-full min-w-0 h-16 shrink-0 border-b border-white/10 bg-neutral-950/90 backdrop-blur-xl z-[100] pl-2 sm:pl-4 pr-3 sm:pr-6 md:pr-8 flex items-center justify-between gap-1 sm:gap-3 selection:bg-[#2A2A2A] shadow-md shadow-black/20 overflow-visible"
+      className="relative w-full min-w-0 h-16 shrink-0 border-b border-white/10 bg-neutral-950/90 backdrop-blur-xl z-30 pl-2 sm:pl-4 pr-3 sm:pr-6 md:pr-8 flex items-center justify-between gap-1 sm:gap-3 selection:bg-[#2A2A2A] shadow-md shadow-black/20 overflow-visible"
     >
       {/* Left side: Hamburger and Brand */}
       <div className="flex items-center gap-1 sm:gap-2.5 shrink-0 min-w-0 h-full">

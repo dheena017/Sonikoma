@@ -56,12 +56,12 @@ dotenv.config({ path: path.resolve(__dirname, "../.env") });
 
 const nodeEnv = (process.env.NODE_ENV || "development").toLowerCase();
 
-const backendPortStr = process.env.BACKEND_PORT || process.env.PORT;
-if (!backendPortStr) {
+const backendPortStr = process.env.BACKEND_PORT || process.env.PORT || "8006";
+const port = parseInt(backendPortStr, 10);
+if (isNaN(port)) {
   logger.error(
-    "Configuration Error: Neither BACKEND_PORT nor PORT environment variables are defined!"
+    `Configuration Error: BACKEND_PORT/PORT must be a valid integer, got "${backendPortStr}"`
   );
-  logger.error("Please configure them in your .env file.");
   process.exit(1);
 }
 
@@ -81,22 +81,8 @@ function resolvePythonPath() {
   }
   return process.platform === "win32" ? "python" : "python3";
 }
-const port = parseInt(backendPortStr, 10);
-if (isNaN(port)) {
-  logger.error(
-    `Configuration Error: BACKEND_PORT/PORT must be a valid integer, got "${backendPortStr}"`
-  );
-  process.exit(1);
-}
 
-const frontendPortStr = process.env.FRONTEND_PORT;
-if (!frontendPortStr) {
-  logger.error(
-    "Configuration Error: FRONTEND_PORT environment variable is missing!"
-  );
-  logger.error("Please configure it in your .env file.");
-  process.exit(1);
-}
+const frontendPortStr = process.env.FRONTEND_PORT || "5176";
 const frontendPort = parseInt(frontendPortStr, 10);
 if (isNaN(frontendPort)) {
   logger.error(
@@ -206,7 +192,7 @@ function printFrontendShutdownBanner() {
   const lineP3 = formatLine(
     isFullStack
       ? `● Ports ${port || 5173} & ${
-          frontendPort || 3000
+          frontendPort || 5176
         } released. Have a great session! 👋`
       : `● See you next time! 👋`
   );
@@ -607,9 +593,9 @@ async function start() {
 
     const nodeVer = process.version;
     const osName = `${process.platform} ${process.arch}`;
-    const fPort = frontendPort || 3000;
-    const bPort = port || 5173;
-    const aUrl = appUrl || "http://localhost:3000";
+    const fPort = frontendPort || 5176;
+    const bPort = port || 8006;
+    const aUrl = appUrl || "http://localhost:5176";
 
     function checkNpmPkg(pkgName) {
       const p1 = path.resolve(__dirname, "../frontend/node_modules", pkgName);
@@ -733,7 +719,7 @@ ${botBorder}`;
   printFrontendBanner();
   logger.success(
     `🎉 Frontend dev server is starting on http://localhost:${
-      frontendPort || 3000
+      frontendPort || 5176
     }/`
   );
 

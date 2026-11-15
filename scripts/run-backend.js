@@ -55,14 +55,7 @@ dotenv.config({ path: path.resolve(__dirname, "../.env") });
 
 const nodeEnv = (process.env.NODE_ENV || "development").toLowerCase();
 
-const backendPortStr = process.env.BACKEND_PORT || process.env.PORT;
-if (!backendPortStr) {
-  logger.error(
-    "Configuration Error: Neither BACKEND_PORT nor PORT environment variables are defined!"
-  );
-  logger.error("Please configure them in your .env file.");
-  process.exit(1);
-}
+const backendPortStr = process.env.BACKEND_PORT || process.env.PORT || "8006";
 const port = parseInt(backendPortStr, 10);
 if (isNaN(port)) {
   logger.error(

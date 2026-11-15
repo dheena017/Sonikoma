@@ -122,7 +122,7 @@ const CreativeSuiteDashboardPage: React.FC<CreativeSuiteDashboardPageProps> = ({
       label: "AI Series Studio",
       desc: "Direct multi-panel manhwa, manga & anime series with character DNA, continuous reading strips, and vocal dubbing.",
       icon: Film,
-      path: "/ai-series",
+      path: "/creative-suite/ai-series",
       requiresPanels: false,
       badge: "Master Studio",
       logo: WORKFLOW_LOGOS.render,

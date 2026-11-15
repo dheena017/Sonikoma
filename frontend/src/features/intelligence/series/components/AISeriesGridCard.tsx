@@ -44,7 +44,7 @@ export const AISeriesGridCard: React.FC<AISeriesGridCardProps> = ({
     series.total_episodes ||
     8;
 
-  const studioUrl =`/ai-series/${series.series_id}?format=${fmt}`;
+  const studioUrl = `/creative-suite/ai-series/${series.series_id}?format=${fmt}`;
 
   const handleCardClick = () => {
     if (onOpen) {

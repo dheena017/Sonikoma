@@ -307,12 +307,12 @@ export default function MainLayout(props: MainLayoutProps) {
   const isAdminRestricted =
     isAnyAdmin && (!user || user.creator_role !== "admin");
   const showTopHeader =
-    !isSidebarOpen &&
     !isProEditorPage &&
     !isImageEditorPage &&
     !isVideoEditorPage;
 
   const isSeriesStudioRoute =
+    currentPath.startsWith("/creative-suite/ai-series") ||
     currentPath.startsWith("/studio/") ||
     currentPath.startsWith("/watch/") ||
     currentPath.startsWith("/read/") ||
@@ -396,7 +396,7 @@ export default function MainLayout(props: MainLayoutProps) {
               isOpen={isSidebarOpen}
               onClose={handleCloseSidebar}
             />
-            {!isSidebarOpen && !isDrawerOpen && (
+            {!isDrawerOpen && (
               <AdminMiniSidebar
                 currentPath={currentPath}
                 navigateTo={navigateTo}
@@ -412,7 +412,7 @@ export default function MainLayout(props: MainLayoutProps) {
               isOpen={isSidebarOpen}
               onClose={handleCloseSidebar}
             />
-            {!isSidebarOpen && !isDrawerOpen && (
+            {!isDrawerOpen && (
               <AICoreMiniSidebar
                 currentPath={currentPath}
                 navigateTo={navigateTo}
@@ -429,7 +429,7 @@ export default function MainLayout(props: MainLayoutProps) {
               onClose={handleCloseSidebar}
               panels={panels}
             />
-            {!isSidebarOpen && !isDrawerOpen && (
+            {!isDrawerOpen && (
               <CreativeSuiteMiniSidebar
                 currentPath={currentPath}
                 navigateTo={navigateTo}
@@ -460,8 +460,7 @@ export default function MainLayout(props: MainLayoutProps) {
               chapterSlug={chapterSlugState}
               user={user}
             />
-            {!isSidebarOpen &&
-              !isDrawerOpen &&
+            {!isDrawerOpen &&
               !isProEditorPage &&
               !isAnyAdmin && (
                 <MiniSidebar
@@ -483,10 +482,9 @@ export default function MainLayout(props: MainLayoutProps) {
       {/* --- Main Contents Controller & Router --- */}
       <div
         id="main-content-layout"
-        className={`relative z-10 h-screen max-h-screen overflow-hidden flex-1 flex flex-col max-w-full min-h-0 transition-[padding] duration-200 ease-out ${
+        className={`relative z-10 h-screen max-h-screen overflow-hidden flex-1 flex flex-col max-w-full min-h-0 transition-[padding] duration-300 ease-out ${
           showAutoCropModal || showBubbleModal ? "overflow-hidden" : ""
         } ${
-          !isSidebarOpen &&
           !isProEditorPage &&
           !isImageEditorPage &&
           !isVideoEditorPage

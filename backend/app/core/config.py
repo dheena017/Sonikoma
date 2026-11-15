@@ -78,19 +78,19 @@ if IS_PRODUCTION:
         FRONTEND_PORT = 0
 else:
     if not FRONTEND_PORT_STR:
-        FRONTEND_PORT = 3000
+        FRONTEND_PORT = 5176
     else:
         try:
             FRONTEND_PORT = int(FRONTEND_PORT_STR)
         except ValueError:
-            FRONTEND_PORT = 3000
+            FRONTEND_PORT = 5176
 
 # 2. BACKEND_PORT
-BACKEND_PORT_STR = os.getenv("BACKEND_PORT") or os.getenv("PORT") or "5173"
+BACKEND_PORT_STR = os.getenv("BACKEND_PORT") or os.getenv("PORT") or "8006"
 try:
     BACKEND_PORT = int(BACKEND_PORT_STR)
 except ValueError:
-    BACKEND_PORT = 5173
+    BACKEND_PORT = 8006
 
 # 3. APP_URL
 APP_URL = os.getenv("APP_URL")
@@ -98,9 +98,9 @@ if not APP_URL:
     if FRONTEND_HOST_URL:
         APP_URL = FRONTEND_HOST_URL
     elif IS_PRODUCTION:
-        APP_URL = "http://localhost:3000"
+        APP_URL = "http://localhost:5176"
     else:
-        APP_URL = f"http://localhost:{FRONTEND_PORT or 3000}"
+        APP_URL = f"http://localhost:{FRONTEND_PORT or 5176}"
 
 # 4. GOOGLE_REDIRECT_URI
 GOOGLE_REDIRECT_URI = os.getenv("GOOGLE_REDIRECT_URI")

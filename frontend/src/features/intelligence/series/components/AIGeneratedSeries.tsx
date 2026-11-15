@@ -214,7 +214,7 @@ export const AIGeneratedSeries: React.FC<AIGeneratedSeriesProps> = ({
       }
 
       // Navigate to dedicated master AI Series Studio
-      navigate(`/ai-series/${project.series_id}?format=${formatType}`);
+      navigate(`/creative-suite/ai-series/${project.series_id}?format=${formatType}`);
     } catch (err: any) {
       console.error("Failed to construct AI series:", err);
       addNotification(err.message || "Failed to create AI Series.", "error");

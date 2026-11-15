@@ -201,7 +201,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   return (
     <header
       id="header_pane"
-      className="w-full h-16 shrink-0 border-b border-white/10 bg-neutral-950/80 backdrop-blur-xl z-50 pl-3 sm:pl-4 pr-2 sm:pr-6 md:pr-8 flex items-center justify-between gap-2 sm:gap-4 shadow-md shadow-black/20"
+      className="w-full h-16 shrink-0 border-b border-white/10 bg-neutral-950/80 backdrop-blur-xl z-30 pl-3 sm:pl-4 pr-2 sm:pr-6 md:pr-8 flex items-center justify-between gap-2 sm:gap-4 shadow-md shadow-black/20"
     >
       {/* Left side: Hamburger (mobile only) and Brand */}
       <div className="flex items-center gap-2 sm:gap-3 shrink-0 h-full">

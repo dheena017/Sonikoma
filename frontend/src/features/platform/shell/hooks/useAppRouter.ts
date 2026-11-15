@@ -45,6 +45,8 @@ const ROUTE_PREFETCH_MAP: Record<string, () => Promise<any>> = {
   "/auth/launch": () => import("@/features/auth/pages/AuthSuccessPage"),
   "/dashboard": () => import("@/features/platform/dashboard/pages/DashboardPage"),
   "/projects": () => import("@/features/platform/projects/pages/ProjectsPage"),
+  "/creative-suite/ai-series": () =>
+    import("@/features/intelligence/series/pages/AISeriesStudioPage"),
   "/ai-series": () =>
     import("@/features/intelligence/series/pages/AISeriesStudioPage"),
   "/ai-series-studio": () =>
@@ -134,7 +136,7 @@ export function useAppRouter(props?: UseAppRouterProps) {
       const topRoutes = [
         "/dashboard",
         "/projects",
-        "/ai-series",
+        "/creative-suite/ai-series",
         "/editor",
         "/scraper",
         "/creative-suite",

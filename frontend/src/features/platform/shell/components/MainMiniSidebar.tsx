@@ -20,8 +20,7 @@ import {
   Image,
   User,
   ExternalLink,
-  Tv,
-} from"lucide-react";
+} from "lucide-react";
 import TooltipPortal from"@/shared/ui/common/TooltipPortal";
 import {
   getHumanEditorPath,
@@ -61,13 +60,9 @@ const MiniSidebarInner: React.FC<MiniSidebarProps> = ({
     currentPath.startsWith("/image-editor/") ||
     currentPath.includes("/image-editor");
   const isVideoEditorPath =
-    currentPath ==="/video-editor" ||
-    currentPath ==="/video-editor/" ||
+    currentPath === "/video-editor" ||
+    currentPath === "/video-editor/" ||
     currentPath.startsWith("/video-editor/");
-  const isAISeriesPath =
-    currentPath.startsWith("/ai-series") ||
-    currentPath.startsWith("/studio/ai-series") ||
-    /^\/series\/[^/]+\/(manhwa|comic|anime)\/?$/.test(currentPath);
 
   const isShortcuts = currentPath.startsWith("/shortcuts");
   const isAdminPath = currentPath.startsWith("/admin");
@@ -151,22 +146,15 @@ const MiniSidebarInner: React.FC<MiniSidebarProps> = ({
           onClick: () => navigateTo("/creative-suite"),
         },
         {
-          label:"AI Core & Multi-Engine",
+          label: "AI Core & Multi-Engine",
           icon: Brain,
           active:
-            currentPath ==="/ai-core" || currentPath.startsWith("/ai-core/"),
-          path:"/ai-core",
+            currentPath === "/ai-core" || currentPath.startsWith("/ai-core/"),
+          path: "/ai-core",
           onClick: () => navigateTo("/ai-core"),
         },
         {
-          label:"AI Series Studio",
-          icon: Tv,
-          active: isAISeriesPath,
-          path:"/ai-series",
-          onClick: () => navigateTo("/ai-series"),
-        },
-        {
-          label:"Image Editor",
+          label: "Image Editor",
           icon: Image,
           active: isImageEditorPath,
           path:"/image-editor",

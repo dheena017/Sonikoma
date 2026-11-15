@@ -49,6 +49,24 @@ async def get_models_catalog_endpoint():
     return _get_model_catalog_payload()
 
 
+@router.get("/list-models", summary="List available AI models")
+@router.post("/list-models", summary="List available AI models")
+async def list_models_endpoint(
+    provider: Optional[str] = Query(None),
+    body: Optional[Dict[str, Any]] = Body(None),
+    user_keys: dict = Depends(get_all_user_keys),
+):
+    """Lists AI models with provider discovery and catalog breakdown."""
+    prov = (body.get("provider") if isinstance(body, dict) else None) or provider or "gemini"
+    api_key = (body.get("apiKey") if isinstance(body, dict) else None) or user_keys.get(prov.lower())
+    res = await get_all_ai_models(prov, api_key=api_key)
+    cat = _get_model_catalog_payload()
+    if isinstance(res, dict):
+        res.setdefault("catalog", cat.get("models"))
+        res.setdefault("total_models", cat.get("total_models"))
+    return res
+
+
 @router.post("/models/sync", summary="Synchronize dynamic model catalog and rate limits")
 async def sync_models_endpoint():
     """Forces sync of live model registry and rate limits."""

@@ -217,7 +217,7 @@ const RecentProjectsSection: React.FC<RecentProjectsSectionProps> = ({
             />
           </button>
           <button
-            onClick={() => navigateTo?.(activeTab === "normal" ? "/projects" : "/ai-series")}
+            onClick={() => navigateTo?.(activeTab === "normal" ? "/projects" : "/creative-suite/ai-series")}
             className="text-xs font-bold text-[#3B82F6] hover:text-[#93C5FD] hover:underline flex items-center gap-1 cursor-pointer whitespace-nowrap"
           >
             View All <ArrowRight className="h-3 w-3" />
@@ -270,7 +270,7 @@ const RecentProjectsSection: React.FC<RecentProjectsSectionProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
               {displayedAiSeries.map((s) => {
                 const fmt = (s.format_type || "manhwa").toLowerCase();
-                const studioUrl = `/ai-series/${s.series_id}?format=${fmt}`;
+                const studioUrl = `/creative-suite/ai-series/${s.series_id}?format=${fmt}`;
                 const isAnime = fmt === "anime";
                 const isManga = fmt === "comic_manga";
                 const Icon = isAnime ? Tv : isManga ? Swords : BookOpen;

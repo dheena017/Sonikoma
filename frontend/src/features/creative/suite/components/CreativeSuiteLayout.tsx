@@ -92,8 +92,18 @@ const CreativeSuiteLayout: React.FC<CreativeSuiteLayoutProps> = ({
     currentPath ==="/creative-suite-dashboard";
 
   if (hideSidebarAndHeader) {
+    const isFullBleed =
+      currentPath.startsWith("/creative-suite/ai-series") ||
+      currentPath.startsWith("/ai-series") ||
+      currentPath.startsWith("/studio/ai-series") ||
+      /^\/series\/[^/]+\/(manhwa|comic|anime)\/?$/.test(currentPath);
+
     return (
-      <div className="flex-1 w-full max-w-7xl mx-auto flex flex-col py-6">
+      <div
+        className={`flex-1 w-full flex flex-col ${
+          isFullBleed ? "h-full min-h-0 overflow-hidden" : "max-w-7xl mx-auto py-6"
+        }`}
+      >
         {children}
       </div>
     );

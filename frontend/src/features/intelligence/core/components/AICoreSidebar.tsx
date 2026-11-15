@@ -318,10 +318,10 @@ const AICoreSidebar: React.FC<AICoreSidebarProps> = ({
 
   return (
     <>
-      {/* Mobile Backdrop */}
+      {/* Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md transition-opacity duration-300"
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm transition-opacity duration-300 ease-out"
           onClick={onClose}
           aria-hidden="true"
         />
@@ -330,7 +330,7 @@ const AICoreSidebar: React.FC<AICoreSidebarProps> = ({
       {/* Sidebar Drawer */}
       <div
         id="ai_core_sidebar_pane"
-        className={`fixed inset-y-0 left-0 z-50 w-[280px] sm:w-[300px] transform transition-transform duration-300 ease-out shadow-2xl ${
+        className={`fixed inset-y-0 left-0 z-50 w-[280px] sm:w-[300px] transform transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-[10px_0_40px_rgba(0,0,0,0.8)] overflow-hidden ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
         role="dialog"

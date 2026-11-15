@@ -875,7 +875,7 @@ export const ActiveProjectSelectorDrawer: React.FC<
                   s.chapters_per_session ||
                   s.total_episodes ||
                   8;
-                const studioUrl = `/ai-series/${s.series_id}?format=${fmt}`;
+                const studioUrl = `/creative-suite/ai-series/${s.series_id}?format=${fmt}`;
 
                 return (
                   <div

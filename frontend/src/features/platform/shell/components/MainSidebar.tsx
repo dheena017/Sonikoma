@@ -23,8 +23,7 @@ import {
   Database,
   Image,
   User,
-  Tv,
-} from"lucide-react";
+} from "lucide-react";
 
 import { useThemeMode } from"@/shared/hooks/useThemeMode";
 import { getImageEditorPath } from "@/shared/utils/workspaceNavigation";
@@ -211,14 +210,10 @@ const SidebarInner = ({
     currentPath.startsWith("/image-editor/") ||
     currentPath.includes("/image-editor");
   const isVideoEditorPath =
-    currentPath ==="/video-editor" ||
-    currentPath ==="/video-editor/" ||
+    currentPath === "/video-editor" ||
+    currentPath === "/video-editor/" ||
     currentPath.startsWith("/video-editor/");
-  const isAISeriesPath =
-    currentPath.startsWith("/ai-series") ||
-    currentPath.startsWith("/studio/ai-series") ||
-    /^\/series\/[^/]+\/(manhwa|comic|anime)\/?$/.test(currentPath);
-  const isShortcuts = currentPath ==="/shortcuts";
+  const isShortcuts = currentPath === "/shortcuts";
   const isProjects = currentPath ==="/projects";
 
   const isAdmin = useMemo(() => {
@@ -315,24 +310,16 @@ const SidebarInner = ({
           enabled: true,
         },
         {
-          label:"AI Core & Multi-Engine",
+          label: "AI Core & Multi-Engine",
           icon: Brain,
           active:
-            currentPath ==="/ai-core" || currentPath.startsWith("/ai-core/"),
-          path:"/ai-core",
+            currentPath === "/ai-core" || currentPath.startsWith("/ai-core/"),
+          path: "/ai-core",
           onClick: () => navigateTo("/ai-core"),
           enabled: true,
         },
         {
-          label:"AI Series Studio",
-          icon: Tv,
-          active: isAISeriesPath,
-          path:"/ai-series",
-          onClick: () => navigateTo("/ai-series"),
-          enabled: true,
-        },
-        {
-          label:"Image Editor",
+          label: "Image Editor",
           icon: Image,
           active: isImageEditorPath,
           path:"/image-editor",
@@ -540,20 +527,20 @@ const SidebarInner = ({
 
   return (
     <>
-      {/* Drawer backdrop (visible on both mobile and desktop when open) */}
+      {/* Drawer backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/70 backdrop-blur-md z-40 transition-opacity animate-fade-in"
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 transition-opacity duration-300 ease-out animate-fade-in"
           onClick={onClose}
         />
       )}
 
-      {/* Sidebar drawer container (visible on both mobile and desktop, slides in/out) */}
+      {/* Sidebar drawer container (slides in/out smoothly over the mini-sidebar) */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 h-screen w-72 shrink-0 bg-neutral-950/80 backdrop-blur-2xl border-r border-white/10 z-50 transition-all duration-300 ease-out transform overflow-hidden ${
+        className={`fixed top-0 bottom-0 left-0 h-screen w-72 shrink-0 bg-neutral-950/90 backdrop-blur-2xl border-r border-white/10 z-50 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] transform overflow-hidden ${
           isOpen
-            ?"translate-x-0 shadow-[10px_0_40px_rgba(0,0,0,0.8)]"
-            :"-translate-x-full"
+            ? "translate-x-0 shadow-[10px_0_40px_rgba(0,0,0,0.8)]"
+            : "-translate-x-full"
         }`}
       >
         {sidebarContent}

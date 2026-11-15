@@ -89,8 +89,8 @@ export default function ProjectsPageResultView({
 
   const handleLaunchAiStudio = () => {
     const nav = (window as any).navigateTo;
-    if (typeof nav === "function") nav("/ai-series");
-    else window.location.href = "/ai-series";
+    if (typeof nav === "function") nav("/creative-suite/ai-series");
+    else window.location.href = "/creative-suite/ai-series";
   };
 
   if (loading) {

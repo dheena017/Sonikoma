@@ -50,10 +50,10 @@ const CreativeSuiteMiniSidebarInner: React.FC<
       name:"Visuals",
       items: [
         {
-          id:"ai-series",
-          label:"AI Series Studio",
+          id: "ai-series",
+          label: "AI Series Studio",
           icon: Film,
-          path:"/ai-series",
+          path: "/creative-suite/ai-series",
           requiresPanels: false,
         },
         {
@@ -94,9 +94,11 @@ const CreativeSuiteMiniSidebarInner: React.FC<
         currentPath ==="/creative-suite-dashboard"
       );
     }
-    if (path ==="/ai-series") {
+    if (path === "/creative-suite/ai-series" || path === "/ai-series") {
       return (
-        currentPath ==="/ai-series" ||
+        currentPath === "/creative-suite/ai-series" ||
+        currentPath.startsWith("/creative-suite/ai-series") ||
+        currentPath === "/ai-series" ||
         currentPath.startsWith("/ai-series") ||
         currentPath.startsWith("/studio/ai-series") ||
         /^\/series\/[^/]+\/(manhwa|comic|anime)\/?$/.test(currentPath)

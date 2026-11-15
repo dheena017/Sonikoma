@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback, useRef } from"react";
-import { createPortal } from"react-dom";
 import {
   Sparkles,
   Layers,
@@ -14,12 +13,10 @@ import {
   Plus,
   Trash2,
   ChevronDown,
-  ChevronLeft,
   ChevronRight,
   Film,
   Users,
   Globe,
-  SlidersHorizontal,
   Headphones,
   Check,
   ArrowLeft,
@@ -265,81 +262,51 @@ const StudioPanelImage: React.FC<StudioPanelImageProps> = ({
 
     return (
       <div
-        className={`w-full h-full min-h-[320px] ${aspectRatioClass} flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#1A1A1A] via-[#141414] to-[#101010] border border-[#2F2F2F] hover:border-blue-500/40 relative group select-none transition-all duration-300`}
+        className={`w-full h-full min-h-[320px] ${aspectRatioClass} flex flex-col items-center justify-center p-6 text-center bg-[#111111] border border-[#2A2A2A] relative group select-none transition-all duration-200`}
       >
-        {/* Subtle grid pattern background */}
-        <div className="absolute inset-0 opacity-[0.03] bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
-
-        {/* Website Logo with Ambient Pod */}
-        <div className="mb-3.5 relative transform group-hover:scale-105 transition-transform duration-300">
-          <div className="w-14 h-14 rounded-2xl bg-[#202020] border border-white/10 flex items-center justify-center shadow-lg group-hover:border-blue-500/50 transition-all">
+        <div className="mb-4 flex items-center justify-center">
+          <div className="w-14 h-14 rounded-2xl bg-[#1A1A1A] border border-[#2F2F2F] flex items-center justify-center shadow-sm">
             <SonikomaLogo iconOnly size="md" />
           </div>
         </div>
 
-        {/* Header & Status */}
-        <div className="mb-3 space-y-1 max-w-[280px] z-10">
-          <div className="flex items-center justify-center gap-1.5">
-            <span className="px-2 py-0.5 rounded-full bg-blue-600/20 border border-blue-500/30 text-[10px] font-mono font-bold text-blue-300">
-              Shot #{shotIndex + 1}
+        <div className="mb-2 flex items-center justify-center gap-2 z-10">
+          <span className="px-2 py-0.5 rounded-full bg-[#1B2B3A] border border-[#315066] text-[10px] font-mono font-bold text-cyan-300">
+            Shot #{shotIndex + 1}
+          </span>
+          {cameraAngle && (
+            <span className="px-2 py-0.5 rounded-full bg-[#1A1A1A] border border-[#2F2F2F] text-[10px] font-mono text-neutral-300 capitalize truncate max-w-[140px]">
+              {cameraAngle.replace(/_/g, "")}
             </span>
-            {cameraAngle && (
-              <span className="px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-mono text-neutral-300 capitalize truncate max-w-[140px]">
-                {cameraAngle.replace(/_/g,"")}
-              </span>
-            )}
-          </div>
-          <span className="text-xs font-mono font-bold text-neutral-200 block pt-0.5">
+          )}
+        </div>
+
+        <div className="mb-4 z-10">
+          <span className="text-sm font-mono font-bold text-neutral-100 block">
             Visual Awaiting Generation
+          </span>
+          <span className="text-[10px] font-mono text-neutral-400 block mt-1">
+            {modelLabel || "Ready for AI rendering"}
           </span>
         </div>
 
-        {/* Generation Process Pipeline Overview */}
-        <div className="w-full max-w-[280px] mb-4.5 p-2.5 rounded-xl bg-[#181818]/90 border border-white/10 text-left space-y-1.5 z-10 shadow-sm">
-          <div className="flex items-center justify-between text-[10px] font-mono border-b border-white/5 pb-1 text-neutral-400">
-            <span className="text-neutral-300 font-semibold flex items-center gap-1">
-              <Zap className="w-3 h-3 text-cyan-400" />
-              Process Pipeline
-            </span>
-            <span className="text-blue-400 font-bold">{modelLabel}</span>
+        {prompt && (
+          <div className="max-w-[280px] px-3 py-2 rounded-xl border border-[#2A2A2A] bg-[#171717] text-[10px] font-mono text-neutral-400 italic z-10">
+            "{prompt}"
           </div>
+        )}
 
-          <div className="space-y-1 text-[10px] font-mono text-neutral-400">
-            <div className="flex items-center gap-1.5 text-neutral-300">
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" />
-              <span className="truncate">Ready: {cameraAngle?.replace(/_/g,"") ||"Standard Shot"}</span>
-            </div>
-            {prompt && (
-              <p className="text-[9px] text-neutral-400 line-clamp-2 pl-3 italic border-l border-white/10 my-0.5">"{prompt}"
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Action Controls */}
-        <div className="flex flex-wrap items-center justify-center gap-2 z-10">
+        <div className="flex flex-wrap items-center justify-center gap-2 mt-5 z-10">
           {onReload && (
             <button
               type="button"
               onClick={handleGenerateClick}
               disabled={isActuallyProcessing}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:bg-blue-600/50 text-white text-xs font-mono font-bold transition-all cursor-pointer shadow-lg active:scale-95 disabled:pointer-events-none"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1E5EFF] hover:bg-[#245fe8] disabled:bg-[#1E5EFF]/60 text-white text-xs font-mono font-bold transition-all cursor-pointer shadow-sm active:scale-95 disabled:pointer-events-none"
               title="Synthesize Visual with AI Diffusion"
             >
               <Zap className="w-3.5 h-3.5 text-yellow-300 fill-yellow-300" />
               <span>Generate Shot #{shotIndex + 1}</span>
-            </button>
-          )}
-
-          {src && (
-            <button
-              type="button"
-              onClick={handleForceRetryUrl}
-              className="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-300 hover:text-white text-xs font-mono transition-all cursor-pointer active:scale-95"
-              title="Retry Image Link"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Retry</span>
             </button>
           )}
 
@@ -350,7 +317,7 @@ const StudioPanelImage: React.FC<StudioPanelImageProps> = ({
                 e.stopPropagation();
                 onOpenInspector();
               }}
-              className="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-neutral-300 hover:text-white text-xs font-mono font-medium transition-all cursor-pointer active:scale-95"
+              className="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-[#1A1A1A] hover:bg-[#202020] border border-[#2F2F2F] text-neutral-300 hover:text-white text-xs font-mono transition-all cursor-pointer active:scale-95"
               title="Open Shot Inspector"
             >
               <Sliders className="w-3.5 h-3.5" />
@@ -924,13 +891,22 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
             {loadError ||"The requested AI Series could not be found."}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => navigateTo("/scraper")}
-          className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-mono font-semibold transition-all flex items-center gap-2 cursor-pointer shadow-lg"
-        >
-          <ArrowLeft className="w-4 h-4" /> Return to Scraper & Projects
-        </button>
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button
+            type="button"
+            onClick={() => navigateTo("/creative-suite")}
+            className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-mono font-semibold transition-all flex items-center gap-2 cursor-pointer shadow-lg"
+          >
+            <Sparkles className="w-4 h-4 text-amber-300" /> Creative Suite Hub
+          </button>
+          <button
+            type="button"
+            onClick={() => navigateTo("/scraper")}
+            className="px-5 py-2.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white text-xs font-mono font-semibold transition-all flex items-center gap-2 cursor-pointer border border-neutral-700"
+          >
+            <ArrowLeft className="w-4 h-4" /> Scraper & Projects
+          </button>
+        </div>
       </div>
     );
   }
@@ -992,13 +968,13 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
       {/* ── MAIN VISUAL WORKSPACE CANVAS WRAPPER ─────────────────────── */}
       <div className="flex-1 min-w-0 relative h-full min-h-0 overflow-hidden flex flex-col">
         {/* Top Studio Bar: Left (Series Title & Format) | Right (Episode & Session) */}
-        <header className="h-12 pl-4 pr-3 bg-[#0A0B12]/95 backdrop-blur-md border-b border-white/10 flex items-center justify-between shrink-0 z-20">
+        <header className="h-12 pl-4 pr-3 bg-[#121212] backdrop-blur-md border-b border-[#2F2F2F] shadow-[0_4px_16px_rgba(0,0,0,0.4)] flex items-center justify-between shrink-0 z-20">
           {/* Left: Format Badge + Series Title + Quick Studio Tools */}
           <div className="flex items-center gap-3 min-w-0 flex-1 mr-2">
             <div className="flex items-center gap-2 shrink-0 max-w-[200px] sm:max-w-[260px] md:max-w-xs lg:max-w-sm min-w-0">
               {project.format_type && (
-                <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-400/30 shrink-0 tracking-wider">
-                  {project.format_type.replace(/_/g, "")}
+                <span className="text-[9px] font-mono font-semibold uppercase px-2 py-1 rounded-md bg-[#1A1A1A] text-neutral-300 border border-[#303030] shrink-0 tracking-wider leading-none">
+                  {project.format_type.replace(/_/g, " ")}
                 </span>
               )}
               <h1
@@ -1010,119 +986,68 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
               </h1>
             </div>
 
-            <div className="h-4 w-px bg-white/10 shrink-0 hidden md:block" />
-
-            {/* Quick Tools on Left Side */}
-            <div className="hidden sm:flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setIsCharacterVaultOpen(true)}
-                className="px-2.5 py-1 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/25 hover:border-purple-400/50 text-purple-300 hover:text-white text-[11px] font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm active:scale-95"
-                title="Character DNA Vault"
-              >
-                <Users className="w-3.5 h-3.5 text-purple-400" />
-                <span>Cast DNA</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setIsWorldBibleOpen(true)}
-                className="px-2.5 py-1 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/25 hover:border-blue-400/50 text-blue-300 hover:text-white text-[11px] font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm active:scale-95"
-                title="World Lore Bible"
-              >
-                <Globe className="w-3.5 h-3.5 text-blue-400" />
-                <span>World Bible</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowSpeechBubbles(!showSpeechBubbles)}
-                className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 ${
-                  showSpeechBubbles
-                    ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
-                    : "bg-white/5 border-white/10 text-neutral-400 hover:text-white"
-                }`}
-                title="Toggle Speech Bubbles Overlay"
-              >
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    showSpeechBubbles ? "bg-emerald-400 animate-pulse" : "bg-neutral-600"
-                  }`}
-                />
-                <span>Bubbles {showSpeechBubbles ? "ON" : "OFF"}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleAddShot}
-                className="px-2.5 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/25 hover:border-cyan-400/50 text-cyan-300 hover:text-white text-[11px] font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm active:scale-95"
-                title="Add New Blank Shot"
-              >
-                <Plus className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Add Shot</span>
-              </button>
-            </div>
+            <div className="h-4 w-px bg-[#2F2F2F] shrink-0 hidden md:block" />
 
             {/* Active AI Smart Routing Pipeline Indicator (Ultra-Wide screens) */}
             {project.image_model && (
-              <div className="hidden 2xl:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#141525] border border-cyan-500/25 text-[10px] font-mono shadow-sm shrink-0">
-                <span className="flex items-center gap-1 text-cyan-300 font-bold whitespace-nowrap">
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shrink-0" />
-                  {formatModelBadge(project.image_model)}
+              <div aria-label="Configured AI models" className="hidden 2xl:flex items-center gap-1.5 shrink-0">
+                <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-[#171717] border border-[#2B2B2B] text-[10px] font-mono whitespace-nowrap">
+                  <span className="text-[9px] font-semibold tracking-wide text-neutral-500">IMAGE</span>
+                  <span className="w-1 h-1 rounded-full bg-violet-400 shrink-0" />
+                  <span className="text-neutral-200">{formatModelBadge(project.image_model).replace(/^\S+\s*/, "")}</span>
                 </span>
                 {project.storyboard_model && (
-                  <>
-                    <span className="text-neutral-600 shrink-0">•</span>
-                    <span className="text-neutral-300 whitespace-nowrap" title={project.storyboard_model}>
-                      {formatModelBadge(project.storyboard_model)}
-                    </span>
-                  </>
+                  <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-[#171717] border border-[#2B2B2B] text-[10px] font-mono whitespace-nowrap" title={project.storyboard_model}>
+                    <span className="text-[9px] font-semibold tracking-wide text-neutral-500">STORY</span>
+                    <span className="text-neutral-300">{formatModelBadge(project.storyboard_model).replace(/^\S+\s*/, "")}</span>
+                  </span>
                 )}
                 {project.voice_model && project.voice_model !== "muted" && (
-                  <>
-                    <span className="text-neutral-600 shrink-0">•</span>
-                    <span className="text-emerald-400 whitespace-nowrap" title={project.voice_model}>
-                      🎙️ {project.voice_model.includes("eleven") ? "ElevenLabs" : "Edge-TTS"}
-                    </span>
-                  </>
+                  <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-[#171717] border border-[#2B2B2B] text-[10px] font-mono whitespace-nowrap" title={project.voice_model}>
+                    <span className="text-[9px] font-semibold tracking-wide text-neutral-500">VOICE</span>
+                    <span className="text-neutral-300">{project.voice_model.includes("eleven") ? "ElevenLabs" : "Edge-TTS"}</span>
+                  </span>
                 )}
               </div>
             )}
 
-            {/* Compact AI Model Pill (For xl and up screens) */}
-            {project.image_model && (
-              <div
-                className="hidden xl:flex 2xl:hidden items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#141525] border border-cyan-500/25 text-[10px] font-mono text-cyan-300 font-bold whitespace-nowrap shadow-sm shrink-0"
-                title={`Diffusion: ${project.image_model} | Storyboard: ${project.storyboard_model || "Gemini"} | Voice: ${project.voice_model || "Edge-TTS"}`}
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shrink-0" />
-                <span>{formatModelBadge(project.image_model)}</span>
-              </div>
-            )}
           </div>
 
-          {/* Right: Session and Episode / Chapter Selector */}
+          {/* Right: Inspector Toggle, Session and Episode / Chapter Selector */}
           <div className="flex items-center gap-2 shrink-0">
+            {!isPanelInspectorOpen && (
+              <button
+                type="button"
+                onClick={() => setIsPanelInspectorOpen(true)}
+                className="px-2.5 py-1.5 rounded-xl bg-[#141414] hover:bg-[#1A1A1A] border border-[#2F2F2F] hover:border-[#3E3E3E] text-neutral-200 hover:text-white text-xs font-mono font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm select-none"
+                title="Open Shot Director Inspector"
+                aria-label="Open Shot Director Inspector"
+              >
+                <Sliders className="w-3.5 h-3.5 text-neutral-400" />
+                <span>Inspector</span>
+              </button>
+            )}
+
             {/* Session Selector */}
             {sessions.length > 1 ? (
               <div ref={sessionDropdownRef} className="relative shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsSessionMenuOpen((prev) => !prev)}
-                  className="px-2.5 py-1.5 rounded-xl bg-[#121322] hover:bg-[#1A1C30] border border-white/15 hover:border-cyan-400/50 text-neutral-200 hover:text-white text-xs font-mono font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm select-none"
+                  className="px-2.5 py-1.5 rounded-xl bg-[#141414] hover:bg-[#1A1A1A] border border-[#2F2F2F] hover:border-[#3C3C3C] text-neutral-200 hover:text-white text-xs font-mono font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm select-none"
                   aria-haspopup="listbox"
                   aria-expanded={isSessionMenuOpen}
                 >
                   <span>Session {selectedSessionNum}</span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-neutral-400 shrink-0 transition-transform duration-200 ${isSessionMenuOpen ?"rotate-180" :""
+                    className={`w-3.5 h-3.5 text-neutral-400 shrink-0 transition-transform duration-200 ${isSessionMenuOpen ?"rotate-180" :"" 
                       }`}
                   />
                 </button>
 
                 {isSessionMenuOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-44 rounded-2xl bg-[#0E101B]/95 backdrop-blur-xl border border-white/15 shadow-2xl p-1.5 space-y-1 z-50 animate-in fade-in zoom-in-95 duration-150">
-                    <div className="px-2 py-1 text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400 border-b border-white/10">
+                  <div className="absolute right-0 top-full mt-2 w-44 rounded-2xl bg-[#111111]/95 backdrop-blur-xl border border-[#2F2F2F] shadow-[0_12px_40px_rgba(0,0,0,0.35)] p-1.5 space-y-1 z-50 animate-in fade-in zoom-in-95 duration-150">
+                    <div className="px-2 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400 border-b border-[#2A2A2A]">
                       Select Session
                     </div>
                     {sessions.map((s) => {
@@ -1139,8 +1064,8 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
                             setIsSessionMenuOpen(false);
                           }}
                           className={`w-full px-2.5 py-1.5 rounded-xl text-left text-xs font-mono transition-all flex items-center justify-between cursor-pointer ${isSelected
-                            ?"bg-cyan-500/20 text-cyan-200 font-bold border border-cyan-400/30"
-                            :"text-neutral-300 hover:text-white hover:bg-white/[0.06] border border-transparent"
+                            ?"bg-[#1C2A35] text-white font-bold border border-[#35536B]"
+                            :"text-neutral-300 hover:text-white hover:bg-[#1A1A1A] border border-transparent"
                             }`}
                         >
                           <span>Session {s.session_number}</span>
@@ -1152,7 +1077,7 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
                 )}
               </div>
             ) : (
-              <div className="px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-mono font-semibold text-neutral-300 flex items-center gap-1.5 shrink-0">
+              <div className="px-2.5 py-1.5 rounded-xl bg-[#141414] border border-[#2F2F2F] text-xs font-mono font-semibold text-neutral-300 flex items-center gap-1.5 shrink-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
                 <span>Session {selectedSessionNum}</span>
               </div>
@@ -1164,7 +1089,7 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsEpisodeMenuOpen((prev) => !prev)}
-                  className="px-3 py-1.5 rounded-xl bg-[#121322] hover:bg-[#1A1C30] border border-cyan-500/30 hover:border-cyan-400/60 text-cyan-200 hover:text-white text-xs font-mono font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-sm max-w-[280px] select-none"
+                  className="px-3 py-1.5 rounded-xl bg-[#141414] hover:bg-[#1A1A1A] border border-[#2F2F2F] hover:border-[#3C3C3C] text-neutral-200 hover:text-white text-xs font-mono font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-sm max-w-[280px] select-none"
                   title="Select Episode or Chapter"
                   aria-haspopup="listbox"
                   aria-expanded={isEpisodeMenuOpen}
@@ -1186,10 +1111,10 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
 
                 {/* Custom Glassmorphism Dropdown Menu */}
                 {isEpisodeMenuOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-80 max-h-80 overflow-y-auto rounded-2xl bg-[#0E101B]/95 backdrop-blur-xl border border-white/15 shadow-2xl p-1.5 space-y-1 z-50 animate-in fade-in zoom-in-95 duration-150">
-                    <div className="px-2.5 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400 border-b border-white/10 flex items-center justify-between">
+                  <div className="absolute right-0 top-full mt-2 w-80 max-h-80 overflow-y-auto rounded-2xl bg-[#111111]/95 backdrop-blur-xl border border-[#2F2F2F] shadow-[0_12px_40px_rgba(0,0,0,0.35)] p-1.5 space-y-1 z-50 animate-in fade-in zoom-in-95 duration-150">
+                    <div className="px-2.5 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400 border-b border-[#2A2A2A] flex items-center justify-between">
                       <span>Episodes & Chapters</span>
-                      <span className="text-cyan-400 font-bold">{chapters.length} Total</span>
+                      <span className="text-cyan-300 font-bold">{chapters.length} Total</span>
                     </div>
                     {chapters.map((c: any) => {
                       const isSelected = c.chapter_number === selectedChapterNum;
@@ -1206,15 +1131,15 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
                             setIsEpisodeMenuOpen(false);
                           }}
                           className={`w-full px-2.5 py-2 rounded-xl text-left text-xs font-mono transition-all flex items-center justify-between gap-2.5 cursor-pointer ${isSelected
-                            ?"bg-gradient-to-r from-cyan-500/20 to-blue-600/20 border border-cyan-400/40 text-cyan-200 shadow-sm"
-                            :"text-neutral-300 hover:text-white hover:bg-white/[0.06] border border-transparent"
+                            ?"bg-[#1C2A35] border border-[#35536B] text-white shadow-sm"
+                            :"text-neutral-300 hover:text-white hover:bg-[#1A1A1A] border border-transparent"
                             }`}
                         >
                           <div className="flex items-center gap-2 min-w-0">
                             <span
                               className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold font-mono shrink-0 ${isSelected
-                                ?"bg-cyan-500/30 text-cyan-200 border border-cyan-400/40"
-                                :"bg-white/10 text-neutral-400"
+                                ?"bg-[#213B4B] text-cyan-200 border border-[#406680]"
+                                :"bg-[#1A1A1A] text-neutral-400 border border-[#2A2A2A]"
                                 }`}
                             >
                               Ep {c.chapter_number}
@@ -1235,49 +1160,40 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
         <main
           id="ai-series-studio-canvas"
           tabIndex={0}
-          className="flex-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden flex flex-col items-center justify-center p-2 sm:p-4 space-y-2 bg-gradient-to-b from-[#090A10] via-[#07080C] to-[#050608] focus:outline-none relative min-h-0"
+          className="flex-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden flex flex-col items-center justify-start p-2 sm:p-4 space-y-2 bg-gradient-to-b from-[#090A10] via-[#07080C] to-[#050608] focus:outline-none relative min-h-0"
         >
           {/* EMPTY STATE: When no storyboard shots exist yet in this chapter */}
           {panels.length === 0 ? (
-            <div className="my-auto w-full max-w-xl mx-auto p-8 rounded-3xl bg-gradient-to-b from-[#121320] via-[#0D0E18] to-[#090A12] border border-white/10 shadow-[0_0_60px_rgba(0,0,0,0.8)] text-center flex flex-col items-center gap-6 animate-in fade-in zoom-in-95 duration-200">
-              {/* Glowing Icon Pod */}
-              <div className="relative">
-                <div className="w-20 h-20 rounded-3xl bg-gradient-to-tr from-blue-600/30 via-indigo-600/20 to-purple-600/30 border border-blue-500/40 flex items-center justify-center shadow-xl backdrop-blur-md">
-                  <Film className="w-10 h-10 text-blue-400" />
-                </div>
-                <div className="absolute -inset-1 rounded-3xl bg-blue-500/20 blur-xl -z-10 animate-pulse" />
-                <span className="absolute -bottom-1 -right-1 px-2.5 py-0.5 rounded-full bg-purple-600 text-[10px] font-mono font-black text-white shadow-md border border-purple-400/40 uppercase">
-                  Ep {selectedChapterNum}
-                </span>
+            <div className="my-auto w-full max-w-lg mx-auto p-6 rounded-2xl bg-[#0F0F10] text-center flex flex-col items-center gap-5">
+              <div className="w-12 h-12 rounded-xl bg-[#171717] flex items-center justify-center">
+                <Film className="w-5 h-5 text-neutral-200" />
               </div>
 
-              {/* Title & Description */}
               <div className="space-y-2 max-w-md">
-                <h2 className="text-xl font-extrabold text-white tracking-tight">
-                  Ready to Direct Episode #{selectedChapterNum}
+                <h2 className="text-lg font-bold text-white tracking-tight">
+                  Ready to direct Episode #{selectedChapterNum}
                 </h2>
-                <p className="text-xs text-neutral-400 leading-relaxed font-sans">
-                  Generate storyboards from your script or add your first panel shot to start directing.
+                <p className="text-xs text-neutral-400 leading-relaxed">
+                  Generate a storyboard from the script or add the first blank shot.
                 </p>
               </div>
 
-              {/* Primary Action Buttons */}
               <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => handleSynthesizeChapterVisuals()}
                   disabled={isSynthesizingVisuals}
-                  className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-xs font-mono font-bold flex items-center justify-center gap-2.5 transition-all cursor-pointer shadow-lg shadow-blue-500/25 active:scale-95 disabled:opacity-50"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#1E5EFF] hover:bg-[#245fe8] text-white text-xs font-mono font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm active:scale-95 disabled:opacity-50"
                 >
                   {isSynthesizingVisuals ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Generating Storyboard...</span>
+                      <span>Generating...</span>
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-4 h-4 text-cyan-300" />
-                      <span>Auto-Generate Storyboard</span>
+                      <Sparkles className="w-4 h-4 text-cyan-200" />
+                      <span>Generate Storyboard</span>
                     </>
                   )}
                 </button>
@@ -1285,27 +1201,16 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
                 <button
                   type="button"
                   onClick={handleAddShot}
-                  className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 hover:border-white/30 text-white text-xs font-mono font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md active:scale-95"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#181818] hover:bg-[#1E1E1E] text-neutral-200 hover:text-white text-xs font-mono font-bold flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"
                 >
-                  <Plus className="w-4 h-4 text-emerald-400" />
-                  <span>Add First Blank Shot</span>
+                  <Plus className="w-4 h-4 text-neutral-300" />
+                  <span>Add Blank Shot</span>
                 </button>
               </div>
 
-              {/* Fast Info Chips */}
-              <div className="grid grid-cols-3 gap-2 w-full pt-3 border-t border-white/10 text-left">
-                <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 space-y-1">
-                  <span className="text-[10px] font-mono font-bold text-neutral-400 block uppercase">Format</span>
-                  <span className="text-xs font-semibold text-white capitalize">{project?.format_type || "Manhwa"}</span>
-                </div>
-                <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 space-y-1">
-                  <span className="text-[10px] font-mono font-bold text-neutral-400 block uppercase">AI Model</span>
-                  <span className="text-xs font-semibold text-cyan-300 truncate block">{formatModelBadge(project?.image_model)}</span>
-                </div>
-                <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 space-y-1">
-                  <span className="text-[10px] font-mono font-bold text-neutral-400 block uppercase">Cast DNA</span>
-                  <span className="text-xs font-semibold text-purple-300">{project?.cast?.length || 0} Registered</span>
-                </div>
+              <div className="w-full flex items-center justify-between gap-3 pt-3 border-t border-[#2A2A2A] text-[10px] font-mono text-neutral-400">
+                <span className="uppercase tracking-wide">{project?.format_type || "manhwa"}</span>
+                <span className="text-cyan-300">{formatModelBadge(project?.image_model)}</span>
               </div>
             </div>
           ) : (
@@ -1579,30 +1484,6 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
         </>
       )}
     </main>
-
-        {/* ── Middle Open Trigger (Portaled directly to document.body on the far right edge of viewport) ── */}
-        {!isPanelInspectorOpen &&
-          typeof document !=="undefined" &&
-          createPortal(
-            <button
-              type="button"
-              onClick={() => setIsPanelInspectorOpen(true)}
-              style={{
-                position:"fixed",
-                right: 0,
-                top:"50%",
-                transform:"translateY(-50%)",
-                zIndex: 9999,
-              }}
-              className="w-8 h-16 rounded-l-2xl bg-[#0F101D]/95 hover:bg-[#1E2038] border-y border-l border-white/20 hover:border-cyan-400 text-neutral-300 hover:text-cyan-300 flex flex-col items-center justify-center gap-1 shadow-[-4px_0_20px_rgba(0,0,0,0.8)] transition-all cursor-pointer group backdrop-blur-md"
-              title="Open Shot Director Inspector"
-              aria-label="Open Shot Director Inspector"
-            >
-              <ChevronLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform text-cyan-400 group-hover:text-cyan-300" />
-              <Sliders className="w-3.5 h-3.5 text-cyan-400/80 group-hover:text-cyan-300" />
-            </button>,
-            document.body
-          )}
       </div>
 
       {/* ── RIGHT COLUMN: SHOT DIRECTOR INSPECTOR (FULL HEIGHT) ──────────── */}
@@ -1652,6 +1533,7 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
           isSynthesizingAudio={isSynthesizingAudio}
           onOpenCharacterVault={() => setIsCharacterVaultOpen(true)}
           onOpenWorldBible={() => setIsWorldBibleOpen(true)}
+          onAddShot={handleAddShot}
           showSpeechBubbles={showSpeechBubbles}
           onToggleSpeechBubbles={() => setShowSpeechBubbles(!showSpeechBubbles)}
           onClose={() => setIsPanelInspectorOpen(false)}

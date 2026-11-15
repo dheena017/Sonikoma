@@ -6,6 +6,9 @@ import {
   ChevronRight,
   ChevronLeft,
   X,
+  Users,
+  Globe,
+  Plus,
 } from "lucide-react";
 import type {
   AISeriesPanel,
@@ -44,6 +47,7 @@ export interface RightSidePanelInspectorProps {
   isSynthesizingAudio?: boolean;
   onOpenCharacterVault?: () => void;
   onOpenWorldBible?: () => void;
+  onAddShot?: () => void;
   showSpeechBubbles?: boolean;
   onToggleSpeechBubbles?: () => void;
 }
@@ -74,6 +78,7 @@ export const RightSidePanelInspector: React.FC<RightSidePanelInspectorProps> = (
   isSynthesizingAudio,
   onOpenCharacterVault,
   onOpenWorldBible,
+  onAddShot,
   showSpeechBubbles,
   onToggleSpeechBubbles,
 }) => {
@@ -146,20 +151,7 @@ export const RightSidePanelInspector: React.FC<RightSidePanelInspectorProps> = (
   }, [prompt, cameraAngle, motionPrompt, speaker, speechText, bubbleType, selectedPanelIdx]);
 
   return (
-    <div className="relative h-full min-h-0 max-h-full flex shrink-0 z-20">
-      {/* ── Middle Collapse Trigger (Close Inspector) ── */}
-      {onClose && (
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute -left-3.5 top-1/2 -translate-y-1/2 z-30 w-7 h-16 rounded-l-xl bg-[#181818] hover:bg-[#222222] border-y border-l border-[#2F2F2F] hover:border-blue-400 text-neutral-400 hover:text-blue-300 flex items-center justify-center shadow-[-4px_0_15px_rgba(0,0,0,0.6)] transition-all cursor-pointer group"
-          title="Close Inspector"
-          aria-label="Close Inspector"
-        >
-          <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-        </button>
-      )}
-
+    <div className="h-full min-h-0 max-h-full flex shrink-0 z-20">
       <aside className="w-80 lg:w-[380px] bg-[#121212] border-l border-[#262626] flex flex-col h-full min-h-0 max-h-full overflow-hidden text-left shadow-2xl">
         {/* ── HEADER TIER 1: Primary Shot Navigator ── */}
         <div className="h-12 px-3 border-b border-[#262626] flex items-center justify-between bg-gradient-to-b from-[#181818] to-[#141414] shrink-0">
@@ -248,6 +240,57 @@ export const RightSidePanelInspector: React.FC<RightSidePanelInspectorProps> = (
               </button>
             );
           })}
+        </div>
+
+        <div
+          role="group"
+          aria-label="Inspector actions"
+          className="flex items-center gap-1.5 overflow-x-auto overscroll-x-contain border-b border-[#262626] bg-[#141414] px-2.5 py-2 shrink-0 [scrollbar-color:#3f3f46_#141414] [scrollbar-width:thin]"
+        >
+          <button
+            type="button"
+            onClick={onOpenCharacterVault}
+            className="px-2.5 py-1.5 rounded-lg bg-[#191919] hover:bg-[#222222] border border-[#303030] hover:border-[#414141] text-neutral-300 hover:text-white text-[10px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+            title="Character DNA Vault"
+          >
+            <Users className="w-3.5 h-3.5 text-neutral-400" />
+            <span>Cast DNA</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenWorldBible}
+            className="px-2.5 py-1.5 rounded-lg bg-[#191919] hover:bg-[#222222] border border-[#303030] hover:border-[#414141] text-neutral-300 hover:text-white text-[10px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+            title="World Lore Bible"
+          >
+            <Globe className="w-3.5 h-3.5 text-neutral-400" />
+            <span>World Bible</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleSpeechBubbles}
+            aria-pressed={showSpeechBubbles}
+            className={`px-2.5 py-1.5 rounded-lg border text-[10px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
+              showSpeechBubbles
+                ? "bg-[#202020] border-[#414141] text-neutral-200"
+                : "bg-[#191919] border-[#303030] text-neutral-400 hover:bg-[#222222] hover:border-[#414141] hover:text-white"
+            }`}
+            title="Toggle Speech Bubbles Overlay"
+          >
+            <span className={`w-1.5 h-1.5 rounded-full ${showSpeechBubbles ? "bg-emerald-400" : "bg-neutral-600"}`} />
+            <span>{showSpeechBubbles ? "Bubbles ON" : "Bubbles OFF"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onAddShot}
+            className="px-2.5 py-1.5 rounded-lg bg-[#202020] hover:bg-[#292929] border border-[#383838] hover:border-[#484848] text-neutral-200 hover:text-white text-[10px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+            title="Add New Blank Shot"
+          >
+            <Plus className="w-3.5 h-3.5 text-neutral-300" />
+            <span>Add Shot</span>
+          </button>
         </div>
 
         {/* ── Scrollable Inspector Content Deck ── */}

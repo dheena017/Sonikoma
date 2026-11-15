@@ -131,7 +131,7 @@ export default function ProjectsPageView({
             onSearchChange={setSearchQuery}
             onNewSeries={handleNewSeries}
             onOpenScraper={() => navigateTo("/scraper")}
-            onOpenAiStudio={() => navigateTo("/ai-series")}
+            onOpenAiStudio={() => navigateTo("/creative-suite/ai-series")}
           />
         </div>
 
@@ -187,7 +187,7 @@ export default function ProjectsPageView({
                 </p>
                 <button
                   type="button"
-                  onClick={() => navigateTo("/ai-series")}
+                  onClick={() => navigateTo("/creative-suite/ai-series")}
                   className="px-6 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-lg font-bold text-xs transition-colors cursor-pointer inline-flex items-center gap-2"
                 >
                   <Sparkles className="w-4 h-4 text-amber-300" />
@@ -231,7 +231,7 @@ export default function ProjectsPageView({
               clearSelection={clearSelection}
               onBulkDelete={handleBulkDelete}
               onOpenScraper={() => navigateTo("/scraper")}
-              onOpenAiStudio={() => navigateTo("/ai-series")}
+              onOpenAiStudio={() => navigateTo("/creative-suite/ai-series")}
               onClearFilters={
                 resetFilters ||
                 (() => {

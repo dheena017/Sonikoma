@@ -195,7 +195,10 @@ export function isKnownRoute(path: string): boolean {
   // 6. Creative Suite
   if (
     clean === "/creative-suite" ||
+    clean === "/creative-suite/" ||
     clean === "/creative-suite-dashboard" ||
+    clean === "/creative-suite/ai-series" ||
+    clean.startsWith("/creative-suite/ai-series") ||
     clean.startsWith("/creative-suite/") ||
     clean === "/creative-agent" ||
     clean.startsWith("/creative-agent/") ||
@@ -242,6 +245,8 @@ export function isKnownRoute(path: string): boolean {
 
   // 8. AI Generated Series Ecosystem
   if (
+    clean === "/creative-suite/ai-series" ||
+    clean.startsWith("/creative-suite/ai-series") ||
     clean === "/ai-series" ||
     clean.startsWith("/ai-series/") ||
     clean.startsWith("/ai-series") ||
@@ -882,10 +887,12 @@ export default function AppRouter(props: AppRouterProps) {
         currentPath === "/episode-scraper" ||
         currentPath === "/scraper/episode-scraper",
       isAISeriesStudioPath:
+        currentPath.startsWith("/creative-suite/ai-series") ||
         currentPath.startsWith("/ai-series") ||
         currentPath.startsWith("/studio/ai-series") ||
         /^\/series\/[^/]+\/(manhwa|comic|anime)\/?$/.test(currentPath),
       isEditorPath:
+        !currentPath.startsWith("/creative-suite/ai-series") &&
         !currentPath.startsWith("/ai-series") &&
         !currentPath.startsWith("/studio/ai-series") &&
         !/^\/series\/[^/]+\/(manhwa|comic|anime)\/?$/.test(currentPath) &&
@@ -953,7 +960,12 @@ export default function AppRouter(props: AppRouterProps) {
         currentPath.startsWith("/thumbnails/") ||
         currentPath === "/thumbnail-generator" ||
         currentPath.startsWith("/thumbnail-generator/") ||
-        currentPath === "/youtube",
+        currentPath === "/youtube" ||
+        currentPath.startsWith("/youtube/") ||
+        currentPath === "/ai-series" ||
+        currentPath.startsWith("/ai-series/") ||
+        currentPath.startsWith("/studio/ai-series") ||
+        /^\/series\/[^/]+\/(manhwa|comic|anime)\/?$/.test(currentPath),
       isAICorePath:
         currentPath === "/ai-core" ||
         currentPath === "/ai-core/" ||
@@ -1052,10 +1064,11 @@ export default function AppRouter(props: AppRouterProps) {
     (Boolean(pathFlags.editorRouteMatch) ||
       currentPath.startsWith("/editor") ||
       currentPath.startsWith("/scraper/editor") ||
-      currentPath.startsWith("/studio/") ||
-      /^\/series\/[^/]+\/(manhwa|comic|anime)\/?$/.test(currentPath) ||
+      (currentPath.startsWith("/studio/") &&
+        !currentPath.startsWith("/studio/ai-series")) ||
       Boolean(pathFlags.chapterPathMatch && !pathFlags.isDetailsMode)) &&
-    !pathFlags.isImageEditorPage;
+    !pathFlags.isImageEditorPage &&
+    !pathFlags.isAISeriesStudioPath;
 
   const editorSeriesSlug =
     pathFlags.editorRouteMatch?.[1] || seriesSlugState || null;
@@ -1129,6 +1142,21 @@ export default function AppRouter(props: AppRouterProps) {
     ) {
       const search = window.location.search;
       navigateTo(`/auth-success${search}`);
+      return;
+    }
+
+    // Cleanly redirect legacy /ai-series or /studio/ai-series URLs to canonical /creative-suite/ai-series
+    if (
+      currentPath === "/ai-series" ||
+      currentPath.startsWith("/ai-series/") ||
+      currentPath === "/studio/ai-series" ||
+      currentPath.startsWith("/studio/ai-series/")
+    ) {
+      const newPath = currentPath
+        .replace(/^\/studio\/ai-series/, "/creative-suite/ai-series")
+        .replace(/^\/ai-series/, "/creative-suite/ai-series");
+      const search = window.location.search;
+      navigateTo(`${newPath}${search}`);
       return;
     }
   }, [currentPath, navigateTo]);
@@ -1576,7 +1604,7 @@ export default function AppRouter(props: AppRouterProps) {
 
         {/* PAGE VIEW 6: Creative Suite Unified Views */}
         {isCreativeSuitePath && (
-          <div className="page-transition w-full flex-1 flex flex-col">
+          <div className="page-transition w-full flex-1 flex flex-col min-h-0 h-full overflow-hidden">
             <CreativeSuiteLayout
               hideSidebarAndHeader={true}
               currentPath={currentPath}
@@ -1620,6 +1648,18 @@ export default function AppRouter(props: AppRouterProps) {
                   onNavigateHome={handleNavigateHome}
                   addNotification={addNotification}
                 />
+              ) : isAISeriesStudioPath ? (
+                <React.Suspense fallback={<RouteLoadingFallback />}>
+                  <AISeriesStudioPage
+                    seriesIdFromRoute={
+                      currentPath.match(/^\/creative-suite\/ai-series\/([^/?#]+)/)?.[1] ||
+                      currentPath.match(/^\/ai-series\/([^/?#]+)/)?.[1]
+                    }
+                    navigateTo={navigateTo}
+                    addNotification={addNotification}
+                    fetchWithInterceptor={fetchWithInterceptor as typeof fetch}
+                  />
+                </React.Suspense>
               ) : (
                 <PageNotFound
                   onNavigateHome={() => navigateTo("/creative-suite")}
@@ -1761,20 +1801,6 @@ export default function AppRouter(props: AppRouterProps) {
               minPanelHeightPx={cropMinHeightPx}
               isApplying={isBatchCropping}
             />
-          </div>
-        )}
-
-        {/* PAGE VIEW 18.5: Dedicated AI Series Master Studio */}
-        {isAISeriesStudioPath && !isPipMode && (
-          <div className="page-transition w-full flex-1 flex flex-col h-full min-h-0 max-h-full overflow-hidden">
-            <React.Suspense fallback={<RouteLoadingFallback />}>
-              <AISeriesStudioPage
-                seriesIdFromRoute={currentPath.match(/^\/ai-series\/([^/?#]+)/)?.[1]}
-                navigateTo={navigateTo}
-                addNotification={addNotification}
-                fetchWithInterceptor={fetchWithInterceptor as typeof fetch}
-              />
-            </React.Suspense>
           </div>
         )}
 
