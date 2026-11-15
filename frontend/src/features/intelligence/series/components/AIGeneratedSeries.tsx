@@ -15,6 +15,7 @@ import {
   ExternalLink,
   ShieldCheck,
   Zap,
+  WandSparkles,
 } from "lucide-react";
 import {
   aiSeriesApi,
@@ -23,6 +24,11 @@ import {
 import { NotificationType } from "@/features/platform/notifications";
 import {
   FORMAT_DEFINITIONS,
+  FORMAT_STYLES_MAP,
+  GENRE_OPTIONS,
+  PACING_OPTIONS,
+  DIALOGUE_OPTIONS,
+  PRESET_IDEAS,
   DEFAULT_SERIES_STATE,
   TOTAL_SESSIONS_OPTIONS,
   EPISODES_PER_SESSION_OPTIONS,
@@ -108,6 +114,8 @@ export const AIGeneratedSeries: React.FC<AIGeneratedSeriesProps> = ({
   );
   const [title, setTitle] = useState(DEFAULT_SERIES_STATE.title);
   const [logline, setLogline] = useState(DEFAULT_SERIES_STATE.logline);
+  const [genre, setGenre] = useState(DEFAULT_SERIES_STATE.genre);
+  const [customGenre, setCustomGenre] = useState("");
   const [artStyle, setArtStyle] = useState(DEFAULT_SERIES_STATE.artStyle);
 
   // AI Core Pipeline Models State (pre-populated from user's AI Core Cascades / Routing)
@@ -153,12 +161,12 @@ export const AIGeneratedSeries: React.FC<AIGeneratedSeriesProps> = ({
   const [panelsPerChapter, setPanelsPerChapter] = useState<number>(DEFAULT_SERIES_STATE.panelsPerChapter);
 
   // Default narrative settings
-  const [pacing] = useState<"action_fast" | "dynamic" | "cinematic">(
+  const [pacing, setPacing] = useState<"action_fast" | "dynamic" | "cinematic">(
     DEFAULT_SERIES_STATE.pacing
   );
-  const [dialogueDensity] = useState<"action_punchy" | "balanced" | "lore_rich">(
-    DEFAULT_SERIES_STATE.dialogueDensity
-  );
+  const [dialogueDensity, setDialogueDensity] = useState<
+    "action_punchy" | "balanced" | "lore_rich"
+  >(DEFAULT_SERIES_STATE.dialogueDensity);
 
   // Processing state
   const [creating, setCreating] = useState(false);
@@ -168,6 +176,14 @@ export const AIGeneratedSeries: React.FC<AIGeneratedSeriesProps> = ({
       FORMAT_DEFINITIONS.find((f) => f.id === formatType) || FORMAT_DEFINITIONS[0]
     );
   }, [formatType]);
+  const currentArtStyles = FORMAT_STYLES_MAP[formatType];
+  const selectedArtStyle = currentArtStyles.find((style) => style.id === artStyle);
+  const storyStarters = useMemo(
+    () => PRESET_IDEAS.filter((idea) => idea.format === formatType).slice(0, 3),
+    [formatType]
+  );
+  const plannedEpisodes = totalSessions * chaptersPerSession;
+  const plannedPanels = plannedEpisodes * panelsPerChapter;
 
   const handleFormatChange = (newFormat: "manhwa" | "comic_manga" | "anime") => {
     setFormatType(newFormat);
@@ -186,13 +202,17 @@ export const AIGeneratedSeries: React.FC<AIGeneratedSeriesProps> = ({
       addNotification("Please enter a story concept or logline.", "warning");
       return;
     }
+    if (genre === "Custom..." && !customGenre.trim()) {
+      addNotification("Please enter a custom genre.", "warning");
+      return;
+    }
 
     try {
       setCreating(true);
       const payload: CreateAISeriesPayload = {
         title: title.trim(),
         logline: logline.trim(),
-        genre: currentFormatDef.formatLabel,
+        genre: genre === "Custom..." ? customGenre.trim() : genre,
         format_type: formatType,
         art_style: artStyle,
         image_model: imageModel,
@@ -353,6 +373,140 @@ export const AIGeneratedSeries: React.FC<AIGeneratedSeriesProps> = ({
             placeholder="Describe the protagonist's drive, world rules, supernatural system, inciting incident, and nemesis..."
             className="w-full bg-[#161616] border border-[#2F2F2F] hover:border-neutral-600 focus:border-[#3B82F6] focus:ring-1 focus:ring-[#3B82F6]/30 rounded-xl p-3 text-xs text-[#E5E5E5] placeholder:text-[#6B7280] focus:outline-none font-sans resize-none transition-all shadow-[inset_0_1px_4px_rgba(0,0,0,0.5)] leading-relaxed"
           />
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-wider text-[#9CA3AF]">
+            <WandSparkles className="h-3.5 w-3.5 text-[#3B82F6]" />
+            <span>Quick story starters</span>
+            <span className="font-normal normal-case tracking-normal">
+              — select one to fill in a starting title and synopsis
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {storyStarters.map((idea) => {
+              const isSelected = title === idea.title && logline === idea.concept;
+              return (
+                <button
+                  key={idea.title}
+                  type="button"
+                  onClick={() => {
+                    setTitle(idea.title);
+                    setLogline(idea.concept);
+                    setGenre(idea.genre);
+                    setCustomGenre("");
+                  }}
+                  className={`rounded-xl border p-3 text-left transition-colors ${
+                    isSelected
+                      ? "border-[#3B82F6] bg-[#3B82F6]/10"
+                      : "border-[#2F2F2F] bg-[#161616] hover:border-neutral-600"
+                  }`}
+                  aria-pressed={isSelected}
+                >
+                  <span className="block text-xs font-bold text-[#E5E5E5]">
+                    {idea.title}
+                  </span>
+                  <span className="mt-1 block text-[10px] text-[#3B82F6]">
+                    {idea.genre}
+                  </span>
+                  <span className="mt-1.5 block text-[10px] leading-relaxed text-[#9CA3AF] line-clamp-2">
+                    {idea.concept}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="space-y-3 border-t border-[#2F2F2F] pt-3">
+          <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#E5E5E5]">
+            Story direction
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#9CA3AF]">
+                Genre
+              </label>
+              <CyberSelect
+                value={genre}
+                onChange={setGenre}
+                options={GENRE_OPTIONS.map((option) => ({
+                  value: option,
+                  label: option,
+                }))}
+                variant="blue"
+              />
+              {genre === "Custom..." && (
+                <input
+                  type="text"
+                  maxLength={60}
+                  value={customGenre}
+                  onChange={(event) => setCustomGenre(event.target.value)}
+                  placeholder="Enter your genre"
+                  aria-label="Custom genre"
+                  className="w-full rounded-xl border border-[#2F2F2F] bg-[#161616] px-3 py-2 text-xs text-[#E5E5E5] placeholder:text-[#6B7280] focus:border-[#3B82F6] focus:outline-none"
+                />
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#9CA3AF]">
+                Visual art style
+              </label>
+              <CyberSelect
+                value={artStyle}
+                onChange={setArtStyle}
+                options={currentArtStyles.map((style) => ({
+                  value: style.id,
+                  label: style.name,
+                }))}
+                variant="purple"
+              />
+              {selectedArtStyle && (
+                <p className="text-[10px] leading-relaxed text-[#6B7280]">
+                  {selectedArtStyle.desc}
+                </p>
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#9CA3AF]">
+                Story pacing
+              </label>
+              <CyberSelect
+                value={pacing}
+                onChange={(value) =>
+                  setPacing(value as "action_fast" | "dynamic" | "cinematic")
+                }
+                options={PACING_OPTIONS.map((option) => ({
+                  value: option.value,
+                  label: option.label,
+                }))}
+                variant="blue"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#9CA3AF]">
+                Dialogue style
+              </label>
+              <CyberSelect
+                value={dialogueDensity}
+                onChange={(value) =>
+                  setDialogueDensity(
+                    value as "action_punchy" | "balanced" | "lore_rich"
+                  )
+                }
+                options={DIALOGUE_OPTIONS.map((option) => ({
+                  value: option.value,
+                  label: option.label,
+                }))}
+                variant="blue"
+              />
+            </div>
+          </div>
+          <div className="rounded-xl border border-[#2F2F2F] bg-[#111111] px-3 py-2 text-[10px] text-[#9CA3AF]">
+            {currentFormatDef.formatLabel} · {currentFormatDef.aspectTag} ·{" "}
+            {plannedEpisodes.toLocaleString()} planned episodes ·{" "}
+            {plannedPanels.toLocaleString()} storyboard panels
+          </div>
         </div>
 
         {/* ── AI Core Model Routing & Pipelines Section ── */}

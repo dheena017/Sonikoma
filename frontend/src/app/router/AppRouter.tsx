@@ -40,6 +40,9 @@ const SeriesDetailsPage = React.lazy(
 const AISeriesStudioPage = React.lazy(
   () => import("@/features/intelligence/series/pages/AISeriesStudioPage")
 );
+const AIGeneratedSeries = React.lazy(
+  () => import("@/features/intelligence/series/components/AIGeneratedSeries")
+);
 const ShortcutsPage = React.lazy(
   () => import("@/features/platform/shortcuts/pages/ShortcutsPage")
 );
@@ -891,6 +894,9 @@ export default function AppRouter(props: AppRouterProps) {
         currentPath.startsWith("/ai-series") ||
         currentPath.startsWith("/studio/ai-series") ||
         /^\/series\/[^/]+\/(manhwa|comic|anime)\/?$/.test(currentPath),
+      isAISeriesConstructorPath: /^\/creative-suite\/ai-series\/?$/.test(
+        currentPath
+      ),
       isEditorPath:
         !currentPath.startsWith("/creative-suite/ai-series") &&
         !currentPath.startsWith("/ai-series") &&
@@ -1019,6 +1025,7 @@ export default function AppRouter(props: AppRouterProps) {
     isAutoCropPath,
     isEpisodeScraperPath,
     isAISeriesStudioPath,
+    isAISeriesConstructorPath,
     isEditorPath,
     isShortcutsPath,
     isAudioSettingsPath,
@@ -1648,6 +1655,14 @@ export default function AppRouter(props: AppRouterProps) {
                   onNavigateHome={handleNavigateHome}
                   addNotification={addNotification}
                 />
+              ) : isAISeriesConstructorPath ? (
+                <React.Suspense fallback={<RouteLoadingFallback />}>
+                  <div className="flex-1 min-h-0 overflow-y-auto w-full px-4 py-4 sm:px-6 sm:py-6">
+                    <div className="w-full max-w-5xl mx-auto">
+                      <AIGeneratedSeries addNotification={addNotification} />
+                    </div>
+                  </div>
+                </React.Suspense>
               ) : isAISeriesStudioPath ? (
                 <React.Suspense fallback={<RouteLoadingFallback />}>
                   <AISeriesStudioPage
@@ -1655,6 +1670,7 @@ export default function AppRouter(props: AppRouterProps) {
                       currentPath.match(/^\/creative-suite\/ai-series\/([^/?#]+)/)?.[1] ||
                       currentPath.match(/^\/ai-series\/([^/?#]+)/)?.[1]
                     }
+                    visualStudioMode={/\/visuals\/?$/.test(currentPath)}
                     navigateTo={navigateTo}
                     addNotification={addNotification}
                     fetchWithInterceptor={fetchWithInterceptor as typeof fetch}

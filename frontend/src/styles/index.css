@@ -17,6 +17,70 @@
 @import "./scrollbars.css";
 @import "./animations.css";
 
+.studio-header-container {
+  container-name: studio-header;
+  container-type: inline-size;
+}
+
+.studio-header-session-compact,
+.studio-header-episode-compact {
+  display: none;
+}
+
+@container studio-header (max-width: 1000px) {
+  .studio-header-format,
+  .studio-header-demo-label,
+  .studio-header-model-divider,
+  .studio-header-models {
+    display: none !important;
+  }
+
+  .studio-header-demo-action {
+    padding: 0.375rem !important;
+  }
+
+  .studio-header-demo-action-label {
+    display: none;
+  }
+
+  .studio-header-episode-button {
+    max-width: 190px;
+    gap: 0.375rem;
+    padding-inline: 0.5rem;
+  }
+
+  .studio-header-right {
+    gap: 0.375rem;
+  }
+}
+
+@container studio-header (max-width: 560px) {
+  .studio-header-session-full,
+  .studio-header-inspector-label,
+  .studio-header-episode-full {
+    display: none !important;
+  }
+
+  .studio-header-session-compact,
+  .studio-header-episode-compact {
+    display: inline !important;
+  }
+
+  .studio-header-session-button {
+    padding-inline: 0.5rem;
+  }
+
+  .studio-header-episode-button {
+    max-width: 150px;
+  }
+}
+
+@container studio-header (max-width: 420px) {
+  .studio-header-episode-button {
+    max-width: 100px;
+  }
+}
+
 /* --- Target Glow Elimination Classes --- */
 .loading-logo-glow,
 .anime-card-glow,

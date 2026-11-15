@@ -137,6 +137,24 @@ skills-lock.json
 verify_fix.cjs
 .llm-chat-history/
 
+# ── Local Browser Debugging Artifacts ────────────────────────────────────────
+.chrome-test-dir/
+.chrome-user-data/
+/test-*.png
+/scripts/check-assets.cjs
+/scripts/find-pathname.cjs
+/scripts/find-tokens.cjs
+/scripts/inspect-guard.cjs
+/scripts/inspect-guard2.cjs
+/scripts/inspect-guard3.cjs
+/scripts/inspect-navigate.cjs
+/scripts/inspect-pushstate.cjs
+/scripts/inspect-pushstate2.cjs
+/scripts/make-local-html.cjs
+/scripts/patch-bundle-routes.cjs
+/scripts/test-same-cmd.ps1
+/scripts/test-shot.cjs
+
 # ── Playwright Testing & Trace Artifacts ─────────────────────────────────────
 playwright-report/
 test-results/

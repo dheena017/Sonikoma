@@ -17,6 +17,8 @@ import type {
 } from "@/features/intelligence/series/api/aiSeries";
 import VisualsTab from "./VisualsTab";
 import SpeechTab from "./SpeechTab";
+import CastDNATab from "./CastDNATab";
+import WorldBibleTab from "./WorldBibleTab";
 
 export interface RightSidePanelInspectorProps {
   seriesId: string;
@@ -24,6 +26,8 @@ export interface RightSidePanelInspectorProps {
   formatType?: string;
   sessionNumber: number;
   chapterNumber: number;
+  logline?: string;
+  worldBible?: Record<string, unknown>;
   chapters?: any[];
   onSelectChapter?: (sessNum: number, chapNum: number) => void;
   selectedPanelIdx: number;
@@ -45,11 +49,8 @@ export interface RightSidePanelInspectorProps {
   isSynthesizingVisuals?: boolean;
   onSynthesizeChapterAudio?: () => Promise<void>;
   isSynthesizingAudio?: boolean;
-  onOpenCharacterVault?: () => void;
-  onOpenWorldBible?: () => void;
   onAddShot?: () => void;
-  showSpeechBubbles?: boolean;
-  onToggleSpeechBubbles?: () => void;
+  onOpenVisualStudio?: () => void;
 }
 
 export const RightSidePanelInspector: React.FC<RightSidePanelInspectorProps> = ({
@@ -58,6 +59,8 @@ export const RightSidePanelInspector: React.FC<RightSidePanelInspectorProps> = (
   formatType,
   sessionNumber,
   chapterNumber,
+  logline,
+  worldBible,
   chapters,
   onSelectChapter,
   selectedPanelIdx,
@@ -76,13 +79,12 @@ export const RightSidePanelInspector: React.FC<RightSidePanelInspectorProps> = (
   isSynthesizingVisuals,
   onSynthesizeChapterAudio,
   isSynthesizingAudio,
-  onOpenCharacterVault,
-  onOpenWorldBible,
   onAddShot,
-  showSpeechBubbles,
-  onToggleSpeechBubbles,
+  onOpenVisualStudio,
 }) => {
-  const [activeTab, setActiveTab] = useState<"visual" | "dialogue">("visual");
+  const [activeTab, setActiveTab] = useState<
+    "visual" | "dialogue" | "cast" | "world"
+  >("visual");
 
   // Local editing states
   const [prompt, setPrompt] = useState(panel?.prompt || "");
@@ -187,6 +189,15 @@ export const RightSidePanelInspector: React.FC<RightSidePanelInspectorProps> = (
           <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
+              onClick={onAddShot}
+              aria-label="Add new shot"
+              className="p-1 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white transition-colors cursor-pointer"
+              title="Add New Blank Shot"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
               onClick={() => onSelectPanelIdx?.(Math.max(0, selectedPanelIdx - 1))}
               disabled={totalPanels <= 1 || selectedPanelIdx === 0}
               className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
@@ -216,86 +227,111 @@ export const RightSidePanelInspector: React.FC<RightSidePanelInspectorProps> = (
           </div>
         </div>
 
-        {/* ── Sub Navigation Tabs ── */}
-        <div className="grid grid-cols-2 p-1.5 gap-1.5 border-b border-[#262626] bg-[#141414] shrink-0">
+        {/* ── Inspector Tabs ── */}
+        <div
+          role="tablist"
+          aria-label="Inspector tabs"
+          className="grid grid-cols-4 p-1.5 gap-1 border-b border-[#262626] bg-[#141414] shrink-0"
+        >
           {[
-            { id: "visual", label: "Visuals", icon: Sparkles, activeCls: "bg-blue-600/25 border-blue-500/50 text-blue-200 " },
-            { id: "dialogue", label: "Speech", icon: MessageSquare, activeCls: "bg-indigo-600/25 border-indigo-500/50 text-indigo-200 " },
+            {
+              id: "visual",
+              label: "Visuals",
+              title: "Visuals",
+              icon: Sparkles,
+              onClick: () => setActiveTab("visual"),
+              isActive: activeTab === "visual",
+              activeCls: "bg-blue-600/25 border-blue-500/50 text-blue-200",
+            },
+            {
+              id: "dialogue",
+              label: "Speech",
+              title: "Speech",
+              icon: MessageSquare,
+              onClick: () => setActiveTab("dialogue"),
+              isActive: activeTab === "dialogue",
+              activeCls: "bg-blue-600/25 border-blue-500/50 text-blue-200",
+            },
+            {
+              id: "cast",
+              label: "Cast DNA",
+              title: "Character DNA Vault",
+              icon: Users,
+              onClick: () => setActiveTab("cast"),
+              isActive: activeTab === "cast",
+              activeCls: "bg-blue-600/25 border-blue-500/50 text-blue-200",
+            },
+            {
+              id: "world",
+              label: "World Bible",
+              title: "World Lore Bible",
+              icon: Globe,
+              onClick: () => setActiveTab("world"),
+              isActive: activeTab === "world",
+              activeCls: "bg-blue-600/25 border-blue-500/50 text-blue-200",
+            },
           ].map((tab) => {
             const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`py-2 px-2 rounded-xl text-xs font-mono font-bold flex items-center justify-center gap-2 transition-all cursor-pointer border ${
-                  isActive
+                id={`inspector-tab-${tab.id}`}
+                role="tab"
+                aria-selected={tab.isActive}
+                aria-controls="shot-director-inspector-scroll-deck"
+                tabIndex={tab.isActive ? 0 : -1}
+                onClick={tab.onClick}
+                onKeyDown={(event) => {
+                  const tabButtons = Array.from(
+                    event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
+                      '[role="tab"]'
+                    ) ?? []
+                  );
+                  const currentIndex = tabButtons.indexOf(event.currentTarget);
+                  let nextIndex: number;
+
+                  switch (event.key) {
+                    case "ArrowRight":
+                      nextIndex = (currentIndex + 1) % tabButtons.length;
+                      break;
+                    case "ArrowLeft":
+                      nextIndex =
+                        (currentIndex - 1 + tabButtons.length) % tabButtons.length;
+                      break;
+                    case "Home":
+                      nextIndex = 0;
+                      break;
+                    case "End":
+                      nextIndex = tabButtons.length - 1;
+                      break;
+                    default:
+                      return;
+                  }
+
+                  event.preventDefault();
+                  tabButtons[nextIndex]?.focus();
+                  tabButtons[nextIndex]?.click();
+                }}
+                title={tab.title}
+                className={`min-w-0 py-2 px-1 rounded-xl text-[10px] font-sans font-bold flex items-center justify-center gap-1 transition-all cursor-pointer border whitespace-nowrap ${
+                  tab.isActive
                     ? tab.activeCls
                     : "border-transparent text-neutral-400 hover:text-white hover:bg-white/[0.04]"
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{tab.label}</span>
               </button>
             );
           })}
         </div>
 
-        <div
-          role="group"
-          aria-label="Inspector actions"
-          className="flex items-center gap-1.5 overflow-x-auto overscroll-x-contain border-b border-[#262626] bg-[#141414] px-2.5 py-2 shrink-0 [scrollbar-color:#3f3f46_#141414] [scrollbar-width:thin]"
-        >
-          <button
-            type="button"
-            onClick={onOpenCharacterVault}
-            className="px-2.5 py-1.5 rounded-lg bg-[#191919] hover:bg-[#222222] border border-[#303030] hover:border-[#414141] text-neutral-300 hover:text-white text-[10px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
-            title="Character DNA Vault"
-          >
-            <Users className="w-3.5 h-3.5 text-neutral-400" />
-            <span>Cast DNA</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenWorldBible}
-            className="px-2.5 py-1.5 rounded-lg bg-[#191919] hover:bg-[#222222] border border-[#303030] hover:border-[#414141] text-neutral-300 hover:text-white text-[10px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
-            title="World Lore Bible"
-          >
-            <Globe className="w-3.5 h-3.5 text-neutral-400" />
-            <span>World Bible</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onToggleSpeechBubbles}
-            aria-pressed={showSpeechBubbles}
-            className={`px-2.5 py-1.5 rounded-lg border text-[10px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
-              showSpeechBubbles
-                ? "bg-[#202020] border-[#414141] text-neutral-200"
-                : "bg-[#191919] border-[#303030] text-neutral-400 hover:bg-[#222222] hover:border-[#414141] hover:text-white"
-            }`}
-            title="Toggle Speech Bubbles Overlay"
-          >
-            <span className={`w-1.5 h-1.5 rounded-full ${showSpeechBubbles ? "bg-emerald-400" : "bg-neutral-600"}`} />
-            <span>{showSpeechBubbles ? "Bubbles ON" : "Bubbles OFF"}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onAddShot}
-            className="px-2.5 py-1.5 rounded-lg bg-[#202020] hover:bg-[#292929] border border-[#383838] hover:border-[#484848] text-neutral-200 hover:text-white text-[10px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
-            title="Add New Blank Shot"
-          >
-            <Plus className="w-3.5 h-3.5 text-neutral-300" />
-            <span>Add Shot</span>
-          </button>
-        </div>
-
         {/* ── Scrollable Inspector Content Deck ── */}
         <div
           id="shot-director-inspector-scroll-deck"
+          role="tabpanel"
+          aria-labelledby={`inspector-tab-${activeTab}`}
           className="flex-1 min-h-0 max-h-full overflow-y-auto p-4 space-y-5 studio-visible-scrollbar inspector-visible-scrollbar overscroll-contain"
           tabIndex={0}
           style={{
@@ -303,7 +339,7 @@ export const RightSidePanelInspector: React.FC<RightSidePanelInspectorProps> = (
             overscrollBehavior: "contain",
           }}
         >
-          {/* TAB 1: VISUAL GENERATION */}
+          {/* TAB: VISUAL GENERATION */}
           {activeTab === "visual" && (
             <VisualsTab
               prompt={prompt}
@@ -315,10 +351,11 @@ export const RightSidePanelInspector: React.FC<RightSidePanelInspectorProps> = (
               onSynthesizeChapterVisuals={onSynthesizeChapterVisuals}
               isSynthesizingVisuals={isSynthesizingVisuals}
               addNotification={addNotification}
+              onOpenVisualStudio={onOpenVisualStudio}
             />
           )}
 
-          {/* TAB 2: DIALOGUE & SPEECH */}
+          {/* TAB: DIALOGUE & SPEECH */}
           {activeTab === "dialogue" && (
             <SpeechTab
               seriesId={seriesId}
@@ -335,6 +372,11 @@ export const RightSidePanelInspector: React.FC<RightSidePanelInspectorProps> = (
               onUpdatePanel={onUpdatePanel}
               addNotification={addNotification}
             />
+          )}
+
+          {activeTab === "cast" && <CastDNATab cast={cast} />}
+          {activeTab === "world" && (
+            <WorldBibleTab logline={logline} worldBible={worldBible} />
           )}
         </div>
       </aside>

@@ -9,8 +9,6 @@ import {
   Wand2,
   Loader2,
   Languages,
-  ChevronDown,
-  ChevronRight,
   Zap,
 } from "lucide-react";
 import type {
@@ -19,6 +17,7 @@ import type {
 } from "@/features/intelligence/series/api/aiSeries";
 import { aiSeriesApi } from "@/features/intelligence/series/api/aiSeries";
 import CyberSelect from "@/shared/ui/common/CyberSelect";
+import InspectorEmptyState from "./InspectorEmptyState";
 
 const BUBBLE_TYPES = [
   { id: "speech", label: "Speech", icon: MessageSquare },
@@ -67,15 +66,6 @@ export const SpeechTab: React.FC<SpeechTabProps> = ({
   const [isTranslating, setIsTranslating] = useState<boolean>(false);
   const [isInpainting, setIsInpainting] = useState<boolean>(false);
 
-  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
-    speechBubbles: true,
-    speechTranslate: true,
-  });
-
-  const toggleSection = (key: string) => {
-    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
-  };
-
   const handleTranslate = async () => {
     if (!seriesId || !panel) return;
     try {
@@ -109,33 +99,35 @@ export const SpeechTab: React.FC<SpeechTabProps> = ({
     }
   };
 
+  if (!panel) {
+    return (
+      <InspectorEmptyState
+        title="No shot selected"
+        description="Add or select a shot before editing its speaker, dialogue, and speech bubbles."
+      />
+    );
+  }
+
   return (
     <div className="space-y-4 animate-in fade-in">
+      {!speechText.trim() && (panel.speech_bubbles?.length ?? 0) === 0 && (
+        <InspectorEmptyState
+          title="No dialogue on this shot yet"
+          description="Add a speaker and dialogue below to begin."
+        />
+      )}
       {/* 1. Speech Bubble Customizer & Inpainter Section */}
       <div className="rounded-2xl bg-[#181818] border border-[#2A2A2A] transition-all shadow-md relative overflow-hidden">
-        <button
-          type="button"
-          onClick={() => toggleSection("speechBubbles")}
-          className="w-full px-3.5 py-2.5 bg-white/[0.02] hover:bg-white/[0.05] flex items-center justify-between transition-colors text-left cursor-pointer border-b border-[#262626]"
-        >
+        <div className="w-full px-4 py-3 bg-white/[0.02] flex items-center border-b border-[#262626]">
           <div className="flex items-center gap-2">
             <MessageSquare className="w-3.5 h-3.5 text-blue-400" />
             <span className="text-[11px] font-mono font-bold text-white uppercase tracking-wider">
               Speech Bubble Customizer
             </span>
           </div>
-          <div className="flex items-center gap-1.5 text-neutral-400 text-[10px] font-mono">
-            <span>{openSections.speechBubbles ? "Close" : "Open"}</span>
-            {openSections.speechBubbles ? (
-              <ChevronDown className="w-3.5 h-3.5 text-blue-400" />
-            ) : (
-              <ChevronRight className="w-3.5 h-3.5 text-neutral-400" />
-            )}
-          </div>
-        </button>
+        </div>
 
-        {openSections.speechBubbles && (
-          <div className="p-3.5 space-y-3.5 animate-in fade-in duration-150">
+        <div className="p-3.5 space-y-3.5 animate-in fade-in duration-150">
             {/* Speaker Selector */}
             <div className="space-y-1.5">
               <label className="text-[11px] font-mono font-semibold text-neutral-300 flex items-center justify-between">
@@ -213,13 +205,13 @@ export const SpeechTab: React.FC<SpeechTabProps> = ({
             </div>
 
             {/* IOPaint Bubble Cleaner & Inpainter Trigger */}
-            <div className="p-3.5 rounded-xl bg-gradient-to-b from-[#181824] to-[#12121A] border border-amber-500/20 shadow-md space-y-2.5">
+            <div className="p-3.5 rounded-xl bg-[#141414] border border-[#2A2A2A] shadow-md space-y-2.5">
               <div className="flex items-center justify-between text-xs font-mono">
-                <span className="font-bold text-amber-200 flex items-center gap-1.5">
-                  <Wand2 className="w-3.5 h-3.5 text-amber-400" />
+                <span className="font-bold text-blue-200 flex items-center gap-1.5">
+                  <Wand2 className="w-3.5 h-3.5 text-blue-400" />
                   IOPaint Bubble Inpainter
                 </span>
-                <span className="text-[9px] px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold tracking-wide uppercase font-mono">
+                <span className="text-[9px] px-1.5 py-0.5 rounded-md bg-blue-500/15 border border-blue-500/30 text-blue-300 font-bold tracking-wide uppercase font-mono">
                   Auto-Erase
                 </span>
               </div>
@@ -236,45 +228,31 @@ export const SpeechTab: React.FC<SpeechTabProps> = ({
                   }, 1100);
                 }}
                 disabled={isInpainting}
-                className="w-full py-2 px-3 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 hover:border-amber-400/60 text-amber-200 hover:text-white text-[11px] font-mono font-bold flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50 shadow-sm active:scale-98"
+                className="w-full py-2 px-3 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 hover:border-blue-400/60 text-blue-200 hover:text-white text-[11px] font-mono font-bold flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50 shadow-sm active:scale-98"
               >
                 {isInpainting ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-400" />
                 ) : (
-                  <Wand2 className="w-3.5 h-3.5 text-amber-400" />
+                  <Wand2 className="w-3.5 h-3.5 text-blue-400" />
                 )}
                 <span>{isInpainting ? "Inpainting Mask..." : "Clean Panel Art (IOPaint)"}</span>
               </button>
             </div>
-          </div>
-        )}
+        </div>
       </div>
 
       {/* 2. Multi-language Translation Section */}
       <div className="rounded-2xl bg-[#181818] border border-[#2A2A2A] transition-all shadow-md relative overflow-hidden">
-        <button
-          type="button"
-          onClick={() => toggleSection("speechTranslate")}
-          className="w-full px-3.5 py-2.5 bg-white/[0.02] hover:bg-white/[0.05] flex items-center justify-between transition-colors text-left cursor-pointer border-b border-[#262626]"
-        >
+        <div className="w-full px-4 py-3 bg-white/[0.02] flex items-center border-b border-[#262626]">
           <div className="flex items-center gap-2">
-            <Languages className="w-3.5 h-3.5 text-cyan-400" />
+            <Languages className="w-3.5 h-3.5 text-blue-400" />
             <span className="text-[11px] font-mono font-bold text-white uppercase tracking-wider">
               Instant Bubble Translation
             </span>
           </div>
-          <div className="flex items-center gap-1.5 text-neutral-400 text-[10px] font-mono">
-            <span>{openSections.speechTranslate ? "Close" : "Open"}</span>
-            {openSections.speechTranslate ? (
-              <ChevronDown className="w-3.5 h-3.5 text-cyan-400" />
-            ) : (
-              <ChevronRight className="w-3.5 h-3.5 text-neutral-400" />
-            )}
-          </div>
-        </button>
+        </div>
 
-        {openSections.speechTranslate && (
-          <div className="p-3.5 space-y-3 animate-in fade-in duration-150">
+        <div className="p-3.5 space-y-3 animate-in fade-in duration-150">
             <div className="flex items-center justify-between text-xs font-mono text-neutral-300 gap-2">
               <span className="text-neutral-400 shrink-0">Target Language:</span>
               <div className="w-44">
@@ -288,7 +266,7 @@ export const SpeechTab: React.FC<SpeechTabProps> = ({
                     { value: "zh", label: "Chinese (中文)" },
                     { value: "es", label: "Spanish" },
                   ]}
-                  variant="cyan"
+                  variant="blue"
                   size="sm"
                 />
               </div>
@@ -297,7 +275,7 @@ export const SpeechTab: React.FC<SpeechTabProps> = ({
               type="button"
               onClick={handleTranslate}
               disabled={isTranslating}
-              className="w-full py-2 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-bold flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50"
+              className="w-full py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-200 text-xs font-mono font-bold flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50"
             >
               {isTranslating ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -306,8 +284,7 @@ export const SpeechTab: React.FC<SpeechTabProps> = ({
               )}
               <span>{isTranslating ? "Translating..." : "Translate Bubble Dialogue"}</span>
             </button>
-          </div>
-        )}
+        </div>
       </div>
     </div>
   );

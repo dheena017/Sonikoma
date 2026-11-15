@@ -15,8 +15,6 @@ import {
   ChevronDown,
   ChevronRight,
   Film,
-  Users,
-  Globe,
   Headphones,
   Check,
   ArrowLeft,
@@ -47,8 +45,10 @@ import {
   InteractiveSpeechBubble,
   CharacterDNA,
 } from"@/features/intelligence/series/api/aiSeries";
+import { AI_SERIES_DEMO_PROJECT } from "../constants/seriesDemoData";
 import { NotificationType } from"@/features/platform/notifications";
 import RightSidePanelInspector from"../components/tabs/RightSidePanelInspector";
+import AISeriesVisualStudioView from"./AISeriesVisualStudioView";
 import RouteLoadingFallback from"@/shared/ui/feedback/RouteLoadingFallback";
 import { SonikomaLogo } from"@/shared/ui/branding";
 import { logAITaskCascade, logAITaskCompletion } from"@/shared/utils/aiTierLogger";
@@ -471,6 +471,7 @@ const FilmstripThumbnail: React.FC<FilmstripThumbnailProps> = ({
 
 export interface AISeriesStudioPageProps {
   seriesIdFromRoute?: string;
+  visualStudioMode?: boolean;
   navigateTo: (path: string) => void;
   addNotification: (message: string, type: NotificationType) => void;
   fetchWithInterceptor?: typeof fetch;
@@ -481,6 +482,7 @@ const studioChapterCache = new Map<string, ChapterSession>();
 
 export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
   seriesIdFromRoute,
+  visualStudioMode = false,
   navigateTo,
   addNotification,
 }) => {
@@ -503,12 +505,18 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
     }
     return"";
   }, [seriesIdFromRoute]);
+  const isDemoMode =
+    resolvedSeriesId === "demo-preview" ||
+    (typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("demo") === "1");
 
   // ── Core Project State ───────────────────────────────────────────────
   const [project, setProject] = useState<AISeriesProject | null>(() => {
+    if (isDemoMode) return AI_SERIES_DEMO_PROJECT;
     return resolvedSeriesId ? (studioSeriesProjectCache.get(resolvedSeriesId) || null) : null;
   });
   const [isLoading, setIsLoading] = useState<boolean>(() => {
+    if (isDemoMode) return false;
     return resolvedSeriesId ? !studioSeriesProjectCache.has(resolvedSeriesId) : true;
   });
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -517,6 +525,7 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
   const [selectedSessionNum, setSelectedSessionNum] = useState<number>(1);
   const [selectedChapterNum, setSelectedChapterNum] = useState<number>(1);
   const [currentChapter, setCurrentChapter] = useState<ChapterSession | null>(() => {
+    if (isDemoMode) return AI_SERIES_DEMO_PROJECT.sessions[0].chapters[0];
     return resolvedSeriesId ? (studioChapterCache.get(`${resolvedSeriesId}_1_1`) || null) : null;
   });
   const [selectedPanelIdx, setSelectedPanelIdx] = useState<number>(0);
@@ -525,7 +534,6 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
   const [viewportMode, setViewportMode] = useState<"strip" |"grid" |"video">("strip");
   const [zoomLevel, setZoomLevel] = useState<number>(100);
   const [screentoneFilter, setScreentoneFilter] = useState<boolean>(false);
-  const [showSpeechBubbles, setShowSpeechBubbles] = useState<boolean>(true);
 
   // ── Audio & Video Playback State ─────────────────────────────────────
   const [playingAudioIdx, setPlayingAudioIdx] = useState<number | null>(null);
@@ -534,8 +542,6 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
   const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
 
   // ── Flyouts & Modals ─────────────────────────────────────────────────
-  const [isCharacterVaultOpen, setIsCharacterVaultOpen] = useState<boolean>(false);
-  const [isWorldBibleOpen, setIsWorldBibleOpen] = useState<boolean>(false);
   const [isPanelInspectorOpen, setIsPanelInspectorOpen] = useState<boolean>(true);
 
   // ── Custom Episode & Session Dropdown Popover States ─────────────────
@@ -613,6 +619,26 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
   }, [addNotification]);
 
   useEffect(() => {
+    if (isDemoMode) {
+      const demoSession = AI_SERIES_DEMO_PROJECT.sessions[0];
+      const demoChapter = demoSession.chapters[0];
+      setProject(AI_SERIES_DEMO_PROJECT);
+      setCurrentChapter(demoChapter);
+      setSelectedSessionNum(demoSession.session_number);
+      setSelectedChapterNum(demoChapter.chapter_number);
+      setSelectedPanelIdx(0);
+      setViewportMode("strip");
+      setScreentoneFilter(false);
+      setEditingPrompt(demoChapter.panels[0]?.prompt || "");
+      setEditingSpeechText(demoChapter.panels[0]?.speech_text || "");
+      setEditingSpeaker(
+        demoChapter.panels[0]?.speech_bubbles?.[0]?.speaker_name || "Mira"
+      );
+      setLoadError(null);
+      setIsLoading(false);
+      return;
+    }
+
     if (resolvedSeriesId) {
       fetchProjectData(resolvedSeriesId);
     } else {
@@ -633,10 +659,27 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
           );
         });
     }
-  }, [resolvedSeriesId, fetchProjectData]);
+  }, [resolvedSeriesId, fetchProjectData, isDemoMode]);
 
   // ── Chapter Selector Handler ──────────────────────────────────────────
   const handleSelectChapter = async (sessNum: number, chapNum: number) => {
+    if (isDemoMode) {
+      const session = AI_SERIES_DEMO_PROJECT.sessions.find(
+        (item) => item.session_number === sessNum
+      );
+      const chapter = session?.chapters.find(
+        (item) => item.chapter_number === chapNum
+      );
+      if (!chapter) return;
+      setSelectedSessionNum(sessNum);
+      setSelectedChapterNum(chapNum);
+      setCurrentChapter(chapter);
+      setSelectedPanelIdx(0);
+      setEditingPrompt(chapter.panels[0]?.prompt || "");
+      setEditingSpeechText(chapter.panels[0]?.speech_text || "");
+      setEditingSpeaker(chapter.panels[0]?.speech_bubbles?.[0]?.speaker_name || "Mira");
+      return;
+    }
     if (!resolvedSeriesId) return;
     try {
       setSelectedSessionNum(sessNum);
@@ -670,6 +713,10 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
 
   // ── Visual Synthesis Actions ──────────────────────────────────────────
   const handleSynthesizeChapterVisuals = async (model?: string) => {
+    if (isDemoMode) {
+      addNotification("Visual generation is disabled in the demo preview.", "info");
+      return;
+    }
     if (!resolvedSeriesId || !project) return;
     const chosenModel = model || project.image_model ||"flux-anime";
     const taskKey = project.art_style ==="manhwa" ?"manhwa_diffusion" :"image_diffusion";
@@ -731,6 +778,10 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
 
   // ── Vocal Dubbing Synthesis Actions ───────────────────────────────────
   const handleSynthesizeAudio = async () => {
+    if (isDemoMode) {
+      addNotification("Audio generation is disabled in the demo preview.", "info");
+      return;
+    }
     if (!resolvedSeriesId) return;
     const cascade = logAITaskCascade("Voiceover Synthesis", {
       taskKey:"speech_synthesis",
@@ -775,6 +826,10 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
     overridePrompt?: string,
     overrideModel?: string
   ) => {
+    if (isDemoMode) {
+      addNotification("Image generation is disabled in the demo preview.", "info");
+      return;
+    }
     if (!resolvedSeriesId || !panels[idx]) return;
     const chosenModel = overrideModel || project?.image_model ||"flux-anime";
     const taskKey = project?.art_style ==="manhwa" ?"manhwa_diffusion" :"image_diffusion";
@@ -963,34 +1018,111 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
     addNotification(`Created Shot #${newPanelIdx + 1}`, "success");
   };
 
+  const handleUpdateVisualPrompt = (prompt: string) => {
+    setEditingPrompt(prompt);
+    if (!currentChapter?.panels[selectedPanelIdx]) return;
+    const updatedPanels = [...currentChapter.panels];
+    updatedPanels[selectedPanelIdx] = {
+      ...updatedPanels[selectedPanelIdx],
+      prompt,
+    };
+    setCurrentChapter({ ...currentChapter, panels: updatedPanels });
+  };
+
+  const handleToggleDemoPreview = () => {
+    if (typeof window === "undefined") return;
+
+    const params = new URLSearchParams(window.location.search);
+    if (isDemoMode) {
+      const returnTo = params.get("returnTo");
+      const safeReturnTo =
+        returnTo?.startsWith("/creative-suite/ai-series/") &&
+        !returnTo.includes("/demo-preview")
+          ? returnTo
+          : "/creative-suite/ai-series";
+      navigateTo(safeReturnTo);
+      return;
+    }
+
+    const returnParams = new URLSearchParams(window.location.search);
+    returnParams.delete("demo");
+    returnParams.delete("returnTo");
+    if (!returnParams.has("format")) {
+      returnParams.set("format", project?.format_type || "manhwa");
+    }
+    const returnTo = `${window.location.pathname}${
+      returnParams.toString() ? `?${returnParams.toString()}` : ""
+    }${window.location.hash}`;
+    const demoParams = new URLSearchParams({
+      demo: "1",
+      returnTo,
+    });
+    navigateTo(
+      `/creative-suite/ai-series/demo-preview?${demoParams.toString()}`
+    );
+  };
+
+  if (visualStudioMode) {
+    return (
+      <AISeriesVisualStudioView
+        panels={panels}
+        selectedPanelIdx={selectedPanelIdx}
+        prompt={editingPrompt}
+        isGenerating={isRegeneratingPanel}
+        isSynthesizingAll={isSynthesizingVisuals}
+        isDemoMode={isDemoMode}
+        onBack={() =>
+          navigateTo(
+            `/creative-suite/ai-series/${resolvedSeriesId}${
+              isDemoMode ? window.location.search : ""
+            }`
+          )
+        }
+        onSelectPanel={setSelectedPanelIdx}
+        onPromptChange={handleUpdateVisualPrompt}
+        onCreateShot={handleAddShot}
+        onGenerateShot={async (prompt) => {
+          setEditingPrompt(prompt);
+          await handleRegenerateActivePanel(prompt);
+        }}
+        onSynthesizeAll={handleSynthesizeChapterVisuals}
+      />
+    );
+  }
+
   return (
     <div className="w-full flex-1 flex flex-row bg-[#07080C] text-[#E5E5E5] h-full min-h-0 max-h-full overflow-hidden">
       {/* ── MAIN VISUAL WORKSPACE CANVAS WRAPPER ─────────────────────── */}
-      <div className="flex-1 min-w-0 relative h-full min-h-0 overflow-hidden flex flex-col">
+      <div className="studio-header-container flex-1 min-w-0 relative h-full min-h-0 overflow-hidden flex flex-col">
         {/* Top Studio Bar: Left (Series Title & Format) | Right (Episode & Session) */}
-        <header className="h-12 pl-4 pr-3 bg-[#121212] backdrop-blur-md border-b border-[#2F2F2F] shadow-[0_4px_16px_rgba(0,0,0,0.4)] flex items-center justify-between shrink-0 z-20">
+        <header className="studio-header h-12 px-3 sm:px-4 bg-[#121212] backdrop-blur-md border-b border-[#2F2F2F] shadow-[0_4px_16px_rgba(0,0,0,0.4)] flex flex-nowrap items-center justify-between gap-3 shrink-0 z-20">
           {/* Left: Format Badge + Series Title + Quick Studio Tools */}
-          <div className="flex items-center gap-3 min-w-0 flex-1 mr-2">
-            <div className="flex items-center gap-2 shrink-0 max-w-[200px] sm:max-w-[260px] md:max-w-xs lg:max-w-sm min-w-0">
+          <div className="studio-header-left flex items-center gap-3 min-w-0 flex-1">
+            <div className="studio-header-title-group flex items-center gap-2 min-w-0">
               {project.format_type && (
-                <span className="text-[9px] font-mono font-semibold uppercase px-2 py-1 rounded-md bg-[#1A1A1A] text-neutral-300 border border-[#303030] shrink-0 tracking-wider leading-none">
+                <span className="studio-header-format text-[9px] font-mono font-semibold uppercase px-2 py-1 rounded-md bg-[#1A1A1A] text-neutral-300 border border-[#303030] shrink-0 tracking-wider leading-none">
                   {project.format_type.replace(/_/g, " ")}
                 </span>
               )}
               <h1
-                className="text-sm font-bold text-white whitespace-nowrap overflow-hidden text-ellipsis leading-none shrink min-w-0"
+                className="studio-header-title text-sm font-bold text-white whitespace-nowrap overflow-hidden text-ellipsis leading-none min-w-0"
                 style={{ textWrap: "nowrap", whiteSpace: "nowrap" }}
                 title={project.title}
               >
                 {project.title || "AI Series Studio"}
               </h1>
             </div>
+            {isDemoMode && (
+              <span className="studio-header-demo-label shrink-0 rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-1 text-[9px] font-mono font-bold uppercase tracking-wider text-amber-200">
+                Demo · Sample data
+              </span>
+            )}
 
-            <div className="h-4 w-px bg-[#2F2F2F] shrink-0 hidden md:block" />
+            <div className="studio-header-model-divider h-4 w-px bg-[#2F2F2F] shrink-0 hidden md:block" />
 
             {/* Active AI Smart Routing Pipeline Indicator (Ultra-Wide screens) */}
             {project.image_model && (
-              <div aria-label="Configured AI models" className="hidden 2xl:flex items-center gap-1.5 shrink-0">
+              <div aria-label="Configured AI models" className="studio-header-models hidden 2xl:flex items-center gap-1.5 shrink-0">
                 <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-[#171717] border border-[#2B2B2B] text-[10px] font-mono whitespace-nowrap">
                   <span className="text-[9px] font-semibold tracking-wide text-neutral-500">IMAGE</span>
                   <span className="w-1 h-1 rounded-full bg-violet-400 shrink-0" />
@@ -1014,7 +1146,25 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
           </div>
 
           {/* Right: Inspector Toggle, Session and Episode / Chapter Selector */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="studio-header-right flex items-center justify-end gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleToggleDemoPreview}
+              className={`studio-header-demo-action hidden sm:inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[10px] font-mono font-semibold transition-colors cursor-pointer ${
+                isDemoMode
+                  ? "border-amber-400/30 bg-amber-400/10 text-amber-100 hover:bg-amber-400/20"
+                  : "border-[#2F2F2F] bg-[#141414] text-neutral-300 hover:border-blue-400/50 hover:text-white"
+              }`}
+              title={
+                isDemoMode
+                  ? "Return to the series you were viewing"
+                  : "Open a sample series without changing your project"
+              }
+            >
+              <Sparkles className="h-3 w-3" />
+              <span className="studio-header-demo-action-label">{isDemoMode ? "Exit demo" : "Preview demo"}</span>
+            </button>
+
             {!isPanelInspectorOpen && (
               <button
                 type="button"
@@ -1024,21 +1174,22 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
                 aria-label="Open Shot Director Inspector"
               >
                 <Sliders className="w-3.5 h-3.5 text-neutral-400" />
-                <span>Inspector</span>
+                <span className="studio-header-inspector-label">Inspector</span>
               </button>
             )}
 
             {/* Session Selector */}
             {sessions.length > 1 ? (
-              <div ref={sessionDropdownRef} className="relative shrink-0">
+              <div ref={sessionDropdownRef} className="studio-header-session relative shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsSessionMenuOpen((prev) => !prev)}
-                  className="px-2.5 py-1.5 rounded-xl bg-[#141414] hover:bg-[#1A1A1A] border border-[#2F2F2F] hover:border-[#3C3C3C] text-neutral-200 hover:text-white text-xs font-mono font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm select-none"
+                  className="studio-header-session-button px-2.5 py-1.5 rounded-xl bg-[#141414] hover:bg-[#1A1A1A] border border-[#2F2F2F] hover:border-[#3C3C3C] text-neutral-200 hover:text-white text-xs font-mono font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm select-none"
                   aria-haspopup="listbox"
                   aria-expanded={isSessionMenuOpen}
                 >
-                  <span>Session {selectedSessionNum}</span>
+                  <span className="studio-header-session-full">Session {selectedSessionNum}</span>
+                  <span className="studio-header-session-compact">S{selectedSessionNum}</span>
                   <ChevronDown
                     className={`w-3.5 h-3.5 text-neutral-400 shrink-0 transition-transform duration-200 ${isSessionMenuOpen ?"rotate-180" :"" 
                       }`}
@@ -1077,24 +1228,25 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
                 )}
               </div>
             ) : (
-              <div className="px-2.5 py-1.5 rounded-xl bg-[#141414] border border-[#2F2F2F] text-xs font-mono font-semibold text-neutral-300 flex items-center gap-1.5 shrink-0">
+              <div className="studio-header-session-button px-2.5 py-1.5 rounded-xl bg-[#141414] border border-[#2F2F2F] text-xs font-mono font-semibold text-neutral-300 flex items-center gap-1.5 shrink-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
-                <span>Session {selectedSessionNum}</span>
+                <span className="studio-header-session-full">Session {selectedSessionNum}</span>
+                <span className="studio-header-session-compact">S{selectedSessionNum}</span>
               </div>
             )}
 
             {/* Episode / Chapter Selector */}
             {chapters.length > 0 && (
-              <div ref={episodeDropdownRef} className="relative shrink-0">
+              <div ref={episodeDropdownRef} className="studio-header-episode relative shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsEpisodeMenuOpen((prev) => !prev)}
-                  className="px-3 py-1.5 rounded-xl bg-[#141414] hover:bg-[#1A1A1A] border border-[#2F2F2F] hover:border-[#3C3C3C] text-neutral-200 hover:text-white text-xs font-mono font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-sm max-w-[280px] select-none"
+                  className="studio-header-episode-button px-3 py-1.5 rounded-xl bg-[#141414] hover:bg-[#1A1A1A] border border-[#2F2F2F] hover:border-[#3C3C3C] text-neutral-200 hover:text-white text-xs font-mono font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-sm max-w-[280px] min-w-0 select-none"
                   title="Select Episode or Chapter"
                   aria-haspopup="listbox"
                   aria-expanded={isEpisodeMenuOpen}
                 >
-                  <span className="truncate">
+                  <span className="studio-header-episode-full truncate min-w-0">
                     {(() => {
                       const cur = chapters.find((c: any) => c.chapter_number === selectedChapterNum);
                       const title =
@@ -1103,6 +1255,7 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
                       return`Ep ${selectedChapterNum}: ${title}`;
                     })()}
                   </span>
+                  <span className="studio-header-episode-compact">Ep {selectedChapterNum}</span>
                   <ChevronDown
                     className={`w-3.5 h-3.5 text-cyan-400 shrink-0 transition-transform duration-200 ${isEpisodeMenuOpen ?"rotate-180" :""
                       }`}
@@ -1270,7 +1423,7 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
                     </div>
 
                     {/* Speech Bubbles Layer */}
-                    {showSpeechBubbles && panel.speech_text && (
+                    {panel.speech_text && (
                       <div className="absolute bottom-6 left-6 right-6 flex flex-col items-center pointer-events-auto z-10">
                         <div className="max-w-[85%] px-4 py-2 rounded-2xl bg-white/95 text-neutral-900 border-2 border-neutral-900 shadow-2xl text-xs font-bold leading-snug tracking-tight text-center relative group-hover:scale-102 transition-transform">
                           {panel.speech_bubbles?.[0]?.speaker_name && (
@@ -1494,6 +1647,8 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
           formatType={project?.format_type}
           sessionNumber={selectedSessionNum}
           chapterNumber={selectedChapterNum}
+          logline={project?.logline}
+          worldBible={project?.world_bible}
           chapters={project?.sessions?.[0]?.chapters}
           onSelectChapter={(sessNum, chapNum) => handleSelectChapter(sessNum, chapNum)}
           selectedPanelIdx={selectedPanelIdx}
@@ -1531,133 +1686,19 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
           isSynthesizingVisuals={isSynthesizingVisuals}
           onSynthesizeChapterAudio={handleSynthesizeAudio}
           isSynthesizingAudio={isSynthesizingAudio}
-          onOpenCharacterVault={() => setIsCharacterVaultOpen(true)}
-          onOpenWorldBible={() => setIsWorldBibleOpen(true)}
           onAddShot={handleAddShot}
-          showSpeechBubbles={showSpeechBubbles}
-          onToggleSpeechBubbles={() => setShowSpeechBubbles(!showSpeechBubbles)}
+          onOpenVisualStudio={() =>
+            navigateTo(
+              `/creative-suite/ai-series/${resolvedSeriesId}/visuals${
+                isDemoMode ? window.location.search : ""
+              }`
+            )
+          }
           onClose={() => setIsPanelInspectorOpen(false)}
           addNotification={addNotification}
         />
       )}
 
-      {/* ── MODAL 1: CHARACTER VAULT DNA DRAWER ────────────────────────── */}
-      {isCharacterVaultOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-          <div className="w-full max-w-2xl bg-[#0D0E17] border border-white/15 rounded-3xl p-6 shadow-2xl space-y-5 max-h-[85vh] flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-purple-500/20 text-purple-300">
-                  <Users className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-white">Character DNA Vault</h3>
-                  <p className="text-xs text-neutral-400 font-mono">
-                    Consistent 2D styling, visual lore, and voice models for cast
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsCharacterVaultOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-white/10 text-neutral-400 hover:text-white transition-colors cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto space-y-3 pr-1">
-              {project.cast?.map((char, cIdx) => (
-                <div
-                  key={char.id || cIdx}
-                  className="p-4 rounded-2xl bg-[#131422] border border-white/10 flex items-start gap-4"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center font-bold text-white text-base shadow-md shrink-0">
-                    {char.name?.charAt(0) ||"C"}
-                  </div>
-                  <div className="flex-1 min-w-0 space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-white text-xs">{char.name}</span>
-                      <span className="px-2 py-0.5 rounded-md bg-blue-600/20 text-blue-300 text-[10px] font-mono">
-                        {char.role}
-                      </span>
-                    </div>
-                    {char.visual_summary && (
-                      <p className="text-xs text-neutral-300 leading-relaxed font-sans">
-                        {char.visual_summary}
-                      </p>
-                    )}
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {char.signature_traits?.map((t, tIdx) => (
-                        <span
-                          key={tIdx}
-                          className="px-2 py-0.5 rounded bg-white/[0.04] border border-white/10 text-[9px] font-mono text-neutral-400"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )) || (
-                  <p className="text-xs text-neutral-400 text-center py-8">
-                    No character DNA registered yet.
-                  </p>
-                )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── MODAL 2: WORLD BIBLE LORE DRAWER ───────────────────────────── */}
-      {isWorldBibleOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-          <div className="w-full max-w-2xl bg-[#0D0E17] border border-white/15 rounded-3xl p-6 shadow-2xl space-y-5 max-h-[85vh] flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-blue-500/20 text-blue-300">
-                  <Globe className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-white">World Bible & Setting Lore</h3>
-                  <p className="text-xs text-neutral-400 font-mono">
-                    Continuity rules, magic systems, and environmental atmosphere
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsWorldBibleOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-white/10 text-neutral-400 hover:text-white transition-colors cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto space-y-4 pr-1 text-xs">
-              <div className="p-4 rounded-2xl bg-[#131422] border border-white/10 space-y-2">
-                <span className="font-mono text-[10px] font-bold text-blue-400 uppercase tracking-wider block">
-                  Core Logline
-                </span>
-                <p className="text-neutral-200 leading-relaxed font-sans">
-                  {project.logline ||"No logline registered."}
-                </p>
-              </div>
-
-              {project.world_bible && (
-                <div className="p-4 rounded-2xl bg-[#131422] border border-white/10 space-y-2">
-                  <span className="font-mono text-[10px] font-bold text-amber-400 uppercase tracking-wider block">
-                    Continuity & Lore Rules
-                  </span>
-                  <pre className="text-neutral-300 whitespace-pre-wrap font-mono text-[11px] leading-relaxed">
-                    {JSON.stringify(project.world_bible, null, 2)}
-                  </pre>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
