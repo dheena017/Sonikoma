@@ -100,7 +100,6 @@
     "adminEmail": "dheenadayalan017@gmail.com",
     "website": "https://sonikoma.dheensoft.dev",
     "repo": "https://github.com/dhinar02/Sonikoma",
-    "dockerImage": "gcr.io/sonikoma/backend",
     "apiDocsUrl": "http://localhost:8000/docs",
     "environment": "production-ready",
     "storageCanonicalPath": "Sonikoma/data/"

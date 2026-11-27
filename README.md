@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="frontend\dist\logo-dark.png" alt="Sonikoma Logo" width="220" />
+<img src="/project-logos/sonikoma.png" alt="Sonikoma Logo" width="220" />
 
 # 🎬 Sonikoma — Webtoon to Video AI Platform
 
@@ -24,7 +24,7 @@ Sonikoma features dynamic dual-mode theme support (Dark / Light) built with Tail
 
 |                            Dark Mode (Default)                            |                                 Light Mode                                  |
 | :-----------------------------------------------------------------------: | :-------------------------------------------------------------------------: |
-| <img src="./public/logo-dark.png" width="240" alt="Sonikoma Dark Logo" /> | <img src="./public/logo-light.png" width="240" alt="Sonikoma Light Logo" /> |
+| <img src="./client/public/logo-dark.png" width="240" alt="Sonikoma Dark Logo" /> | <img src="./client/public/logo-light.png" width="240" alt="Sonikoma Light Logo" /> |
 |                       Modern Sleek Dark (`#09090b`)                       |                      Pristine Clean Light (`#f4f4f5`)                       |
 
 ---
@@ -33,11 +33,11 @@ Sonikoma features dynamic dual-mode theme support (Dark / Light) built with Tail
 
 ### 1. Interactive Studio & AI Panel Editor
 
-![Sonikoma AI Storyboard & Video Editor](./public/editor-preview.png)
+![Sonikoma AI Storyboard & Video Editor](./client/public/landing-anime-hero.png)
 
 ### 2. Creator Dashboard & Project Analytics
 
-![Sonikoma Creator Dashboard & Analytics](./public/dashboard-preview.png)
+![Sonikoma Creator Dashboard & Analytics](./client/public/demo-action-hero.jpg)
 
 ---
 
@@ -55,31 +55,53 @@ Sonikoma features dynamic dual-mode theme support (Dark / Light) built with Tail
 
 ---
 
-## 🏛️ Enterprise Architecture (`src/`)
+## 🏛️ Enterprise Fullstack Architecture
 
-The application follows a scalable **Feature-First Architecture** designed for high maintainability:
+The application follows a scalable **Feature-First Architecture** designed for high maintainability across both client and server:
 
 ```
-frontend/src/
-├── app/                        # App entry point, global providers & AppRouter.tsx
-├── api/                        # Pure HTTP API Layer (client/ & endpoints/)
-├── assets/                     # Organized static assets & CSS design system (theme.css, player.css, pills.css)
-├── shared/                     # Reusable cross-feature UI controls (Modal, Tooltip) & shared hooks
-├── features/                   # 29 Self-Contained Domain Modules
-│   ├── auth/                   # Login, Register, Forgot Password & Auth Hooks
-│   ├── dashboard/              # Workspace Dashboard & Project Management
-│   ├── image/                  # Crop Canvas, Speech Bubble Cleaner & Image Tools
-│   ├── video/                  # CinemaPlayer & Motion Video Compilation
-│   ├── workspace/              # Interactive Webtoon Compiler Studio
-│   ├── ai/                     # AI Model Hub & Training Diagnostics
-│   ├── analytics/              # Analytics & Token Usage Monitor
-│   ├── scraper/                # Webtoon Chapter Scraper & Deck Manager
-│   ├── terminal/               # Real-Time Shell Logs & System Console
-│   └── ...                     # (20+ additional feature modules)
-├── services/                   # Business logic orchestration
-├── store/                      # Zustand global state management (useProjectStore)
-├── types/                      # Global enterprise models (models.ts, logs.ts, api.ts)
-└── utils/                      # Modular application utilities (url, filter, logger, audio)
+sonikoma/
+├── client/                     # React 19 + TypeScript + Vite 6 + Tailwind CSS v4
+│   ├── public/                 # Static assets & public media (logos, demo models)
+│   └── src/                    # Feature-First Client Architecture
+│       ├── app/                # App entry point, global providers & AppRouter
+│       ├── features/           # 10 Self-Contained Domain Modules
+│       │   ├── admin/          # System audit events, broadcaster & user management
+│       │   ├── auth/           # Login, registration, modal dialogs & credentials
+│       │   ├── creative/       # Suite dashboard, active project tools & agent preview
+│       │   ├── image-editor/   # Crop canvas, auto-crop pipelines, splitters & tools
+│       │   ├── intelligence/   # AI models, billing cards & usage diagnostics
+│       │   ├── landing/        # Hero showcase, feature highlights & pricing tiers
+│       │   ├── platform/       # Creator dashboard, project cards & onboarding guide
+│       │   ├── profile/        # User preferences, security settings & activity
+│       │   ├── video-editor/   # Video viewport, timeline clips & audio preview
+│       │   └── workspace/      # Shell layout, editor sidebar & quick preview
+│       ├── shared/             # Reusable UI controls, hooks, types & API client
+│       └── styles/             # Global Tailwind tokens & CSS theme variables
+├── server/                     # Python 3.11 + FastAPI + Uvicorn + SQLite
+│   ├── ai_engine/              # Gemini Vision AI & inpainting pipelines
+│   ├── app/                    # FastAPI application factory & middleware
+│   ├── common/                 # Logging, exceptions & shared config
+│   ├── data/                   # SQLite database (sonikoma.db)
+│   ├── database/               # SQLAlchemy models & connection pool
+│   ├── features/               # 11 Domain Service Modules
+│   │   ├── admin/              # User management & audit logs
+│   │   ├── ai/                 # Gemini 2.5 Flash / Pro model orchestration
+│   │   ├── audio/              # Edge TTS voiceover synthesis & audio stream
+│   │   ├── auth/               # JWT token authentication & user roles
+│   │   ├── creative/           # Translation, export & thumbnail pipelines
+│   │   ├── image/              # OpenCV panel slicer & bubble inpainting
+│   │   ├── landing/            # Public showcase endpoints
+│   │   ├── platform/           # Project CRUD & webtoon chapter scraper
+│   │   ├── profile/            # User settings & workspace activity
+│   │   ├── video/              # MoviePy video compilation & pan/zoom animation
+│   │   └── workspace/          # Interactive storyboard narrative & smart crop
+│   ├── openapi/                # API specs & OpenAPI router
+│   ├── main.py                 # FastAPI Uvicorn entrypoint (Port 8006)
+│   └── requirements.txt        # Backend Python dependencies
+├── browser-extension/          # Webtoon scraper browser extension
+├── e2e/                        # Playwright automated test suites
+└── package.json                # Monorepo scripts & dev supervisor
 ```
 
 ---
@@ -119,7 +141,7 @@ python -m venv .venv
 source .venv/bin/activate    # macOS / Linux
 
 # Install backend dependencies
-pip install -r backend/requirements.txt
+pip install -r server/requirements.txt
 ```
 
 ### 3️⃣ Configure Environment Variables
@@ -129,24 +151,18 @@ copy .env.example .env        # Windows
 cp .env.example .env          # macOS / Linux
 ```
 
-Open `.env` and configure your API keys:
-
-```env
-# REQUIRED — Google Gemini API Key (https://aistudio.google.com/app/apikey)
-GEMINI_API_KEY="AIzaSy..."
-
-# OPTIONAL — HuggingFace API Token (https://huggingface.co/settings/tokens)
-HUGGINGFACE_API_KEY="hf_..."
-```
-
 ### 4️⃣ Launch Development Application
 
 ```bash
 npm run dev
+# OR launch individual services with port conflict protection:
+npm run dev:client            # Client on Port :5176
+npm run dev:server            # FastAPI Backend on Port :8006
 ```
 
-- **Frontend Application**: [http://localhost:3000](http://localhost:3000)
-- **FastAPI Computational Backend**: [http://localhost:5173](http://localhost:5173)
+- **Frontend Application**: [http://localhost:5176](http://localhost:5176)
+- **FastAPI Computational Backend**: [http://localhost:8006](http://localhost:8006)
+- **Interactive Swagger Docs**: [http://localhost:8006/docs](http://localhost:8006/docs)
 
 ---
 
@@ -164,14 +180,14 @@ npm run dev
 ## 🛠️ Verification & Build Commands
 
 ```bash
-# Run TypeScript compilation check across all 400+ files
+# Run TypeScript compilation check across all client files
 npm run typecheck
 
-# Build minified production bundle with Vite code-splitting
+# Build minified production bundle
 npm run build
 
-# Run Python FastAPI computational backend
-npm run backend
+# Run automated tests
+npm run test
 ```
 
 ---

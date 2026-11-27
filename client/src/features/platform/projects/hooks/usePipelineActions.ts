@@ -1,0 +1,250 @@
+import { useMemo } from "react";
+import { GeneratedPanel } from "@/shared/types";
+import { NotificationType } from "@/features/platform/notifications";
+import { useAutoAnalysis } from "@/features/intelligence/core/hooks/useAutoAnalysis";
+import { useBatchImageActions } from "@/features/workspace/shell/hooks/useBatchImageActions";
+import { useSingleImageEdits } from "@/features/workspace/shell/hooks/useSingleImageEdits";
+import { useAppState } from "@/app/store/useAppState";
+
+interface UsePipelineActionsProps {
+  state: ReturnType<typeof useAppState>;
+  setCurrentPanelIndex: (idx: number) => void;
+  setPlaybackTime: (time: number) => void;
+  setStoryboardPlaying: (val: boolean) => void;
+  playStoryboardAudio: (idx: number, forcePlay?: boolean) => void;
+  saveProject?: any;
+}
+
+export function usePipelineActions({
+  state,
+  setCurrentPanelIndex,
+  setPlaybackTime,
+  setStoryboardPlaying,
+  playStoryboardAudio,
+  saveProject,
+}: UsePipelineActionsProps) {
+  const {
+    panels,
+    setPanels,
+    scrapedImages,
+    setScrapedImages,
+    selectedScraped,
+    setSelectedScraped,
+    setConsoleLogs,
+    addNotification,
+    fetchWithInterceptor,
+    targetUrl,
+    selectedSource,
+    selectedModel,
+    frameRate,
+    voiceActor,
+    musicTheme,
+    editingImageIdx,
+    setEditingImageIdx,
+    editCropTop,
+    editCropBottom,
+    editCropLeft,
+    editCropRight,
+    editAutoTrim,
+    bubbleDetectionStyle,
+    bubbleEraseMethod,
+    bubbleSensitivity,
+    bubbleDilation,
+    bubbleInpaintRadius,
+    activeBubbleTab,
+    isCleaningBubbles,
+    setIsCleaningBubbles,
+    cleanProgress,
+    setCleanProgress,
+    bubbleCroppingImgUrl,
+    setBubbleCroppingImgUrl,
+    cropSensitivity,
+    cropPaddingPx,
+    cropBackgroundMode,
+    autoSplitTallStrips,
+    processingStrategy,
+    aspectRatioLock,
+    minPanelAreaPct,
+    overlapMergeThreshold,
+    useLocalCV,
+    cropModel,
+    cropMinHeightPx,
+    cropCannyLow,
+    cropCannyHigh,
+    cropCloseKernelSize,
+    cropGuidance,
+    cropFocusMode,
+    isBatchCropping,
+    setIsBatchCropping,
+    batchProgress,
+    setBatchProgress,
+    croppingImgUrl,
+    setCroppingImgUrl,
+    setActivePreviewTab,
+    setVideoUrl,
+    isScraping,
+    narrationStyle,
+    accumulatedTokens,
+    setAccumulatedTokens,
+  } = state;
+
+  const { runBackgroundAnalysis, addPanelsToStoryboard } = useAutoAnalysis({
+    panels,
+    selectedModel,
+    scrapedImages,
+    setPanels,
+    setConsoleLogs,
+    addNotification,
+    fetchWithInterceptor,
+    setActivePreviewTab,
+    narrationStyle,
+    setAccumulatedTokens,
+    audioFeedback: state.audioFeedback,
+  });
+
+  const isProcessing = false;
+  const progressStatus = "";
+  const reprocessingPanelId: string | null = null;
+  const handleGenerateVideo = async () => {};
+  const handleTriggerReprocess = async () => {};
+  const isRendering = false;
+  const renderProgress = 0;
+  const renderEtaSeconds = 0;
+  const handleRenderFinalVideo = async () => {};
+
+  const {
+    isCleaningBubbles: _isCleaningBubbles,
+    cleanProgress: _cleanProgress,
+    bubbleCroppingImgUrl: _bubbleCroppingImgUrl,
+    isBatchCropping: _isBatchCropping,
+    batchProgress: _batchProgress,
+    croppingImgUrl: _croppingImgUrl,
+    handleCleanBubblesSelected,
+    handleAutoCropSelected,
+    handleCancelBatch,
+  } = useBatchImageActions({
+    selectedScraped,
+    setSelectedScraped,
+    scrapedImages,
+    setScrapedImages,
+    setPanels,
+    setConsoleLogs,
+    addNotification,
+    fetchWithInterceptor,
+    bubbleEraseMethod,
+    bubbleSensitivity,
+    bubbleDetectionStyle,
+    bubbleDilation,
+    bubbleInpaintRadius,
+    cropSensitivity,
+    cropBackgroundMode,
+    aspectRatioLock,
+    minPanelAreaPct,
+    overlapMergeThreshold,
+    autoSplitTallStrips,
+    useLocalCV,
+    selectedModel,
+    cropPaddingPx,
+    cropModel,
+    cropMinHeightPx,
+    cropCannyLow,
+    cropCannyHigh,
+    cropCloseKernelSize,
+    cropGuidance,
+    cropFocusMode,
+    isCleaningBubbles,
+    setIsCleaningBubbles,
+    cleanProgress,
+    setCleanProgress,
+    bubbleCroppingImgUrl,
+    setBubbleCroppingImgUrl,
+    isBatchCropping,
+    setIsBatchCropping,
+    batchProgress,
+    setBatchProgress,
+    croppingImgUrl,
+    setCroppingImgUrl,
+    audioFeedback: state.audioFeedback,
+  });
+
+  const {
+    mergingIndices,
+    isSavingEdit,
+    handleSaveEditedImage,
+    handleSaveMultipleCuts,
+    handleStitchWithNext,
+  } = useSingleImageEdits({
+    editingImageIdx,
+    scrapedImages,
+    setScrapedImages,
+    setSelectedScraped,
+    setConsoleLogs,
+    addNotification,
+    fetchWithInterceptor,
+    editCropTop,
+    editCropBottom,
+    editCropLeft,
+    editCropRight,
+    editAutoTrim,
+    addPanelsToStoryboard,
+    setPanels,
+    audioFeedback: state.audioFeedback,
+  });
+
+  return useMemo(
+    () => ({
+      isProcessing,
+      progressStatus,
+      isScraping,
+      mergingIndices,
+      reprocessingPanelId,
+      isSavingEdit,
+      handleGenerateVideo,
+      handleSaveEditedImage,
+      handleSaveMultipleCuts,
+      handleStitchWithNext,
+      handleTriggerReprocess,
+      isRendering,
+      renderProgress,
+      renderEtaSeconds,
+      handleRenderFinalVideo,
+      addPanelsToStoryboard,
+      handleCleanBubblesSelected,
+      handleAutoCropSelected,
+      isCleaningBubbles,
+      cleanProgress,
+      bubbleCroppingImgUrl,
+      isBatchCropping,
+      batchProgress,
+      croppingImgUrl,
+      handleCancelBatch,
+    }),
+    [
+      isProcessing,
+      progressStatus,
+      isScraping,
+      mergingIndices,
+      reprocessingPanelId,
+      isSavingEdit,
+      handleGenerateVideo,
+      handleSaveEditedImage,
+      handleSaveMultipleCuts,
+      handleStitchWithNext,
+      handleTriggerReprocess,
+      isRendering,
+      renderProgress,
+      renderEtaSeconds,
+      handleRenderFinalVideo,
+      addPanelsToStoryboard,
+      handleCleanBubblesSelected,
+      handleAutoCropSelected,
+      isCleaningBubbles,
+      cleanProgress,
+      bubbleCroppingImgUrl,
+      isBatchCropping,
+      batchProgress,
+      croppingImgUrl,
+      handleCancelBatch,
+    ]
+  );
+}

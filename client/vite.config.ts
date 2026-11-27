@@ -1,0 +1,316 @@
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import path from "path";
+import { defineConfig, loadEnv } from "vite";
+import fs from "fs";
+
+export default defineConfig(({ mode, command }) => {
+  const rootDir = import.meta.dirname;
+  const env = loadEnv(mode, path.resolve(rootDir, ".."), "");
+
+  const isProductionBuild =
+    command === "build" ||
+    mode === "production" ||
+    (env.NODE_ENV || process.env.NODE_ENV) === "production";
+  const isDevServer = command === "serve";
+  const isCIOrBuild =
+    process.env.CI !== undefined ||
+    !isDevServer;
+
+  const backendPortStr =
+    env.BACKEND_PORT || process.env.BACKEND_PORT || process.env.PORT || "8006";
+  const backendPort = backendPortStr ? parseInt(backendPortStr, 10) : 8006;
+  if ((isNaN(backendPort) || backendPort <= 0) && isDevServer) {
+    throw new Error(
+      `Configuration Error: BACKEND_PORT/PORT must be a valid positive integer, got "${backendPortStr}"`
+    );
+  }
+
+  const frontendPortStr = env.FRONTEND_PORT || process.env.FRONTEND_PORT || "5176";
+  const frontendPort = frontendPortStr ? parseInt(frontendPortStr, 10) : 5176;
+  if ((isNaN(frontendPort) || frontendPort <= 0) && isDevServer) {
+    throw new Error(
+      `Configuration Error: FRONTEND_PORT must be a valid positive integer, got "${frontendPortStr}"`
+    );
+  }
+
+  const appUrl = env.APP_URL || process.env.APP_URL;
+  if (!appUrl && isProductionBuild) {
+    throw new Error(
+      "Configuration Error: APP_URL environment variable is missing!\n" +
+        "Please define APP_URL in your .env file."
+    );
+  }
+
+  const backendTarget =
+    backendPort > 0 ? `http://127.0.0.1:${backendPort}` : "";
+
+  let lastProxyErrorTime = 0;
+  const createProxyErrorHandler = (routeLabel: string) => (proxy: any) => {
+    process.nextTick(() => {
+      proxy.removeAllListeners("error");
+      proxy.on("error", (err: any, req: any, res: any) => {
+        const url = req?.url || "";
+        const isQuietEndpoint =
+          url.includes("system-logs") ||
+          url.includes("health") ||
+          url.includes("metrics") ||
+          url.includes("auth/credits") ||
+          url.includes("credits");
+
+        const isConnRefused =
+          err?.code === "ECONNREFUSED" ||
+          (err?.message && err.message.includes("ECONNREFUSED"));
+        const now = Date.now();
+
+        if (!isQuietEndpoint) {
+          if (isConnRefused) {
+            if (now - lastProxyErrorTime > 10000) {
+              lastProxyErrorTime = now;
+              console.warn(
+                `\x1b[31m[Vite Proxy]\x1b[0m \x1b[33m⚠️ Backend server (${backendTarget}) is offline. Run 'npm run dev:server' or 'npm run dev' to start FastAPI.\x1b[0m`
+              );
+            }
+          } else {
+            console.error(
+              `\x1b[31m[Vite Proxy]\x1b[0m \x1b[33m${routeLabel} proxy error:\x1b[0m`,
+              err && err.message ? err.message : err
+            );
+          }
+        }
+
+        if (res && !res.headersSent) {
+          const isHealth = url.includes("health");
+          const statusCode = isConnRefused ? 503 : 502;
+          res.writeHead(statusCode, { "Content-Type": "application/json" });
+          res.end(
+            JSON.stringify({
+              success: false,
+              error: isConnRefused ? "Backend Offline" : "Proxy Error",
+              message: isConnRefused
+                ? `Python backend engine is not running on ${backendTarget}.`
+                : err && err.message
+                ? err.message
+                : String(err),
+              hint: isConnRefused
+                ? "Run 'npm run dev' or 'npm run dev:server' to start the backend engine."
+                : undefined,
+              ...(isHealth ? { status: "offline", backend: false } : {}),
+            })
+          );
+        }
+      });
+    });
+  };
+
+  return {
+    envPrefix: ["VITE_"],
+    root: rootDir,
+    plugins: [
+      react(),
+      tailwindcss(),
+      {
+        name: "api-dev-logger",
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            const url = req.url || "";
+
+            if (url === "/favicon.ico" || url === "/favicon.svg") {
+              const filePath = path.resolve(rootDir, "public", url.slice(1));
+              if (fs.existsSync(filePath)) {
+                res.writeHead(200, {
+                  "Content-Type": url.endsWith(".svg")
+                    ? "image/svg+xml"
+                    : "image/x-icon",
+                });
+                res.end(fs.readFileSync(filePath));
+                return;
+              }
+            }
+
+            const startTime = Date.now();
+            res.on("finish", () => {
+              const url = req.url || "";
+              // Only log API and backend requests to avoid console I/O spam during module loading
+              if (
+                !url.startsWith("/api/") ||
+                url.includes("system-logs") ||
+                url.includes("health") ||
+                url.includes("metrics") ||
+                url.includes("auth/credits") ||
+                url.includes("credits")
+              )
+                return;
+
+              const duration = Date.now() - startTime;
+              let statusColor = "\x1b[32m"; // Green for 2xx
+              if (res.statusCode >= 500)
+                statusColor = "\x1b[31m"; // Red for 5xx
+              else if (res.statusCode >= 400)
+                statusColor = "\x1b[33m"; // Yellow for 4xx
+              else if (res.statusCode >= 300) statusColor = "\x1b[36m"; // Cyan for 3xx
+
+              const methodColors: Record<string, string> = {
+                GET: "\x1b[32m", // Green
+                POST: "\x1b[33m", // Yellow
+                PUT: "\x1b[34m", // Blue
+                DELETE: "\x1b[31m", // Red
+              };
+              const methodColor = methodColors[req.method || ""] || "\x1b[37m";
+
+              console.log(
+                `\x1b[90m${new Date().toLocaleTimeString()}\x1b[0m ` +
+                  `\x1b[35m[Vite API]\x1b[0m ` +
+                  `${methodColor}${req.method || "GET"}\x1b[0m ` +
+                  `\x1b[36m${url}\x1b[0m ` +
+                  `${statusColor}${res.statusCode}\x1b[0m ` +
+                  `\x1b[90m(${duration}ms)\x1b[0m`
+              );
+            });
+            next();
+          });
+        },
+      },
+      // ── HMR File-Change Logger ────────────────────────────────────────────
+      {
+        name: "hmr-file-change-logger",
+        handleHotUpdate({ file, server }) {
+          if (
+            file.endsWith(".tsbuildinfo") ||
+            file.includes(".git") ||
+            file.includes("dist")
+          ) {
+            return [];
+          }
+
+          const relativePath = file
+            .replace(path.resolve(rootDir, "src") + path.sep, "src/")
+            .replace(/\\/g, "/");
+
+          const now = new Date().toLocaleTimeString();
+
+          // Terminal: coloured log line
+          console.log(
+            `\x1b[90m${now}\x1b[0m ` +
+              `\x1b[35m[Vite HMR]\x1b[0m ` +
+              `\x1b[33m📝 File changed:\x1b[0m ` +
+              `\x1b[36m${relativePath}\x1b[0m ` +
+              `\x1b[32m→ pushing live update…\x1b[0m`
+          );
+
+          // Forward to in-app system-logs so it appears in the UI terminal
+          if (backendTarget) {
+            const logMsg = `[Vite HMR] 📝 File changed: ${relativePath} → pushing live update…`;
+            fetch(`${backendTarget}/api/v1/system/logs`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ message: logMsg, level: "info" }),
+            }).catch(() => {});
+          }
+        },
+      },
+    ],
+    resolve: {
+      alias: {
+        "@": path.resolve(rootDir, "src"),
+      },
+    },
+    optimizeDeps: {
+      include: [
+        "react",
+        "react-dom",
+        "react/jsx-runtime",
+        "zustand",
+        "lucide-react",
+        "date-fns",
+        "jszip",
+        "file-saver",
+      ],
+    },
+    build: {
+      chunkSizeWarningLimit: 800,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes("node_modules")) {
+              if (
+                id.includes("/react/") ||
+                id.includes("/react-dom/") ||
+                id.includes("/scheduler/")
+              ) {
+                return "vendor-react-core";
+              }
+              if (id.includes("lucide-react")) {
+                return "vendor-icons";
+              }
+            }
+          },
+        },
+      },
+    },
+    server: {
+      host: true,
+      port: 5176,
+      strictPort: true,
+      hmr:
+        process.env.DISABLE_HMR !== "true"
+          ? {
+              overlay: true,
+            }
+          : false,
+      watch:
+        process.env.DISABLE_HMR === "true"
+          ? null
+          : {
+              ignored: [
+                "**/server/**",
+                "**/scripts/**",
+                "**/data/**",
+                "**/*.db*",
+                "**/dist/**",
+                "**/node_modules/**",
+                "**/.tsbuildinfo",
+                "**/.git/**",
+              ],
+            },
+      proxy: {
+        "/api": {
+          target: backendTarget,
+          changeOrigin: true,
+          secure: false,
+          ws: false,
+          proxyTimeout: 0,
+          timeout: 0,
+          configure: createProxyErrorHandler("/api"),
+        },
+        "/media": {
+          target: backendTarget,
+          changeOrigin: true,
+          secure: false,
+          ws: false,
+          proxyTimeout: 0,
+          timeout: 0,
+          configure: createProxyErrorHandler("/media"),
+        },
+        "/videos": {
+          target: backendTarget,
+          changeOrigin: true,
+          secure: false,
+          ws: false,
+          proxyTimeout: 0,
+          timeout: 0,
+          configure: createProxyErrorHandler("/videos"),
+        },
+        "/training_data": {
+          target: backendTarget,
+          changeOrigin: true,
+          secure: false,
+          ws: false,
+          proxyTimeout: 0,
+          timeout: 0,
+          configure: createProxyErrorHandler("/training_data"),
+        },
+      },
+    },
+  };
+});

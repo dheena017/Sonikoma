@@ -1,6 +1,6 @@
 {
-  "include": ["backend"],
-  "extraPaths": ["backend", "backend/app"],
+  "include": ["server"],
+  "extraPaths": ["server"],
   "venvPath": ".",
   "venv": ".venv",
   "reportMissingImports": "none",
