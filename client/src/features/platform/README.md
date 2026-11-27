@@ -1,7 +1,7 @@
 # Platform Domain (`features/platform/`)
 
 ## Executive Overview
-The **Platform Domain** represents the foundational system operating environment of Sonikoma. It provides the application frame, core navigation shell, project management workspaces, system scraping facilities, notifications engine, terminal diagnostics, and user shortcut dispatchers.
+The **Platform Domain** represents the foundational system operating environment of Sonikoma. It provides the application frame, core navigation shell, project management workspaces, system scraping facilities, and notifications engine.
 
 ## Domain Architecture & Sub-Modules
 The Platform Domain is partitioned into the following isolated sub-modules:
@@ -10,8 +10,7 @@ The Platform Domain is partitioned into the following isolated sub-modules:
 - **`projects/`**: Project catalog, series grouping, active workspace context bars, and project lifecycle management.
 - **`scraper/`**: Webtoon/manga scraping engines, chapter scrapers, URL validation, and batch image extraction.
 - **`notifications/`**: Real-time toast alerts, notification dropdowns, and persistent message queues.
-- **`shortcuts/`**: Global keybindings, keyboard navigation matrix, and modal key combination configurators.
-- **`terminal/`**: Diagnostic output stream, system event log viewer, log level filters, and backend process monitors.
+- **`jobs/`**: Background job monitoring, status polling, and task cancellation.
 
 ## Standard Internal Structure
 Each sub-module strictly implements:

@@ -11,7 +11,6 @@ import { useAuth as useAppAuth } from "@/features/auth/hooks/useAuth";
 import { useNotifications as useAppNotifications } from "@/features/platform/notifications/hooks/useNotifications";
 const autoCrop: Record<string, any> = {};
 const bubbleCleaner: Record<string, any> = {};
-import { useSystemLogs as useAppLogs } from "@/features/platform/terminal/hooks/useSystemLogs";
 import { useEditorSettings as useAppEditorSettings } from "@/features/workspace/shell/hooks/useEditorSettings";
 import { useScraperState as useAppScraperState } from "@/features/platform/scraper/hooks/useScraperState";
 
@@ -19,7 +18,7 @@ export function useAppState() {
   // ── 1. Domain Sub-Hooks ───────────────────────────────────────────────────
   const auth = useAppAuth();
   const notifs = useAppNotifications();
-  const logs = useAppLogs();
+  const [consoleLogs, setConsoleLogs] = useState<any[]>([]);
   const settings = useAppEditorSettings();
   const scraper = useAppScraperState();
 
@@ -517,9 +516,9 @@ export function useAppState() {
       ...bubbleCleaner,
 
       // Logs
-      consoleLogs: logs.consoleLogs,
-      setRawConsoleLogs: logs.setRawConsoleLogs,
-      setConsoleLogs: logs.addConsoleLog,
+      consoleLogs,
+      setRawConsoleLogs: setConsoleLogs,
+      setConsoleLogs,
 
       // Notifications
       notifications: notifs.notifications,
@@ -564,7 +563,7 @@ export function useAppState() {
       notifs,
       autoCrop,
       bubbleCleaner,
-      logs,
+      consoleLogs,
       settings,
       scraper,
       panels,

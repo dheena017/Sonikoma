@@ -13,11 +13,10 @@ server/features/platform/
 ├── dashboard/           # Hardware telemetry, project overviews, quick metrics, and analytics
 ├── projects/            # Project lifecycle (CRUD), chapter structures, and asset references
 ├── scraper/             # Webtoon & manga scraping engine, chapter downloads, search
-├── terminal/            # Sandboxed web developer terminal, diagnostic commands, and logs
 ├── notifications/       # User notification feed, unread tracking, and system alerts
 ├── jobs/                # Background task execution polling, cancellation, and stage tracking
 ├── health/              # Health check and readiness endpoints
-├── router.py            # Platform aggregate router mounting all 8 sub-domain routers
+├── router.py            # Platform aggregate router mounting all 7 sub-domain routers
 └── README.md            # Domain documentation and architectural overview
 ```
 
@@ -31,7 +30,6 @@ server/features/platform/
 | **`dashboard`** | `/platform/dashboard` | Hardware resource stats, recent activity, system health overview. |
 | **`projects`** | `/platform/projects` | Project creation, chapter hierarchy management, metadata updates. |
 | **`scraper`** | `/platform/scraper` | Source provider discovery, manga search, chapter page extraction. |
-| **`terminal`** | `/platform/terminal` | Sandboxed diagnostics, FFmpeg probe, cache flushes. |
 | **`notifications`**| `/platform/notifications`| Notification feed, unread counters, mark-as-read, clear inbox. |
 | **`jobs`** | `/platform/jobs` | Background task progress polling, lifecycle cancellation, filtering. |
 | **`health`** | `/platform/health` | Service health and readiness checks. |
@@ -49,7 +47,6 @@ graph TD
         API --> Dashboard[dashboard/router.py]
         API --> Projects[projects/router.py]
         API --> Scraper[scraper/router.py]
-        API --> Terminal[terminal/router.py]
         API --> Notifications[notifications/router.py]
         API --> Jobs[jobs/router.py]
         API --> Health[health/router.py]

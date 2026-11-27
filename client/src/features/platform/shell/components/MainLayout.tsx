@@ -14,9 +14,6 @@ const ProjectConfirmModal = React.lazy(
   () => import("@/features/platform/projects/components/ProjectConfirmModal")
 );
 const ConfirmModal = React.lazy(() => import("@/shared/ui/modal/ConfirmModal"));
-const TerminalLogs = React.lazy(
-  () => import("@/features/platform/terminal/components/TerminalLogs")
-);
 const CreativeSuiteHeader = React.lazy(
   () => import("@/features/creative/suite/components/CreativeSuiteHeader")
 );
@@ -42,8 +39,6 @@ export interface MainLayoutProps {
   isVideoEditorPage: boolean;
   isSidebarOpen: boolean;
   setIsSidebarOpen: (open: boolean) => void;
-  isTerminalOpen: boolean;
-  setIsTerminalOpen: (open: boolean) => void;
   backendStatus: any;
   recheckBackend: () => void;
   themeMode: any;
@@ -173,8 +168,6 @@ export default function MainLayout(props: MainLayoutProps) {
     isVideoEditorPage,
     isSidebarOpen,
     setIsSidebarOpen,
-    isTerminalOpen,
-    setIsTerminalOpen,
     backendStatus,
     recheckBackend,
     themeMode,

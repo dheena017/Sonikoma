@@ -7,7 +7,6 @@ import {
   Scissors,
   Brain,
   Film,
-  Terminal,
   Activity,
   Award,
   Keyboard,

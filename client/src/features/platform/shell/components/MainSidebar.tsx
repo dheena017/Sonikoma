@@ -1,7 +1,6 @@
 import {
   Film,
   Activity,
-  Terminal,
   Sliders,
   Scissors,
   Brain,

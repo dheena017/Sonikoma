@@ -23,8 +23,7 @@ DEFAULT_NAV_ITEMS = [
     NavItem(id="projects", label="Projects", icon="folder-kanban", path="/platform/projects", section="main", order=2),
     NavItem(id="scraper", label="Webtoon Scraper", icon="globe", path="/platform/scraper", section="tools", order=3),
     NavItem(id="jobs", label="Job Monitor", icon="activity", path="/platform/jobs", section="tools", order=4),
-    NavItem(id="terminal", label="Developer Terminal", icon="terminal", path="/platform/terminal", section="dev", order=5, roles=["admin"]),
-    NavItem(id="settings", label="System Settings", icon="settings", path="/platform/settings", section="settings", order=6),
+    NavItem(id="settings", label="System Settings", icon="settings", path="/platform/settings", section="settings", order=5),
 ]
 
 _IN_MEMORY_PREFERENCES: Dict[str, Dict[str, Any]] = {}
@@ -49,7 +48,6 @@ async def get_shell_config(current_user: Optional[Dict[str, Any]] = Depends(get_
         version=API_VERSION,
         navigation=filtered_nav,
         features_enabled={
-            "terminal": True,
             "jobs_stream": True,
             "ai_generation": True,
             "notifications": True

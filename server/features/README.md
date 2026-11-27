@@ -17,7 +17,7 @@ server/features/
 ├── auth/                 # 3. Authentication, JWT sessions, OAuth, and user credentials
 ├── creative/             # 4. Creative suite tools, AI agent, optimizer, thumbnails, translation
 ├── landing/              # 5. Public showcase endpoints, stats, tiers, and demo reels
-├── platform/             # 6. Core platform hub (dashboard, projects, scraper, jobs, terminal, health)
+├── platform/             # 6. Core platform hub (dashboard, projects, scraper, jobs, health)
 ├── profile/              # 7. User profile, account preferences, developer API keys, billing
 └── workspace/            # 8. Studio editor engine, storyboard, viewer, auto-crop
 ```
@@ -43,7 +43,7 @@ Cross-domain calls are orchestrated through public service functions rather than
 | **3** | **`auth/`** | `auth/` | `login`, `register`, `forgot-password`, `oauth`, `session` | Login, Register, Reset Password, OAuth, JWT sessions |
 | **4** | **`creative/`** | `creative/` | `agent`, `optimizer`, `thumbnails`, `translation` | Creative suite agent, optimizer, thumbnails, translation |
 | **5** | **`landing/`** | `landing/` | `hero`, `demo`, `features`, `pricing`, `faq` | Public landing page, demo reels, pricing tiers, marketing |
-| **6** | **`platform/`** | `platform/` | `dashboard`, `health`, `jobs`, `notifications`, `projects`, `scraper`, `shell`, `terminal` | Dashboard, Health, Jobs, Notifications, Projects, Scraper, Shell, Terminal |
+| **6** | **`platform/`** | `platform/` | `dashboard`, `health`, `jobs`, `notifications`, `projects`, `scraper`, `shell` | Dashboard, Health, Jobs, Notifications, Projects, Scraper, Shell |
 | **7** | **`profile/`** | `profile/` | `router`, `services`, `schemas` | User profile, account settings, developer API keys, billing |
 | **8** | **`workspace/`** | `workspace/` | `router`, `services`, `skills`, `schemas` | Studio shell, imported-assets, storyboard, viewer, auto-crop |
 

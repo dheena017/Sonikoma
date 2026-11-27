@@ -1077,7 +1077,6 @@ export default function AppRouter(props: AppRouterProps) {
   }, [navigateTo, projectId, seriesSlugState, chapterSlugState]);
 
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
-  const [isTerminalOpen, setIsTerminalOpen] = React.useState(false);
 
   // Cleanly redirect legacy /workspace or duplicate /scraper/scraper URLs to canonical routes
   React.useEffect(() => {
@@ -1265,8 +1264,6 @@ export default function AppRouter(props: AppRouterProps) {
       isProEditorPage={isProEditorPage}
       isSidebarOpen={isSidebarOpen}
       setIsSidebarOpen={setIsSidebarOpen}
-      isTerminalOpen={isTerminalOpen}
-      setIsTerminalOpen={setIsTerminalOpen}
       backendStatus={backendStatus}
       recheckBackend={recheckBackend}
       themeMode={themeMode}

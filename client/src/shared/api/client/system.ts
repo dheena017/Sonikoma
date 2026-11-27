@@ -42,17 +42,6 @@ export const getBackendStatus = async (
   return res.json();
 };
 
-export const getSystemLogs = async (
-  since?: string
-): Promise<ApiResponse<any>> => {
-  const url = since
-    ? `/api/v1/system/logs?since=${since}`
-    : "/api/v1/system/logs";
-  const res = await fetch(url, { headers: getAuthHeaders() });
-  if (!res.ok) throw new Error("Failed to fetch system logs");
-  return res.json();
-};
-
 export const testModelLatency = async (
   fetchWithInterceptor: FetchClient,
   data: any
