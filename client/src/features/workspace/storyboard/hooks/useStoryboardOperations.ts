@@ -1,7 +1,6 @@
 import { normalizeLog } from "@/shared/utils/logNormalizer";
 import React from "react";
 import { GeneratedPanel } from "@/shared/types";
-import { useBulkOperations } from "@/features/workspace/shell/hooks/useBulkImageOperations";
 import { useSceneModifier } from "./useSceneModifier";
 import { useCompileActions } from "./useCompileActions";
 
@@ -42,20 +41,6 @@ export function useStoryboardOperations({
   enableDialogueAudio,
   enableNarrativeAudio,
 }: UseStoryboardOperationsProps) {
-  const {
-    showBulkOps,
-    setShowBulkOps,
-    bulkDuration,
-    setBulkDuration,
-    bulkMotion,
-    setBulkMotion,
-    bulkPreset,
-    setBulkPreset,
-    handleBulkSetDuration,
-    handleBulkSetMotion,
-    handleBulkSetPreset,
-  } = useBulkOperations({ setPanels, addNotification });
-
   const {
     handleModifySpeechText,
     handleModifyMotion,
@@ -104,31 +89,9 @@ export function useStoryboardOperations({
     enableNarrativeAudio,
   });
 
-  const handleClearTimeline = async () => {
-    const confirm = (window as any).confirmAsync || window.confirm;
-    const confirmClear = await confirm(
-      "Are you sure you want to clear the entire timeline?",
-      "Clear Timeline",
-      "red"
-    );
-    if (confirmClear) {
-      setPanels([]);
-      addNotification?.("Timeline cleared", "info");
-      audioFeedback?.playTick();
-    }
-  };
-
   return {
     analyzingPanelId,
     isZipping,
-    showBulkOps,
-    setShowBulkOps,
-    bulkDuration,
-    setBulkDuration,
-    bulkMotion,
-    setBulkMotion,
-    bulkPreset,
-    setBulkPreset,
     handleDownloadZip,
     handleModifySpeechText,
     handleModifyMotion,
@@ -137,10 +100,6 @@ export function useStoryboardOperations({
     handleModifySFX,
     handleModifyVisualDescription,
     handleModifyNarrative,
-    handleBulkSetDuration,
-    handleBulkSetMotion,
-    handleBulkSetPreset,
-    handleClearTimeline,
     handleAnalyzePanel,
     handleAnalyzeAllPanels,
     handleAnalyzeSelectedPanels,

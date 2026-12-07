@@ -99,11 +99,11 @@ function PanelCard({
   const aspectRatioBadgeClass = React.useMemo(() => {
     switch (aspectRatioLabel) {
       case "Too Tall Strip":
-        return "bg-rose-950/40 border-rose-800/40 text-rose-350  animate-pulse";
+        return "bg-[#141414] border-[#3B82F6]/45 text-[#93C5FD]";
       case "Tall Strip":
-        return "bg-blue-950/40 border-blue-500/30 text-blue-400";
+        return "bg-[#3B82F6]/15 border-[#3B82F6]/35 text-[#93C5FD]";
       case "Landscape":
-        return "bg-emerald-950/40 border-emerald-500/30 text-emerald-300";
+        return "bg-[#141414] border-[#2F2F2F] text-neutral-300";
       default:
         return "bg-[#3B82F6]/15 border-[#3B82F6]/35 text-[#93C5FD]";
     }
@@ -252,11 +252,11 @@ function PanelCard({
       tabIndex={0}
       aria-label={`Panel ${idx + 1}${isSelected ? ", selected" : ""}`}
       aria-pressed={isSelected}
-      style={{
-        contentVisibility: "auto",
-        containIntrinsicSize:
-          viewLayout === "grid" ? "240px 420px" : "245px 420px",
-      }}
+      style={
+        viewLayout === "grid"
+          ? { contentVisibility: "auto", containIntrinsicSize: "220px 295px" }
+          : undefined
+      }
       className={[
         "group relative rounded-2xl overflow-hidden border p-2 space-y-1.5 transition-colors duration-150 text-center cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-neutral-700 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 bg-[#1E1E1E]",
         viewLayout === "grid"

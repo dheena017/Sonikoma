@@ -891,18 +891,18 @@ const StoryboardCard = ({
   return (
     <div
       ref={cardRef}
-      style={{
-        contentVisibility:"auto",
-        containIntrinsicSize:
-          viewLayout ==="grid" ?"320px 460px" :"300px 460px",
-      }}
+      style={
+        viewLayout === "grid"
+          ? { contentVisibility: "auto", containIntrinsicSize: "260px 330px" }
+          : undefined
+      }
       className={`${
         viewLayout ==="grid"
           ?"w-full min-w-0"
           : panelsLength === 1
           ?"w-full max-w-[360px] sm:w-[320px] shrink-0"
           :"w-[78vw] max-w-[280px] sm:w-[278px] shrink-0 snap-center"
-      } group relative rounded-2xl border p-2.5 space-y-2 transition-colors duration-150 select-none outline-none shadow-sm ${
+      } group relative rounded-2xl border p-2 space-y-1.5 transition-colors duration-150 select-none outline-none shadow-sm ${
         isMenuOpen ?"z-50" :"z-0"
       } ${
         isThisPanelAnalyzing
@@ -918,7 +918,7 @@ const StoryboardCard = ({
       <div
         onClick={handleThumbnailClick}
         className={`relative ${
-          panelsLength === 1 ? "h-56 sm:h-64" : "h-44 sm:h-48"
+          panelsLength === 1 ? "h-48 sm:h-56" : "h-36 sm:h-40 xl:h-44"
         } rounded-xl overflow-hidden cursor-pointer select-none bg-[#0A0A0A] border border-[#2F2F2F] shadow-inner flex items-center justify-center group/thumb hover:border-neutral-600 transition-colors duration-150`}
       >
         <div className="w-full h-full overflow-hidden flex items-center justify-center relative">
@@ -976,8 +976,8 @@ const StoryboardCard = ({
           <div
             className={`px-2 py-0.5 rounded-md backdrop-blur-sm border text-[10px] font-mono transition-colors ${
               currentPanelIndex === idx
-                ?"bg-blue-950/80 border-blue-500/40 text-blue-300 font-bold"
-                :"bg-black/70 border-neutral-800 text-neutral-300 font-medium"
+                ?"bg-[#3B82F6]/20 border-[#3B82F6]/50 text-[#93C5FD] font-bold"
+                :"bg-[#141414]/90 border-[#2F2F2F] text-neutral-300 font-medium"
             }`}
           >
             #{idx + 1}
@@ -1104,7 +1104,7 @@ const StoryboardCard = ({
                   onClick={handleDuplicatePanel}
                   className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-neutral-200 hover:text-white hover:bg-white/10 transition-colors cursor-pointer text-left"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#60A5FA] shrink-0" />
                   <span>Duplicate Panel</span>
                 </button>
 
@@ -1149,9 +1149,9 @@ const StoryboardCard = ({
         )}
       </div>
 
-      <div className="space-y-2 w-full">
+      <div className="space-y-1.5 w-full">
         {/* 1. Primary Script & Audio Editor (Narrator by default, or Details when toggled) */}
-        <div className="space-y-1.5 animate-in fade-in duration-150">
+        <div className="space-y-1 animate-in fade-in duration-150">
           {/* Header Bar */}
           <div className="flex items-center justify-between gap-1 px-0 min-w-0">
             {/* View Mode Toggle: Narrator (Main) vs Details */}
@@ -1175,15 +1175,15 @@ const StoryboardCard = ({
                 onClick={() => setShowDetails(true)}
                 className={`px-1.5 py-0.5 rounded-md text-[10px] font-medium flex items-center gap-1 transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer ${
                   showDetails
-                    ?"bg-blue-950/60 text-blue-200 shadow-xs border border-blue-500/40 font-semibold"
+                    ?"bg-[#3B82F6]/15 text-[#93C5FD] shadow-xs border border-[#3B82F6]/40 font-semibold"
                     :"text-neutral-400 hover:text-neutral-200"
                 }`}
                 title="Details: Dialogue, SFX, Scene"
               >
-                <MessageSquare className="w-2.5 h-2.5 text-blue-400" />
+                <MessageSquare className="w-2.5 h-2.5 text-[#60A5FA]" />
                 <span>Details</span>
                 {hasExtraDetails && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-400 ml-0.5" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6] ml-0.5" />
                 )}
               </button>
             </div>
@@ -1251,8 +1251,8 @@ const StoryboardCard = ({
                       !isDialoguePaused &&
                       playingAudioType ===
                         (!showDetails ?"narrative" :"speech")
-                        ?"bg-emerald-600 hover:bg-emerald-500 border-emerald-500 text-white shadow-sm"
-                        :"bg-emerald-950/30 border-emerald-500/30 hover:bg-emerald-900/40 text-emerald-300 hover:text-white"
+                        ?"bg-[#3B82F6] hover:bg-[#2563EB] border-[#60A5FA]/50 text-white shadow-sm"
+                        :"bg-[#141414] border-[#2F2F2F] hover:bg-[#2A2A2A] hover:border-[#3B82F6]/45 text-neutral-200 hover:text-white"
                     }`}
                     title="Play/Pause Audio"
                   >
@@ -1262,7 +1262,7 @@ const StoryboardCard = ({
                       (!showDetails ?"narrative" :"speech") ? (
                       <Pause className="w-2.5 h-2.5 fill-current" />
                     ) : (
-                      <Play className="w-2.5 h-2.5 fill-current text-emerald-400" />
+                      <Play className="w-2.5 h-2.5 fill-current text-[#60A5FA]" />
                     )}
                     <span>
                       {isDialoguePlaying &&
@@ -1304,7 +1304,7 @@ const StoryboardCard = ({
                 handleModifyNarrative?.(panel.id, e.target.value)
               }
               placeholder="Story narration explaining actions, atmosphere, and context..."
-              className="w-full min-h-[44px] bg-neutral-900 border border-neutral-800 text-xs rounded-lg p-2 text-neutral-100 placeholder-neutral-500 outline-none focus:border-[#3B82F6]/60 font-sans transition-colors resize-none leading-relaxed"
+              className="w-full min-h-[38px] bg-neutral-900 border border-neutral-800 text-xs rounded-lg p-1.5 text-neutral-100 placeholder-neutral-500 outline-none focus:border-[#3B82F6]/60 font-sans transition-colors resize-none leading-snug"
             />
           ) : (
             <div className="space-y-1.5 animate-in fade-in duration-150">
@@ -1316,14 +1316,14 @@ const StoryboardCard = ({
                   title="Speech Bubble Dialogue"
                   className={`flex-1 flex items-center justify-center gap-1 py-0.5 px-1.5 rounded-md text-[11px] font-medium transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer ${
                     activeTab ==="speech"
-                      ?"bg-blue-950/60 text-blue-200 shadow-xs border border-blue-500/40 font-semibold"
+                      ?"bg-[#3B82F6]/15 text-[#93C5FD] shadow-xs border border-[#3B82F6]/40 font-semibold"
                       :"text-neutral-400 hover:text-neutral-200"
                   }`}
                 >
-                  <MessageSquare className="w-3 h-3 text-blue-400 shrink-0" />
+                  <MessageSquare className="w-3 h-3 text-[#60A5FA] shrink-0" />
                   <span>Dialogue</span>
                   {Boolean(panel.speech_text?.trim()) && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-400 ml-0.5" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6] ml-0.5" />
                   )}
                 </button>
                 <button
@@ -1332,14 +1332,14 @@ const StoryboardCard = ({
                   title="Sound Effects (SFX Cue)"
                   className={`flex-1 flex items-center justify-center gap-1 py-0.5 px-1.5 rounded-md text-[11px] font-medium transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer ${
                     activeTab ==="sfx"
-                      ?"bg-emerald-950/60 text-emerald-200 shadow-xs border border-emerald-500/40 font-semibold"
+                      ?"bg-[#3B82F6]/15 text-[#93C5FD] shadow-xs border border-[#3B82F6]/40 font-semibold"
                       :"text-neutral-400 hover:text-neutral-200"
                   }`}
                 >
-                  <Volume2 className="w-3 h-3 text-emerald-400 shrink-0" />
+                  <Volume2 className="w-3 h-3 text-[#60A5FA] shrink-0" />
                   <span>SFX</span>
                   {Boolean(panel.sfx?.trim()) && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 ml-0.5" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6] ml-0.5" />
                   )}
                 </button>
                 <button
@@ -1348,14 +1348,14 @@ const StoryboardCard = ({
                   title="Visual Scene Prompt"
                   className={`flex-1 flex items-center justify-center gap-1 py-0.5 px-1.5 rounded-md text-[11px] font-medium transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer ${
                     activeTab ==="visual"
-                      ?"bg-amber-950/60 text-amber-200 shadow-xs border border-amber-500/40 font-semibold"
+                      ?"bg-[#3B82F6]/15 text-[#93C5FD] shadow-xs border border-[#3B82F6]/40 font-semibold"
                       :"text-neutral-400 hover:text-neutral-200"
                   }`}
                 >
-                  <Palette className="w-3 h-3 text-amber-400 shrink-0" />
+                  <Palette className="w-3 h-3 text-[#60A5FA] shrink-0" />
                   <span>Scene</span>
                   {Boolean(panel.visual_description?.trim()) && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 ml-0.5" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6] ml-0.5" />
                   )}
                 </button>
               </div>
@@ -1370,14 +1370,14 @@ const StoryboardCard = ({
                     handleModifySpeechText(panel.id, e.target.value)
                   }
                   placeholder="Character dialogue or speech bubbles from this panel..."
-                  className="w-full min-h-[46px] bg-neutral-900 border border-neutral-800 text-xs rounded-lg p-2 text-neutral-100 placeholder-neutral-500 outline-none focus:border-blue-500/50 font-sans transition-colors resize-y leading-relaxed"
+                  className="w-full min-h-[38px] bg-neutral-900 border border-neutral-800 text-xs rounded-lg p-1.5 text-neutral-100 placeholder-neutral-500 outline-none focus:border-blue-500/50 font-sans transition-colors resize-y leading-snug"
                 />
               )}
 
               {activeTab ==="sfx" && (
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-1 px-0.5">
-                    <span className="text-[9px] font-mono text-emerald-400/80 uppercase tracking-wider">
+                    <span className="text-[9px] font-mono text-[#60A5FA] uppercase tracking-wider">
                       Quick SFX
                     </span>
                     <div className="flex items-center gap-1">
@@ -1391,7 +1391,7 @@ const StoryboardCard = ({
                             const next = curr ?`${curr}, ${sfxTag}` : sfxTag;
                             handleModifySFX(panel.id, next);
                           }}
-                          className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-950/40 hover:bg-emerald-900/50 text-emerald-300 hover:text-white border border-emerald-500/20 transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer"
+                          className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#141414] hover:bg-[#2A2A2A] text-neutral-300 hover:text-white border border-[#2F2F2F] hover:border-[#3B82F6]/40 transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer"
                         >
                           +{sfxTag}
                         </button>
@@ -1404,7 +1404,7 @@ const StoryboardCard = ({
                     value={panel.sfx ||""}
                     onChange={(e) => handleModifySFX(panel.id, e.target.value)}
                     placeholder="e.g. footsteps, rain, glass shatter..."
-                    className="w-full bg-neutral-900 border border-neutral-800 text-xs rounded-lg px-2.5 py-1.5 text-neutral-100 placeholder-neutral-500 outline-none focus:border-emerald-500/50 font-sans transition-colors"
+                    className="w-full bg-neutral-900 border border-neutral-800 text-xs rounded-lg px-2.5 py-1.5 text-neutral-100 placeholder-neutral-500 outline-none focus:border-[#3B82F6]/60 font-sans transition-colors"
                   />
                 </div>
               )}
@@ -1418,7 +1418,7 @@ const StoryboardCard = ({
                     handleModifyVisualDescription(panel.id, e.target.value)
                   }
                   placeholder="Describe scene environment, lighting, camera angle, and atmosphere..."
-                  className="w-full min-h-[46px] bg-neutral-900 border border-neutral-800 text-xs rounded-lg p-2 text-neutral-100 placeholder-neutral-500 outline-none focus:border-amber-500/50 font-sans transition-colors resize-y leading-relaxed"
+                  className="w-full min-h-[38px] bg-neutral-900 border border-neutral-800 text-xs rounded-lg p-1.5 text-neutral-100 placeholder-neutral-500 outline-none focus:border-[#3B82F6]/60 font-sans transition-colors resize-y leading-snug"
                 />
               )}
             </div>
@@ -1473,9 +1473,9 @@ const StoryboardCard = ({
           </div>
 
           {/* Duration Counter with Stepper */}
-          <div className="flex items-center justify-between gap-1 bg-neutral-900 border border-neutral-800 hover:border-amber-500/40 rounded-lg px-2 py-1 h-7.5 transition-colors">
+          <div className="flex items-center justify-between gap-1 bg-neutral-900 border border-neutral-800 hover:border-[#3B82F6]/40 rounded-lg px-2 py-1 h-7.5 transition-colors">
             <div className="flex items-center gap-1.5 flex-1 min-w-0">
-              <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0 pointer-events-none" />
+              <Clock className="w-3.5 h-3.5 text-[#60A5FA] shrink-0 pointer-events-none" />
               <input
                 type="number"
                 min={0.5}
@@ -1566,10 +1566,10 @@ const StoryboardCard = ({
                 String(analyzingPanelId) !== String(panel.id)
               }
               onClick={() => handleAnalyzePanel(panel.id, panel.image_url, idx)}
-              className="h-7.5 rounded-lg border border-blue-500/30 bg-blue-950/30 hover:bg-blue-900/40 text-blue-300 hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] disabled:opacity-40 outline-none focus:outline-none focus:ring-0"
+              className="h-7.5 rounded-lg border border-[#3B82F6]/35 bg-[#3B82F6]/12 hover:bg-[#3B82F6]/25 text-[#93C5FD] hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] disabled:opacity-40 outline-none focus:outline-none focus:ring-0"
               title="Analyze Scene"
             >
-              <Sparkles className="h-3.5 w-3.5 text-blue-400" />
+              <Sparkles className="h-3.5 w-3.5 text-[#60A5FA]" />
               <span>Analyze</span>
             </button>
           )}
@@ -1580,7 +1580,7 @@ const StoryboardCard = ({
               type="button"
               disabled={isMagicProcessing}
               onClick={handleMagicMotion}
-              className="h-7.5 rounded-lg border border-[#3B82F6]/30 bg-[#3B82F6]/10 hover:bg-[#3B82F6]/20 text-[#93C5FD] hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] disabled:opacity-40 outline-none focus:outline-none focus:ring-0"
+              className="h-7.5 rounded-lg border border-[#2F2F2F] bg-[#141414] hover:bg-[#2A2A2A] hover:border-[#3B82F6]/40 text-neutral-200 hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] disabled:opacity-40 outline-none focus:outline-none focus:ring-0"
               title="Magic Motion"
             >
               {isMagicProcessing ? (
@@ -1598,10 +1598,10 @@ const StoryboardCard = ({
           <button
             type="button"
             onClick={handleOpenAssistant}
-            className="h-7.5 rounded-lg border border-emerald-500/30 bg-emerald-950/30 hover:bg-emerald-900/40 text-emerald-300 hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] outline-none focus:outline-none focus:ring-0"
+            className="h-7.5 rounded-lg border border-[#3B82F6]/35 bg-[#181818] hover:bg-[#3B82F6]/20 hover:border-[#3B82F6]/50 text-[#93C5FD] hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] outline-none focus:outline-none focus:ring-0"
             title="Open AI Panel Assistant"
           >
-            <Bot className="h-3.5 w-3.5 text-emerald-400" />
+            <Bot className="h-3.5 w-3.5 text-[#60A5FA]" />
             <span>AI Asset</span>
           </button>
         </div>

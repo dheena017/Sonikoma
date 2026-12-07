@@ -11,7 +11,6 @@ import {
   Download,
   X,
   Volume2,
-  SlidersHorizontal,
 } from"lucide-react";
 import EditorHeaderFrame from"@/features/workspace/shell/components/EditorHeaderFrame";
 import StoryboardFilterBar, {
@@ -23,10 +22,6 @@ interface StoryboardHeaderProps {
   filteredCount?: number;
   selectedCount?: number;
   totalCount?: number;
-  showBulkOps?: boolean;
-  setShowBulkOps?:
-    | React.Dispatch<React.SetStateAction<boolean>>
-    | ((v: boolean) => void);
   isZipping?: boolean;
   handleDownloadZip?: () => void;
   isAnalyzingAll?: boolean;
@@ -63,8 +58,6 @@ export default function StoryboardHeader({
   panelsLength,
   selectedCount = 0,
   totalCount = 0,
-  showBulkOps,
-  setShowBulkOps,
   isZipping,
   handleDownloadZip,
   isAnalyzingAll,
@@ -303,7 +296,7 @@ export default function StoryboardHeader({
   );
 
   const rightBlock = (
-    <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0">
+    <div className="flex flex-wrap items-center justify-end gap-1.5 min-w-0">
       <div className="flex items-center shrink-0">
         {centerBlock}
       </div>
@@ -321,7 +314,7 @@ export default function StoryboardHeader({
               ? "Select filtered scenes"
               : "Select all scenes"
           }
-          className="text-[11px] font-mono font-bold border border-neutral-800 bg-neutral-900 hover:bg-neutral-800 hover:border-neutral-700 text-neutral-300 hover:text-white rounded-xl px-3 py-1.5 flex items-center gap-1.5 transition-colors duration-75 active:scale-95 active:duration-75 cursor-pointer shadow-sm [touch-action:manipulation]"
+          className="h-8 text-[11px] font-mono font-bold border border-neutral-800 bg-neutral-900 hover:bg-neutral-800 hover:border-neutral-700 text-neutral-300 hover:text-white rounded-xl px-2.5 flex items-center gap-1.5 transition-colors duration-75 active:scale-95 active:duration-75 cursor-pointer shadow-sm [touch-action:manipulation] whitespace-nowrap"
         >
           {isAllSelected ? (
             <Square className="w-3.5 h-3.5 text-neutral-400" />
@@ -344,7 +337,7 @@ export default function StoryboardHeader({
           onClick={handleAnalyzeAllPanels}
           disabled={isAnalyzingAll || isGeneratingAudio}
           title="Analyze full sequence (Vision & Script Extraction)"
-          className="h-8 px-3 rounded-xl text-[11px] font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 border border-blue-400/40 bg-[#3B82F6] hover:bg-[#2563EB] text-white shadow-md transition-colors duration-75 cursor-pointer active:scale-95 active:duration-75 disabled:opacity-50 disabled:cursor-not-allowed [touch-action:manipulation]"
+          className="h-8 px-2.5 rounded-xl text-[11px] font-bold font-mono uppercase tracking-wide flex items-center gap-1.5 border border-blue-400/40 bg-[#3B82F6] hover:bg-[#2563EB] text-white shadow-md transition-colors duration-75 cursor-pointer active:scale-95 active:duration-75 disabled:opacity-50 disabled:cursor-not-allowed [touch-action:manipulation] whitespace-nowrap"
         >
           <RefreshCw
             className={`w-3.5 h-3.5 ${
@@ -361,7 +354,7 @@ export default function StoryboardHeader({
           onClick={handleGenerateAllAudio}
           disabled={isGeneratingAudio || isAnalyzingAll}
           title="Generate voice narration & dialogue audio for all panels"
-          className="h-8 px-3 rounded-xl text-[11px] font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 border border-[#3B82F6]/45 bg-[#1E1E1E] hover:bg-[#2A2A2A] text-white shadow-sm transition-colors duration-75 cursor-pointer active:scale-95 active:duration-75 disabled:opacity-50 disabled:cursor-not-allowed [touch-action:manipulation]"
+          className="h-8 px-2.5 rounded-xl text-[11px] font-bold font-mono uppercase tracking-wide flex items-center gap-1.5 border border-[#3B82F6]/45 bg-[#1E1E1E] hover:bg-[#2A2A2A] text-white shadow-sm transition-colors duration-75 cursor-pointer active:scale-95 active:duration-75 disabled:opacity-50 disabled:cursor-not-allowed [touch-action:manipulation] whitespace-nowrap"
         >
           <Volume2
             className={`w-3.5 h-3.5 text-[#60A5FA] ${
@@ -380,28 +373,12 @@ export default function StoryboardHeader({
           onClick={handleDownloadZip}
           disabled={isZipping}
           title="Download ZIP"
-          className="text-[11px] font-mono font-bold border border-neutral-700 bg-neutral-900/90 hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed text-neutral-300 hover:text-white rounded-xl px-3 py-1.5 flex items-center gap-1.5 transition-colors duration-75 shadow-sm active:scale-95 active:duration-75 cursor-pointer [touch-action:manipulation]"
+          className="h-8 text-[11px] font-mono font-bold border border-neutral-700 bg-neutral-900/90 hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed text-neutral-300 hover:text-white rounded-xl px-2.5 flex items-center gap-1.5 transition-colors duration-75 shadow-sm active:scale-95 active:duration-75 cursor-pointer [touch-action:manipulation] whitespace-nowrap"
         >
           <Download className="w-3.5 h-3.5 text-blue-400" />
           <span className="hidden sm:inline">
             {isZipping ? "Zipping..." : "ZIP"}
           </span>
-        </button>
-      )}
-
-      {panelsLength > 0 && setShowBulkOps && (
-        <button
-          type="button"
-          onClick={() => setShowBulkOps(!showBulkOps)}
-          title="Bulk actions"
-          className={`text-[11px] font-mono font-bold border rounded-xl px-2.5 sm:px-3 py-1.5 flex items-center gap-1.5 transition-colors duration-75 shadow-sm active:scale-95 active:duration-75 cursor-pointer [touch-action:manipulation] ${
-            showBulkOps
-              ? "border-blue-500/40 bg-blue-600/20 text-blue-300"
-              : "border-neutral-800 bg-neutral-900/90 hover:bg-neutral-800 text-neutral-300 hover:text-white"
-          }`}
-        >
-          <SlidersHorizontal className="w-3.5 h-3.5 text-neutral-400" />
-          <span className="hidden sm:inline">Bulk</span>
         </button>
       )}
     </div>
@@ -411,7 +388,7 @@ export default function StoryboardHeader({
     <EditorHeaderFrame
       left={titleBlock}
       right={rightBlock}
-      className="!flex-wrap items-center gap-2"
+      className="!flex-wrap items-center gap-2 !p-2 sm:!px-3 sm:!py-2"
     />
   );
 }

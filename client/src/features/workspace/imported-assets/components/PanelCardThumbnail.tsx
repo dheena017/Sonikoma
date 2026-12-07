@@ -28,7 +28,7 @@ const getScrapedImageStatus = (url: string) => {
   if (url.includes("_cropped")) {
     return {
       text:"CROPPED",
-      bg:"bg-gradient-to-r from-sky-600 to-blue-600 border-sky-400/50 text-sky-100",
+      bg:"bg-[#3B82F6]/20 border-[#3B82F6]/50 text-[#93C5FD]",
     };
   }
   if (url.includes("_cleaned")) {
@@ -41,7 +41,7 @@ const getScrapedImageStatus = (url: string) => {
   if (url.includes("transform_")) {
     return {
       text:"EDITED",
-      bg:"bg-gradient-to-r from-amber-500 to-orange-600 border-amber-400/50 text-amber-100",
+      bg:"bg-[#1E1E1E] border-[#60A5FA]/40 text-[#93C5FD]",
     };
   }
   return null;
@@ -109,7 +109,7 @@ export function PanelCardThumbnail({
   const resolvedDisplayIdx = displayIdx ?? idx;
 
   return (
-    <div className="relative h-44 sm:h-48 rounded-xl overflow-hidden bg-[#0A0A0A] flex items-center justify-center border border-[#2F2F2F] shadow-inner group-hover:border-neutral-600 transition-all duration-300 ease-out select-none">
+    <div className="relative h-36 sm:h-40 xl:h-44 rounded-xl overflow-hidden bg-[#0A0A0A] flex items-center justify-center border border-[#2F2F2F] shadow-inner group-hover:border-neutral-600 transition-all duration-300 ease-out select-none">
       {/* Decorative background glow overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent z-10 pointer-events-none" />
 
@@ -257,8 +257,8 @@ export function PanelCardThumbnail({
 
       {/* Persistent In-Timeline badge (hides cleanly when hover quick-action dock appears) */}
       {isInTimeline && (
-        <span className="absolute bottom-2 left-2 z-20 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md font-mono text-[9px] font-bold border border-emerald-500/45 bg-emerald-950/90 text-emerald-300 backdrop-blur-sm shadow-sm group-hover:opacity-0 transition-opacity duration-150 pointer-events-none">
-          <span className="text-[10px] leading-none font-black">✓</span>
+        <span className="absolute bottom-2 left-2 z-20 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md font-mono text-[9px] font-bold border border-[#3B82F6]/45 bg-[#141414]/95 text-[#93C5FD] backdrop-blur-sm shadow-sm group-hover:opacity-0 transition-opacity duration-150 pointer-events-none">
+          <span className="text-[10px] leading-none font-black text-[#60A5FA]">✓</span>
           <span>TIMELINE</span>
         </span>
       )}
@@ -293,7 +293,7 @@ export function PanelCardThumbnail({
               type="button"
               onClick={handleUndo}
               title="Undo Last Edit"
-              className="p-1.5 rounded-xl text-neutral-450 hover:text-amber-300 hover:bg-amber-950/40 transition-all duration-150 cursor-pointer active:scale-90"
+              className="p-1.5 rounded-xl text-neutral-450 hover:text-[#93C5FD] hover:bg-[#2A2A2A] transition-all duration-150 cursor-pointer active:scale-90"
             >
               <Undo2 className="h-3.5 w-3.5" />
             </button>

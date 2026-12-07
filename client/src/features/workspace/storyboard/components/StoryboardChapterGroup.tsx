@@ -207,7 +207,7 @@ export const StoryboardChapterGroup = ({
         return (
           <div
             key={`timeline-ep-${gIdx}`}
-            className="bg-[#141414] border border-[#2F2F2F] rounded-2xl p-3 space-y-2.5 shadow-xl"
+            className="bg-[#141414] border border-[#2F2F2F] rounded-xl p-2 space-y-2 shadow-xl"
           >
             <div className="flex items-center justify-between border-b border-[#2F2F2F] pb-2">
               <div className="flex items-center gap-2">

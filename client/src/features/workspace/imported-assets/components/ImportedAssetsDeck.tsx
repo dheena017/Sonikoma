@@ -212,7 +212,7 @@ export const HorizontalScrollContainer: React.FC<{
   };
 
   return (
-    <div className="w-full max-w-full min-w-0 relative isolate flex items-center justify-center group/hscroll overflow-hidden rounded-xl border border-[#2F2F2F]/80 bg-[#0E0E0E]/70 p-1.5 shadow-inner text-left">
+    <div className="w-full max-w-full min-w-0 relative isolate flex items-center justify-center group/hscroll overflow-hidden rounded-xl border border-[#2F2F2F]/80 bg-[#0E0E0E]/70 p-1 shadow-inner text-left">
       {/* Left Edge Gradient Mask - Desktop only */}
       <div
         className={`hidden sm:block absolute left-0 inset-y-0 w-10 bg-gradient-to-r from-[#0E0E0E] via-[#0E0E0E]/70 to-transparent pointer-events-none z-30 transition-opacity duration-300 ${
@@ -244,7 +244,7 @@ export const HorizontalScrollContainer: React.FC<{
         ref={scrollRef}
         onMouseDown={handleMouseDown}
         onClickCapture={handleClickCapture}
-        className={`w-full min-w-0 flex items-center gap-2.5 sm:gap-3 overflow-x-auto py-1 px-1 horizontal-scroll-hidden select-none overscroll-x-contain touch-pan-x snap-x snap-mandatory sm:snap-none [transform:translateZ(0)] ${className}`}
+        className={`w-full min-w-0 flex items-center gap-2.5 sm:gap-3 overflow-x-auto py-0.5 px-0.5 horizontal-scroll-hidden select-none overscroll-x-contain touch-pan-x snap-x snap-mandatory sm:snap-none [transform:translateZ(0)] ${className}`}
       >
         {children}
       </div>
@@ -905,7 +905,9 @@ const ImportedAssetsDeck = React.memo(
       <>
         <div
           id="scraped_strips_deck"
-          className="w-full min-w-0 min-h-[160px] lg:flex-1 lg:min-h-0 rounded-2xl border border-[#2F2F2F] bg-[#121212] p-2.5 sm:p-3 space-y-2 shadow-xl flex flex-col overflow-hidden relative text-left"
+          className={`w-full min-w-0 ${
+            viewLayout === "grid" ? "lg:flex-1 lg:min-h-0" : ""
+          } rounded-2xl border border-[#2F2F2F] bg-[#121212] p-2 space-y-2 shadow-xl flex flex-col overflow-hidden relative text-left`}
         >
           <ImportedAssetsHeader
             scrapedImagesLength={scrapedImages.length}
@@ -956,7 +958,13 @@ const ImportedAssetsDeck = React.memo(
           ) : showImportLoading ? (
             <ImportImagesOverlay />
           ) : (
-            <div className="space-y-3 flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+            <div
+              className={`space-y-3 ${
+                viewLayout === "grid"
+                  ? "flex-1 min-h-0 overflow-y-auto custom-scrollbar"
+                  : "overflow-hidden"
+              }`}
+            >
               {/* Grid list of extracted cards */}
               {(() => {
                 const episodeGroups =
@@ -1029,7 +1037,7 @@ const ImportedAssetsDeck = React.memo(
                             <div
                               key={`ep-section-${gIdx}`}
                               id={`ep-section-${gIdx}`}
-                              className="bg-[#141414] border border-[#2F2F2F] rounded-2xl p-3 space-y-2.5 shadow-xl scroll-mt-24"
+                              className="bg-[#141414] border border-[#2F2F2F] rounded-xl p-2 space-y-2 shadow-xl scroll-mt-24"
                             >
                               {/* Episode Horizontal / Grid Cards */}
                               {(() => {
@@ -1104,7 +1112,7 @@ const ImportedAssetsDeck = React.memo(
                                     )}
                                   </HorizontalScrollContainer>
                                 ) : (
-                                  <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(175px,1fr))] gap-3 sm:gap-3.5 pt-3.5 px-1 w-full">
+                                  <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(175px,1fr))] gap-2.5 sm:gap-3 p-2 w-full">
                                     {processedGrp.map(
                                       ({ imgUrl, localIdx, globalIdx }) => {
                                         const isSelected =
@@ -1244,7 +1252,7 @@ const ImportedAssetsDeck = React.memo(
                     )}
                   </HorizontalScrollContainer>
                 ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(175px,1fr))] gap-3 sm:gap-3.5 pt-3.5 px-1 w-full">
+                  <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(175px,1fr))] gap-2.5 sm:gap-3 p-2 w-full">
                     {processedFlat.map(({ imgUrl, globalIdx }) => {
                       const isSelected = selectedScraped.includes(imgUrl);
                       const proxiedUrl = imgUrl?.startsWith("/api/")

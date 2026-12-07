@@ -8,7 +8,6 @@ import { updateSelection } from "@/shared/utils/selection";
 import StoryboardEmptyState from "@/features/workspace/storyboard/components/StoryboardEmptyState";
 import StoryboardLoadingState from "@/features/workspace/storyboard/components/StoryboardLoadingState";
 import StoryboardHeader from "@/features/workspace/storyboard/components/StoryboardHeader";
-import StoryboardBulkOps from "@/features/workspace/storyboard/components/StoryboardBulkOps";
 import StoryboardCard from "@/features/workspace/storyboard/components/StoryboardCard";
 import StoryboardSidebar from "@/features/workspace/storyboard/components/StoryboardSidebar";
 import { useProjectStore } from "@/features/platform/projects/store/useProjectStore";
@@ -1048,14 +1047,6 @@ const StoryboardTimeline = React.memo(
     const {
       analyzingPanelId,
       isZipping,
-      showBulkOps,
-      setShowBulkOps,
-      bulkDuration,
-      setBulkDuration,
-      bulkMotion,
-      setBulkMotion,
-      bulkPreset,
-      setBulkPreset,
       handleDownloadZip,
       handleModifySpeechText,
       handleModifyMotion,
@@ -1064,10 +1055,6 @@ const StoryboardTimeline = React.memo(
       handleModifySFX,
       handleModifyVisualDescription,
       handleModifyNarrative,
-      handleBulkSetDuration,
-      handleBulkSetMotion,
-      handleBulkSetPreset,
-      handleClearTimeline,
       handleAnalyzePanel,
       handleAnalyzeAllPanels,
       handleAnalyzeSelectedPanels,
@@ -1154,15 +1141,15 @@ const StoryboardTimeline = React.memo(
     return (
       <div
         id="panels_timeline_section"
-        className="w-full min-w-0 min-h-[160px] lg:flex-1 lg:min-h-0 rounded-2xl border border-[#2F2F2F] bg-[#121212] p-2.5 sm:p-3 space-y-2 transition-all relative shadow-xl flex flex-col overflow-hidden text-left"
+        className={`w-full min-w-0 ${
+          storyboardViewLayout === "grid" ? "lg:flex-1 lg:min-h-0" : ""
+        } rounded-2xl border border-[#2F2F2F] bg-[#121212] p-2 space-y-2 transition-all relative shadow-xl flex flex-col overflow-hidden text-left`}
       >
         <StoryboardAnalysisBanner
           isAnalyzingAll={isAnalyzingAll}
           handleCancelAnalysis={handleCancelAnalysis}
         />
         <StoryboardHeader
-          showBulkOps={showBulkOps}
-          setShowBulkOps={setShowBulkOps}
           isZipping={isZipping}
           panelsLength={panels.length}
           filteredCount={filteredPanels.length}
@@ -1197,27 +1184,13 @@ const StoryboardTimeline = React.memo(
           handleCancelAnalysis={handleCancelAnalysis}
         />
 
-        {/* Bulk Operations Menu */}
-        {showBulkOps && (
-          <StoryboardBulkOps
-            bulkDuration={bulkDuration}
-            setBulkDuration={setBulkDuration}
-            handleBulkSetDuration={handleBulkSetDuration}
-            bulkMotion={bulkMotion}
-            setBulkMotion={setBulkMotion}
-            handleBulkSetMotion={handleBulkSetMotion}
-            bulkPreset={bulkPreset}
-            setBulkPreset={setBulkPreset}
-            handleBulkSetPreset={handleBulkSetPreset}
-            handleClearTimeline={handleClearTimeline}
-            selectedCount={selectedCount}
-            isBatchMagicProcessing={isBatchMagicProcessing}
-            batchMagicProgress={batchMagicProgress}
-            handleBatchMagicMotion={handleBatchMagicMotion}
-          />
-        )}
-
-        <div className="flex-1 min-h-0 flex flex-col overflow-y-auto custom-scrollbar">
+        <div
+          className={`flex flex-col ${
+            storyboardViewLayout === "grid"
+              ? "flex-1 min-h-0 overflow-y-auto custom-scrollbar"
+              : "overflow-hidden"
+          }`}
+        >
           {filteredPanels.length === 0 && panels.length > 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center space-y-3 font-mono">
             <p className="text-neutral-400 text-xs">
