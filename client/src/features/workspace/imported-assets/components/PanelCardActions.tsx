@@ -88,7 +88,7 @@ export function PanelCardActions({
   return (
     <>
       <div
-        className={`grid gap-1.5 items-center w-full ${
+        className={`grid items-stretch w-full h-7.5 rounded-xl border border-[#282828] bg-[#141414] divide-x divide-[#282828] overflow-hidden ${
           showMerge ? "grid-cols-3" : "grid-cols-2"
         }`}
         onClick={(e) => e.stopPropagation()}
@@ -110,12 +110,12 @@ export function PanelCardActions({
               }}
               disabled={isMerging || isLast}
               aria-label="Merge with next panel"
-              className={`flex items-center justify-center gap-1 h-7.5 rounded-lg border text-[10px] font-mono font-semibold transition-all duration-150 ${
+              className={`w-full h-full flex items-center justify-center gap-1 text-[11px] font-sans font-medium transition-colors duration-150 ${
                 isLast
-                  ? "bg-[#141414]/40 border-[#2F2F2F]/50 text-neutral-600 cursor-not-allowed opacity-50"
+                  ? "text-neutral-600 cursor-not-allowed opacity-50"
                   : isMerging
-                  ? "bg-[#181818] border-[#2F2F2F] text-neutral-300 cursor-wait opacity-70"
-                  : "border-[#2F2F2F] bg-[#141414] hover:bg-[#2A2A2A] hover:border-neutral-500 text-neutral-300 hover:text-white active:scale-[0.98] cursor-pointer"
+                  ? "bg-[#1C1C1C] text-neutral-300 cursor-wait opacity-80"
+                  : "text-neutral-300 hover:bg-[#222222] hover:text-white cursor-pointer"
               }`}
             >
               {isMerging ? (
@@ -134,7 +134,7 @@ export function PanelCardActions({
             type="button"
             onClick={handleEditClick}
             aria-label="Open Image Editor"
-            className="flex items-center justify-center gap-1 h-7.5 rounded-lg border border-[#2F2F2F] bg-[#141414] text-[10px] font-mono font-semibold text-neutral-300 transition-all duration-150 hover:bg-[#2A2A2A] hover:text-[#60A5FA] hover:border-neutral-500 active:scale-[0.98] cursor-pointer"
+            className="w-full h-full flex items-center justify-center gap-1 text-[11px] font-sans font-medium text-neutral-300 transition-colors duration-150 hover:bg-[#222222] hover:text-[#60A5FA] cursor-pointer"
           >
             <Edit2 className="h-3 w-3 shrink-0" />
             <span>Edit</span>
@@ -147,7 +147,7 @@ export function PanelCardActions({
             type="button"
             onClick={handleDeleteClick}
             aria-label="Remove panel from deck"
-            className="flex items-center justify-center gap-1 h-7.5 rounded-lg border border-[#2F2F2F] bg-[#141414] text-[10px] font-mono font-semibold text-neutral-400 transition-all duration-150 hover:bg-rose-950/60 hover:text-rose-300 hover:border-rose-500/40 active:scale-[0.98] cursor-pointer"
+            className="w-full h-full flex items-center justify-center gap-1 text-[11px] font-sans font-medium text-neutral-400 transition-colors duration-150 hover:bg-rose-950/60 hover:text-rose-300 cursor-pointer"
           >
             <Trash2 className="h-3 w-3 shrink-0" />
             <span>Delete</span>

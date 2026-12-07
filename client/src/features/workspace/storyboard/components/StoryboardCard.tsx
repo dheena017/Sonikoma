@@ -293,23 +293,17 @@ const StoryboardCard = ({
   speechPitch,
   viewLayout ="scroll",
 }: StoryboardCardProps) => {
-  const [activeTab, setActiveTab] = React.useState<"speech" |"narrative" |"sfx" |"visual"
-  >("speech");
+  const [activeTab, setActiveTab] = React.useState<
+    "speech" | "narrative" | "sfx" | "visual"
+  >("narrative");
   const [isGeneratingVoice, setIsGeneratingVoice] = React.useState(false);
-  const [generatingVoiceMode, setGeneratingVoiceMode] = React.useState<"speech" |"narrative" | null
+  const [generatingVoiceMode, setGeneratingVoiceMode] = React.useState<
+    "speech" | "narrative" | null
   >(null);
   const [isTracksExpanded, setIsTracksExpanded] = React.useState(false);
   const [isMagicProcessing, setIsMagicProcessing] = React.useState(false);
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
-  const [showDetails, setShowDetails] = React.useState(false);
   const menuButtonRef = React.useRef<HTMLButtonElement>(null);
-
-  const hasExtraDetails = Boolean(
-    panel.speech_text?.trim() ||
-      panel.sfx?.trim() ||
-      panel.visual_description?.trim() ||
-      panel.layers
-  );
 
   const handleDuplicatePanel = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -1156,290 +1150,250 @@ const StoryboardCard = ({
       </div>
 
       <div className="shrink-0 space-y-1.5 w-full">
-        {/* 1. Primary Script & Audio Editor (Narrator by default, or Details when toggled) */}
-        <div className="space-y-1 animate-in fade-in duration-150">
-          {/* Header Bar */}
-          <div className="flex items-center justify-between gap-1 px-0 min-w-0">
-            {/* View Mode Toggle: Narrator (Main) vs Details */}
-            <div className="flex items-center p-0.5 rounded-lg bg-neutral-900 border border-neutral-800 gap-0.5 select-none shrink-0">
-              <button
-                type="button"
-                onClick={() => setShowDetails(false)}
-                className={`px-1.5 py-0.5 rounded-md text-[10px] font-medium flex items-center gap-1 transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer ${
-                  !showDetails
-                    ?"bg-[#3B82F6]/15 text-blue-200 shadow-xs border border-[#3B82F6]/40 font-semibold"
-                    :"text-neutral-400 hover:text-neutral-200"
-                }`}
-                title="Story Narrator"
+        {/* 1. Unified Script & Channel Selector */}
+        {(() => {
+          const channelTabs = [
+            {
+              id: "narrative" as const,
+              label: "Narrator",
+              hasValue: Boolean(panel.narrative?.trim()),
+              title: "Story Narrator",
+            },
+            {
+              id: "speech" as const,
+              label: "Dialogue",
+              hasValue: Boolean(panel.speech_text?.trim()),
+              title: "Character Dialogue",
+            },
+            {
+              id: "sfx" as const,
+              label: "SFX",
+              hasValue: Boolean(panel.sfx?.trim()),
+              title: "Sound Effects Cue",
+            },
+            {
+              id: "visual" as const,
+              label: "Scene",
+              hasValue: Boolean(panel.visual_description?.trim()),
+              title: "Visual Scene Prompt",
+            },
+          ];
+
+          const isAudioChannel =
+            activeTab === "narrative" || activeTab === "speech";
+          const activeAudioMode: "narrative" | "speech" =
+            activeTab === "narrative" ? "narrative" : "speech";
+          const isVoicingActive = Boolean(
+            isGeneratingVoice && generatingVoiceMode === activeAudioMode
+          );
+          const isPlayingActive =
+            isDialoguePlaying &&
+            !isDialoguePaused &&
+            playingAudioType === activeAudioMode;
+          const isPausedActive =
+            (isDialoguePlaying || isDialoguePaused) &&
+            playingAudioType === activeAudioMode;
+          const hasAudioReady = Boolean(
+            activeAudioMode === "narrative"
+              ? panel.narrative_audio_url
+              : panel.speech_audio_url || panel.audio_url
+          );
+
+          return (
+            <div className="space-y-1.5">
+              {/* Single Clean 4-Channel Segmented Track */}
+              <div
+                className="grid grid-cols-4 p-0.5 rounded-xl bg-[#121212] border border-[#262626] gap-0.5 select-none"
+                role="tablist"
+                aria-label="Scene script channel"
               >
-                <Mic className="w-2.5 h-2.5 text-[#60A5FA]" />
-                <span>Narrator</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowDetails(true)}
-                className={`px-1.5 py-0.5 rounded-md text-[10px] font-medium flex items-center gap-1 transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer ${
-                  showDetails
-                    ?"bg-[#3B82F6]/15 text-[#93C5FD] shadow-xs border border-[#3B82F6]/40 font-semibold"
-                    :"text-neutral-400 hover:text-neutral-200"
-                }`}
-                title="Details: Dialogue, SFX, Scene"
-              >
-                <MessageSquare className="w-2.5 h-2.5 text-[#60A5FA]" />
-                <span>Details</span>
-                {hasExtraDetails && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6] ml-0.5" />
-                )}
-              </button>
-            </div>
-
-            {/* Audio Synthesis & Playback Controls for active view */}
-            <div className="flex items-center gap-1 shrink-0">
-              {(!showDetails || activeTab ==="speech") && (
-                <>
-                  <button
-                    type="button"
-                    disabled={
-                      Boolean(
-                        isGeneratingVoice &&
-                          generatingVoiceMode ===
-                            (!showDetails ?"narrative" :"speech")
-                      ) || isThisPanelAnalyzing
-                    }
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleGenerateVoice(
-                        false,
-                        !showDetails ?"narrative" :"speech"
-                      );
-                    }}
-                    className="h-6 px-1.5 rounded-md text-[10px] font-medium flex items-center gap-1 border border-[#3B82F6]/30 bg-[#3B82F6]/10 hover:bg-[#3B82F6]/20 text-[#93C5FD] hover:text-white transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer disabled:opacity-50 shrink-0"
-                    title={
-                      !showDetails
-                        ?"Synthesize story narration voice"
-                        :"Synthesize speech bubble voice"
-                    }
-                  >
-                    {isGeneratingVoice &&
-                    generatingVoiceMode ===
-                      (!showDetails ?"narrative" :"speech") ? (
-                      <RefreshCw className="w-2.5 h-2.5 animate-spin text-[#60A5FA]" />
-                    ) : (
-                      <Mic className="w-2.5 h-2.5 text-[#60A5FA]" />
-                    )}
-                    <span>
-                      {isGeneratingVoice &&
-                      generatingVoiceMode ===
-                        (!showDetails ?"narrative" :"speech")
-                        ?"Voicing"
-                        :"Voice"}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={
-                      Boolean(
-                        isGeneratingVoice &&
-                          generatingVoiceMode ===
-                            (!showDetails ?"narrative" :"speech")
-                      ) || isThisPanelAnalyzing
-                    }
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleToggleDialogueAudio(
-                        !showDetails ?"narrative" :"speech"
-                      );
-                    }}
-                    className={`h-6 px-1.5 rounded-md text-[10px] font-medium flex items-center gap-1 border transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer shrink-0 ${
-                      isDialoguePlaying &&
-                      !isDialoguePaused &&
-                      playingAudioType ===
-                        (!showDetails ?"narrative" :"speech")
-                        ?"bg-[#3B82F6] hover:bg-[#2563EB] border-[#60A5FA]/50 text-white shadow-sm"
-                        :"bg-[#141414] border-[#2F2F2F] hover:bg-[#2A2A2A] hover:border-[#3B82F6]/45 text-neutral-200 hover:text-white"
-                    }`}
-                    title="Play/Pause Audio"
-                  >
-                    {isDialoguePlaying &&
-                    !isDialoguePaused &&
-                    playingAudioType ===
-                      (!showDetails ?"narrative" :"speech") ? (
-                      <Pause className="w-2.5 h-2.5 fill-current" />
-                    ) : (
-                      <Play className="w-2.5 h-2.5 fill-current text-[#60A5FA]" />
-                    )}
-                    <span>
-                      {isDialoguePlaying &&
-                      !isDialoguePaused &&
-                      playingAudioType ===
-                        (!showDetails ?"narrative" :"speech")
-                        ?"Pause"
-                        :"Play"}
-                    </span>
-                  </button>
-
-                  {(isDialoguePlaying || isDialoguePaused) &&
-                    playingAudioType ===
-                      (!showDetails ?"narrative" :"speech") && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          stopDialogueAudio();
-                        }}
-                        className="h-6 w-6 rounded-md flex items-center justify-center bg-rose-950/60 border border-rose-500/50 text-rose-300 hover:bg-rose-900/60 transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer"
-                        title="Stop Audio"
-                      >
-                        <Square className="w-2.5 h-2.5 fill-current" />
-                      </button>
-                    )}
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Body: Narrator Textarea or Details Subtab View */}
-          {!showDetails ? (
-            <textarea
-              rows={2}
-              disabled={isThisPanelAnalyzing}
-              value={panel.narrative ||""}
-              onChange={(e) =>
-                handleModifyNarrative?.(panel.id, e.target.value)
-              }
-              placeholder="Story narration explaining actions, atmosphere, and context..."
-              className="w-full min-h-[38px] bg-neutral-900 border border-neutral-800 text-xs rounded-lg p-1.5 text-neutral-100 placeholder-neutral-500 outline-none focus:border-[#3B82F6]/60 font-sans transition-colors resize-none leading-snug"
-            />
-          ) : (
-            <div className="space-y-1.5 animate-in fade-in duration-150">
-              {/* Segmented Subtabs: Dialogue, SFX, Scene */}
-              <div className="flex items-center p-0.5 rounded-lg bg-neutral-950 border border-neutral-800 gap-0.5 select-none">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("speech")}
-                  title="Speech Bubble Dialogue"
-                  className={`flex-1 flex items-center justify-center gap-1 py-0.5 px-1.5 rounded-md text-[11px] font-medium transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer ${
-                    activeTab ==="speech"
-                      ?"bg-[#3B82F6]/15 text-[#93C5FD] shadow-xs border border-[#3B82F6]/40 font-semibold"
-                      :"text-neutral-400 hover:text-neutral-200"
-                  }`}
-                >
-                  <MessageSquare className="w-3 h-3 text-[#60A5FA] shrink-0" />
-                  <span>Dialogue</span>
-                  {Boolean(panel.speech_text?.trim()) && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6] ml-0.5" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("sfx")}
-                  title="Sound Effects (SFX Cue)"
-                  className={`flex-1 flex items-center justify-center gap-1 py-0.5 px-1.5 rounded-md text-[11px] font-medium transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer ${
-                    activeTab ==="sfx"
-                      ?"bg-[#3B82F6]/15 text-[#93C5FD] shadow-xs border border-[#3B82F6]/40 font-semibold"
-                      :"text-neutral-400 hover:text-neutral-200"
-                  }`}
-                >
-                  <Volume2 className="w-3 h-3 text-[#60A5FA] shrink-0" />
-                  <span>SFX</span>
-                  {Boolean(panel.sfx?.trim()) && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6] ml-0.5" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("visual")}
-                  title="Visual Scene Prompt"
-                  className={`flex-1 flex items-center justify-center gap-1 py-0.5 px-1.5 rounded-md text-[11px] font-medium transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer ${
-                    activeTab ==="visual"
-                      ?"bg-[#3B82F6]/15 text-[#93C5FD] shadow-xs border border-[#3B82F6]/40 font-semibold"
-                      :"text-neutral-400 hover:text-neutral-200"
-                  }`}
-                >
-                  <Palette className="w-3 h-3 text-[#60A5FA] shrink-0" />
-                  <span>Scene</span>
-                  {Boolean(panel.visual_description?.trim()) && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6] ml-0.5" />
-                  )}
-                </button>
+                {channelTabs.map((tab) => {
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveTab(tab.id)}
+                      title={tab.title}
+                      className={`h-6.5 px-1 rounded-lg text-[10.5px] font-sans font-medium flex items-center justify-center gap-1 transition-all cursor-pointer active:scale-95 ${
+                        isActive
+                          ? "bg-[#3B82F6] text-white font-semibold shadow-sm"
+                          : "text-neutral-400 hover:text-neutral-200 hover:bg-[#1C1C1C]"
+                      }`}
+                    >
+                      <span className="truncate">{tab.label}</span>
+                      {!isActive && tab.hasValue && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6] shrink-0" />
+                      )}
+                    </button>
+                  );
+                })}
               </div>
 
-              {/* Subtab Content */}
-              {activeTab ==="speech" && (
-                <textarea
-                  rows={2}
-                  disabled={isThisPanelAnalyzing}
-                  value={panel.speech_text ||""}
-                  onChange={(e) =>
-                    handleModifySpeechText(panel.id, e.target.value)
-                  }
-                  placeholder="Character dialogue or speech bubbles from this panel..."
-                  className="w-full min-h-[38px] bg-neutral-900 border border-neutral-800 text-xs rounded-lg p-1.5 text-neutral-100 placeholder-neutral-500 outline-none focus:border-blue-500/50 font-sans transition-colors resize-y leading-snug"
-                />
-              )}
+              {/* Integrated Editor Box + Audio Footer */}
+              <div className="rounded-xl border border-[#282828] bg-[#141414] focus-within:border-[#3B82F6]/60 transition-colors overflow-hidden">
+                {activeTab === "narrative" && (
+                  <textarea
+                    rows={2}
+                    disabled={isThisPanelAnalyzing}
+                    value={panel.narrative || ""}
+                    onChange={(e) =>
+                      handleModifyNarrative?.(panel.id, e.target.value)
+                    }
+                    placeholder="Story narration explaining actions and context..."
+                    className="w-full min-h-[40px] bg-transparent px-2.5 pt-2 pb-1.5 text-xs text-neutral-100 placeholder-neutral-500 outline-none font-sans resize-none leading-snug"
+                  />
+                )}
 
-              {activeTab ==="sfx" && (
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between gap-1 px-0.5">
-                    <span className="text-[9px] font-mono text-[#60A5FA] uppercase tracking-wider">
-                      Quick SFX
+                {activeTab === "speech" && (
+                  <textarea
+                    rows={2}
+                    disabled={isThisPanelAnalyzing}
+                    value={panel.speech_text || ""}
+                    onChange={(e) =>
+                      handleModifySpeechText(panel.id, e.target.value)
+                    }
+                    placeholder="Character dialogue or speech bubbles..."
+                    className="w-full min-h-[40px] bg-transparent px-2.5 pt-2 pb-1.5 text-xs text-neutral-100 placeholder-neutral-500 outline-none font-sans resize-none leading-snug"
+                  />
+                )}
+
+                {activeTab === "sfx" && (
+                  <div>
+                    <div className="flex items-center gap-1 px-2.5 pt-1.5 text-[9px] font-mono text-neutral-400 uppercase tracking-wider">
+                      <Volume2 className="w-2.5 h-2.5 text-[#60A5FA]" />
+                      <span>Sound Effects Cue</span>
+                    </div>
+                    <textarea
+                      rows={2}
+                      disabled={isThisPanelAnalyzing}
+                      value={panel.sfx || ""}
+                      onChange={(e) => handleModifySFX(panel.id, e.target.value)}
+                      placeholder="e.g. footsteps, rain, glass shatter..."
+                      className="w-full min-h-[40px] bg-transparent px-2.5 pt-1 pb-2 text-xs text-neutral-100 placeholder-neutral-500 outline-none font-sans resize-none leading-snug"
+                    />
+                  </div>
+                )}
+
+                {activeTab === "visual" && (
+                  <div>
+                    <div className="flex items-center gap-1 px-2.5 pt-1.5 text-[9px] font-mono text-neutral-400 uppercase tracking-wider">
+                      <Palette className="w-2.5 h-2.5 text-[#60A5FA]" />
+                      <span>Scene Prompt</span>
+                    </div>
+                    <textarea
+                      rows={2}
+                      disabled={isThisPanelAnalyzing}
+                      value={panel.visual_description || ""}
+                      onChange={(e) =>
+                        handleModifyVisualDescription(panel.id, e.target.value)
+                      }
+                      placeholder="Describe environment, camera angle, and lighting..."
+                      className="w-full min-h-[40px] bg-transparent px-2.5 pt-1 pb-2 text-xs text-neutral-100 placeholder-neutral-500 outline-none font-sans resize-none leading-snug"
+                    />
+                  </div>
+                )}
+
+                {isAudioChannel && (
+                  <div className="border-t border-[#222222] bg-[#171717] px-2 py-1 flex items-center justify-between gap-2 select-none">
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-sans truncate">
+                      {isVoicingActive ? (
+                        <span className="text-[#93C5FD] font-medium">
+                          Generating voice...
+                        </span>
+                      ) : hasAudioReady ? (
+                        <>
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6] shrink-0" />
+                          <span className="text-[#93C5FD] font-medium">
+                            Voice ready
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-neutral-500">
+                          {activeAudioMode === "narrative"
+                            ? "Narrator TTS"
+                            : "Dialogue TTS"}
+                        </span>
+                      )}
                     </span>
-                    <div className="flex items-center gap-1">
-                      {["BOOM","WHOOSH","SLASH","STEP"].map((sfxTag) => (
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        disabled={isVoicingActive || isThisPanelAnalyzing}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleGenerateVoice(false, activeAudioMode);
+                        }}
+                        className="h-6 px-2 rounded-lg text-[10px] font-sans font-medium flex items-center gap-1 bg-[#222222] hover:bg-[#2C2C2C] border border-[#2F2F2F] hover:border-[#3B82F6]/40 text-neutral-200 hover:text-white transition-colors cursor-pointer active:scale-95 disabled:opacity-50"
+                        title={
+                          activeAudioMode === "narrative"
+                            ? "Synthesize story narration voice"
+                            : "Synthesize speech bubble voice"
+                        }
+                      >
+                        {isVoicingActive ? (
+                          <RefreshCw className="w-2.5 h-2.5 animate-spin text-[#60A5FA]" />
+                        ) : (
+                          <Mic className="w-2.5 h-2.5 text-[#60A5FA]" />
+                        )}
+                        <span>{isVoicingActive ? "Voicing" : "Voice"}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={isVoicingActive || isThisPanelAnalyzing}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleToggleDialogueAudio(activeAudioMode);
+                        }}
+                        className={`h-6 px-2 rounded-lg text-[10px] font-sans font-semibold flex items-center gap-1 border transition-colors cursor-pointer active:scale-95 ${
+                          isPlayingActive
+                            ? "bg-[#3B82F6] hover:bg-[#2563EB] border-[#60A5FA]/50 text-white shadow-sm"
+                            : "bg-[#222222] hover:bg-[#3B82F6] border-[#2F2F2F] hover:border-[#60A5FA]/50 text-neutral-100 hover:text-white"
+                        }`}
+                        title="Play/Pause Audio"
+                      >
+                        {isPlayingActive ? (
+                          <Pause className="w-2.5 h-2.5 fill-current" />
+                        ) : (
+                          <Play className="w-2.5 h-2.5 fill-current" />
+                        )}
+                        <span>{isPlayingActive ? "Pause" : "Play"}</span>
+                      </button>
+
+                      {isPausedActive && (
                         <button
-                          key={sfxTag}
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            const curr = (panel.sfx ||"").trim();
-                            const next = curr ?`${curr}, ${sfxTag}` : sfxTag;
-                            handleModifySFX(panel.id, next);
+                            stopDialogueAudio();
                           }}
-                          className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#141414] hover:bg-[#2A2A2A] text-neutral-300 hover:text-white border border-[#2F2F2F] hover:border-[#3B82F6]/40 transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer"
+                          className="h-6 w-6 rounded-lg flex items-center justify-center bg-rose-950/60 border border-rose-500/50 text-rose-300 hover:bg-rose-900/60 transition-colors cursor-pointer active:scale-95"
+                          title="Stop Audio"
                         >
-                          +{sfxTag}
+                          <Square className="w-2.5 h-2.5 fill-current" />
                         </button>
-                      ))}
+                      )}
                     </div>
                   </div>
-                  <input
-                    type="text"
-                    disabled={isThisPanelAnalyzing}
-                    value={panel.sfx ||""}
-                    onChange={(e) => handleModifySFX(panel.id, e.target.value)}
-                    placeholder="e.g. footsteps, rain, glass shatter..."
-                    className="w-full bg-neutral-900 border border-neutral-800 text-xs rounded-lg px-2.5 py-1.5 text-neutral-100 placeholder-neutral-500 outline-none focus:border-[#3B82F6]/60 font-sans transition-colors"
-                  />
-                </div>
-              )}
-
-              {activeTab ==="visual" && (
-                <textarea
-                  rows={2}
-                  disabled={isThisPanelAnalyzing}
-                  value={panel.visual_description ||""}
-                  onChange={(e) =>
-                    handleModifyVisualDescription(panel.id, e.target.value)
-                  }
-                  placeholder="Describe scene environment, lighting, camera angle, and atmosphere..."
-                  className="w-full min-h-[38px] bg-neutral-900 border border-neutral-800 text-xs rounded-lg p-1.5 text-neutral-100 placeholder-neutral-500 outline-none focus:border-[#3B82F6]/60 font-sans transition-colors resize-y leading-snug"
-                />
-              )}
+                )}
+              </div>
             </div>
-          )}
-        </div>
+          );
+        })()}
 
         {/* 2. Motion & Timing Row */}
-        <div className="grid grid-cols-[1.15fr_1fr] gap-1.5 pt-0.5 select-none">
+        <div className="grid grid-cols-[1.2fr_1fr] gap-1.5 select-none">
           {/* Motion Selector */}
-          <div className="relative flex items-center gap-1.5 bg-neutral-900 border border-neutral-800 hover:border-[#3B82F6]/40 rounded-lg px-2.5 py-1 h-7.5 transition-colors cursor-pointer">
+          <div className="relative flex items-center gap-1.5 bg-[#141414] border border-[#262626] hover:border-[#3B82F6]/45 rounded-xl px-2.5 h-8 transition-colors cursor-pointer">
             <Video className="w-3.5 h-3.5 text-[#60A5FA] shrink-0 pointer-events-none" />
             <select
               value={panel.motion_type ??""}
               onChange={(e) => handleModifyMotion(panel.id, e.target.value)}
-              className="appearance-none bg-transparent border-none p-0 pr-4 text-[11px] font-medium text-neutral-200 w-full outline-none cursor-pointer truncate"
+              className="appearance-none bg-transparent border-none p-0 pr-4 text-[11px] font-sans font-medium text-neutral-200 w-full outline-none cursor-pointer truncate"
             >
               <option value="" className="bg-neutral-900 text-neutral-200">
                 Motion: None
@@ -1478,9 +1432,9 @@ const StoryboardCard = ({
             <ChevronDown className="w-3 h-3 text-neutral-500 pointer-events-none absolute right-2 shrink-0" />
           </div>
 
-          {/* Duration Counter with Stepper */}
-          <div className="flex items-center justify-between gap-1 bg-neutral-900 border border-neutral-800 hover:border-[#3B82F6]/40 rounded-lg px-2 py-1 h-7.5 transition-colors">
-            <div className="flex items-center gap-1.5 flex-1 min-w-0">
+          {/* Duration Counter with Connected Stepper */}
+          <div className="flex items-center justify-between gap-1 bg-[#141414] border border-[#262626] hover:border-[#3B82F6]/45 rounded-xl pl-2 pr-1 h-8 transition-colors">
+            <div className="flex items-center gap-1 flex-1 min-w-0">
               <Clock className="w-3.5 h-3.5 text-[#60A5FA] shrink-0 pointer-events-none" />
               <input
                 type="number"
@@ -1504,13 +1458,13 @@ const StoryboardCard = ({
                   }
                 }}
                 placeholder="3.0"
-                className="bg-transparent border-none p-0 text-[11px] font-mono font-medium text-neutral-100 w-full outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="bg-transparent border-none p-0 text-[11px] font-mono font-medium text-neutral-100 w-full outline-none tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
               <span className="text-[10px] font-mono text-neutral-500 shrink-0 select-none">
-                sec
+                s
               </span>
             </div>
-            <div className="flex items-center gap-0.5 pl-1 border-l border-neutral-800 shrink-0">
+            <div className="flex items-center h-6 rounded-lg bg-[#1D1D1D] border border-[#2B2B2B] divide-x divide-[#2B2B2B] overflow-hidden shrink-0">
               <button
                 type="button"
                 onClick={(e) => {
@@ -1522,7 +1476,7 @@ const StoryboardCard = ({
                   );
                   handleModifyDuration(panel.id, next);
                 }}
-                className="h-4 w-4 rounded hover:bg-neutral-800 text-neutral-400 hover:text-white flex items-center justify-center transition-colors duration-75 active:scale-90 active:duration-75 [touch-action:manipulation] cursor-pointer text-xs leading-none select-none"
+                className="h-full w-5 hover:bg-[#2A2A2A] text-neutral-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer text-xs leading-none select-none"
                 title="Decrease 0.5s"
               >
                 -
@@ -1535,7 +1489,7 @@ const StoryboardCard = ({
                   const next = Math.round((current + 0.5) * 10) / 10;
                   handleModifyDuration(panel.id, next);
                 }}
-                className="h-4 w-4 rounded hover:bg-neutral-800 text-neutral-400 hover:text-white flex items-center justify-center transition-colors duration-75 active:scale-90 active:duration-75 [touch-action:manipulation] cursor-pointer text-xs leading-none select-none"
+                className="h-full w-5 hover:bg-[#2A2A2A] text-neutral-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer text-xs leading-none select-none"
                 title="Increase 0.5s"
               >
                 +
@@ -1544,14 +1498,14 @@ const StoryboardCard = ({
           </div>
         </div>
 
-        {/* 3. Action Toolbar: Analyze, Magic, Details / Narrator Toggle */}
-        <div className="grid grid-cols-3 gap-1 pt-0.5 select-none">
-          {/* Analyze Image */}
+        {/* 3. Action Toolbar: Clear Primary CTA + Secondary Actions */}
+        <div className="grid grid-cols-[1.15fr_1fr_1fr] gap-1.5 select-none">
+          {/* Primary CTA: Analyze Scene */}
           {isThisPanelAnalyzing ? (
             <button
               type="button"
               onClick={() => handleCancelAnalysis && handleCancelAnalysis()}
-              className="h-7.5 rounded-lg border border-rose-500/50 bg-rose-950/40 hover:bg-rose-900/50 text-rose-300 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation]"
+              className="h-8 rounded-xl border border-rose-500/50 bg-rose-950/40 hover:bg-rose-900/50 text-rose-300 text-xs font-sans font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors active:scale-95"
               title="Stop Analyzing"
             >
               <X className="h-3.5 w-3.5 text-rose-400" />
@@ -1572,27 +1526,27 @@ const StoryboardCard = ({
                 String(analyzingPanelId) !== String(panel.id)
               }
               onClick={() => handleAnalyzePanel(panel.id, panel.image_url, idx)}
-              className="h-7.5 rounded-lg border border-[#3B82F6]/35 bg-[#3B82F6]/12 hover:bg-[#3B82F6]/25 text-[#93C5FD] hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] disabled:opacity-40 outline-none focus:outline-none focus:ring-0"
+              className="h-8 rounded-xl border border-[#60A5FA]/40 bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-sans font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-sm shadow-[#3B82F6]/20 active:scale-95 disabled:opacity-40 outline-none focus:outline-none focus:ring-0"
               title="Analyze Scene"
             >
-              <Sparkles className="h-3.5 w-3.5 text-[#60A5FA]" />
+              <Sparkles className="h-3.5 w-3.5 text-white shrink-0" />
               <span>Analyze</span>
             </button>
           )}
 
-          {/* Magic Motion */}
+          {/* Secondary: Magic Motion */}
           {setPanels && fetchWithInterceptor ? (
             <button
               type="button"
               disabled={isMagicProcessing}
               onClick={handleMagicMotion}
-              className="h-7.5 rounded-lg border border-[#2F2F2F] bg-[#141414] hover:bg-[#2A2A2A] hover:border-[#3B82F6]/40 text-neutral-200 hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] disabled:opacity-40 outline-none focus:outline-none focus:ring-0"
+              className="h-8 rounded-xl border border-[#282828] bg-[#161616] hover:bg-[#222222] hover:border-[#3B82F6]/40 text-neutral-200 hover:text-white text-xs font-sans font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors active:scale-95 disabled:opacity-40 outline-none focus:outline-none focus:ring-0"
               title="Magic Motion"
             >
               {isMagicProcessing ? (
-                <RefreshCw className="h-3.5 w-3.5 animate-spin text-[#93C5FD]" />
+                <RefreshCw className="h-3.5 w-3.5 animate-spin text-[#60A5FA]" />
               ) : (
-                <Wand2 className="h-3.5 w-3.5 text-[#60A5FA]" />
+                <Wand2 className="h-3.5 w-3.5 text-[#60A5FA] shrink-0" />
               )}
               <span>{isMagicProcessing ?"Magic..." :"Magic"}</span>
             </button>
@@ -1600,14 +1554,14 @@ const StoryboardCard = ({
             <div />
           )}
 
-          {/* AI Panel Assistant */}
+          {/* Secondary: AI Panel Assistant */}
           <button
             type="button"
             onClick={handleOpenAssistant}
-            className="h-7.5 rounded-lg border border-[#3B82F6]/35 bg-[#181818] hover:bg-[#3B82F6]/20 hover:border-[#3B82F6]/50 text-[#93C5FD] hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] outline-none focus:outline-none focus:ring-0"
+            className="h-8 rounded-xl border border-[#282828] bg-[#161616] hover:bg-[#222222] hover:border-[#3B82F6]/40 text-neutral-200 hover:text-white text-xs font-sans font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors active:scale-95 outline-none focus:outline-none focus:ring-0"
             title="Open AI Panel Assistant"
           >
-            <Bot className="h-3.5 w-3.5 text-[#60A5FA]" />
+            <Bot className="h-3.5 w-3.5 text-[#60A5FA] shrink-0" />
             <span>AI Asset</span>
           </button>
         </div>

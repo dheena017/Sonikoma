@@ -289,15 +289,15 @@ function PanelCard({
       />
 
       <div className="shrink-0 space-y-1.5">
-        {/* Dynamic Resolution & Aspect Ratio Badges (compact, zero truncation) */}
-        <div className="flex items-center justify-between gap-1.5 px-0.5 text-[10px] font-mono select-none min-h-[20px]">
-          <div className="flex items-center gap-1 min-w-0">
+        {/* Dynamic Resolution & Aspect Ratio Badges (clean typographic hierarchy) */}
+        <div className="flex items-center justify-between gap-1.5 px-0.5 text-[10px] select-none min-h-[20px]">
+          <div className="flex items-center gap-1.5 min-w-0">
             {dimensions ? (
-              <span className="text-neutral-400 font-semibold bg-[#141414] border border-[#2F2F2F] px-1.5 py-0.5 rounded whitespace-nowrap">
-                {dimensions.width}×{dimensions.height}
+              <span className="text-neutral-400 font-mono text-[10px] tabular-nums whitespace-nowrap">
+                {dimensions.width} × {dimensions.height}
               </span>
             ) : (
-              <span className="text-neutral-500 font-semibold bg-[#141414] border border-[#2F2F2F] px-1.5 py-0.5 rounded">
+              <span className="text-neutral-500 font-mono text-[10px]">
                 #{displayIdx !== undefined ? displayIdx + 1 : idx + 1}
               </span>
             )}
@@ -307,7 +307,7 @@ function PanelCard({
             {aspectRatioLabel && (
               <span
                 className={[
-                  "px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors duration-150",
+                  "px-2 py-0.5 rounded-full text-[9px] font-sans font-semibold border transition-colors duration-150",
                   aspectRatioBadgeClass,
                 ].join(" ")}
               >
@@ -324,6 +324,7 @@ function PanelCard({
           mergingIndices={mergingIndices}
           handleMergeWithNext={handleMergeWithNext}
           addPanelsToStoryboard={addPanelsToStoryboard}
+          isInTimeline={isInTimeline}
           hideMerge
         />
 

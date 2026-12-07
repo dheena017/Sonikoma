@@ -14,6 +14,7 @@ interface PanelCardControlsProps {
     shouldScroll?: boolean
   ) => void;
   hideMerge?: boolean;
+  isInTimeline?: boolean;
 }
 
 export function PanelCardControls({
@@ -24,6 +25,7 @@ export function PanelCardControls({
   handleMergeWithNext,
   addPanelsToStoryboard,
   hideMerge = false,
+  isInTimeline = false,
 }: PanelCardControlsProps) {
   const isMerging = mergingIndices.includes(idx);
   const isLast = idx >= scrapedImages.length - 1;
@@ -31,17 +33,28 @@ export function PanelCardControls({
   return (
     <div className="space-y-1.5" onClick={(e) => e.stopPropagation()}>
       {/* Insert to Storyboard */}
-      <Tooltip text="Add this panel to your video timeline" placement="top">
+      <Tooltip
+        text={
+          isInTimeline
+            ? "Already in Storyboard — click to add another copy"
+            : "Add this panel to your video timeline"
+        }
+        placement="top"
+      >
         <button
           type="button"
           aria-label="Add this panel to your video timeline"
           onClick={() => {
             addPanelsToStoryboard([imgUrl]);
           }}
-          className="w-full flex items-center justify-center gap-1.5 bg-[#3B82F6] hover:bg-[#2563EB] active:bg-blue-700 text-white text-[11px] h-8 rounded-xl font-mono font-bold tracking-wide transition-all duration-150 cursor-pointer border border-[#60A5FA]/40 active:scale-[0.98]"
+          className={`w-full flex items-center justify-center gap-1.5 text-xs h-8 rounded-xl font-sans font-semibold transition-all duration-150 cursor-pointer border active:scale-[0.98] ${
+            isInTimeline
+              ? "bg-[#181818] hover:bg-[#3B82F6] text-[#93C5FD] hover:text-white border-[#3B82F6]/35 hover:border-[#60A5FA]/50"
+              : "bg-[#3B82F6] hover:bg-[#2563EB] active:bg-blue-700 text-white border-[#60A5FA]/40 shadow-sm shadow-[#3B82F6]/20"
+          }`}
         >
           <PlusCircle className="h-3.5 w-3.5 shrink-0" />
-          <span>Add to Timeline</span>
+          <span>{isInTimeline ? "Add Again" : "Add to Timeline"}</span>
         </button>
       </Tooltip>
 
