@@ -21,6 +21,7 @@ interface PanelCardThumbnailProps {
   onCheckboxClick?: (e: React.MouseEvent) => void;
   onLoadDimensions?: (dimensions: { width: number; height: number }) => void;
   aspectRatioLabel?: string | null;
+  viewLayout?: "scroll" | "grid";
 }
 
 const getScrapedImageStatus = (url: string) => {
@@ -62,6 +63,7 @@ export function PanelCardThumbnail({
   onCheckboxClick,
   onLoadDimensions,
   aspectRatioLabel,
+  viewLayout = "scroll",
 }: PanelCardThumbnailProps) {
   const status = getScrapedImageStatus(imgUrl);
 
@@ -109,7 +111,13 @@ export function PanelCardThumbnail({
   const resolvedDisplayIdx = displayIdx ?? idx;
 
   return (
-    <div className="relative h-36 sm:h-40 xl:h-44 rounded-xl overflow-hidden bg-[#0A0A0A] flex items-center justify-center border border-[#2F2F2F] shadow-inner group-hover:border-neutral-600 transition-all duration-300 ease-out select-none">
+    <div
+      className={`relative ${
+        viewLayout === "grid"
+          ? "h-48 sm:h-52"
+          : "flex-1 min-h-[205px] sm:min-h-[225px]"
+      } rounded-xl overflow-hidden bg-[#0A0A0A] flex items-center justify-center border border-[#2F2F2F] shadow-inner group-hover:border-neutral-600 transition-all duration-300 ease-out select-none`}
+    >
       {/* Decorative background glow overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent z-10 pointer-events-none" />
 

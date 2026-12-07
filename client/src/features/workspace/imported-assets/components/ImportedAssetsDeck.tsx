@@ -212,7 +212,7 @@ export const HorizontalScrollContainer: React.FC<{
   };
 
   return (
-    <div className="w-full max-w-full min-w-0 relative isolate flex items-center justify-center group/hscroll overflow-hidden rounded-xl border border-[#2F2F2F]/80 bg-[#0E0E0E]/70 p-1 shadow-inner text-left">
+    <div className="w-full max-w-full min-w-0 flex-1 min-h-0 relative isolate flex items-stretch justify-center group/hscroll overflow-hidden rounded-xl border border-[#2F2F2F]/80 bg-[#0E0E0E]/70 p-1 shadow-inner text-left">
       {/* Left Edge Gradient Mask - Desktop only */}
       <div
         className={`hidden sm:block absolute left-0 inset-y-0 w-10 bg-gradient-to-r from-[#0E0E0E] via-[#0E0E0E]/70 to-transparent pointer-events-none z-30 transition-opacity duration-300 ${
@@ -244,7 +244,7 @@ export const HorizontalScrollContainer: React.FC<{
         ref={scrollRef}
         onMouseDown={handleMouseDown}
         onClickCapture={handleClickCapture}
-        className={`w-full min-w-0 flex items-center gap-2.5 sm:gap-3 overflow-x-auto py-0.5 px-0.5 horizontal-scroll-hidden select-none overscroll-x-contain touch-pan-x snap-x snap-mandatory sm:snap-none [transform:translateZ(0)] ${className}`}
+        className={`w-full min-w-0 flex-1 min-h-0 flex items-stretch gap-2.5 sm:gap-3 overflow-x-auto py-0.5 px-0.5 horizontal-scroll-hidden select-none overscroll-x-contain touch-pan-x snap-x snap-mandatory sm:snap-none [transform:translateZ(0)] ${className}`}
       >
         {children}
       </div>
@@ -905,9 +905,7 @@ const ImportedAssetsDeck = React.memo(
       <>
         <div
           id="scraped_strips_deck"
-          className={`w-full min-w-0 ${
-            viewLayout === "grid" ? "lg:flex-1 lg:min-h-0" : ""
-          } rounded-2xl border border-[#2F2F2F] bg-[#121212] p-2 space-y-2 shadow-xl flex flex-col overflow-hidden relative text-left`}
+          className="w-full min-w-0 lg:flex-1 lg:min-h-0 rounded-2xl border border-[#2F2F2F] bg-[#121212] p-2 space-y-2 shadow-xl flex flex-col overflow-hidden relative text-left"
         >
           <ImportedAssetsHeader
             scrapedImagesLength={scrapedImages.length}
@@ -959,9 +957,9 @@ const ImportedAssetsDeck = React.memo(
             <ImportImagesOverlay />
           ) : (
             <div
-              className={`space-y-3 ${
+              className={`flex-1 min-h-0 flex flex-col gap-2.5 ${
                 viewLayout === "grid"
-                  ? "flex-1 min-h-0 overflow-y-auto custom-scrollbar"
+                  ? "overflow-y-auto custom-scrollbar"
                   : "overflow-hidden"
               }`}
             >
@@ -1007,7 +1005,7 @@ const ImportedAssetsDeck = React.memo(
                         }));
 
                   return (
-                    <div className="flex flex-col lg:flex-row gap-3 w-full items-start">
+                    <div className="flex flex-col lg:flex-row gap-3 w-full items-stretch flex-1 min-h-0">
                       {/* IN-PANEL LEFT SIDEBAR: EPISODE NAVIGATOR */}
                       <ImportedAssetsSidebar
                         episodeGroups={episodeGroups}
@@ -1027,7 +1025,11 @@ const ImportedAssetsDeck = React.memo(
                       />
 
                       {/* IN-PANEL RIGHT MAIN AREA: EPISODE IMAGES */}
-                      <div className="flex-1 w-full space-y-3 min-w-0">
+                      <div
+                        className={`flex-1 w-full min-w-0 flex flex-col gap-2.5 min-h-0 ${
+                          visibleGroups.length > 1 ? "overflow-y-auto custom-scrollbar" : ""
+                        }`}
+                      >
                         {visibleGroups.map(({ grp, gIdx }) => {
                           const grpImages = scrapedImages.slice(
                             grp.startIndex,
@@ -1037,7 +1039,9 @@ const ImportedAssetsDeck = React.memo(
                             <div
                               key={`ep-section-${gIdx}`}
                               id={`ep-section-${gIdx}`}
-                              className="bg-[#141414] border border-[#2F2F2F] rounded-xl p-2 space-y-2 shadow-xl scroll-mt-24"
+                              className={`bg-[#141414] border border-[#2F2F2F] rounded-xl p-2 space-y-2 shadow-xl scroll-mt-24 ${
+                                visibleGroups.length === 1 ? "flex-1 min-h-0 flex flex-col" : ""
+                              }`}
                             >
                               {/* Episode Horizontal / Grid Cards */}
                               {(() => {

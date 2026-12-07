@@ -900,9 +900,9 @@ const StoryboardCard = ({
         viewLayout ==="grid"
           ?"w-full min-w-0"
           : panelsLength === 1
-          ?"w-full max-w-[360px] sm:w-[320px] shrink-0"
-          :"w-[78vw] max-w-[280px] sm:w-[278px] shrink-0 snap-center"
-      } group relative rounded-2xl border p-2 space-y-1.5 transition-colors duration-150 select-none outline-none shadow-sm ${
+          ?"w-full max-w-[360px] sm:w-[320px] shrink-0 self-stretch"
+          :"w-[78vw] max-w-[292px] sm:w-[288px] shrink-0 snap-center self-stretch"
+      } group relative rounded-2xl border p-2 flex flex-col justify-between gap-1.5 transition-colors duration-150 select-none outline-none shadow-sm ${
         isMenuOpen ?"z-50" :"z-0"
       } ${
         isThisPanelAnalyzing
@@ -918,7 +918,13 @@ const StoryboardCard = ({
       <div
         onClick={handleThumbnailClick}
         className={`relative ${
-          panelsLength === 1 ? "h-48 sm:h-56" : "h-36 sm:h-40 xl:h-44"
+          viewLayout === "grid"
+            ? panelsLength === 1
+              ? "h-56 sm:h-64"
+              : "h-48 sm:h-52"
+            : panelsLength === 1
+            ? "flex-1 min-h-[220px] sm:min-h-[250px]"
+            : "flex-1 min-h-[205px] sm:min-h-[220px]"
         } rounded-xl overflow-hidden cursor-pointer select-none bg-[#0A0A0A] border border-[#2F2F2F] shadow-inner flex items-center justify-center group/thumb hover:border-neutral-600 transition-colors duration-150`}
       >
         <div className="w-full h-full overflow-hidden flex items-center justify-center relative">
@@ -1149,7 +1155,7 @@ const StoryboardCard = ({
         )}
       </div>
 
-      <div className="space-y-1.5 w-full">
+      <div className="shrink-0 space-y-1.5 w-full">
         {/* 1. Primary Script & Audio Editor (Narrator by default, or Details when toggled) */}
         <div className="space-y-1 animate-in fade-in duration-150">
           {/* Header Bar */}

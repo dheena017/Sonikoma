@@ -1141,9 +1141,7 @@ const StoryboardTimeline = React.memo(
     return (
       <div
         id="panels_timeline_section"
-        className={`w-full min-w-0 ${
-          storyboardViewLayout === "grid" ? "lg:flex-1 lg:min-h-0" : ""
-        } rounded-2xl border border-[#2F2F2F] bg-[#121212] p-2 space-y-2 transition-all relative shadow-xl flex flex-col overflow-hidden text-left`}
+        className="w-full min-w-0 lg:flex-1 lg:min-h-0 rounded-2xl border border-[#2F2F2F] bg-[#121212] p-2 space-y-2 transition-all relative shadow-xl flex flex-col overflow-hidden text-left"
       >
         <StoryboardAnalysisBanner
           isAnalyzingAll={isAnalyzingAll}
@@ -1185,9 +1183,9 @@ const StoryboardTimeline = React.memo(
         />
 
         <div
-          className={`flex flex-col ${
+          className={`flex-1 min-h-0 flex flex-col ${
             storyboardViewLayout === "grid"
-              ? "flex-1 min-h-0 overflow-y-auto custom-scrollbar"
+              ? "overflow-y-auto custom-scrollbar"
               : "overflow-hidden"
           }`}
         >
@@ -1215,7 +1213,7 @@ const StoryboardTimeline = React.memo(
 
             if (episodeGroups.length === 0) {
               return (
-                <div className="w-full min-w-0">
+                <div className="w-full min-w-0 flex-1 min-h-0 flex flex-col">
                   <StoryboardChapterGroup
                     episodeGroups={[]}
                     selectedTimelineEp={selectedTimelineEp}
@@ -1275,7 +1273,7 @@ const StoryboardTimeline = React.memo(
                   setIsCollapsed={setIsTimelineEpCollapsed}
                 />
 
-                <div className="flex-1 w-full min-w-0">
+                <div className="flex-1 w-full min-w-0 flex flex-col min-h-0">
                   <StoryboardChapterGroup
                     episodeGroups={episodeGroups}
                     selectedTimelineEp={selectedTimelineEp}

@@ -258,10 +258,10 @@ function PanelCard({
           : undefined
       }
       className={[
-        "group relative rounded-2xl overflow-hidden border p-2 space-y-1.5 transition-colors duration-150 text-center cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-neutral-700 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 bg-[#1E1E1E]",
+        "group relative rounded-2xl overflow-hidden border p-2 flex flex-col justify-between gap-1.5 transition-colors duration-150 text-center cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-neutral-700 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 bg-[#1E1E1E]",
         viewLayout === "grid"
           ? "w-full min-w-0"
-          : "w-[210px] xs:w-[220px] sm:w-[224px] shrink-0 snap-center",
+          : "w-[228px] xs:w-[238px] sm:w-[244px] xl:w-[252px] shrink-0 snap-center self-stretch",
         isProcessing
           ? "border-[#3B82F6]/60 bg-[#1E1E1E] shadow-md ring-1 ring-[#3B82F6]/30"
           : isSelected
@@ -285,59 +285,62 @@ function PanelCard({
         onCheckboxClick={handleCheckboxClick}
         onLoadDimensions={handleDimensionsLoaded}
         aspectRatioLabel={aspectRatioLabel}
+        viewLayout={viewLayout}
       />
 
-      {/* Dynamic Resolution & Aspect Ratio Badges (compact, zero truncation) */}
-      <div className="flex items-center justify-between gap-1.5 px-0.5 text-[10px] font-mono select-none min-h-[20px]">
-        <div className="flex items-center gap-1 min-w-0">
-          {dimensions ? (
-            <span className="text-neutral-400 font-semibold bg-[#141414] border border-[#2F2F2F] px-1.5 py-0.5 rounded whitespace-nowrap">
-              {dimensions.width}×{dimensions.height}
-            </span>
-          ) : (
-            <span className="text-neutral-500 font-semibold bg-[#141414] border border-[#2F2F2F] px-1.5 py-0.5 rounded">
-              #{displayIdx !== undefined ? displayIdx + 1 : idx + 1}
-            </span>
-          )}
+      <div className="shrink-0 space-y-1.5">
+        {/* Dynamic Resolution & Aspect Ratio Badges (compact, zero truncation) */}
+        <div className="flex items-center justify-between gap-1.5 px-0.5 text-[10px] font-mono select-none min-h-[20px]">
+          <div className="flex items-center gap-1 min-w-0">
+            {dimensions ? (
+              <span className="text-neutral-400 font-semibold bg-[#141414] border border-[#2F2F2F] px-1.5 py-0.5 rounded whitespace-nowrap">
+                {dimensions.width}×{dimensions.height}
+              </span>
+            ) : (
+              <span className="text-neutral-500 font-semibold bg-[#141414] border border-[#2F2F2F] px-1.5 py-0.5 rounded">
+                #{displayIdx !== undefined ? displayIdx + 1 : idx + 1}
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
+            {aspectRatioLabel && (
+              <span
+                className={[
+                  "px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors duration-150",
+                  aspectRatioBadgeClass,
+                ].join(" ")}
+              >
+                {aspectRatioLabel}
+              </span>
+            )}
+          </div>
         </div>
 
-        <div className="flex items-center gap-1 shrink-0">
-          {aspectRatioLabel && (
-            <span
-              className={[
-                "px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors duration-150",
-                aspectRatioBadgeClass,
-              ].join(" ")}
-            >
-              {aspectRatioLabel}
-            </span>
-          )}
-        </div>
+        <PanelCardControls
+          imgUrl={imgUrl}
+          idx={idx}
+          scrapedImages={scrapedImages}
+          mergingIndices={mergingIndices}
+          handleMergeWithNext={handleMergeWithNext}
+          addPanelsToStoryboard={addPanelsToStoryboard}
+          hideMerge
+        />
+
+        {/* Compact single utility row: Merge, Edit, Delete */}
+        <PanelCardActions
+          idx={idx}
+          imgUrl={imgUrl}
+          rawImgUrl={rawImgUrl}
+          scrapedImages={scrapedImages}
+          mergingIndices={mergingIndices}
+          handleMergeWithNext={handleMergeWithNext}
+          setScrapedImages={setScrapedImages}
+          setSelectedScraped={setSelectedScraped}
+          setConsoleLogs={setConsoleLogs}
+          addNotification={addNotification}
+        />
       </div>
-
-      <PanelCardControls
-        imgUrl={imgUrl}
-        idx={idx}
-        scrapedImages={scrapedImages}
-        mergingIndices={mergingIndices}
-        handleMergeWithNext={handleMergeWithNext}
-        addPanelsToStoryboard={addPanelsToStoryboard}
-        hideMerge
-      />
-
-      {/* Compact single utility row: Merge, Edit, Delete */}
-      <PanelCardActions
-        idx={idx}
-        imgUrl={imgUrl}
-        rawImgUrl={rawImgUrl}
-        scrapedImages={scrapedImages}
-        mergingIndices={mergingIndices}
-        handleMergeWithNext={handleMergeWithNext}
-        setScrapedImages={setScrapedImages}
-        setSelectedScraped={setSelectedScraped}
-        setConsoleLogs={setConsoleLogs}
-        addNotification={addNotification}
-      />
     </div>
   );
 }
