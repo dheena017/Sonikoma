@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef } from "react";
-import { normalizeLog } from "@/shared/types/logs";
+import { normalizeLog } from "@/shared/utils/logNormalizer";
 import { createPortal } from "react-dom";
 import {
   Image as ImageIcon,
@@ -212,10 +212,10 @@ export const HorizontalScrollContainer: React.FC<{
   };
 
   return (
-    <div className="w-full max-w-full min-w-0 relative isolate flex items-center justify-center group/hscroll overflow-hidden rounded-2xl border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-2.5 sm:p-3.5 shadow-xl text-left">
+    <div className="w-full max-w-full min-w-0 relative isolate flex items-center justify-center group/hscroll overflow-hidden rounded-xl border border-[#2F2F2F]/80 bg-[#0E0E0E]/70 p-1.5 shadow-inner text-left">
       {/* Left Edge Gradient Mask - Desktop only */}
       <div
-        className={`hidden sm:block absolute left-0 inset-y-0 w-16 bg-gradient-to-r from-[#141414] via-[#141414]/80 to-transparent pointer-events-none z-30 transition-opacity duration-300 ${
+        className={`hidden sm:block absolute left-0 inset-y-0 w-10 bg-gradient-to-r from-[#0E0E0E] via-[#0E0E0E]/70 to-transparent pointer-events-none z-30 transition-opacity duration-300 ${
           canScrollLeft ? "opacity-100" : "opacity-0"
         }`}
       />
@@ -230,28 +230,28 @@ export const HorizontalScrollContainer: React.FC<{
         aria-label="Scroll Left"
         title="Scroll Left"
         disabled={!canScrollLeft}
-        className={`hidden md:flex absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#1E1E1E]/95 hover:bg-[#2A2A2A] border border-[#2F2F2F] hover:border-neutral-600 text-neutral-300 hover:text-white shadow-xl items-center justify-center transition-all duration-200 cursor-pointer backdrop-blur-md ${
+        className={`hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 z-40 w-9 h-9 rounded-full bg-[#1E1E1E]/95 hover:bg-[#3B82F6] border border-[#2F2F2F] hover:border-[#60A5FA] text-neutral-300 hover:text-white shadow-xl items-center justify-center transition-all duration-200 cursor-pointer backdrop-blur-md ${
           canScrollLeft
-            ? "opacity-90 hover:opacity-100 hover:scale-105 active:scale-95 pointer-events-auto"
+            ? "opacity-95 hover:opacity-100 hover:scale-105 active:scale-95 pointer-events-auto"
             : "opacity-0 scale-75 pointer-events-none"
         }`}
       >
-        <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
+        <ChevronLeft className="w-4.5 h-4.5 stroke-[2.5]" />
       </button>
 
-      {/* Scroll Track */}
+      {/* Scroll Track (Native horizontal scrollbar hidden — controlled by < > arrows, drag & trackpad/Shift+Wheel) */}
       <div
         ref={scrollRef}
         onMouseDown={handleMouseDown}
         onClickCapture={handleClickCapture}
-        className={`w-full min-w-0 flex items-center gap-3 sm:gap-4 overflow-x-auto pb-2.5 pt-2.5 custom-purple-scrollbar select-none overscroll-x-contain touch-pan-x snap-x snap-mandatory sm:snap-none [transform:translateZ(0)] px-2.5 sm:px-3 ${className}`}
+        className={`w-full min-w-0 flex items-center gap-2.5 sm:gap-3 overflow-x-auto py-1 px-1 horizontal-scroll-hidden select-none overscroll-x-contain touch-pan-x snap-x snap-mandatory sm:snap-none [transform:translateZ(0)] ${className}`}
       >
         {children}
       </div>
 
       {/* Right Edge Gradient Mask - Desktop only */}
       <div
-        className={`hidden sm:block absolute right-0 inset-y-0 w-16 bg-gradient-to-l from-[#141414] via-[#141414]/80 to-transparent pointer-events-none z-30 transition-opacity duration-300 ${
+        className={`hidden sm:block absolute right-0 inset-y-0 w-10 bg-gradient-to-l from-[#0E0E0E] via-[#0E0E0E]/70 to-transparent pointer-events-none z-30 transition-opacity duration-300 ${
           canScrollRight ? "opacity-100" : "opacity-0"
         }`}
       />
@@ -266,13 +266,13 @@ export const HorizontalScrollContainer: React.FC<{
         aria-label="Scroll Right"
         title="Scroll Right"
         disabled={!canScrollRight}
-        className={`hidden md:flex absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#1E1E1E]/95 hover:bg-[#2A2A2A] border border-[#2F2F2F] hover:border-neutral-600 text-neutral-300 hover:text-white shadow-xl items-center justify-center transition-all duration-200 cursor-pointer backdrop-blur-md ${
+        className={`hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 z-40 w-9 h-9 rounded-full bg-[#1E1E1E]/95 hover:bg-[#3B82F6] border border-[#2F2F2F] hover:border-[#60A5FA] text-neutral-300 hover:text-white shadow-xl items-center justify-center transition-all duration-200 cursor-pointer backdrop-blur-md ${
           canScrollRight
-            ? "opacity-90 hover:opacity-100 hover:scale-105 active:scale-95 pointer-events-auto"
+            ? "opacity-95 hover:opacity-100 hover:scale-105 active:scale-95 pointer-events-auto"
             : "opacity-0 scale-75 pointer-events-none"
         }`}
       >
-        <ChevronRight className="w-5 h-5 stroke-[2.5]" />
+        <ChevronRight className="w-4.5 h-4.5 stroke-[2.5]" />
       </button>
     </div>
   );
@@ -905,7 +905,7 @@ const ImportedAssetsDeck = React.memo(
       <>
         <div
           id="scraped_strips_deck"
-          className="w-full min-w-0 min-h-[190px] rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-2.5 sm:p-5 lg:p-7 space-y-3 shadow-2xl flex-1 flex flex-col overflow-hidden relative text-left pb-3 sm:pb-4"
+          className="w-full min-w-0 min-h-[160px] lg:flex-1 lg:min-h-0 rounded-2xl border border-[#2F2F2F] bg-[#121212] p-2.5 sm:p-3 space-y-2 shadow-xl flex flex-col overflow-hidden relative text-left"
         >
           <ImportedAssetsHeader
             scrapedImagesLength={scrapedImages.length}
@@ -956,7 +956,7 @@ const ImportedAssetsDeck = React.memo(
           ) : showImportLoading ? (
             <ImportImagesOverlay />
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3 flex-1 min-h-0 overflow-y-auto custom-scrollbar">
               {/* Grid list of extracted cards */}
               {(() => {
                 const episodeGroups =
@@ -999,7 +999,7 @@ const ImportedAssetsDeck = React.memo(
                         }));
 
                   return (
-                    <div className="flex flex-col lg:flex-row gap-6 w-full items-start">
+                    <div className="flex flex-col lg:flex-row gap-3 w-full items-start">
                       {/* IN-PANEL LEFT SIDEBAR: EPISODE NAVIGATOR */}
                       <ImportedAssetsSidebar
                         episodeGroups={episodeGroups}
@@ -1019,7 +1019,7 @@ const ImportedAssetsDeck = React.memo(
                       />
 
                       {/* IN-PANEL RIGHT MAIN AREA: EPISODE IMAGES */}
-                      <div className="flex-1 w-full space-y-6 min-w-0">
+                      <div className="flex-1 w-full space-y-3 min-w-0">
                         {visibleGroups.map(({ grp, gIdx }) => {
                           const grpImages = scrapedImages.slice(
                             grp.startIndex,
@@ -1029,7 +1029,7 @@ const ImportedAssetsDeck = React.memo(
                             <div
                               key={`ep-section-${gIdx}`}
                               id={`ep-section-${gIdx}`}
-                              className="bg-[#0c0d16]/70 border border-white/10 backdrop-blur-xl rounded-2xl p-4 sm:p-5 space-y-3 shadow-xl scroll-mt-24"
+                              className="bg-[#141414] border border-[#2F2F2F] rounded-2xl p-3 space-y-2.5 shadow-xl scroll-mt-24"
                             >
                               {/* Episode Horizontal / Grid Cards */}
                               {(() => {
@@ -1104,7 +1104,7 @@ const ImportedAssetsDeck = React.memo(
                                     )}
                                   </HorizontalScrollContainer>
                                 ) : (
-                                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-3 sm:gap-3.5 pt-3.5 px-1 w-full">
+                                  <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(175px,1fr))] gap-3 sm:gap-3.5 pt-3.5 px-1 w-full">
                                     {processedGrp.map(
                                       ({ imgUrl, localIdx, globalIdx }) => {
                                         const isSelected =
@@ -1244,7 +1244,7 @@ const ImportedAssetsDeck = React.memo(
                     )}
                   </HorizontalScrollContainer>
                 ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-3 sm:gap-3.5 pt-3.5 px-1 w-full">
+                  <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(175px,1fr))] gap-3 sm:gap-3.5 pt-3.5 px-1 w-full">
                     {processedFlat.map(({ imgUrl, globalIdx }) => {
                       const isSelected = selectedScraped.includes(imgUrl);
                       const proxiedUrl = imgUrl?.startsWith("/api/")
@@ -1335,7 +1335,7 @@ const ImportedAssetsDeck = React.memo(
 
                 {/* Body */}
                 <div className="p-6 space-y-4">
-                  <p className="text-xs text-neutral-350 leading-relaxed font-sans">
+                  <p className="text-xs text-neutral-300 leading-relaxed font-sans">
                     Are you sure you want to delete the{" "}
                     <strong>{selectedScraped.length}</strong> selected image
                     frame(s) from the deck?
@@ -1343,10 +1343,10 @@ const ImportedAssetsDeck = React.memo(
                 </div>
 
                 {/* Footer */}
-                <div className="px-6 py-4 bg-neutral-950/40 border-t border-neutral-850 flex items-center justify-end gap-3 shrink-0">
+                <div className="px-6 py-4 bg-[#181818] border-t border-[#2F2F2F] flex items-center justify-end gap-3 shrink-0">
                   <button
                     onClick={() => setShowDeleteConfirm(false)}
-                    className="px-5 py-2.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-200 hover:text-white rounded-xl text-xs font-semibold tracking-wide transition-all cursor-pointer border border-neutral-800"
+                    className="px-5 py-2.5 bg-[#141414] hover:bg-[#2A2A2A] text-neutral-200 hover:text-white rounded-xl text-xs font-semibold tracking-wide transition-all cursor-pointer border border-[#2F2F2F] hover:border-neutral-500"
                   >
                     Cancel
                   </button>
@@ -1355,7 +1355,7 @@ const ImportedAssetsDeck = React.memo(
                       setShowDeleteConfirm(false);
                       executeDeleteSelected();
                     }}
-                    className="px-6 py-2.5 bg-gradient-to-r from-red-650 to-rose-650 hover:from-red-550 hover:to-rose-550 border border-red-550/30 text-white font-bold rounded-xl text-xs tracking-wide transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
+                    className="px-6 py-2.5 bg-rose-600 hover:bg-rose-500 border border-rose-500/40 text-white font-bold rounded-xl text-xs tracking-wide transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
                   >
                     <span>Confirm & Delete</span>
                   </button>

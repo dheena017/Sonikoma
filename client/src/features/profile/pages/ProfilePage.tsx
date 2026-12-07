@@ -60,6 +60,7 @@ export default function ProfilePage(props: ProfilePageProps) {
     selectedModel,
     setSelectedModel,
     fetchWithInterceptor,
+    addNotification,
   } = props;
 
   const state = useProfileState(props);
@@ -124,30 +125,15 @@ export default function ProfilePage(props: ProfilePageProps) {
         badge: null,
       },
     ],
-    [state.projectsList.length, state.userCredits, state.apiTokens.length]
+    [state.projectsList.length, state.apiTokens.length]
   );
 
   return (
-    <div className="w-full flex-1 text-[#E5E5E5] flex flex-col font-sans py-4 sm:py-6 max-w-7xl mx-auto animate-fade-in text-left">
+    <div className="w-full flex-1 text-[#E5E5E5] flex flex-col font-sans animate-fade-in text-left">
       {/* ── MAIN COVER WRAPPER CARD ── */}
-      <div className="rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-4 sm:p-8 lg:p-9 shadow-2xl space-y-7 relative overflow-hidden text-left">
+      <div className="flex-1 rounded-[24px] sm:rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-5 sm:p-7 lg:p-8 shadow-2xl space-y-7 relative overflow-hidden text-left">
         {/* Premium Glassmorphic Hero Banner */}
         <div className="relative w-full rounded-2xl border border-neutral-800 bg-gradient-to-br from-neutral-900/90 via-neutral-900/50 to-neutral-950 p-5 sm:p-6 shadow-xl overflow-hidden">
-          {onLogout && (
-            <div className="absolute top-4 right-4 z-20">
-              <Tooltip text="Safely sign out of your creator session" placement="bottom">
-                <button
-                  onClick={handleSignOutClick}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-neutral-800 bg-neutral-900/80 hover:bg-rose-500/10 hover:border-rose-500/30 text-neutral-400 hover:text-rose-400 text-xs font-mono font-medium transition-all cursor-pointer shadow-sm"
-                  aria-label="Sign Out"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>Sign Out</span>
-                </button>
-              </Tooltip>
-            </div>
-          )}
-
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             {/* User Profile Identity Block */}
             <div className="flex items-center gap-4 sm:gap-5">
@@ -190,20 +176,8 @@ export default function ProfilePage(props: ProfilePageProps) {
               </div>
             </div>
 
-            {/* Quick Stats Metric Cards */}
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
-              {/* CREDITS CARD */}
-              <div className="bg-neutral-950/80 border border-amber-500/20 hover:border-amber-500/40 rounded-xl px-3.5 py-2.5 transition-all text-left min-w-[90px] shadow-sm">
-                <div className="flex items-center gap-1.5 text-[10px] text-amber-400 font-mono font-bold uppercase tracking-wider">
-                  <Zap className="w-3.5 h-3.5 text-amber-400 fill-amber-400/20" />
-                  <span>Credits</span>
-                </div>
-                <p className="text-base sm:text-lg font-black text-white mt-0.5 font-mono flex items-baseline gap-1">
-                  {state.userCredits}
-                  <span className="text-[10px] text-amber-400 font-normal">CR</span>
-                </p>
-              </div>
-
+            {/* Quick Stats Metric Cards & Sign Out */}
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
               {/* STREAK CARD */}
               <div className="bg-neutral-950/80 border border-rose-500/20 hover:border-rose-500/40 rounded-xl px-3.5 py-2.5 transition-all text-left min-w-[90px] shadow-sm">
                 <div className="flex items-center gap-1.5 text-[10px] text-rose-400 font-mono font-bold uppercase tracking-wider">
@@ -227,30 +201,21 @@ export default function ProfilePage(props: ProfilePageProps) {
                   <span className="text-[10px] text-emerald-400 font-normal">pts</span>
                 </p>
               </div>
+
+              {onLogout && (
+                <Tooltip text="Safely sign out of your creator session" placement="bottom">
+                  <button
+                    onClick={handleSignOutClick}
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-neutral-800 bg-neutral-900/80 hover:bg-rose-500/10 hover:border-rose-500/30 text-neutral-400 hover:text-rose-400 text-xs font-mono font-medium transition-all cursor-pointer shadow-sm"
+                    aria-label="Sign Out"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Sign Out</span>
+                  </button>
+                </Tooltip>
+              )}
             </div>
           </div>
-
-          {/* Daily Reward Alert Banner */}
-          {!state.hasClaimedToday && (
-            <div className="mt-4 pt-3.5 border-t border-neutral-800 flex items-center justify-between gap-3 bg-gradient-to-r from-amber-500/10 via-neutral-950 to-neutral-950 border border-amber-500/20 rounded-xl px-4 py-2.5">
-              <div className="flex items-center gap-2.5 text-xs">
-                <Flame className="w-4 h-4 text-amber-400 animate-pulse shrink-0 fill-amber-400/20" />
-                <span className="text-neutral-200 font-medium">
-                  Daily Creator Bonus: <strong className="text-white">+25 free credits</strong> waiting for today!
-                </span>
-              </div>
-              <Tooltip text="Claim daily login bonus" placement="top">
-                <button
-                  onClick={state.handleClaimCredits}
-                  className="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black text-xs font-mono font-bold shrink-0 flex items-center gap-1.5 uppercase tracking-wider cursor-pointer shadow-md transition-all"
-                  aria-label="Claim Daily Credits"
-                >
-                  <Zap className="w-3.5 h-3.5 fill-black" />
-                  <span>Claim</span>
-                </button>
-              </Tooltip>
-            </div>
-          )}
         </div>
 
         {/* Modern Segmented Navigation Bar */}
@@ -309,6 +274,8 @@ export default function ProfilePage(props: ProfilePageProps) {
               setUnlockedRewards={state.setUnlockedRewards}
               unlockedAchievements={state.unlockedAchievements}
               onRedeemReward={state.handleRedeemReward}
+              fetchWithInterceptor={fetchWithInterceptor}
+              addNotification={addNotification}
             />
           )}
 

@@ -1,0 +1,83 @@
+/* ==========================================================================
+   ICON PILL SYSTEM — LIGHT MODE COLOUR OVERRIDES
+   ========================================================================== */
+
+[data-mode="light"] .icon-pill--purple {
+  background-color: rgba(37, 99, 235, 0.08);
+  border-color: rgba(37, 99, 235, 0.2);
+}
+[data-mode="light"] .icon-pill--purple svg {
+  color: #7c3aed;
+}
+
+[data-mode="light"] .icon-pill--violet {
+  background-color: rgba(109, 40, 217, 0.08);
+  border-color: rgba(109, 40, 217, 0.2);
+}
+[data-mode="light"] .icon-pill--violet svg {
+  color: #6d28d9;
+}
+
+[data-mode="light"] .icon-pill--indigo {
+  background-color: rgba(79, 70, 229, 0.08);
+  border-color: rgba(79, 70, 229, 0.2);
+}
+[data-mode="light"] .icon-pill--indigo svg {
+  color: #4f46e5;
+}
+
+[data-mode="light"] .icon-pill--cyan {
+  background-color: rgba(8, 145, 178, 0.08);
+  border-color: rgba(8, 145, 178, 0.2);
+}
+[data-mode="light"] .icon-pill--cyan svg {
+  color: #0891b2;
+}
+
+[data-mode="light"] .icon-pill--emerald {
+  background-color: rgba(5, 150, 105, 0.08);
+  border-color: rgba(5, 150, 105, 0.2);
+}
+[data-mode="light"] .icon-pill--emerald svg {
+  color: #059669;
+}
+
+[data-mode="light"] .icon-pill--rose {
+  background-color: rgba(225, 29, 72, 0.08);
+  border-color: rgba(225, 29, 72, 0.2);
+}
+[data-mode="light"] .icon-pill--rose svg {
+  color: #e11d48;
+}
+
+[data-mode="light"] .icon-pill--amber {
+  background-color: rgba(217, 119, 6, 0.08);
+  border-color: rgba(217, 119, 6, 0.2);
+}
+[data-mode="light"] .icon-pill--amber svg {
+  color: #d97706;
+}
+
+[data-mode="light"] .icon-pill--pink {
+  background-color: rgba(190, 24, 93, 0.08);
+  border-color: rgba(190, 24, 93, 0.2);
+}
+[data-mode="light"] .icon-pill--pink svg {
+  color: #be185d;
+}
+
+[data-mode="light"] .icon-pill--red {
+  background-color: rgba(220, 38, 38, 0.08);
+  border-color: rgba(220, 38, 38, 0.2);
+}
+[data-mode="light"] .icon-pill--red svg {
+  color: #dc2626;
+}
+
+[data-mode="light"] .icon-pill--sky {
+  background-color: rgba(2, 132, 199, 0.08);
+  border-color: rgba(2, 132, 199, 0.2);
+}
+[data-mode="light"] .icon-pill--sky svg {
+  color: #0284c7;
+}

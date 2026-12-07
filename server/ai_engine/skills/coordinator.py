@@ -44,8 +44,7 @@ async def execute_provider_call(
         key_to_use = resolve_api_key("gemini", api_key, user_keys)
         if not ai_initialized and not key_to_use:
             raise RuntimeError(
-                "Missing Gemini API Key. Please enter your Gemini API Key in the website AI Settings / Vault "
-                "or set GEMINI_API_KEY in your backend .env file."
+                "Missing Gemini API Key. Please set GEMINI_API_KEY in your backend .env file."
             )
 
         # Use maximum output window (65536 for Gemini 2.0 / 2.5 / 3.5) to prevent truncation of large sequences
@@ -109,8 +108,8 @@ async def execute_provider_call(
 
         if not client_to_use:
             raise RuntimeError(
-                "Gemini client could not be initialized. Please check that a valid Gemini API key is configured "
-                "in your website settings or .env file."
+                "Gemini client could not be initialized. Please check that GEMINI_API_KEY is configured "
+                "in your backend .env file."
             )
 
         # Normalize and alias deprecated or renamed model identifiers
@@ -205,8 +204,7 @@ async def execute_provider_call(
         key_to_use = resolve_api_key("openai", api_key, user_keys)
         if not key_to_use:
             raise RuntimeError(
-                "Missing OpenAI API Key. Please enter your OpenAI API Key in the website AI Settings / Vault "
-                "or set OPENAI_API_KEY in your backend .env file."
+                "Missing OpenAI API Key. Please set OPENAI_API_KEY in your backend .env file."
             )
 
         headers = {
@@ -295,8 +293,7 @@ async def execute_provider_call(
         key_to_use = resolve_api_key("anthropic", api_key, user_keys)
         if not key_to_use:
             raise RuntimeError(
-                "Missing Anthropic API Key. Please enter your Anthropic API Key in the website AI Settings / Vault "
-                "or set ANTHROPIC_API_KEY in your backend .env file."
+                "Missing Anthropic API Key. Please set ANTHROPIC_API_KEY in your backend .env file."
             )
 
         headers = {
@@ -391,8 +388,7 @@ async def execute_provider_call(
         key_to_use = resolve_api_key("huggingface", api_key, user_keys)
         if not key_to_use:
             raise RuntimeError(
-                "Missing Hugging Face Token. Please enter your Hugging Face Token in the website AI Settings / Vault "
-                "or set HUGGINGFACE_API_KEY in your backend .env file."
+                "Missing Hugging Face Token. Please set HUGGINGFACE_API_KEY in your backend .env file."
             )
 
         headers = {
@@ -445,8 +441,7 @@ async def execute_provider_call(
         key_to_use = resolve_api_key("groq", api_key, user_keys)
         if not key_to_use:
             raise RuntimeError(
-                "Missing Groq API Key. Please enter your Groq API Key in the website AI Settings / Vault "
-                "or set GROQ_API_KEY in your backend .env file."
+                "Missing Groq API Key. Please set GROQ_API_KEY in your backend .env file."
             )
 
         headers = {
@@ -497,8 +492,7 @@ async def execute_provider_call(
         key_to_use = resolve_api_key("deepseek", api_key, user_keys)
         if not key_to_use:
             raise RuntimeError(
-                "Missing DeepSeek API Key. Please enter your DeepSeek API Key in the website AI Settings / Vault "
-                "or set DEEPSEEK_API_KEY in your backend .env file."
+                "Missing DeepSeek API Key. Please set DEEPSEEK_API_KEY in your backend .env file."
             )
 
         headers = {
@@ -543,8 +537,7 @@ async def execute_provider_call(
         key_to_use = resolve_api_key("deepl", api_key, user_keys)
         if not key_to_use:
             raise RuntimeError(
-                "Missing DeepL API Key. Please enter your DeepL API Key in the website AI Settings / Vault "
-                "or set DEEPL_API_KEY in your backend .env file."
+                "Missing DeepL API Key. Please set DEEPL_API_KEY in your backend .env file."
             )
 
         text_to_translate = kwargs.get("text", prompt)
@@ -601,8 +594,7 @@ async def execute_provider_call(
         key_to_use = resolve_api_key("elevenlabs", api_key, user_keys)
         if not key_to_use:
             raise RuntimeError(
-                "Missing ElevenLabs API Key. Please enter your ElevenLabs API Key in the website AI Settings / Vault "
-                "or set ELEVENLABS_API_KEY in your backend .env file."
+                "Missing ElevenLabs API Key. Please set ELEVENLABS_API_KEY in your backend .env file."
             )
 
         voice_id = kwargs.get("voice_id", "21m00Tcm4TlvDq8ikWAM")
@@ -699,8 +691,7 @@ async def execute_provider_call(
         key_to_use = resolve_api_key("replicate", api_key, user_keys)
         if not key_to_use:
             raise RuntimeError(
-                "Missing Replicate API Token. Please enter your Replicate API Token in settings "
-                "or set REPLICATE_API_TOKEN in your backend .env file."
+                "Missing Replicate API Token. Please set REPLICATE_API_TOKEN in your backend .env file."
             )
         import requests
         headers = {

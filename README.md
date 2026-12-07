@@ -166,6 +166,35 @@ npm run dev:server            # FastAPI Backend on Port :8006
 
 ---
 
+## 🖥️ Windows Desktop App
+
+Sonikoma can also run as a Windows desktop application. The Electron window loads
+the built React interface and starts the Python API on a local-only address; app
+data is stored in the current Windows user's application data folder.
+
+The Python backend is included as source, but its AI, image, audio, and video
+dependencies are not embedded in the installer. Prepare a Python environment
+with `server/requirements.txt` before launching the desktop app. For example:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r server\requirements.txt
+npm run desktop:dev
+```
+
+To create a Windows installer, run:
+
+```powershell
+npm run desktop:win
+```
+
+The installer is written to `release/desktop`. If Python is installed in a
+custom location, set `SONIKOMA_PYTHON` to the full path of the prepared
+`python.exe` before opening Sonikoma. Optional backend keys and settings can be
+placed in `%APPDATA%\Sonikoma\.env`.
+
+---
+
 ## 🤖 Supported AI Models
 
 | Model Name           | Provider    | Primary Use Case                                    |

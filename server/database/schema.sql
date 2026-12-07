@@ -54,8 +54,6 @@ CREATE TABLE IF NOT EXISTS auth_users (
   website             TEXT    NOT NULL DEFAULT '',
   timezone            TEXT    NOT NULL DEFAULT 'UTC',
   language            TEXT    NOT NULL DEFAULT 'en',
-  credits             INTEGER NOT NULL DEFAULT 840,
-  credit_balance      INTEGER NOT NULL DEFAULT 840,
   last_claimed_date   TEXT,
   unlocked_rewards    TEXT    NOT NULL DEFAULT '[]',
   preferences         TEXT    NOT NULL DEFAULT '{}',
@@ -365,18 +363,6 @@ CREATE TABLE IF NOT EXISTS profile_invoices (
   FOREIGN KEY (user_id) REFERENCES auth_users(id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS profile_credit_transactions (
-  id                TEXT    PRIMARY KEY,
-  user_id           TEXT    NOT NULL,
-  amount            INTEGER NOT NULL,
-  feature_name      TEXT    NOT NULL,
-  transaction_type  TEXT    DEFAULT 'grant',
-  reference_id      TEXT,
-  metadata          TEXT    DEFAULT '{}',
-  created_at        TEXT    NOT NULL DEFAULT (datetime('now')),
-  FOREIGN KEY (user_id) REFERENCES auth_users(id) ON DELETE CASCADE
-);
-
 CREATE TABLE IF NOT EXISTS intelligence_projects (
   series_id   TEXT    PRIMARY KEY,
   title       TEXT    NOT NULL,
@@ -505,7 +491,6 @@ CREATE INDEX IF NOT EXISTS idx_intelligence_projects_updated ON intelligence_pro
 CREATE INDEX IF NOT EXISTS idx_intelligence_token_usage_project_id ON intelligence_token_usage(project_id);
 CREATE INDEX IF NOT EXISTS idx_intelligence_token_usage_user_id ON intelligence_token_usage(user_id);
 CREATE INDEX IF NOT EXISTS idx_intelligence_ledger_user ON intelligence_ledger(user_id);
-CREATE INDEX IF NOT EXISTS idx_profile_credit_transactions_user ON profile_credit_transactions(user_id);
 CREATE INDEX IF NOT EXISTS idx_platform_system_logs_level ON platform_system_logs(level);
 CREATE INDEX IF NOT EXISTS idx_platform_system_logs_module ON platform_system_logs(module);
 

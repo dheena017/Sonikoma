@@ -105,7 +105,7 @@ export default function ProfileSecurityTab({
     if (score === 4)
       return { label: "Very Strong", percentage: 100, color: "bg-emerald-500" };
     if (score === 3)
-      return { label: "Strong", percentage: 75, color: "bg-indigo-500" };
+      return { label: "Strong", percentage: 75, color: "bg-[#3B82F6]" };
     if (score === 2)
       return { label: "Moderate", percentage: 50, color: "bg-[#2A2A2A]" };
     return { label: "Weak", percentage: 25, color: "bg-rose-500" };
@@ -197,7 +197,7 @@ export default function ProfileSecurityTab({
   return (
     <div className="space-y-6 animate-in fade-in duration-300 text-left">
       {/* Security Audit Score Dashboard */}
-      <div className="bg-[#0f0f13]/40 border border-white/5 rounded-3xl p-6 relative flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl">
+      <div className="bg-[#141414] border border-[#262626] rounded-3xl p-6 relative flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl">
         <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-blue-500/25 to-transparent" />
 
         <div className="flex items-center gap-4">
@@ -244,7 +244,7 @@ export default function ProfileSecurityTab({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Change password section */}
-        <div className="bg-[#0f0f13]/40 border border-white/5 rounded-3xl p-8 shadow-2xl relative">
+        <div className="bg-[#141414] border border-[#262626] rounded-3xl p-8 shadow-2xl relative">
           <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-blue-500/20 to-transparent" />
 
           <div className="space-y-1 mb-6">
@@ -444,7 +444,7 @@ export default function ProfileSecurityTab({
         </div>
 
         {/* Two-Factor Authentication (2FA) setup card */}
-        <div className="bg-[#0f0f13]/40 border border-white/5 rounded-3xl p-8 shadow-2xl relative flex flex-col justify-between">
+        <div className="bg-[#141414] border border-[#262626] rounded-3xl p-8 shadow-2xl relative flex flex-col justify-between">
           <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-blue-500/20 to-transparent" />
 
           <div className="space-y-1.5 mb-4">
@@ -557,7 +557,7 @@ export default function ProfileSecurityTab({
       </div>
 
       {/* Session management section */}
-      <div className="bg-[#0f0f13]/40 border border-white/5 rounded-3xl p-8 shadow-2xl relative space-y-5">
+      <div className="bg-[#141414] border border-[#262626] rounded-3xl p-8 shadow-2xl relative space-y-5">
         <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-blue-500/20 to-transparent" />
 
         <div className="space-y-1">
@@ -609,7 +609,7 @@ export default function ProfileSecurityTab({
       </div>
 
       {/* Security Audit Log Section */}
-      <div className="bg-[#0f0f13]/40 border border-white/5 rounded-3xl p-8 shadow-2xl relative space-y-5">
+      <div className="bg-[#141414] border border-[#262626] rounded-3xl p-8 shadow-2xl relative space-y-5">
         <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-blue-500/20 to-transparent" />
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

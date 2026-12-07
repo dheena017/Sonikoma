@@ -29,6 +29,7 @@ import {
   Layers,
 } from"lucide-react";
 import YouTubeOfficialLogo from"./YouTubeOfficialLogo";
+import RouteLoadingFallback from "@/shared/ui/feedback/RouteLoadingFallback";
 
 export interface YouTubeChannelOption {
   id: string;
@@ -636,16 +637,9 @@ export default function YouTubeChannelModal({
         )}
 
         {/* Body Content */}
-        <div className="p-6 space-y-4 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden flex-1">
+        <div className="p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1">
           {isLoading ? (
-            <div className="flex flex-col items-center justify-center py-16 gap-3.5">
-              <div className="relative p-4 bg-red-950/20 border border-red-800/30 rounded-3xl">
-                <Loader2 className="w-8 h-8 text-red-500 animate-spin" />
-              </div>
-              <p className="text-xs text-neutral-300 font-mono tracking-wide">
-                Discovering your YouTube channels…
-              </p>
-            </div>
+            <RouteLoadingFallback status="Loading channels..." />
           ) : needsReauth ? (
             /* ── Needs Authorization State ── */
             <div className="flex flex-col items-center py-8 px-4 gap-5 text-center">

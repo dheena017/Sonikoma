@@ -1,0 +1,20 @@
+/* ==========================================================================
+   DARK MODE — NAVIGATION & ROW HOVER STATES
+   ========================================================================== */
+
+nav a:hover,
+nav button:hover,
+aside nav a:hover,
+aside nav button:hover {
+  background-color: #262626 !important;
+  color: #ffffff !important;
+  border-color: #4a4a4a !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+  transition: all 0.15s ease-in-out;
+}
+
+tr:hover,
+[role="row"]:hover {
+  background-color: #252525 !important;
+  transition: background-color 0.15s ease;
+}

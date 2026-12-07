@@ -100,7 +100,7 @@ export default function ProjectsFilters({
 
           {isGenreOpen && (
             <div className="absolute left-0 z-50 mt-2 w-48 rounded-lg border border-white/10 bg-[#171717] py-1.5 shadow-xl animate-in fade-in zoom-in-95 duration-150">
-              <div className="max-h-60 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-1">
+              <div className="max-h-60 overflow-y-auto custom-scrollbar px-1">
                 {genres.map((g) => {
                   const isSelected = genreFilter === g;
                   return (

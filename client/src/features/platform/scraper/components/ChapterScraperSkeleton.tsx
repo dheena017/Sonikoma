@@ -23,7 +23,7 @@ export function ChapterScraperSkeleton() {
       </div>
 
       {/* Chapter Grid Skeleton */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-4">
         {Array.from({ length: 10 }).map((_, i) => (
           <div
             key={i}

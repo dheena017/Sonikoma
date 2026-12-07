@@ -17,6 +17,7 @@ dist/
 dist-ssr/
 build/
 out/
+release/
 .next/
 .nuxt/
 *.tsbuildinfo
@@ -164,5 +165,6 @@ e2e/playwright-report/
 e2e/test-results/
 e2e/blob-report/
 *.trace.zip
+
 
 

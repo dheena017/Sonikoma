@@ -1,0 +1,15 @@
+/* ==========================================================================
+   CURSOR SYSTEM — ZOOM & CANVAS TOOLS
+   ========================================================================== */
+
+.cursor-zoom-in {
+  cursor: zoom-in !important;
+}
+
+.cursor-zoom-out {
+  cursor: zoom-out !important;
+}
+
+.cursor-crosshair {
+  cursor: crosshair !important;
+}

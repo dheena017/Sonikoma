@@ -13,6 +13,10 @@ import {
   Filter,
 } from "lucide-react";
 import CyberSelect from "@/shared/ui/common/CyberSelect";
+import {
+  useAIModelStore,
+  isProviderConfiguredInEnv,
+} from "@/features/intelligence/core/hooks/useAIModelStore";
 
 export interface DynamicModelOption {
   id: string;
@@ -201,69 +205,8 @@ const PROVIDER_THEMES: Record<
   },
 };
 
-export const isProviderKeyConfiguredInVault = (providerKey: string = "") => {
-  const p = providerKey.toLowerCase();
-  if (
-    p === "edgetts" ||
-    p === "edge_tts" ||
-    p === "stable_diffusion" ||
-    p === "stablediffusion" ||
-    p === "whisper" ||
-    p === "pollinations" ||
-    p === "video_kinetic" ||
-    p === "voice_cloning" ||
-    p === "enhancer" ||
-    p === "gemini" ||
-    p === "google" ||
-    p === "huggingface" ||
-    p === "flux"
-  ) {
-    return true;
-  }
-  if (p === "openai") {
-    return Boolean(
-      localStorage.getItem("user_openai_key") ||
-        localStorage.getItem("sonikoma_key_openai")
-    );
-  }
-  if (p === "anthropic") {
-    return Boolean(
-      localStorage.getItem("user_anthropic_key") ||
-        localStorage.getItem("sonikoma_key_anthropic")
-    );
-  }
-  if (p === "groq") {
-    return Boolean(
-      localStorage.getItem("user_groq_key") ||
-        localStorage.getItem("sonikoma_key_groq")
-    );
-  }
-  if (p === "deepseek") {
-    return Boolean(
-      localStorage.getItem("user_deepseek_key") ||
-        localStorage.getItem("sonikoma_key_deepseek")
-    );
-  }
-  if (p === "elevenlabs") {
-    return Boolean(
-      localStorage.getItem("user_elevenlabs_key") ||
-        localStorage.getItem("sonikoma_key_elevenlabs")
-    );
-  }
-  if (p === "deepl") {
-    return Boolean(
-      localStorage.getItem("user_deepl_key") ||
-        localStorage.getItem("sonikoma_key_deepl")
-    );
-  }
-  if (p === "huggingface" || p === "flux") {
-    return Boolean(
-      localStorage.getItem("user_huggingface_key") ||
-        localStorage.getItem("sonikoma_key_huggingface")
-    );
-  }
-  return false;
-};
+export const isProviderKeyConfiguredInEnv = (providerKey: string = "") =>
+  isProviderConfiguredInEnv(providerKey);
 
 export const isModelFree = (m?: DynamicModelOption | any) => {
   if (!m) return false;
@@ -314,6 +257,8 @@ export default function TierModelCard({
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const configuredProviders = useAIModelStore((s) => s.configuredProviders);
+  const envLoaded = useAIModelStore((s) => s.envLoaded);
 
   const cfg = TIER_CONFIG[tierType];
   const TierIcon = cfg.icon;
@@ -374,7 +319,7 @@ export default function TierModelCard({
     border: "rgba(99, 102, 241, 0.35)",
   };
   const isKeyConfigured = hasModel
-    ? isProviderKeyConfiguredInVault(providerKey)
+    ? !envLoaded || isProviderConfiguredInEnv(providerKey, configuredProviders)
     : false;
 
   // Handle ESC key and lock background scroll when side panel is open
@@ -427,7 +372,8 @@ export default function TierModelCard({
       const count = availableModels.filter(
         (m) => (m.provider?.toLowerCase() || inferProvider(m.id)) === p
       ).length;
-      const hasKey = isProviderKeyConfiguredInVault(p);
+      const hasKey =
+        !envLoaded || isProviderConfiguredInEnv(p, configuredProviders);
       return {
         value: p,
         label: pTheme.name,
@@ -436,14 +382,14 @@ export default function TierModelCard({
           <span
             className="w-1.5 h-1.5 rounded-full shrink-0"
             style={{ backgroundColor: hasKey ? "#10B981" : "#F59E0B" }}
-            title={hasKey ? "Key configured in vault" : "Key required"}
+            title={hasKey ? "Configured in .env" : "Missing in .env"}
           />
         ),
       };
     });
 
     return [allOpt, ...provOpts];
-  }, [availableModels, availableProviders]);
+  }, [availableModels, availableProviders, configuredProviders, envLoaded]);
 
   const filteredModels = availableModels.filter((m) => {
     const p = m.provider?.toLowerCase() || inferProvider(m.id);
@@ -552,7 +498,7 @@ export default function TierModelCard({
                 {selectedModel?.tags?.[0] && renderTagBadge(selectedModel.tags[0])}
                 {!isKeyConfigured && (
                   <span className="text-[8px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300">
-                    KEY REQUIRED
+                    SET IN .ENV
                   </span>
                 )}
               </div>
@@ -629,8 +575,8 @@ export default function TierModelCard({
                           {cfg.title}
                         </h3>
                         {requiredTag && (
-                          <span className="flex items-center gap-1 text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-500/35 text-purple-300 shrink-0">
-                            <Sparkles className="w-2.5 h-2.5 text-purple-400" />
+                          <span className="flex items-center gap-1 text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#3B82F6]/15 border border-[#3B82F6]/35 text-[#93C5FD] shrink-0">
+                            <Sparkles className="w-2.5 h-2.5 text-[#60A5FA]" />
                             {requiredTag}
                           </span>
                         )}
@@ -756,7 +702,9 @@ export default function TierModelCard({
                     const isSelected = m.id === modelId;
                     const mProvider =
                       m.provider?.toLowerCase() || inferProvider(m.id);
-                    const hasKey = isProviderKeyConfiguredInVault(mProvider);
+                    const hasKey =
+                      !envLoaded ||
+                      isProviderConfiguredInEnv(mProvider, configuredProviders);
                     const pTheme = PROVIDER_THEMES[mProvider] || PROVIDER_THEMES.gemini;
 
                     return (
@@ -807,7 +755,7 @@ export default function TierModelCard({
                             {m.tags && m.tags.map((t: string) => renderTagBadge(t))}
                             {!hasKey && (
                               <span className="text-[8px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-400 shrink-0">
-                                Key Required
+                                Set in .env
                               </span>
                             )}
                           </div>

@@ -14,10 +14,8 @@ logger = logging.getLogger("sonikoma.features.ai.catalog.list_models")
 
 # ── Internal Helpers ─────────────────────────────────────────────────────────
 
-def _resolve_provider_key(provider: str, api_key: Optional[str]) -> Optional[str]:
-    """Finds API key from argument or environment variables."""
-    if api_key and api_key.strip():
-        return api_key.strip()
+def _resolve_provider_key(provider: str, api_key: Optional[str] = None) -> Optional[str]:
+    """Finds API key strictly from server environment (.env) variables."""
     key_map = {
         "gemini": "GEMINI_API_KEY",
         "openai": "OPENAI_API_KEY",
@@ -27,7 +25,8 @@ def _resolve_provider_key(provider: str, api_key: Optional[str]) -> Optional[str
         "huggingface": "HUGGINGFACE_API_KEY",
     }
     env_var = key_map.get(provider.lower())
-    return os.getenv(env_var) if env_var else None
+    val = os.getenv(env_var) if env_var else None
+    return val.strip() if val and val.strip() else None
 
 
 async def _fetch_gemini_models(api_key: str) -> List[Dict[str, Any]]:
@@ -94,7 +93,7 @@ async def get_all_ai_models(
     if not resolved_key and provider != "pollinations":
         return {
             "success": False,
-            "error": f"No API key found for provider '{provider}'. Please check vault or server settings."
+            "error": f"No API key configured for provider '{provider}'. Please set it in your backend .env file."
         }
 
     try:

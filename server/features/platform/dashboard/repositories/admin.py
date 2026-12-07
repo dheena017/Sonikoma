@@ -18,7 +18,7 @@ def admin_query_db(table: str, limit: int = 100, offset: int = 0) -> list[dict]:
         'creative_youtube_credentials', 'creative_youtube_unlinked_channels',
         'creative_style_profiles', 'platform_series', 'platform_jobs',
         'platform_scrape_sessions', 'platform_series_cache', 'platform_system_logs',
-        'profile_api_keys', 'profile_invoices', 'profile_credit_transactions',
+        'profile_api_keys', 'profile_invoices',
         'intelligence_projects', 'intelligence_continuity_memory',
         'intelligence_feedback_events', 'intelligence_token_usage', 'intelligence_ledger',
     ]

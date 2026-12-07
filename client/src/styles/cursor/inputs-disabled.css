@@ -1,0 +1,26 @@
+/* ==========================================================================
+   CURSOR SYSTEM — TEXT INPUTS & DISABLED STATES
+   ========================================================================== */
+
+/* Editable form fields: I-beam text cursor */
+input[type="text"],
+input[type="search"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="url"],
+input[type="tel"],
+input:not([type]),
+textarea,
+[contenteditable="true"] {
+  cursor: text !important;
+  user-select: text !important;
+}
+
+/* Disabled elements: not-allowed cursor */
+:disabled,
+[aria-disabled="true"],
+.disabled,
+.cursor-not-allowed {
+  cursor: not-allowed !important;
+}

@@ -521,7 +521,7 @@ export const AIGeneratedSeries: React.FC<AIGeneratedSeriesProps> = ({
               </span>
             </div>
             <a
-              href="/ai-core/models"
+              href="/ai-core"
               target="_blank"
               rel="noopener noreferrer"
               className="text-[10px] font-mono text-[#3B82F6] hover:text-[#60A5FA] flex items-center gap-1 transition-colors"

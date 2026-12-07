@@ -1,0 +1,35 @@
+/* ==========================================================================
+   LOADING PAGE — SHELL & STUDIO CARD
+   ========================================================================== */
+
+.loading-page-shell {
+  isolation: isolate;
+  background-color: #0a0a0a;
+}
+
+.loading-page-shell-light {
+  background-color: #f8fafc;
+}
+
+/* Glass Studio Card - Enlarged & Cinematic */
+.loading-studio-card {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 44px 40px;
+  border-radius: 28px;
+  width: 90%;
+  max-width: 480px;
+  background: #181818;
+  border: 1px solid #2f2f2f;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
+  animation: loading-card-fade-in 0.45s ease-out forwards;
+}
+
+.loading-page-shell-light .loading-studio-card {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(148, 163, 184, 0.24);
+  box-shadow: 0 30px 70px rgba(15, 23, 42, 0.14);
+}

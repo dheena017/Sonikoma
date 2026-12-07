@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   FolderOpen,
   MoreVertical,
@@ -17,6 +17,7 @@ import {
 import type { Series } from "@/features/platform/projects/utils/seriesGrouping";
 import { timeAgo } from "@/shared/utils/dateUtils";
 import { getProxiedImageUrl, getSourceIcon, getSourceName } from "@/shared/utils";
+import FloatingMenuPortal from "@/shared/ui/common/FloatingMenuPortal";
 
 interface SeriesCardProps {
   series: Series;
@@ -59,6 +60,7 @@ export default function SeriesCard({
   const [imgSrc, setImgSrc] = useState<string>(() =>
     getProxiedImageUrl(series.cover, series.latestChapter?.url)
   );
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setTitleText(series.title || "Untitled Series");
@@ -92,10 +94,10 @@ export default function SeriesCard({
         isSelected
           ? "border-[#3B82F6] shadow-lg shadow-black/50"
           : "border-[#2F2F2F] hover:border-neutral-600"
-      } rounded-3xl overflow-hidden cursor-pointer shadow-md`}
+      } rounded-2xl overflow-hidden cursor-pointer shadow-md`}
     >
       {/* ─── Thumbnail / Header Section ────────────────── */}
-      <div className="relative aspect-[16/10] w-full bg-neutral-950 overflow-hidden flex-shrink-0 rounded-t-3xl">
+      <div className="relative aspect-[16/9] w-full bg-neutral-950 overflow-hidden flex-shrink-0 rounded-t-2xl">
         {/* Selection checkbox overlay */}
         {showSelection && (
           <div
@@ -113,19 +115,13 @@ export default function SeriesCard({
           </div>
         )}
 
-        {/* Cover image with Ambient Blurred Background */}
+        {/* Cover image */}
         {imgSrc && !imageError ? (
           <>
             <img
               src={imgSrc}
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-cover blur-xl opacity-35 scale-125 pointer-events-none"
-            />
-            <img
-              src={imgSrc}
               alt={series.title}
-              className={`relative z-[1] w-full h-full object-contain block ${
+              className={`w-full h-full object-cover object-top block ${
                 isSelected ? "opacity-90" : ""
               }`}
               loading="lazy"
@@ -137,9 +133,8 @@ export default function SeriesCard({
                 }
               }}
             />
-            {/* Seamless bottom fade */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none z-[2]" />
-            <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_top_left,_rgba(59,130,246,0.15),_transparent_45%)] z-[2]" />
+            {/* Clean bottom gradient overlay for badge readability */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent pointer-events-none" />
           </>
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-[#2A2A2A] via-neutral-900 to-neutral-950 p-4 relative overflow-hidden">
@@ -156,10 +151,10 @@ export default function SeriesCard({
         )}
 
         {/* Top badges row */}
-        <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5">
+        <div className="absolute top-2 right-2 z-10 flex items-center gap-1">
           {/* Status badge */}
           <div
-            className={`px-2 py-0.5 text-[8.5px] font-black uppercase tracking-wider rounded-full border backdrop-blur-md shadow-md ${statusColor}`}
+            className={`px-1.5 py-0.5 text-[8.5px] font-black uppercase tracking-wider rounded-full border backdrop-blur-md shadow-md ${statusColor}`}
           >
             {seriesStatus}
           </div>
@@ -167,6 +162,7 @@ export default function SeriesCard({
           {/* 3-dot menu */}
           <div className="relative z-30" onClick={(e) => e.stopPropagation()}>
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
@@ -175,16 +171,16 @@ export default function SeriesCard({
               }}
               aria-label="Series actions & options"
               title="Series actions & options"
-              className="w-7 h-7 rounded-full bg-black/70 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-white/20 hover:border-neutral-700 transition-all flex items-center justify-center cursor-pointer active:scale-90 shadow-lg backdrop-blur-md"
+              className="w-6 h-6 rounded-full bg-black/70 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-white/20 hover:border-neutral-700 transition-all flex items-center justify-center cursor-pointer active:scale-90 shadow-lg backdrop-blur-md"
             >
-              <MoreVertical className="w-3.5 h-3.5" />
+              <MoreVertical className="w-3 h-3" />
             </button>
           </div>
         </div>
 
         {/* Bottom thumbnail badges */}
-        <div className="absolute bottom-2 inset-x-2 z-10 flex items-center justify-between pointer-events-none">
-          <div className="px-2 py-0.5 bg-black/80 backdrop-blur-md border border-white/15 rounded-lg text-[9px] font-extrabold text-white tracking-wider shadow-lg flex items-center gap-1 font-mono">
+        <div className="absolute bottom-1.5 inset-x-2 z-10 flex items-center justify-between pointer-events-none">
+          <div className="px-1.5 py-0.5 bg-black/80 backdrop-blur-md border border-white/15 rounded-md text-[9px] font-extrabold text-white tracking-wider shadow-lg flex items-center gap-1 font-mono">
             <Layers className="w-2.5 h-2.5 text-[#3B82F6]" />
             <span>
               {series.chapterCount}{" "}
@@ -192,155 +188,146 @@ export default function SeriesCard({
             </span>
           </div>
 
-          <div className="px-2 py-0.5 bg-black/80 backdrop-blur-md border border-white/15 rounded-lg text-[9px] font-bold text-[#60A5FA] tracking-wider shadow-lg flex items-center gap-1 font-mono">
+          <div className="px-1.5 py-0.5 bg-black/80 backdrop-blur-md border border-white/15 rounded-md text-[9px] font-bold text-[#60A5FA] tracking-wider shadow-lg flex items-center gap-1 font-mono">
             <Clock className="w-2.5 h-2.5 text-[#3B82F6]" />
             <span>{timeAgo(series.latestUpdatedAt || "")}</span>
           </div>
         </div>
       </div>
 
-      {/* Dropdown menu — at card level so thumbnail overflow-hidden doesn't clip it */}
-      {openMenuId === series.id && (
-        <div
-          className="absolute right-2 top-11 w-52 bg-[#0c0d16]/98 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.95)] p-2 z-50 animate-in fade-in zoom-in-95 duration-150 space-y-0.5"
-          onClick={(e) => e.stopPropagation()}
+      {/* Dropdown menu rendered in portal so compact card overflow never clips it */}
+      <FloatingMenuPortal
+        isOpen={openMenuId === series.id}
+        anchorEl={menuButtonRef.current}
+        onClose={() => {
+          if (openMenuId === series.id) {
+            onToggleMenu?.({ stopPropagation: () => {} } as React.MouseEvent, series.id);
+          }
+        }}
+      >
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            onOpenSeries(series);
+            onToggleMenu?.(e, series.id);
+          }}
+          className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-neutral-200 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
         >
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              e.preventDefault();
+          <Play className="w-3.5 h-3.5 text-[#3B82F6] shrink-0" />
+          <span>Open Series</span>
+        </button>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            if (onOpenDetails) {
+              onOpenDetails(e, series);
+            } else {
               onOpenSeries(series);
-              onToggleMenu?.(e, series.id);
-            }}
-            className="group/item w-full text-left px-2.5 py-1.5 text-xs font-mono font-medium text-neutral-300 hover:bg-white/[0.08] hover:text-white rounded-xl flex items-center gap-2.5 transition-all cursor-pointer"
-          >
-            <div className="w-7 h-7 rounded-lg bg-[#3B82F6]/10 border border-[#3B82F6]/20 flex items-center justify-center text-[#3B82F6] group-hover/item:bg-[#3B82F6]/20 group-hover/item:text-[#60A5FA] transition-colors">
-              <Play className="w-3.5 h-3.5 fill-purple-400/20" />
-            </div>
-            <span className="font-semibold">Open Series</span>
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              e.preventDefault();
-              if (onOpenDetails) {
-                onOpenDetails(e, series);
-              } else {
-                onOpenSeries(series);
+            }
+            onToggleMenu?.(e, series.id);
+          }}
+          className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-neutral-200 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
+        >
+          <FolderOpen className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+          <span>Details</span>
+        </button>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            if (onRename) {
+              onRename(e, series);
+            } else {
+              onOpenSeries(series);
+            }
+            onToggleMenu?.(e, series.id);
+          }}
+          className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-neutral-200 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
+        >
+          <Edit2 className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+          <span>Rename</span>
+        </button>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            if (onExport) {
+              onExport(e, series);
+            } else if (series.latestChapter) {
+              const nav = (window as any).navigateTo;
+              const target = `/scraper?id=${encodeURIComponent(
+                series.latestChapter.project_id
+              )}&export=true`;
+              if (typeof nav === "function") nav(target);
+              else {
+                window.history.pushState({}, "", target);
+                window.dispatchEvent(new Event("popstate"));
               }
-              onToggleMenu?.(e, series.id);
-            }}
-            className="group/item w-full text-left px-2.5 py-1.5 text-xs font-mono font-medium text-neutral-300 hover:bg-white/[0.08] hover:text-white rounded-xl flex items-center gap-2.5 transition-all cursor-pointer"
-          >
-            <div className="w-7 h-7 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 group-hover/item:bg-blue-500/20 group-hover/item:text-blue-300 transition-colors">
-              <FolderOpen className="w-3.5 h-3.5" />
-            </div>
-            <span className="font-semibold">Details</span>
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              e.preventDefault();
-              if (onRename) {
-                onRename(e, series);
-              } else {
-                onOpenSeries(series);
+            }
+            onToggleMenu?.(e, series.id);
+          }}
+          className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-neutral-200 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
+        >
+          <Download className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+          <span>Export</span>
+        </button>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            if (onCopyLink) {
+              onCopyLink(e, series);
+            } else {
+              const url = series.slug
+                ? `${window.location.origin}/projects/${series.slug}`
+                : `${window.location.origin}/projects`;
+              navigator.clipboard.writeText(url);
+              if (typeof (window as any).alertAsync === "function") {
+                (window as any).alertAsync(
+                  "Series link copied to clipboard!",
+                  "Success",
+                  "emerald"
+                );
               }
-              onToggleMenu?.(e, series.id);
-            }}
-            className="group/item w-full text-left px-2.5 py-1.5 text-xs font-mono font-medium text-neutral-300 hover:bg-white/[0.08] hover:text-white rounded-xl flex items-center gap-2.5 transition-all cursor-pointer"
-          >
-            <div className="w-7 h-7 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 group-hover/item:bg-blue-500/20 group-hover/item:text-blue-300 transition-colors">
-              <Edit2 className="w-3.5 h-3.5" />
-            </div>
-            <span className="font-semibold">Rename</span>
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              e.preventDefault();
-              if (onExport) {
-                onExport(e, series);
-              } else if (series.latestChapter) {
-                const nav = (window as any).navigateTo;
-                const target = `/scraper?id=${encodeURIComponent(
-                  series.latestChapter.project_id
-                )}&export=true`;
-                if (typeof nav === "function") nav(target);
-                else {
-                  window.history.pushState({}, "", target);
-                  window.dispatchEvent(new Event("popstate"));
-                }
-              }
-              onToggleMenu?.(e, series.id);
-            }}
-            className="group/item w-full text-left px-2.5 py-1.5 text-xs font-mono font-medium text-neutral-300 hover:bg-white/[0.08] hover:text-white rounded-xl flex items-center gap-2.5 transition-all cursor-pointer"
-          >
-            <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 group-hover/item:bg-emerald-500/20 group-hover/item:text-emerald-300 transition-colors">
-              <Download className="w-3.5 h-3.5" />
-            </div>
-            <span className="font-semibold">Export</span>
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              e.preventDefault();
-              if (onCopyLink) {
-                onCopyLink(e, series);
-              } else {
-                const url = series.slug
-                  ? `${window.location.origin}/projects/${series.slug}`
-                  : `${window.location.origin}/projects`;
-                navigator.clipboard.writeText(url);
-                if (typeof (window as any).alertAsync === "function") {
-                  (window as any).alertAsync(
-                    "Series link copied to clipboard!",
-                    "Success",
-                    "emerald"
-                  );
-                }
-              }
-              onToggleMenu?.(e, series.id);
-            }}
-            className="group/item w-full text-left px-2.5 py-1.5 text-xs font-mono font-medium text-neutral-300 hover:bg-white/[0.08] hover:text-white rounded-xl flex items-center gap-2.5 transition-all cursor-pointer"
-          >
-            <div className="w-7 h-7 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 group-hover/item:bg-amber-500/20 group-hover/item:text-amber-300 transition-colors">
-              <Link className="w-3.5 h-3.5" />
-            </div>
-            <span className="font-semibold">Copy Link</span>
-          </button>
-          <div className="h-px bg-white/10 my-1" />
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              e.preventDefault();
-              if (onDelete) {
-                onDelete(e, series.id);
-              }
-              onToggleMenu?.(e, series.id);
-            }}
-            className="group/item w-full text-left px-2.5 py-1.5 text-xs font-mono font-medium text-rose-400 hover:bg-rose-500/15 rounded-xl flex items-center gap-2.5 transition-all cursor-pointer"
-          >
-            <div className="w-7 h-7 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 group-hover/item:bg-rose-500/20 group-hover/item:text-rose-300 transition-colors">
-              <Trash2 className="w-3.5 h-3.5" />
-            </div>
-            <span className="font-semibold">Delete</span>
-          </button>
-        </div>
-      )}
+            }
+            onToggleMenu?.(e, series.id);
+          }}
+          className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-neutral-200 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
+        >
+          <Link className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          <span>Copy Link</span>
+        </button>
+        <div className="h-px bg-white/10 my-1" />
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            if (onDelete) {
+              onDelete(e, series.id);
+            }
+            onToggleMenu?.(e, series.id);
+          }}
+          className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-rose-400 hover:bg-rose-500/15 rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
+        >
+          <Trash2 className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+          <span>Delete</span>
+        </button>
+      </FloatingMenuPortal>
 
       {/* ─── Card Body ─────────────────────────────────── */}
-      <div className="p-4 sm:p-4.5 flex flex-col flex-1 gap-2.5 relative z-10">
+      <div className="p-3 flex flex-col flex-1 gap-1.5 relative z-10">
         {/* Source label */}
         <div className="flex items-center gap-1.5">
-          <SourceIcon className="h-3 w-3 text-neutral-500" />
-          <span className="text-[10.5px] text-neutral-500 font-mono tracking-wider uppercase truncate">
+          <SourceIcon className="h-3 w-3 text-neutral-500 shrink-0" />
+          <span className="text-[9.5px] text-neutral-500 font-mono tracking-wider uppercase truncate">
             {getSourceName(series.latestChapter?.url)}
           </span>
         </div>
@@ -361,7 +348,7 @@ export default function SeriesCard({
           />
         ) : (
           <h3
-            className="text-sm sm:text-base font-extrabold text-white leading-snug line-clamp-1"
+            className="text-sm font-bold text-white leading-snug line-clamp-1"
             title={titleText}
           >
             {titleText}
@@ -369,29 +356,29 @@ export default function SeriesCard({
         )}
 
         {/* Genre + Author row */}
-        <div className="flex items-center gap-2 flex-wrap text-xs">
+        <div className="flex items-center gap-1.5 min-w-0 text-xs">
           {series.genre && (
-            <span className="text-[10px] bg-[#3B82F6]/20 text-[#60A5FA] border border-[#3B82F6]/30 px-2 py-0.5 rounded-md font-bold">
+            <span className="text-[10px] bg-[#3B82F6]/20 text-[#60A5FA] border border-[#3B82F6]/30 px-1.5 py-0.5 rounded-md font-bold shrink-0">
               {series.genre}
             </span>
           )}
           {series.author && (
-            <span className="text-[11px] text-neutral-400 font-medium truncate">
+            <span className="text-[11px] text-neutral-400 font-medium truncate min-w-0">
               {series.author}
             </span>
           )}
         </div>
 
         {/* ─── Footer ───────────────────────────────────── */}
-        <div className="pt-1.5 mt-auto flex items-center justify-between gap-2">
+        <div className="pt-2 mt-auto flex items-center justify-between gap-2 border-t border-neutral-800/80">
           {/* Chapters Count */}
           <div
-            className="flex items-center gap-1.5 text-neutral-300 font-mono text-xs truncate"
+            className="flex items-center gap-1.5 text-neutral-300 font-mono text-[11px] truncate"
             title={`${series.chapterCount} ${
               series.chapterCount === 1 ? "Chapter" : "Chapters"
             }`}
           >
-            <Layers className="h-3.5 w-3.5 text-[#3B82F6] shrink-0" />
+            <Layers className="h-3 w-3 text-[#3B82F6] shrink-0" />
             <span className="font-bold text-white whitespace-nowrap">
               {series.chapterCount}{" "}
               {series.chapterCount === 1 ? "chapter" : "chapters"}
@@ -405,7 +392,7 @@ export default function SeriesCard({
               e.stopPropagation();
               onOpenSeries(series);
             }}
-            className="inline-flex items-center justify-center gap-1.5 h-8 px-3.5 rounded-xl border border-blue-400/30 bg-[#2563EB] hover:bg-[#1D4ED8] text-xs font-bold text-white transition-all cursor-pointer shadow-sm active:scale-95 shrink-0"
+            className="inline-flex items-center justify-center gap-1 h-6.5 px-2.5 rounded-lg border border-blue-400/30 bg-[#2563EB] hover:bg-[#1D4ED8] text-[11px] font-bold text-white transition-all cursor-pointer shadow-sm active:scale-95 shrink-0"
           >
             <span>Explore</span>
             <ArrowRight className="w-3 h-3 text-white" />

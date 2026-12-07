@@ -1,0 +1,75 @@
+/* ==========================================================================
+   ANIME SCENE — VIGNETTE & READABILITY GRADIENTS
+   ========================================================================== */
+
+.anime-hero-vignette {
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent 45%,
+    rgba(10, 11, 14, 0.25) 80%,
+    rgba(10, 11, 14, 0.6) 100%
+  );
+}
+
+.anime-hero-scene-landing .anime-hero-vignette {
+  background: radial-gradient(
+    circle at 85% 40%,
+    transparent 35%,
+    rgba(10, 11, 14, 0.5) 75%,
+    rgba(10, 11, 14, 0.9) 100%
+  );
+}
+
+.anime-hero-scene-auth .anime-hero-vignette {
+  background: radial-gradient(
+    circle at 80% 30%,
+    transparent 55%,
+    rgba(10, 11, 14, 0.15) 85%,
+    rgba(10, 11, 14, 0.35) 100%
+  );
+}
+
+.anime-hero-scene-light .anime-hero-vignette {
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent 45%,
+    rgba(248, 250, 252, 0.2) 80%,
+    rgba(248, 250, 252, 0.5) 100%
+  );
+}
+
+.anime-hero-readability {
+  background: linear-gradient(
+    180deg,
+    rgba(10, 11, 14, 0.1) 0%,
+    rgba(10, 11, 14, 0.35) 50%,
+    rgba(10, 11, 14, 0.75) 100%
+  );
+}
+
+.anime-hero-scene-landing .anime-hero-readability {
+  background: linear-gradient(
+    180deg,
+    rgba(10, 11, 14, 0.3) 0%,
+    rgba(10, 11, 14, 0.55) 45%,
+    rgba(10, 11, 14, 0.92) 100%
+  );
+}
+
+.anime-hero-scene-auth .anime-hero-readability {
+  background: linear-gradient(
+    180deg,
+    rgba(10, 11, 14, 0.02) 0%,
+    rgba(10, 11, 14, 0.1) 50%,
+    rgba(10, 11, 14, 0.2) 100%
+  );
+}
+
+.anime-hero-scene-light .anime-hero-readability {
+  background: linear-gradient(
+    180deg,
+    rgba(248, 250, 252, 0.05) 0%,
+    rgba(248, 250, 252, 0.15) 50%,
+    #f8fafc 100%
+  );
+}

@@ -24,8 +24,8 @@ _system_log_persist_in_progress: bool = False
 
 
 def _should_skip_system_log_persistence() -> bool:
-    """Guard against logging to system_logs before tables are created."""
-    return _db_init_in_progress or not _db_initialized
+    """Guard against logging to system_logs before tables are created or recursively."""
+    return _db_init_in_progress or not _db_initialized or _system_log_persist_in_progress
 
 
 def is_database_initialized() -> bool:

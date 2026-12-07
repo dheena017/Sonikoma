@@ -324,8 +324,8 @@ export default function VideoPreviewCinemaPlayer({
     [isMuted, volume, playbackSpeed, savedAudioSettings, getSpeechVoices]
   );
 
-  // Auto-close overlay timers
-  const [controlsVisible, setControlsVisible] = useState(false);
+  // Keep controls visible when paused or hovering; auto-hide only during active playback
+  const [controlsVisible, setControlsVisible] = useState(true);
   const lastActiveRef = useRef<number>(Date.now());
 
   useEffect(() => {
@@ -1025,11 +1025,13 @@ export default function VideoPreviewCinemaPlayer({
         lastActiveRef.current = Date.now();
       }}
       onMouseLeave={() => {
-        setControlsVisible(false);
+        if (isPlaying) {
+          setControlsVisible(false);
+        }
         setShowSettings(false);
         setShowChaptersMenu(false);
       }}
-      className={`relative select-none flex flex-col justify-center items-center bg-black overflow-hidden transition-all duration-300 ${variant === "floating" || variant === "embedded"
+      className={`relative select-none flex flex-col justify-center items-center bg-[#0A0A0A] overflow-hidden transition-all duration-300 ${variant === "floating" || variant === "embedded"
           ? "w-full h-full rounded-none"
           : isTheaterMode
             ? "w-full h-[85vh] lg:h-[90vh]"
@@ -1037,7 +1039,7 @@ export default function VideoPreviewCinemaPlayer({
         }`}
     >
       {/* BACKGROUND OVERLAY */}
-      <div className="absolute inset-0 bg-radial-gradient from-[#2A2A2A] via-black to-black opacity-95 pointer-events-none z-0" />
+      <div className="absolute inset-0 bg-[#0A0A0A] pointer-events-none z-0" />
 
       {/* CINEMATIC LETTERBOX BARS */}
       <div
@@ -1074,7 +1076,7 @@ export default function VideoPreviewCinemaPlayer({
               <X className="h-3 w-3" />
             </button>
           </div>
-          <div className="flex-1 relative flex items-center justify-center bg-[#060608]">
+          <div className="flex-1 relative flex items-center justify-center bg-[#0A0A0A]">
             {activePanelNow ? (
               <div className="relative w-full h-full flex items-center justify-center">
                 {activePanelNow.layers ? (
@@ -1122,7 +1124,7 @@ export default function VideoPreviewCinemaPlayer({
       )}
 
       {/* MAIN SCREEN CANVAS */}
-      <div className="relative w-full h-full flex items-center justify-center z-10 overflow-hidden bg-[#09090f]">
+      <div className="relative w-full h-full flex items-center justify-center z-10 overflow-hidden bg-[#0A0A0A]">
         {/* Workspace dot grid pattern - hidden during empty state for clean cinematic canvas */}
         {((mode === "video" && videoUrl && !videoHasError) ||
           (mode === "timeline" &&
@@ -1195,8 +1197,8 @@ export default function VideoPreviewCinemaPlayer({
             )
           ) : activePanelNow &&
             (activePanelImg || activePanelNow.layers?.background_url) ? (
-            <div className="relative w-full h-full flex items-center justify-center overflow-hidden bg-[#080811]">
-              {/* Ambient Blurred Backdrop */}
+            <div className="relative w-full h-full flex items-center justify-center overflow-hidden bg-[#0A0A0A]">
+              {/* Subtle Ambient Obsidian Vignette */}
               <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none select-none">
                 <img
                   src={
@@ -1206,9 +1208,9 @@ export default function VideoPreviewCinemaPlayer({
                   }
                   alt=""
                   aria-hidden="true"
-                  className="w-full h-full object-cover object-center filter blur-3xl opacity-30 scale-125 saturate-150 transition-all duration-700"
+                  className="w-full h-full object-cover object-center filter blur-2xl opacity-12 scale-125 transition-all duration-700"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-black/40" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-[#0A0A0A]/55 to-black/75" />
               </div>
 
               {activePanelNow.layers ? (

@@ -15,8 +15,8 @@ from ai_engine.providers.gateway_schemas import ChatRequest
 
 
 def _resolve_key(body_key: Optional[str], user_keys: dict, provider: str) -> Optional[str]:
-    """Priority: per-request body key -> user header key -> server env key."""
-    return clean_api_key(body_key) or user_keys.get(provider)
+    """Resolve provider API key strictly from server .env credentials."""
+    return clean_api_key(user_keys.get(provider))
 
 
 def _messages_from_request(body: ChatRequest) -> List[Dict[str, str]]:

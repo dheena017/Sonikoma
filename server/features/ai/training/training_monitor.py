@@ -15,14 +15,12 @@ import asyncio
 import threading
 from typing import Dict, Any
 
+from database.config import TRAINING_DATA_DIR
 from features.ai.training.train_detector import train_bubble_model
 from features.ai.training.track_training import check_training_status
 
 logger = logging.getLogger("sonikoma.features.ai.training.monitor")
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-PROJECT_ROOT = os.path.abspath(os.path.join(BASE_DIR, "..", "..", ".."))
-TRAINING_DATA_DIR = os.path.join(PROJECT_ROOT, "data", "training_data")
 METADATA_FILE = os.path.join(TRAINING_DATA_DIR, "training_metadata.json")
 
 _metadata_lock = threading.Lock()

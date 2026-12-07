@@ -49,7 +49,7 @@ export default function AuthShowcase({}: AuthShowcaseProps) {
   }, []);
 
   return (
-    <div className="hidden lg:flex w-1/2 h-screen flex-col justify-between p-12 xl:p-16 relative overflow-hidden bg-[#0A0A0A] text-left select-none border-r border-[#2F2F2F] z-10">
+    <div className="hidden lg:flex w-1/2 h-full min-h-0 flex-col justify-between p-12 xl:p-16 relative overflow-hidden bg-[#0A0A0A] text-left select-none border-r border-[#2F2F2F] z-10">
       {/* Background Animated Anime Hero Scene (Shown ONLY in Left Showcase) */}
       <LandingAnimeScene variant="auth" themeMode="dark" />
 
@@ -147,7 +147,7 @@ export default function AuthShowcase({}: AuthShowcaseProps) {
                         <span className="text-xs font-bold text-white block truncate">
                           Cyber City
                         </span>
-                        <span className="text-[10px] text-indigo-400 block font-medium">
+                        <span className="text-[10px] text-[#60A5FA] block font-medium">
                           Auto-Cropped
                         </span>
                       </div>
@@ -228,7 +228,7 @@ export default function AuthShowcase({}: AuthShowcaseProps) {
                           <span className="w-1 bg-blue-400 h-2 rounded-full animate-pulse" />
                         </div>
                       </div>
-                      <div className="relative overflow-hidden rounded-xl border border-purple-500/30 p-2.5 flex items-center justify-between bg-black/40">
+                      <div className="relative overflow-hidden rounded-xl border border-[#3B82F6]/30 p-2.5 flex items-center justify-between bg-black/40">
                         <img
                           src="/demo-romance.jpg"
                           alt="Sorceress"

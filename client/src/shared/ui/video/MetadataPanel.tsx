@@ -140,10 +140,10 @@ const VideoPreviewMetadataPanel = React.memo(
               right: dropdownPos.right,
               zIndex: 9999,
             }}
-            className="w-64 sm:w-72 bg-[#111116] border border-neutral-800/90 rounded-2xl shadow-2xl shadow-black/80 backdrop-blur-xl overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150"
+            className="w-64 sm:w-72 bg-[#121212] border border-[#2F2F2F] rounded-2xl shadow-2xl shadow-black/80 overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150"
           >
             {/* Top gradient accent */}
-            <div className="h-[2px] bg-gradient-to-r from-blue-500 via-indigo-500 to-blue-500 opacity-80" />
+            <div className="h-[2px] bg-gradient-to-r from-[#3B82F6] via-[#60A5FA] to-[#3B82F6] opacity-80" />
 
             <div className="p-2 space-y-1.5">
               {/* SECTION 0: Track Specs & Info Card */}
@@ -173,11 +173,11 @@ const VideoPreviewMetadataPanel = React.memo(
                 {voiceActor && (
                   <div className="flex items-center justify-between gap-2 text-[11px]">
                     <span className="text-neutral-400 font-medium flex items-center gap-1.5 shrink-0">
-                      <Mic className="h-3.5 w-3.5 text-indigo-400" /> Voice
+                      <Mic className="h-3.5 w-3.5 text-[#60A5FA]" /> Voice
                       Actor:
                     </span>
                     <span
-                      className="font-mono text-indigo-200 font-semibold truncate max-w-[140px]"
+                      className="font-mono text-neutral-200 font-semibold truncate max-w-[140px]"
                       title={voiceActor}
                     >
                       {voiceActor}
@@ -232,8 +232,8 @@ const VideoPreviewMetadataPanel = React.memo(
                 onClick={() => setShowMore(false)}
                 className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[11px] font-semibold text-neutral-200 hover:text-white hover:bg-neutral-800/80 transition-all cursor-pointer group"
               >
-                <span className="flex items-center justify-center h-6 w-6 rounded-lg bg-neutral-900 group-hover:bg-neutral-700 border border-neutral-800 transition-colors shrink-0">
-                  <FileAudio className="h-3 w-3 text-indigo-400" />
+                <span className="flex items-center justify-center h-6 w-6 rounded-lg bg-[#181818] group-hover:bg-[#2A2A2A] border border-[#2F2F2F] transition-colors shrink-0">
+                  <FileAudio className="h-3 w-3 text-[#60A5FA]" />
                 </span>
                 <div className="flex flex-col min-w-0">
                   <span>Download Audio</span>

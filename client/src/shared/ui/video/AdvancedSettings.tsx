@@ -141,9 +141,9 @@ function OptionChip({
       onClick={onClick}
       className="py-1.5 px-2 text-[11px] rounded-xl border text-center font-bold font-mono transition-all duration-150 cursor-pointer"
       style={{
-        borderColor: isActive ? "#7c3aed" : "#262626",
-        backgroundColor: isActive ? "#7c3aed18" : "#0d0d14",
-        color: isActive ? "#c4b5fd" : "#6b7280",
+        borderColor: isActive ? "#3b82f6" : "#2f2f2f",
+        backgroundColor: isActive ? "#3b82f618" : "#141414",
+        color: isActive ? "#93c5fd" : "#6b7280",
       }}
     >
       {label}
@@ -219,7 +219,7 @@ function Toggle({
     <button
       onClick={() => onChange(!value)}
       className="relative inline-flex h-6 w-12 rounded-full border-2 border-transparent transition-all duration-200 focus:outline-none flex-shrink-0 cursor-pointer"
-      style={{ backgroundColor: value ? "#7c3aed" : "#374151" }}
+      style={{ backgroundColor: value ? "#3b82f6" : "#374151" }}
     >
       <span
         className="inline-block h-5 w-5 transform rounded-full bg-white shadow-md transition-transform duration-200 ease-in-out"
@@ -556,8 +556,8 @@ const VideoPreviewAdvancedSettings = React.memo(
     ];
 
     const cardStyle: React.CSSProperties = {
-      backgroundColor: "#0a0a12",
-      borderColor: "#1e1e30",
+      backgroundColor: "#141414",
+      borderColor: "#2f2f2f",
     };
 
     return (
@@ -573,10 +573,10 @@ const VideoPreviewAdvancedSettings = React.memo(
                 className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer"
                 style={{
                   color: isActive ? "#fff" : "#6b7280",
-                  backgroundColor: isActive ? "#7c3aed22" : "transparent",
+                  backgroundColor: isActive ? "#3b82f622" : "transparent",
                   borderWidth: 1,
                   borderStyle: "solid",
-                  borderColor: isActive ? "#7c3aed55" : "transparent",
+                  borderColor: isActive ? "#3b82f655" : "transparent",
                 }}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -620,13 +620,13 @@ const VideoPreviewAdvancedSettings = React.memo(
                           onClick={() => setAspectRatio(id)}
                           className="py-2.5 px-2 rounded-xl border text-center transition-all duration-150 space-y-0.5 cursor-pointer"
                           style={{
-                            borderColor: isActive ? "#7c3aed" : "#1e1e30",
-                            backgroundColor: isActive ? "#7c3aed18" : "#0d0d14",
+                            borderColor: isActive ? "#3b82f6" : "#2f2f2f",
+                            backgroundColor: isActive ? "#3b82f618" : "#141414",
                           }}
                         >
                           <div
                             className="text-xs font-bold font-mono"
-                            style={{ color: isActive ? "#c4b5fd" : "#6b7280" }}
+                            style={{ color: isActive ? "#93c5fd" : "#6b7280" }}
                           >
                             {label}
                           </div>
@@ -669,15 +669,15 @@ const VideoPreviewAdvancedSettings = React.memo(
                         className="py-2.5 px-2 rounded-xl border text-center transition-all duration-150 space-y-0.5 cursor-pointer"
                         style={{
                           borderColor:
-                            videoFormat === id ? "#7c3aed" : "#1e1e30",
+                            videoFormat === id ? "#3b82f6" : "#2f2f2f",
                           backgroundColor:
-                            videoFormat === id ? "#7c3aed18" : "#0d0d14",
+                            videoFormat === id ? "#3b82f618" : "#141414",
                         }}
                       >
                         <div
                           className="text-xs font-bold font-mono"
                           style={{
-                            color: videoFormat === id ? "#c4b5fd" : "#6b7280",
+                            color: videoFormat === id ? "#93c5fd" : "#6b7280",
                           }}
                         >
                           {label}
@@ -739,7 +739,7 @@ const VideoPreviewAdvancedSettings = React.memo(
                 {/* Background Style */}
                 <div className="space-y-2">
                   <label className="text-[11px] font-semibold text-neutral-400 flex items-center gap-1.5">
-                    <Paintbrush className="h-3.5 w-3.5 text-indigo-400" />
+                    <Paintbrush className="h-3.5 w-3.5 text-[#3B82F6]" />
                     Letterbox Fill
                   </label>
                   <div className="grid grid-cols-2 gap-2">
@@ -763,16 +763,16 @@ const VideoPreviewAdvancedSettings = React.memo(
                         className="py-2 px-3 rounded-xl border text-left transition-all duration-150 cursor-pointer"
                         style={{
                           borderColor:
-                            backgroundStyle === id ? "#6366f1" : "#1e1e30",
+                            backgroundStyle === id ? "#3b82f6" : "#2f2f2f",
                           backgroundColor:
-                            backgroundStyle === id ? "#6366f118" : "#0d0d14",
+                            backgroundStyle === id ? "#3b82f618" : "#141414",
                         }}
                       >
                         <div
                           className="text-xs font-semibold"
                           style={{
                             color:
-                              backgroundStyle === id ? "#a5b4fc" : "#6b7280",
+                              backgroundStyle === id ? "#93c5fd" : "#6b7280",
                           }}
                         >
                           {label}
@@ -788,7 +788,7 @@ const VideoPreviewAdvancedSettings = React.memo(
                 {/* Subtitles */}
                 <div className="space-y-2">
                   <label className="text-[11px] font-semibold text-neutral-400 flex items-center gap-1.5">
-                    <Subtitles className="h-3.5 w-3.5 text-indigo-400" />
+                    <Subtitles className="h-3.5 w-3.5 text-[#3B82F6]" />
                     Subtitle Baking
                   </label>
                   <div className="grid grid-cols-3 gap-2">
@@ -946,11 +946,11 @@ const VideoPreviewAdvancedSettings = React.memo(
                         borderColor:
                           localBubbleEraseMethod === "telea"
                             ? "#f59e0b"
-                            : "#1e1e30",
+                            : "#2f2f2f",
                         backgroundColor:
                           localBubbleEraseMethod === "telea"
                             ? "#f59e0b18"
-                            : "#0d0d14",
+                            : "#141414",
                       }}
                     >
                       <div
@@ -975,11 +975,11 @@ const VideoPreviewAdvancedSettings = React.memo(
                         borderColor:
                           localBubbleEraseMethod === "ns"
                             ? "#f59e0b"
-                            : "#1e1e30",
+                            : "#2f2f2f",
                         backgroundColor:
                           localBubbleEraseMethod === "ns"
                             ? "#f59e0b18"
-                            : "#0d0d14",
+                            : "#141414",
                       }}
                     >
                       <div
@@ -1051,10 +1051,10 @@ const VideoPreviewAdvancedSettings = React.memo(
                       onClick={() => setActiveTheme(theme.id)}
                       className="flex items-center gap-3 p-3 rounded-xl border text-left transition-all duration-200 cursor-pointer"
                       style={{
-                        borderColor: isActive ? theme.color : "#1e1e30",
+                        borderColor: isActive ? theme.color : "#2f2f2f",
                         backgroundColor: isActive
                           ? `${theme.color}18`
-                          : "#0d0d14",
+                          : "#141414",
                       }}
                     >
                       <span
@@ -1107,7 +1107,7 @@ const VideoPreviewAdvancedSettings = React.memo(
                   className="space-y-1.5 max-h-36 overflow-y-auto pr-0.5"
                   style={{
                     scrollbarWidth: "thin",
-                    scrollbarColor: "#4b2d7e transparent",
+                    scrollbarColor: "#52525b transparent",
                   }}
                 >
                   {presets.map((p) => (
@@ -1115,8 +1115,8 @@ const VideoPreviewAdvancedSettings = React.memo(
                       key={p.name}
                       className="flex items-center justify-between px-3 py-2 rounded-xl border"
                       style={{
-                        borderColor: "#1e1e30",
-                        backgroundColor: "#0d0d14",
+                        borderColor: "#2f2f2f",
+                        backgroundColor: "#141414",
                       }}
                     >
                       <span className="text-[11px] font-semibold text-neutral-300 font-mono truncate">
@@ -1158,7 +1158,7 @@ const VideoPreviewAdvancedSettings = React.memo(
                     type="submit"
                     disabled={!presetName.trim()}
                     className="px-3 py-2 rounded-xl text-xs font-bold text-white transition-all disabled:opacity-40 cursor-pointer"
-                    style={{ backgroundColor: "#7c3aed" }}
+                    style={{ backgroundColor: "#3b82f6" }}
                   >
                     Save
                   </button>
@@ -1173,10 +1173,10 @@ const VideoPreviewAdvancedSettings = React.memo(
                   style={{
                     background: copied
                       ? "linear-gradient(135deg, #16a34a, #15803d)"
-                      : "linear-gradient(135deg, #7c3aed, #4f46e5)",
+                      : "#3b82f6",
                     boxShadow: copied
                       ? "0 0 16px #16a34a44"
-                      : "0 0 16px #7c3aed44",
+                      : "0 0 16px rgba(59, 130, 246, 0.25)",
                   }}
                 >
                   {copied ? (

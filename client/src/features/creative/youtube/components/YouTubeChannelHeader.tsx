@@ -305,7 +305,7 @@ export default function YouTubeChannelHeader({
                   )}
                 </div>
 
-                <div className="space-y-1 mt-1.5 max-h-60 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                <div className="space-y-1 mt-1.5 max-h-60 overflow-y-auto custom-scrollbar">
                   {channels.map((ch) => (
                     <button
                       key={ch.id}
@@ -455,7 +455,7 @@ export default function YouTubeChannelHeader({
             onOpenChannelModal && (
               <button
                 onClick={onOpenChannelModal}
-                className="px-3.5 py-1.5 bg-[#14141E] hover:bg-[#1E1E2A] text-neutral-200 hover:text-white font-mono text-xs font-bold rounded-xl border border-white/[0.08] hover:border-red-500/40 transition-all flex items-center gap-2 cursor-pointer shadow-sm"
+                className="px-3.5 py-1.5 bg-[#141414] hover:bg-[#222222] text-neutral-200 hover:text-white font-mono text-xs font-bold rounded-xl border border-[#2F2F2F] hover:border-red-500/40 transition-all flex items-center gap-2 cursor-pointer shadow-sm"
               >
                 <YouTubeOfficialLogo className="w-4 h-3" />
                 <span>Switch Channel</span>
@@ -471,7 +471,7 @@ export default function YouTubeChannelHeader({
               fetchProfileDetails();
             }}
             disabled={isLoading}
-            className="p-2 bg-[#14141E] hover:bg-[#1E1E2A] text-neutral-400 hover:text-white border border-white/[0.08] hover:border-white/[0.15] rounded-xl transition-all cursor-pointer shadow-sm"
+            className="p-2 bg-[#141414] hover:bg-[#222222] text-neutral-400 hover:text-white border border-[#2F2F2F] hover:border-neutral-600 rounded-xl transition-all cursor-pointer shadow-sm"
             title="Refresh YouTube Profile & Telemetry"
           >
             <RefreshCw

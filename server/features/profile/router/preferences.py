@@ -1,7 +1,7 @@
 """
 backend/features/profile/router/preferences.py
 ─────────────────────────────────────────────────────────────────────────────
-User settings, preferences, credits, billing, and gamification endpoints.
+User settings, preferences, billing, and gamification endpoints.
 ─────────────────────────────────────────────────────────────────────────────
 """
 
@@ -14,8 +14,6 @@ from features.profile.schemas import (
     RedeemPointsRequest,
     MfaUpdate,
     SaveCardRequest,
-    PurchaseCreditsRequest,
-    CreditsBalanceResponse,
 )
 from features.profile.services.preference_service import (
     redeem_points,
@@ -23,18 +21,13 @@ from features.profile.services.preference_service import (
     save_card,
     upgrade_plan,
 )
-from features.profile.services.credit_service import (
-    purchase_credits,
-    get_credit_balance,
-    get_credit_transactions,
-)
 from features.profile.services.profile_service import get_creator_analytics
 
 logger = logging.getLogger("sonikoma.features.profile.preferences")
 router = APIRouter()
 
 
-@router.post("/redeem-points", summary="Redeem achievement points for credits or badges")
+@router.post("/redeem-points", summary="Redeem achievement points for badges")
 async def redeem_points_endpoint(
     body: RedeemPointsRequest,
     request: Request,
@@ -90,41 +83,6 @@ async def upgrade_plan_endpoint(
         current_user=current_user,
         ip_addr=ip_addr,
     )
-
-
-@router.post("/purchase-credits", summary="Purchase additional compute credits")
-async def purchase_credits_endpoint(
-    body: PurchaseCreditsRequest,
-    request: Request,
-    current_user: dict = Depends(get_current_user),
-):
-    ip_addr = get_client_ip(request)
-    return purchase_credits(
-        user_id=current_user["user_id"],
-        credits=body.credits,
-        amount=body.amount,
-        ip_addr=ip_addr,
-    )
-
-
-@router.get(
-    "/credits",
-    response_model=CreditsBalanceResponse,
-    operation_id="get_credit_balance",
-    summary="Get remaining compute credit balance",
-)
-async def get_credits_endpoint(current_user: dict = Depends(get_current_user)):
-    return get_credit_balance(current_user["user_id"])
-
-
-@router.get("/transactions", summary="Get recent credit transaction history")
-async def get_transactions_endpoint(
-    limit: int = 100,
-    current_user: dict = Depends(get_current_user),
-):
-    limit = min(max(1, limit), 500)
-    txs = get_credit_transactions(current_user["user_id"], limit=limit)
-    return {"success": True, "transactions": txs, "count": len(txs)}
 
 
 @router.get("/analytics", summary="Get creator performance analytics")

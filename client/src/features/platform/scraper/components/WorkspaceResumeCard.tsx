@@ -117,7 +117,7 @@ const WorkspaceResumeCard: React.FC<WorkspaceResumeCardProps> = ({
               );
             }
           }}
-          className="w-full md:w-auto px-8 py-4 bg-white text-[#3B82F6] font-black rounded-2xl text-xs uppercase tracking-[0.15em] hover:bg-[#2A2A2A] flex items-center justify-center gap-3 shadow-xl cursor-pointer"
+          className="w-full md:w-auto px-5 py-3 bg-white text-[#3B82F6] font-black rounded-2xl text-xs uppercase tracking-[0.14em] hover:bg-[#2A2A2A] hover:text-white flex items-center justify-center gap-2.5 shadow-xl cursor-pointer whitespace-nowrap shrink-0 transition-colors"
         >
           Launch Workspace <ArrowRight className="h-4 w-4" />
         </button>

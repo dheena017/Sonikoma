@@ -1,6 +1,5 @@
 import { apiRequest } from "@/shared/api/client/request";
 import { FetchClient, ApiResponse } from "@/shared/api/types";
-
 // Helper: read the stored JWT from local/session storage and return auth headers
 const getAuthHeaders = (): Record<string, string> => {
   const token =

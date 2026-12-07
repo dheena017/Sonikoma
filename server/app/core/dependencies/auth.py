@@ -7,9 +7,8 @@ Authentication dependencies for FastAPI endpoints (current user, admin user).
 
 import os
 import re
-import json
 from typing import Optional
-from fastapi import Request, Depends, HTTPException, status, Header
+from fastapi import Request, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/token", auto_error=False)
@@ -92,36 +91,16 @@ def clean_api_key(key: Optional[str]) -> Optional[str]:
     return val
 
 
-def get_all_user_keys(
-    request: Request,
-    x_user_gemini_key: str = Header(None, alias="X-User-Gemini-Key"),
-    x_user_openai_key: str = Header(None, alias="X-User-OpenAI-Key"),
-    x_user_anthropic_key: str = Header(None, alias="X-User-Anthropic-Key"),
-    x_user_huggingface_key: str = Header(None, alias="X-User-HuggingFace-Key"),
-    x_user_elevenlabs_key: str = Header(None, alias="X-User-Elevenlabs-Key"),
-    x_user_deepl_key: str = Header(None, alias="X-User-Deepl-Key"),
-    x_user_deepseek_key: str = Header(None, alias="X-User-Deepseek-Key"),
-):
-    """Extract and sanitize all user-provided API keys from headers, user DB preferences, or server .env vars."""
-    user_db_keys = {}
-    try:
-        auth_header = request.headers.get("Authorization")
-        if auth_header:
-            token = auth_header.partition(" ")[2] if auth_header.lower().startswith("bearer ") else auth_header
-            user = get_auth_service().authenticate_token(token)
-            if user and user.get("preferences"):
-                prefs = json.loads(user["preferences"])
-                user_db_keys = prefs.get("api_keys", {})
-    except Exception:
-        pass
-
+def get_all_user_keys():
+    """Return configured AI provider API keys strictly from server .env variables."""
     return {
-        "gemini": clean_api_key(x_user_gemini_key) or clean_api_key(user_db_keys.get("gemini")) or clean_api_key(os.getenv("GEMINI_API_KEY")),
-        "openai": clean_api_key(x_user_openai_key) or clean_api_key(user_db_keys.get("openai")) or clean_api_key(os.getenv("OPENAI_API_KEY")),
-        "anthropic": clean_api_key(x_user_anthropic_key) or clean_api_key(user_db_keys.get("anthropic")) or clean_api_key(os.getenv("ANTHROPIC_API_KEY")),
-        "huggingface": clean_api_key(x_user_huggingface_key) or clean_api_key(user_db_keys.get("huggingface")) or clean_api_key(os.getenv("HUGGINGFACE_API_KEY")),
-        "elevenlabs": clean_api_key(x_user_elevenlabs_key) or clean_api_key(user_db_keys.get("elevenlabs")) or clean_api_key(os.getenv("ELEVENLABS_API_KEY")),
-        "deepl": clean_api_key(x_user_deepl_key) or clean_api_key(user_db_keys.get("deepl")) or clean_api_key(os.getenv("DEEPL_API_KEY")),
-        "deepseek": clean_api_key(x_user_deepseek_key) or clean_api_key(user_db_keys.get("deepseek")) or clean_api_key(os.getenv("DEEPSEEK_API_KEY")),
-        "replicate": clean_api_key(user_db_keys.get("replicate")) or clean_api_key(os.getenv("REPLICATE_API_TOKEN")),
+        "gemini": clean_api_key(os.getenv("GEMINI_API_KEY")),
+        "openai": clean_api_key(os.getenv("OPENAI_API_KEY")),
+        "anthropic": clean_api_key(os.getenv("ANTHROPIC_API_KEY")),
+        "huggingface": clean_api_key(os.getenv("HUGGINGFACE_API_KEY")),
+        "elevenlabs": clean_api_key(os.getenv("ELEVENLABS_API_KEY")),
+        "deepl": clean_api_key(os.getenv("DEEPL_API_KEY")),
+        "deepseek": clean_api_key(os.getenv("DEEPSEEK_API_KEY")),
+        "groq": clean_api_key(os.getenv("GROQ_API_KEY")),
+        "replicate": clean_api_key(os.getenv("REPLICATE_API_TOKEN")),
     }

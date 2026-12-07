@@ -12,16 +12,11 @@ import {
   Clock,
   Gauge,
   Sliders,
-  AlertCircle,
-  ExternalLink,
   ChevronRight,
   RefreshCw,
-  SlidersHorizontal,
-  Key,
 } from"lucide-react";
 import TierModelCard, {
   DynamicModelOption,
-  isProviderKeyConfiguredInVault,
 } from"./TierModelCard";
 import { logAITaskCascade, logAITaskCompletion } from"@/shared/utils/aiTierLogger";
 
@@ -188,9 +183,6 @@ export const TaskRouteConfigureView: React.FC<TaskRouteConfigureViewProps> = ({
     taskRoute.category,
   ]);
 
-  // Server vault provides verified credentials (GEMINI_API_KEY, HUGGINGFACE_API_KEY, EdgeTTS, Whisper, Pollinations)
-  const hasUserKey = true;
-
   const handleSimulate = async () => {
     setIsSimulating(true);
     setSimResult(null);
@@ -257,7 +249,7 @@ export const TaskRouteConfigureView: React.FC<TaskRouteConfigureViewProps> = ({
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto space-y-6 text-left animate-in fade-in duration-200">
+    <div className="w-full space-y-6 text-left animate-in fade-in duration-200">
       {/* ── 1. BREADCRUMBS & TOP NAV ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
         <div className="flex items-center gap-3">
@@ -267,7 +259,7 @@ export const TaskRouteConfigureView: React.FC<TaskRouteConfigureViewProps> = ({
             className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#181820] hover:bg-[#20202A] border border-white/[0.1] hover:border-white/[0.2] text-xs font-bold text-neutral-300 hover:text-white transition-all cursor-pointer shadow-sm active:scale-95"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-blue-400" />
-            <span>Routing Matrix</span>
+            <span>Back to Routing</span>
           </button>
         </div>
 
@@ -325,44 +317,11 @@ export const TaskRouteConfigureView: React.FC<TaskRouteConfigureViewProps> = ({
         </div>
       </div>
 
-      {/* ── MISSING API KEYS WARNING BANNER ── */}
-      {!hasUserKey && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-in fade-in shadow-lg">
-          <div className="flex items-start gap-3.5">
-            <div className="p-2.5 rounded-xl bg-amber-500/20 text-amber-400 shrink-0">
-              <AlertCircle className="w-5 h-5" />
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-white font-sans">
-                  No API Keys Configured in Website
-                </h3>
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/30 text-amber-300 uppercase">
-                  Setup Required
-                </span>
-              </div>
-              <p className="text-xs text-neutral-300 leading-relaxed max-w-3xl">
-                You need to enter your API key in the website (AI Vault) to
-                activate and configure models for this pipeline.
-              </p>
-            </div>
-          </div>
-
-          <a
-            href="/ai-core/api-keys"
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase tracking-wider transition-all shadow-md shrink-0 cursor-pointer self-start sm:self-center active:scale-95"
-          >
-            <Key className="w-3.5 h-3.5" />
-            <span>Enter API Key in AI Vault</span>
-          </a>
-        </div>
-      )}
-
       {/* ── 2. TASK HERO BANNER CARD ── */}
-      <div className="rounded-3xl border border-white/[0.08] bg-gradient-to-r from-[#12121A] via-[#14141E] to-[#0E0E14] p-6 sm:p-8 shadow-xl relative overflow-hidden">
+      <div className="rounded-3xl border border-[#2F2F2F] bg-[#141414] p-6 sm:p-8 shadow-xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
           <div className="flex items-start gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-[#1E1E28] border border-white/[0.1] flex items-center justify-center text-3xl shadow-inner shrink-0">
+            <div className="w-16 h-16 rounded-2xl bg-[#1E1E1E] border border-[#2F2F2F] flex items-center justify-center text-3xl shadow-inner shrink-0">
               {taskRoute.emoji}
             </div>
 
@@ -551,7 +510,7 @@ export const TaskRouteConfigureView: React.FC<TaskRouteConfigureViewProps> = ({
               step="1"
               value={maxRetries}
               onChange={(e) => setMaxRetries(Number(e.target.value))}
-              className="w-full h-1.5 bg-neutral-800 rounded-lg appearance-none cursor-pointer accent-purple-500"
+              className="w-full h-1.5 bg-neutral-800 rounded-lg appearance-none cursor-pointer accent-blue-500"
             />
             <p className="text-[11px] text-neutral-500 font-sans">
               Number of retry attempts before stepping down to the next tier.

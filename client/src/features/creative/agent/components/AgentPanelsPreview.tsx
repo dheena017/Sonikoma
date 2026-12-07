@@ -91,7 +91,7 @@ export const AgentPanelsPreview: React.FC<AgentPanelsPreviewProps> = ({
       )}
 
       {/* Grid of Panels */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,210px),1fr))] gap-3.5">
         {panels.map((p) => (
           <div
             key={p.index}

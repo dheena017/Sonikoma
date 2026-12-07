@@ -518,7 +518,7 @@ export default function PublishMonitor({
                     max="48"
                     value={fontSize}
                     onChange={(e) => setFontSize(parseInt(e.target.value))}
-                    className="w-full accent-purple-500 bg-neutral-900"
+                    className="w-full accent-blue-500 bg-neutral-900"
                   />
                 </div>
 
@@ -533,7 +533,7 @@ export default function PublishMonitor({
                     max="30"
                     value={textAngle}
                     onChange={(e) => setTextAngle(parseInt(e.target.value))}
-                    className="w-full accent-purple-500 bg-neutral-900"
+                    className="w-full accent-blue-500 bg-neutral-900"
                   />
                 </div>
 
@@ -550,7 +550,7 @@ export default function PublishMonitor({
                     max="90"
                     value={textPosition}
                     onChange={(e) => setTextPosition(parseInt(e.target.value))}
-                    className="w-full accent-purple-500 bg-neutral-900"
+                    className="w-full accent-blue-500 bg-neutral-900"
                   />
                 </div>
 
@@ -567,7 +567,7 @@ export default function PublishMonitor({
                     max="5"
                     value={outlineSize}
                     onChange={(e) => setOutlineSize(parseInt(e.target.value))}
-                    className="w-full accent-purple-500 bg-neutral-900"
+                    className="w-full accent-blue-500 bg-neutral-900"
                   />
                 </div>
 
@@ -678,7 +678,7 @@ export default function PublishMonitor({
                     onChange={(e) =>
                       setSaturationFilter(parseInt(e.target.value))
                     }
-                    className="w-full accent-purple-500 bg-neutral-900"
+                    className="w-full accent-blue-500 bg-neutral-900"
                   />
                 </div>
 
@@ -697,7 +697,7 @@ export default function PublishMonitor({
                     onChange={(e) =>
                       setBrightnessFilter(parseInt(e.target.value))
                     }
-                    className="w-full accent-purple-500 bg-neutral-900"
+                    className="w-full accent-blue-500 bg-neutral-900"
                   />
                 </div>
 
@@ -788,7 +788,7 @@ export default function PublishMonitor({
                           onChange={(e) =>
                             setArrowLeft(parseInt(e.target.value))
                           }
-                          className="w-full accent-purple-500 bg-neutral-900"
+                          className="w-full accent-blue-500 bg-neutral-900"
                         />
                       </div>
 
@@ -808,7 +808,7 @@ export default function PublishMonitor({
                           onChange={(e) =>
                             setArrowTop(parseInt(e.target.value))
                           }
-                          className="w-full accent-purple-500 bg-neutral-900"
+                          className="w-full accent-blue-500 bg-neutral-900"
                         />
                       </div>
 
@@ -828,7 +828,7 @@ export default function PublishMonitor({
                           onChange={(e) =>
                             setArrowSize(parseInt(e.target.value))
                           }
-                          className="w-full accent-purple-500 bg-neutral-900"
+                          className="w-full accent-blue-500 bg-neutral-900"
                         />
                       </div>
 
@@ -848,7 +848,7 @@ export default function PublishMonitor({
                           onChange={(e) =>
                             setArrowAngle(parseInt(e.target.value))
                           }
-                          className="w-full accent-purple-500 bg-neutral-900"
+                          className="w-full accent-blue-500 bg-neutral-900"
                         />
                       </div>
                     </div>

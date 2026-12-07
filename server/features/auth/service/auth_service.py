@@ -170,7 +170,6 @@ class AuthService:
             "avatar_url": user.get("avatar_url"),
             "creator_role": user.get("creator_role", "creator"),
             "is_admin": user.get("creator_role") == "admin" or bool(user.get("is_admin", False)),
-            "credits": user.get("credits", 840),
             "subscription_tier": user.get("subscription_tier", "free"),
             "mfa_enabled": bool(user.get("mfa_enabled", False)),
         }
@@ -323,7 +322,6 @@ class AuthService:
             "full_name": full_name or username,
             "avatar_url": avatar_url or "https://lh3.googleusercontent.com/a/default-user",
             "creator_role": "creator",
-            "credits": 840,
         }
         self.user_repo.create_user_relational(new_user)
         self.user_repo.write_audit_log(user_id, "Google OAuth Registered", ip_addr, "Success")

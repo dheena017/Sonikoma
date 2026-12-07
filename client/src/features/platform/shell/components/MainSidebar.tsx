@@ -1,35 +1,24 @@
 import {
-  Film,
-  Activity,
-  Sliders,
-  Scissors,
-  Brain,
-  Keyboard,
-  Sparkles,
-  X,
   LayoutDashboard,
   Globe,
-  ChevronDown,
-  ChevronUp,
-  FileText,
+  X,
   Bell,
-  Shield,
   FolderOpen,
   FolderSync,
-  Award,
-  Menu,
   Zap,
-  Database,
-  Image,
+  Sparkles,
+  Brain,
   User,
 } from "lucide-react";
 
 import { useThemeMode } from"@/shared/hooks/useThemeMode";
-import { getImageEditorPath } from "@/shared/utils/workspaceNavigation";
 import { GeneratedPanel } from"@/shared/types";
 import { Notification } from"@/features/platform/notifications";
 import { useProjectStore } from"@/features/platform/projects/store/useProjectStore";
-import { SonikomaLogo } from"@/shared/ui/branding";
+import CollapsibleSidebarFrame, {
+  type SidebarNavGroupConfig,
+} from "@/shared/ui/common/CollapsibleSidebar";
+import { Tooltip } from "@/shared/ui/common/TooltipPortal";
 import { useMemo } from"react";
 import React from"react";
 
@@ -55,23 +44,52 @@ interface SidebarProps {
 }
 
 export const ActiveProjectSidebarWidget: React.FC<{
-  setDrawerOpen: (open: boolean) => void;
-}> = ({ setDrawerOpen }) => {
-  const { activeProjectId, activeProjectData } = useProjectStore();
+  setDrawerOpen?: (open: boolean) => void;
+  compact?: boolean;
+}> = ({ setDrawerOpen: setDrawerOpenProp, compact = false }) => {
+  const { activeProjectId, activeProjectData, setDrawerOpen: storeSetDrawerOpen } =
+    useProjectStore();
+  const setDrawerOpen = setDrawerOpenProp || storeSetDrawerOpen;
   const [imgError, setImgError] = React.useState(false);
 
   const coverUrl =
     activeProjectData?.project?.cover_image ||
     activeProjectData?.panels?.[0]?.image_url;
 
-  // Reset img error if cover URL changes
   React.useEffect(() => {
     setImgError(false);
   }, [coverUrl]);
 
+  if (compact) {
+    const label =
+      activeProjectId && activeProjectData
+        ? `${activeProjectData.project?.title || "Active Project"} — Switch`
+        : "Select Active Project";
+
+    return (
+      <Tooltip text={label} placement="right">
+        <button
+          type="button"
+          onClick={() => setDrawerOpen(true)}
+          aria-label={label}
+          className="relative w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] text-neutral-400 hover:text-[#60A5FA] transition-all flex items-center justify-center cursor-pointer active:scale-95"
+        >
+          {activeProjectId ? (
+            <>
+              <FolderSync className="w-4 h-4 text-[#60A5FA]" />
+              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 border border-[#0B0C11]" />
+            </>
+          ) : (
+            <FolderOpen className="w-4 h-4 text-[#3B82F6]" />
+          )}
+        </button>
+      </Tooltip>
+    );
+  }
+
   return (
-    <div className="p-3 rounded-2xl bg-neutral-900/70 border border-neutral-800/80 text-xs shadow-sm my-2 backdrop-blur-md">
-      <div className="flex items-center justify-between mb-2.5">
+    <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs shadow-sm">
+      <div className="flex items-center justify-between mb-2">
         <span className="text-[10px] uppercase font-bold text-neutral-400 tracking-wider flex items-center gap-1.5">
           <Zap className="w-3 h-3 text-[#3B82F6]" /> Active Project
         </span>
@@ -87,9 +105,9 @@ export const ActiveProjectSidebarWidget: React.FC<{
                 e.stopPropagation();
                 useProjectStore.getState().clearActiveProject();
               }}
-              title="Close Active Project"
-              aria-label="Close Active Project"
-              className="p-1 rounded-lg text-neutral-400 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all cursor-pointer flex items-center justify-center"
+              title="Clear active project"
+              aria-label="Clear active project"
+              className="p-1 rounded-lg text-neutral-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer flex items-center justify-center"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -98,9 +116,9 @@ export const ActiveProjectSidebarWidget: React.FC<{
       </div>
 
       {activeProjectId && activeProjectData ? (
-        <div className="space-y-2.5">
-          <div className="flex items-center gap-3 p-2 rounded-xl bg-neutral-950/70 border border-neutral-800/60 hover:border-neutral-700/80 transition-colors">
-            <div className="w-9 h-9 rounded-xl overflow-hidden bg-neutral-900 border border-neutral-700/50 shrink-0 flex items-center justify-center shadow-inner">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2.5 p-2 rounded-lg bg-black/40 border border-white/[0.06] hover:border-white/[0.12] transition-colors">
+            <div className="w-8 h-8 rounded-lg overflow-hidden bg-neutral-900 border border-white/10 shrink-0 flex items-center justify-center">
               {coverUrl && !imgError ? (
                 <img
                   src={
@@ -112,10 +130,10 @@ export const ActiveProjectSidebarWidget: React.FC<{
                   }
                   alt={activeProjectData.project?.title ||"Project Cover"}
                   onError={() => setImgError(true)}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-top"
                 />
               ) : (
-                <div className="w-full h-full bg-gradient-to-br from-blue-600/30 to-indigo-600/30 border border-[#3B82F6]/20 flex items-center justify-center text-[#60A5FA] font-bold text-xs">
+                <div className="w-full h-full bg-[#3B82F6]/15 flex items-center justify-center text-[#60A5FA] font-bold text-xs">
                   {activeProjectData.project?.title?.charAt(0).toUpperCase() ||"P"}
                 </div>
               )}
@@ -132,26 +150,23 @@ export const ActiveProjectSidebarWidget: React.FC<{
           </div>
 
           <button
+            type="button"
             onClick={() => setDrawerOpen(true)}
-            className="w-full py-2 px-3 rounded-xl bg-neutral-800/80 hover:bg-[#3B82F6]/20 text-neutral-300 hover:text-[#3B82F6] border border-neutral-700/60 hover:border-neutral-700 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm active:scale-[0.98]"
+            className="w-full py-1.5 px-3 rounded-lg bg-white/[0.05] hover:bg-[#3B82F6]/15 text-neutral-200 hover:text-[#60A5FA] border border-white/[0.08] hover:border-[#3B82F6]/35 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
           >
             <FolderSync className="w-3.5 h-3.5" />
             <span>Switch Project</span>
           </button>
         </div>
       ) : (
-        <div className="space-y-2.5">
-          <div className="p-2.5 rounded-xl bg-neutral-950/60 border border-[#2F2F2F]">
-            <p className="text-[11px] text-neutral-300 font-medium">
-              No active project
-            </p>
-            <p className="text-[10px] text-neutral-500 mt-0.5">
-              Select one to begin editing
-            </p>
-          </div>
+        <div className="space-y-2">
+          <p className="text-[11px] text-neutral-400 leading-snug">
+            No active project selected.
+          </p>
           <button
+            type="button"
             onClick={() => setDrawerOpen(true)}
-            className="w-full py-2 px-3 rounded-xl bg-[#1E1E1E] hover:bg-[#2A2A2A] border border-[#2F2F2F] hover:border-neutral-700 text-white text-xs font-semibold transition-all flex items-center justify-center gap-1.5 shadow-sm hover: cursor-pointer active:scale-[0.98]"
+            className="w-full py-1.5 px-3 rounded-lg bg-white/[0.05] hover:bg-[#3B82F6]/15 text-neutral-200 hover:text-[#60A5FA] border border-white/[0.08] hover:border-[#3B82F6]/35 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
           >
             <FolderOpen className="w-3.5 h-3.5 text-[#3B82F6]" />
             <span>Select Project</span>
@@ -184,51 +199,14 @@ const SidebarInner = ({
 }: SidebarProps) => {
   const { themeMode } = useThemeMode();
   const setDrawerOpen = useProjectStore((s) => s.setDrawerOpen);
-  const chapterPathMatch = currentPath.match(
-    /\/series\/[^\/]+\/chapters\/([^\/]+)/
-  );
   const isScraper =
     currentPath === "/scraper" ||
     currentPath === "/scraper/" ||
     (currentPath.startsWith("/scraper") &&
       !currentPath.startsWith("/scraper/editor"));
-  const isDashboardOverview = currentPath ==="/dashboard";
-  const isAdminDashboardPath =
-    currentPath ==="/admin" ||
-    currentPath ==="/admin/" ||
-    currentPath ==="/admin-dashboard";
-  const isAdminPath =
-    currentPath.startsWith("/admin/") && currentPath !=="/admin/";
-  const isAutoCrop = currentPath ==="/auto-crop";
-  const isEditor =
-    currentPath.startsWith("/editor") ||
-    currentPath.startsWith("/scraper/editor");
-  const isImageEditorPath =
-    currentPath ==="/image-editor" ||
-    currentPath ==="/image-editor/" ||
-    currentPath.startsWith("/image-editor/") ||
-    currentPath.includes("/image-editor");
-  const isVideoEditorPath =
-    currentPath === "/video-editor" ||
-    currentPath === "/video-editor/" ||
-    currentPath.startsWith("/video-editor/");
-  const isShortcuts = currentPath === "/shortcuts";
-  const isProjects = currentPath ==="/projects";
-
-  const isAdmin = useMemo(() => {
-    if (user?.creator_role ==="admin" || user?.role ==="admin") return true;
-    if (typeof window !=="undefined") {
-      if (localStorage.getItem("sonikoma_admin_token")) return true;
-      try {
-        const savedUserStr = localStorage.getItem("sonikoma_user");
-        if (savedUserStr) {
-          const u = JSON.parse(savedUserStr);
-          if (u?.creator_role ==="admin" || u?.role ==="admin") return true;
-        }
-      } catch (e) {}
-    }
-    return false;
-  }, [user]);
+  const isDashboardOverview = currentPath === "/dashboard";
+  const isProjects =
+    currentPath === "/projects" || currentPath.startsWith("/projects/");
 
   const activeProjectId = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
@@ -250,7 +228,9 @@ const SidebarInner = ({
       window.history.pushState({},"", path);
       window.dispatchEvent(new Event("popstate"));
     }
-    onClose(); // Close mobile drawer when navigating
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      onClose(); // Close mobile drawer when navigating
+    }
   };
 
 
@@ -260,247 +240,121 @@ const SidebarInner = ({
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
-  const menuItems = [
+  const navGroups: SidebarNavGroupConfig[] = [
     {
-      group:"Main Workspace",
+      title: "Main Workspace",
       items: [
         {
-          label:"Dashboard",
+          id: "dashboard",
+          label: "Dashboard",
           icon: LayoutDashboard,
           active: isDashboardOverview,
-          path:"/dashboard",
           onClick: handleNavigateToDashboardOverview,
-          enabled: true,
+          onMouseEnter: () => (window as any).prefetchRoute?.("/dashboard"),
         },
         {
-          label:"Projects",
+          id: "projects",
+          label: "Projects",
           icon: FolderOpen,
           active: isProjects,
-          path:"/projects",
           onClick: () => navigateTo("/projects"),
-          enabled: true,
+          onMouseEnter: () => (window as any).prefetchRoute?.("/projects"),
         },
         {
+          id: "scraper",
           label: "Scraper",
           icon: Globe,
           active: isScraper,
-          path: "/scraper",
           onClick: () => navigateTo("/scraper"),
-          enabled: true,
+          onMouseEnter: () => (window as any).prefetchRoute?.("/scraper"),
         },
       ],
     },
     {
-      group:"Creative Studio",
+      title: "Creative Studio",
       items: [
         {
-          label:"Creative Suite",
+          id: "creative-suite",
+          label: "Creative Suite",
           icon: Sparkles,
           active:
-            currentPath ==="/creative-suite" ||
-            currentPath.startsWith("/creative-suite/") ||
-            (currentPath.startsWith("/ai-") &&
-              !currentPath.startsWith("/ai-core")) ||
-            currentPath ==="/translation" ||
-            currentPath ==="/panel-assistant" ||
-            currentPath ==="/youtube",
-          path:"/creative-suite",
+            currentPath === "/creative-suite" ||
+            currentPath.startsWith("/creative-suite/"),
           onClick: () => navigateTo("/creative-suite"),
-          enabled: true,
+          onMouseEnter: () =>
+            (window as any).prefetchRoute?.("/creative-suite"),
         },
         {
+          id: "ai-core",
           label: "AI Core & Multi-Engine",
           icon: Brain,
           active:
             currentPath === "/ai-core" || currentPath.startsWith("/ai-core/"),
-          path: "/ai-core",
           onClick: () => navigateTo("/ai-core"),
-          enabled: true,
+          onMouseEnter: () => (window as any).prefetchRoute?.("/ai-core"),
         },
       ],
     },
     {
-      group:"Account & Alerts",
+      title: "Account & Alerts",
       items: [
         {
-          label:"Notifications",
+          id: "notifications",
+          label: "Notifications",
           icon: Bell,
-          active: currentPath ==="/notifications",
-          path:"/notifications",
+          active: currentPath === "/notifications",
           onClick: () => navigateTo("/notifications"),
-          enabled: true,
+          onMouseEnter: () =>
+            (window as any).prefetchRoute?.("/notifications"),
           badge: unreadCount > 0 ? unreadCount : undefined,
+          highlightBadge: true,
         },
         {
-          label:"Profile",
+          id: "profile",
+          label: "Profile",
           icon: User,
-          active: currentPath ==="/profile",
-          path:"/profile",
+          active: currentPath === "/profile",
           onClick: () => navigateTo("/profile"),
-          enabled: true,
+          onMouseEnter: () => (window as any).prefetchRoute?.("/profile"),
         },
       ],
     },
   ];
 
-  const sidebarContent = (
-    <div className="flex h-full flex-col justify-between p-5 space-y-6 bg-neutral-950/85 backdrop-blur-2xl text-white select-none">
-      {/* BRANDING LOGO */}
-      <div className="space-y-6 flex flex-col flex-grow min-h-0">
-        <div className="flex items-center justify-between pb-4 border-b border-neutral-800/60">
-          <SonikomaLogo
-            size="md"
-            badge="Suite"
-            showSubtitle={true}
-            subtitleText="Comic to Video Studio"
-            onClick={handleNavigateToDashboardOverview}
-          />
+  const handleOpenProjectDrawer = (open: boolean) => {
+    window.dispatchEvent(
+      new CustomEvent("toggle-project-drawer", {
+        detail: { open },
+      })
+    );
+  };
 
-          <button
-            onClick={onClose}
-            className="md:hidden p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-900 border border-neutral-800 transition-colors"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
+  const footer = (
+    <>
+      <ActiveProjectSidebarWidget
+        compact={!isOpen}
+        setDrawerOpen={handleOpenProjectDrawer}
+      />
 
-        {/* NAVIGATION MENUS WITH HIDDEN SCROLLBAR */}
-        <div className="space-y-5 overflow-y-auto flex-grow min-h-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden pr-1">
-          {menuItems.map((group, groupIdx) => (
-            <div key={group.group} className="space-y-1.5">
-              {groupIdx > 0 && (
-                <div className="w-full h-px bg-neutral-800/60 my-2.5" />
-              )}
-              <h4 className="text-[10px] font-bold text-neutral-400 uppercase tracking-[0.16em] font-sans px-3 mb-1 flex items-center gap-2">
-                <span>{group.group}</span>
-              </h4>
-              <ul className="space-y-1">
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <li key={item.label}>
-                      <button
-                        onClick={item.onClick}
-                        onMouseEnter={() => {
-                          if ((item as any).path) {
-                            (window as any).prefetchRoute?.((item as any).path);
-                          }
-                        }}
-                        disabled={!item.enabled}
-                        aria-label={item.label}
-                        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold font-sans transition-all duration-200 cursor-pointer text-left relative group disabled:opacity-35 disabled:cursor-not-allowed ${
-                          item.active
-                            ?"text-white bg-[#3B82F6] border border-[#60A5FA]/40 shadow-sm"
-                            :"text-neutral-400 bg-transparent hover:text-white hover:bg-[#1E1E1E] hover:border-neutral-700 border border-transparent"
-                        } ${
-                          (item as any).isProcessing
-                            ?"ring-1 ring-[#3B82F6]/50"
-                            :""
-                        }`}
-                      >
-                        {/* Active Left Indicator Pill */}
-                        {item.active && (
-                          <div className="absolute left-1.5 top-1/2 -translate-y-1/2 w-0.5 h-4 rounded-full bg-[#3B82F6] group-hover:bg-[#2A2A35] transition-colors" />
-                        )}
-
-                        <div className="flex items-center gap-3">
-                          <Icon
-                            className={`h-4 w-4 transition-colors duration-150 ${
-                              item.active
-                                ?"text-white"
-                                :"text-neutral-400 group-hover:text-[#3B82F6]"
-                            }`}
-                          />
-                          <span
-                            className={
-                              item.active
-                                ?"font-bold text-white"
-                                :"font-medium text-neutral-300"
-                            }
-                          >
-                            {item.label}
-                          </span>
-                        </div>
-                        {(item as any).badge && (
-                          <span
-                            className={`text-[10px] px-2 py-0.5 rounded-full font-sans font-bold ${
-                              item.label ==="Notifications" && !item.active
-                                ?"bg-[#3B82F6] text-white shadow-sm"
-                                : item.active
-                                ?"bg-[#1E1E1E] text-white border border-[#3B82F6]/40"
-                                :"bg-[#1E1E1E] text-neutral-400 border border-[#2F2F2F]"
-                            }`}
-                          >
-                            {(item as any).badge}
-                          </span>
-                        )}
-                        {(item as any).isProcessing && (
-                          <span className="absolute right-3 top-3.5 h-2 w-2 rounded-full bg-[#3B82F6] animate-ping" />
-                        )}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* BOTTOM STATUS FOOTER WITH ACTIVE PROJECT WIDGET AT BOTTOM */}
-      <div className="pt-3 border-t border-neutral-800/60 space-y-2 shrink-0">
-        {/* ACTIVE PROJECT WIDGET MOVED TO BOTTOM */}
-        <ActiveProjectSidebarWidget
-          setDrawerOpen={(open) => {
-            const event = new CustomEvent("toggle-project-drawer", {
-              detail: { open },
-            });
-            window.dispatchEvent(event);
-          }}
-        />
-
-        {panels.length > 0 && (
-          <div className="px-3 py-2 rounded-xl bg-neutral-900/60 border border-neutral-800/80 text-neutral-400 text-xs font-sans flex items-center justify-between backdrop-blur-md">
-            <span className="text-neutral-400 text-[11px]">
-              Video Duration:
-            </span>
-            <span className="font-bold text-[#60A5FA] text-xs">
-              {totalCalculatedDuration.toFixed(1)}s
-            </span>
-          </div>
-        )}
-        <div className="flex items-center justify-between text-[11px] text-neutral-400 px-2 py-0.5">
-          <span className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse" />
-            System Online
+      {isOpen && panels.length > 0 && (
+        <div className="px-3 py-1.5 rounded-xl bg-white/[0.03] border border-white/[0.06] text-neutral-400 text-xs font-sans flex items-center justify-between whitespace-nowrap">
+          <span className="text-neutral-400 text-[11px]">Video Duration</span>
+          <span className="font-bold text-[#60A5FA] text-xs font-mono">
+            {totalCalculatedDuration.toFixed(1)}s
           </span>
-          <span className="font-mono text-neutral-400 text-[10px]">v1.2.0</span>
         </div>
-      </div>
-    </div>
+      )}
+    </>
   );
 
   return (
-    <>
-      {/* Drawer backdrop */}
-      {isOpen && (
-        <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 transition-opacity duration-300 ease-out animate-fade-in"
-          onClick={onClose}
-        />
-      )}
-
-      {/* Sidebar drawer container (slides in/out smoothly over the mini-sidebar) */}
-      <aside
-        className={`fixed top-0 bottom-0 left-0 h-screen w-72 shrink-0 bg-neutral-950/90 backdrop-blur-2xl border-r border-white/10 z-50 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] transform overflow-hidden ${
-          isOpen
-            ? "translate-x-0 shadow-[10px_0_40px_rgba(0,0,0,0.8)]"
-            : "-translate-x-full"
-        }`}
-      >
-        {sidebarContent}
-      </aside>
-    </>
+    <CollapsibleSidebarFrame
+      isOpen={isOpen}
+      onClose={onClose}
+      desktopBreakpoint="lg"
+      groups={navGroups}
+      footer={footer}
+    />
   );
 };
 

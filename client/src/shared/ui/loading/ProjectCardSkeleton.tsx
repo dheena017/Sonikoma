@@ -11,10 +11,10 @@ export function ProjectCardSkeleton({ count = 1 }: ProjectCardSkeletonProps) {
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className="group relative flex flex-col rounded-2xl border border-neutral-800/80 bg-neutral-900/60 p-3 space-y-3 backdrop-blur-md shadow-xl overflow-hidden animate-fade-in"
+          className="group relative flex flex-col rounded-2xl border border-neutral-800/80 bg-neutral-900/60 p-2.5 space-y-2.5 backdrop-blur-md shadow-xl overflow-hidden animate-fade-in"
         >
           {/* Top Aspect Ratio Cover Media Skeleton */}
-          <div className="relative aspect-[16/10] w-full rounded-xl bg-neutral-950/80 border border-neutral-800/60 overflow-hidden">
+          <div className="relative aspect-[16/9] w-full rounded-xl bg-neutral-950/80 border border-neutral-800/60 overflow-hidden">
             <Skeleton className="w-full h-full" />
             {/* Top Left Badge */}
             <div className="absolute top-2.5 left-2.5">

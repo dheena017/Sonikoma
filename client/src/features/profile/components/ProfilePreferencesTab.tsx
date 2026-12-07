@@ -272,7 +272,7 @@ export default function ProfilePreferencesTab({
         {/* ========================================================= */}
         <div className="flex flex-col gap-4 sm:gap-6">
           {/* APPEARANCE & THEME */}
-          <div className="bg-[#0f0f13]/40 border border-white/5 rounded-3xl p-5 sm:p-6 shadow-2xl relative space-y-6">
+          <div className="bg-[#141414] border border-[#262626] rounded-3xl p-5 sm:p-6 shadow-2xl relative space-y-6">
             <div
               className={`absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent ${tc.via} to-transparent`}
             />
@@ -467,7 +467,7 @@ export default function ProfilePreferencesTab({
           </div>
 
           {/* NOTIFICATION PREFERENCES */}
-          <div className="bg-[#0f0f13]/40 border border-white/5 rounded-3xl p-5 sm:p-6 shadow-2xl relative space-y-6">
+          <div className="bg-[#141414] border border-[#262626] rounded-3xl p-5 sm:p-6 shadow-2xl relative space-y-6">
             <div
               className={`absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent ${tc.via} to-transparent`}
             />
@@ -586,7 +586,7 @@ export default function ProfilePreferencesTab({
                       Billing & Receipts
                     </h4>
                     <p className="text-[10px] text-neutral-500 font-semibold mt-1">
-                      Monthly invoices and credit package purchase
+                      Monthly invoices and subscription billing
                       confirmations.
                     </p>
                   </div>
@@ -609,7 +609,7 @@ export default function ProfilePreferencesTab({
 
               <div className="flex items-center justify-between p-4 bg-black/20 rounded-2xl border border-white/5">
                 <div className="flex items-start gap-3">
-                  <div className="mt-0.5 p-2 bg-indigo-500/10 rounded-lg text-indigo-400">
+                  <div className="mt-0.5 p-2 bg-[#3B82F6]/10 rounded-lg text-[#60A5FA]">
                     <Smartphone className="w-4 h-4" />
                   </div>
                   <div>
@@ -640,7 +640,7 @@ export default function ProfilePreferencesTab({
 
           {/* AI & AUTOMATION DEFAULTS */}
           {ai && setAi && (
-            <div className="bg-[#0f0f13]/40 border border-white/5 rounded-3xl p-5 sm:p-6 shadow-2xl relative space-y-6">
+            <div className="bg-[#141414] border border-[#262626] rounded-3xl p-5 sm:p-6 shadow-2xl relative space-y-6">
               <div
                 className={`absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent ${tc.via} to-transparent`}
               />
@@ -761,7 +761,7 @@ export default function ProfilePreferencesTab({
         {/* ========================================================= */}
         <div className="flex flex-col gap-4 sm:gap-6">
           {/* WORKSPACE ENVIRONMENT */}
-          <div className="bg-[#0f0f13]/40 border border-white/5 rounded-3xl p-5 sm:p-6 shadow-2xl relative space-y-6">
+          <div className="bg-[#141414] border border-[#262626] rounded-3xl p-5 sm:p-6 shadow-2xl relative space-y-6">
             <div
               className={`absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent ${tc.via} to-transparent`}
             />
@@ -875,7 +875,7 @@ export default function ProfilePreferencesTab({
 
           {/* PRIVACY & DATA */}
           {privacy && setPrivacy && (
-            <div className="bg-[#0f0f13]/40 border border-white/5 rounded-3xl p-5 sm:p-6 shadow-2xl relative space-y-6">
+            <div className="bg-[#141414] border border-[#262626] rounded-3xl p-5 sm:p-6 shadow-2xl relative space-y-6">
               <div
                 className={`absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent ${tc.via} to-transparent`}
               />
@@ -954,7 +954,7 @@ export default function ProfilePreferencesTab({
 
           {/* EXPORT SETTINGS */}
           {exportSettings && setExportSettings && (
-            <div className="bg-[#0f0f13]/40 border border-white/5 rounded-3xl p-5 sm:p-6 shadow-2xl relative space-y-6">
+            <div className="bg-[#141414] border border-[#262626] rounded-3xl p-5 sm:p-6 shadow-2xl relative space-y-6">
               <div
                 className={`absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent ${tc.via} to-transparent`}
               />
@@ -972,7 +972,7 @@ export default function ProfilePreferencesTab({
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                 <div className="flex items-center justify-between p-4 bg-black/20 rounded-2xl border border-white/5">
                   <div className="flex items-start gap-3">
-                    <div className="mt-0.5 p-2 bg-indigo-500/10 rounded-lg text-indigo-400">
+                    <div className="mt-0.5 p-2 bg-[#3B82F6]/10 rounded-lg text-[#60A5FA]">
                       <Monitor className="w-4 h-4" />
                     </div>
                     <div>

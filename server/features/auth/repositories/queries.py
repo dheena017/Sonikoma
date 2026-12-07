@@ -69,7 +69,7 @@ def get_all_users() -> List[Dict[str, Any]]:
     """
     conn = get_db_connection()
     try:
-        rows = conn.execute('SELECT id, username, email, full_name, avatar_url, creator_role, credits, credit_balance, is_locked, is_banned, created_at FROM auth_users ORDER BY created_at DESC').fetchall()
+        rows = conn.execute('SELECT id, username, email, full_name, avatar_url, creator_role, is_locked, is_banned, created_at FROM auth_users ORDER BY created_at DESC').fetchall()
         return [dict(r) for r in rows]
     finally:
         conn.close()

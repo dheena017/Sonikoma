@@ -8,7 +8,6 @@ import {
   BarChart3,
   Trophy,
   RefreshCw,
-  Loader2,
   AlertTriangle,
   ThumbsUp,
   MessageCircle,
@@ -26,6 +25,7 @@ import {
   TrendingDown,
 } from"lucide-react";
 import UploadHistory from"./UploadHistory";
+import RouteLoadingFallback from "@/shared/ui/feedback/RouteLoadingFallback";
 
 // ── Types ───────────────────────────────────────────────────────────────────
 
@@ -329,16 +329,7 @@ export default function YouTubeAnalyticsDashboard({
 
 
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-16 gap-3">
-          <div className="relative">
-            <div className="w-10 h-10 rounded-full border-2 border-neutral-800 flex items-center justify-center">
-              <Loader2 className="w-5 h-5 text-red-400 animate-spin" />
-            </div>
-          </div>
-          <p className="text-xs text-neutral-400 font-mono">
-            Fetching your channel analytics…
-          </p>
-        </div>
+        <RouteLoadingFallback status="Loading analytics..." />
       ) : (
         <>
           {/* ══ OVERVIEW TAB ══ */}

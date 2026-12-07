@@ -123,10 +123,10 @@ export function WelcomeBackUserModal({
 
             <div className="flex items-center justify-between p-3 rounded-2xl bg-neutral-900/60 border border-white/5 text-xs">
               <div className="flex items-center gap-2.5">
-                <Cpu className="h-4 w-4 text-purple-400 shrink-0" />
+                <Cpu className="h-4 w-4 text-[#60A5FA] shrink-0" />
                 <span className="font-semibold text-white">Voice & Motion Lab</span>
               </div>
-              <span className="text-[11px] text-purple-300 font-bold bg-purple-500/10 px-2.5 py-0.5 rounded-lg border border-purple-500/20">
+              <span className="text-[11px] text-[#93C5FD] font-bold bg-[#3B82F6]/10 px-2.5 py-0.5 rounded-lg border border-[#3B82F6]/25">
                 Active
               </span>
             </div>
@@ -147,7 +147,7 @@ export function WelcomeBackUserModal({
           <button
             type="button"
             onClick={handleConfirmClick}
-            className="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-550 hover:to-purple-550 text-white font-bold rounded-xl text-xs tracking-wide transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+            className="px-5 py-2.5 bg-[#3B82F6] hover:bg-[#2563EB] text-white font-bold rounded-xl text-xs tracking-wide transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>{confirmText}</span>
             <ArrowRight className="h-3.5 w-3.5" />

@@ -30,8 +30,7 @@ export const ChapterScraperPage: React.FC<ChapterScraperPageProps> = ({
     const path = window.location.pathname;
     if (
       path.startsWith("/scraper/") &&
-      !path.startsWith("/scraper/editor") &&
-      !path.startsWith("/scraper/audio-settings")
+      !path.startsWith("/scraper/editor")
     ) {
       window.history.replaceState(null, "", "/chapter-scraper");
     }
@@ -52,9 +51,9 @@ export const ChapterScraperPage: React.FC<ChapterScraperPageProps> = ({
   }, []);
 
   return (
-    <div className="w-full flex-1 flex flex-col py-4 sm:py-6 max-w-7xl mx-auto text-[#E5E5E5] animate-fade-in text-left">
+    <div className="w-full flex-1 flex flex-col text-[#E5E5E5] animate-fade-in text-left">
       {/* ── MAIN COVER WRAPPER CARD ── */}
-      <div className="rounded-[28px] border border-[#181a24] bg-gradient-to-b from-[#0c0e14] via-[#090b10] to-[#07080c] p-6 sm:p-8 lg:p-9 shadow-2xl space-y-8 relative overflow-hidden text-left">
+      <div className="flex-1 rounded-[24px] sm:rounded-[28px] border border-[#181a24] bg-gradient-to-b from-[#0c0e14] via-[#090b10] to-[#07080c] p-5 sm:p-7 lg:p-8 shadow-2xl space-y-8 relative overflow-hidden text-left">
         <ChapterScraper
           addNotification={addNotification}
           fetchWithInterceptor={fetchWithInterceptor}

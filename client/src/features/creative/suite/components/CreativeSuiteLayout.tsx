@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from"react";
 import { Square } from"lucide-react";
 import CreativeSuiteHeader from"@/features/creative/suite/components/CreativeSuiteHeader";
-import CreativeSuiteMiniSidebar from"@/features/creative/suite/components/CreativeSuiteMiniSidebar";
 import CreativeSuiteSidebar from"@/features/creative/suite/components/CreativeSuiteSidebar";
 import { useProjectStore } from"@/features/platform/projects/store/useProjectStore";
 
@@ -87,21 +86,16 @@ const CreativeSuiteLayout: React.FC<CreativeSuiteLayoutProps> = ({
   );
 
   const isOverviewHub =
-    currentPath ==="/creative-suite" ||
-    currentPath ==="/creative-suite/" ||
-    currentPath ==="/creative-suite-dashboard";
+    currentPath === "/creative-suite" ||
+    currentPath === "/creative-suite/";
 
   if (hideSidebarAndHeader) {
-    const isFullBleed =
-      currentPath.startsWith("/creative-suite/ai-series") ||
-      currentPath.startsWith("/ai-series") ||
-      currentPath.startsWith("/studio/ai-series") ||
-      /^\/series\/[^/]+\/(manhwa|comic|anime)\/?$/.test(currentPath);
+    const isFullBleed = currentPath.startsWith("/creative-suite/ai-series");
 
     return (
       <div
         className={`flex-1 w-full flex flex-col ${
-          isFullBleed ? "h-full min-h-0 overflow-hidden" : "max-w-7xl mx-auto py-6"
+          isFullBleed ? "h-full min-h-0 overflow-hidden" : ""
         }`}
       >
         {children}
@@ -110,50 +104,44 @@ const CreativeSuiteLayout: React.FC<CreativeSuiteLayoutProps> = ({
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-[#E5E5E5] flex flex-col selection:bg-[#3B82F6]/30 relative">
-      {/* Mini Sidebar (always visible on desktop, handles active indicator) */}
-      <CreativeSuiteMiniSidebar
+    <div className="h-screen max-h-screen min-h-0 flex-1 bg-[#0A0A0A] text-[#E5E5E5] flex flex-col selection:bg-[#3B82F6]/30 relative overflow-hidden">
+      {/* Top Header (fixed full width above sidebar & page area) */}
+      <CreativeSuiteHeader
         currentPath={currentPath}
         navigateTo={navigateTo}
-        panels={activePanels}
-        onOpenSidebar={toggleSidebar}
+        fetchWithInterceptor={fetchWithInterceptor}
+        onToggleSidebar={toggleSidebar}
+        notifications={notifications}
+        markNotificationAsRead={markNotificationAsRead}
+        markAllNotificationsAsRead={markAllNotificationsAsRead}
+        deleteNotification={deleteNotification}
+        clearAllNotifications={clearAllNotifications}
+        notificationsMuted={notificationsMuted}
+        setNotificationsMuted={setNotificationsMuted}
+        isSidebarOpen={isSidebarOpen}
       />
 
-      {/* Sidebar drawer (collapsible drawer for mobile and expandable option) */}
-      <CreativeSuiteSidebar
-        currentPath={currentPath}
-        navigateTo={navigateTo}
-        isOpen={isSidebarOpen}
-        onClose={closeSidebar}
-        panels={activePanels}
-      />
-
-      {/* Main page offset container sitting beside mini sidebar */}
-      <div className="flex-1 flex flex-col lg:pl-14 min-h-screen transition-all duration-300">
-        <CreativeSuiteHeader
+      {/* Body Row below Header: Pushed Sidebar + Scrollable Content Area */}
+      <div className="flex-1 flex min-h-0 overflow-hidden relative">
+        <CreativeSuiteSidebar
           currentPath={currentPath}
           navigateTo={navigateTo}
-          fetchWithInterceptor={fetchWithInterceptor}
-          onToggleSidebar={toggleSidebar}
-          notifications={notifications}
-          markNotificationAsRead={markNotificationAsRead}
-          markAllNotificationsAsRead={markAllNotificationsAsRead}
-          deleteNotification={deleteNotification}
-          clearAllNotifications={clearAllNotifications}
-          notificationsMuted={notificationsMuted}
-          setNotificationsMuted={setNotificationsMuted}
-          isSidebarOpen={isSidebarOpen}
+          isOpen={isSidebarOpen}
+          onClose={closeSidebar}
+          panels={activePanels}
         />
 
-        <main className="flex-1 px-4 sm:px-6 pb-6 pt-4 md:px-8 md:pb-8">
-          <div className="w-full animate-fade-in">{children}</div>
-        </main>
+        <div className="flex-1 min-w-0 flex flex-col overflow-y-auto overflow-x-hidden custom-scrollbar page-scrollbar">
+          <main className="flex-1 flex flex-col pt-1.5 pb-3 sm:pb-4 pl-1.5 sm:pl-2 pr-3 sm:pr-4">
+            <div className="w-full flex-1 flex flex-col animate-fade-in">{children}</div>
+          </main>
 
-        <footer className="py-6 px-8 border-t border-[#2F2F2F] text-center bg-[#121212] mt-auto">
-          <p className="text-[10px] text-[#6B7280] font-black uppercase tracking-[0.3em] font-mono">
-            Sonikoma Creative Suite &bull; AI Powered Storyboard Pipeline
-          </p>
-        </footer>
+          <footer className="py-6 px-8 border-t border-[#2F2F2F] text-center bg-[#121212] mt-auto shrink-0">
+            <p className="text-[10px] text-[#6B7280] font-black uppercase tracking-[0.3em] font-mono">
+              Sonikoma Creative Suite &bull; AI Powered Storyboard Pipeline
+            </p>
+          </footer>
+        </div>
       </div>
     </div>
   );

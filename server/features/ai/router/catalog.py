@@ -58,7 +58,7 @@ async def list_models_endpoint(
 ):
     """Lists AI models with provider discovery and catalog breakdown."""
     prov = (body.get("provider") if isinstance(body, dict) else None) or provider or "gemini"
-    api_key = (body.get("apiKey") if isinstance(body, dict) else None) or user_keys.get(prov.lower())
+    api_key = user_keys.get(prov.lower())
     res = await get_all_ai_models(prov, api_key=api_key)
     cat = _get_model_catalog_payload()
     if isinstance(res, dict):
@@ -118,7 +118,7 @@ async def get_ai_providers_list(user_keys: dict = Depends(get_all_user_keys)):
             "id": "gemini",
             "name": "Google Gemini",
             "category": "Foundation Multimodal",
-            "badge": "BYOK",
+            "badge": "Server .env",
             "console_url": "https://aistudio.google.com/app/apikey",
             "models": ["gemini-2.5-flash", "gemini-1.5-pro", "gemini-1.5-flash"],
             "primary_recommended_model": "gemini-2.5-flash",
@@ -130,7 +130,7 @@ async def get_ai_providers_list(user_keys: dict = Depends(get_all_user_keys)):
             "id": "openai",
             "name": "OpenAI",
             "category": "Foundation LLM",
-            "badge": "BYOK",
+            "badge": "Server .env",
             "console_url": "https://platform.openai.com/api-keys",
             "models": ["gpt-4o", "gpt-4o-mini", "o3-mini", "o1"],
             "primary_recommended_model": "gpt-4o",
@@ -142,7 +142,7 @@ async def get_ai_providers_list(user_keys: dict = Depends(get_all_user_keys)):
             "id": "anthropic",
             "name": "Anthropic Claude",
             "category": "Foundation Reasoning",
-            "badge": "BYOK",
+            "badge": "Server .env",
             "console_url": "https://console.anthropic.com/settings/keys",
             "models": ["claude-3-7-sonnet", "claude-3-5-haiku", "claude-3-opus"],
             "primary_recommended_model": "claude-3-7-sonnet",
@@ -154,7 +154,7 @@ async def get_ai_providers_list(user_keys: dict = Depends(get_all_user_keys)):
             "id": "deepseek",
             "name": "DeepSeek AI",
             "category": "Fast Reasoning",
-            "badge": "BYOK",
+            "badge": "Server .env",
             "console_url": "https://platform.deepseek.com/api_keys",
             "models": ["deepseek-chat", "deepseek-reasoner"],
             "primary_recommended_model": "deepseek-chat",
@@ -166,7 +166,7 @@ async def get_ai_providers_list(user_keys: dict = Depends(get_all_user_keys)):
             "id": "groq",
             "name": "Groq LPU",
             "category": "Fast Inference",
-            "badge": "BYOK",
+            "badge": "Server .env",
             "console_url": "https://console.groq.com/keys",
             "models": ["llama-3.3-70b-versatile", "mixtral-8x7b-32768"],
             "primary_recommended_model": "llama-3.3-70b-versatile",
@@ -178,7 +178,7 @@ async def get_ai_providers_list(user_keys: dict = Depends(get_all_user_keys)):
             "id": "huggingface",
             "name": "Hugging Face Inference",
             "category": "Image Diffusion",
-            "badge": "BYOK",
+            "badge": "Server .env",
             "console_url": "https://huggingface.co/settings/tokens",
             "models": ["FLUX.1-schnell", "stabilityai/sdxl-turbo"],
             "primary_recommended_model": "FLUX.1-schnell",
@@ -224,7 +224,7 @@ async def get_ai_providers_list(user_keys: dict = Depends(get_all_user_keys)):
             "id": "elevenlabs",
             "name": "ElevenLabs Voice AI",
             "category": "Voice Cloning",
-            "badge": "BYOK",
+            "badge": "Server .env",
             "console_url": "https://elevenlabs.io/app/speech-synthesis",
             "models": ["eleven_multilingual_v2", "eleven_turbo_v2_5"],
             "primary_recommended_model": "eleven_multilingual_v2",
@@ -256,14 +256,14 @@ async def verify_provider_credentials(
     body: VerifyProviderRequest,
     user_keys: dict = Depends(get_all_user_keys),
 ):
-    """Pings provider API with user-entered key and returns latency and project status."""
+    """Pings provider API using configured server .env credentials and returns latency and project status."""
     prov = (body.provider or "gemini").lower()
-    key = clean_api_key(body.api_key) or user_keys.get(prov) or os.getenv(f"{prov.upper()}_API_KEY", "")
+    key = user_keys.get(prov) or clean_api_key(os.getenv(f"{prov.upper()}_API_KEY", ""))
     t0 = time.perf_counter()
     project_name = body.project_name
 
     if not key and prov not in ("pollinations", "edge_tts", "whisper", "stable_diffusion"):
-        return {"success": False, "error": f"No API key provided for {prov}", "latency_ms": 0}
+        return {"success": False, "error": f"No API key set in .env for {prov}", "latency_ms": 0}
 
     try:
         async with httpx.AsyncClient(timeout=4.0) as client:
@@ -326,7 +326,6 @@ async def get_usage_summary(timeframe: str = Query("24h")):
         "total_prompt_tokens": prompt_tokens,
         "total_completion_tokens": completion_tokens,
         "estimated_cost_usd": cost,
-        "available_credits": 1000,
         "avg_latency_ms": 230,
         "success_rate_percent": 100,
         "kpis": {
@@ -335,7 +334,6 @@ async def get_usage_summary(timeframe: str = Query("24h")):
             "prompt_tokens": prompt_tokens,
             "completion_tokens": completion_tokens,
             "total_cost_usd": cost,
-            "available_credits": 1000,
             "avg_latency_ms": 230,
             "success_rate_percent": 100,
         },
@@ -418,7 +416,7 @@ async def endpoint_speed_test(provider: str, model: str) -> Dict[str, Any]:
 
 @router.get("/catalog/costs")
 def endpoint_calculate_cost(words_in: int, words_out: int, model: str = "gemini-flash") -> Dict[str, Any]:
-    """Calculates token costs and estimated credits for an AI call."""
+    """Calculates token costs for an AI call."""
     return calculate_token_cost(words_in, words_out, model)
 
 

@@ -76,7 +76,7 @@ class ErrorBoundary extends Component<Props, State> {
                   {this.state.error.message || this.state.error.toString()}
                 </code>
                 {stack && (
-                  <pre className="text-[10px] text-neutral-400 font-mono whitespace-pre-wrap leading-relaxed mt-2 pt-2 border-t border-white/10 max-h-52 overflow-y-auto custom-purple-scrollbar">
+                  <pre className="text-[10px] text-neutral-400 font-mono whitespace-pre-wrap leading-relaxed mt-2 pt-2 border-t border-white/10 max-h-52 overflow-y-auto custom-scrollbar">
                     {stack}
                   </pre>
                 )}

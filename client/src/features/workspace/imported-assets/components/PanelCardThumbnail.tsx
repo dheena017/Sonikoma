@@ -34,7 +34,7 @@ const getScrapedImageStatus = (url: string) => {
   if (url.includes("_cleaned")) {
     return {
       text:"CLEANED",
-      bg:"bg-gradient-to-r from-fuchsia-600 to-blue-600 border-blue-400/50 text-white",
+      bg:"bg-[#3B82F6] border-[#60A5FA]/50 text-white",
     };
   }
 
@@ -109,21 +109,31 @@ export function PanelCardThumbnail({
   const resolvedDisplayIdx = displayIdx ?? idx;
 
   return (
-    <div className="relative h-48 sm:h-52 rounded-xl overflow-hidden bg-neutral-950 flex items-center justify-center border border-neutral-800/80 shadow-inner group-hover:border-neutral-700 transition-all duration-300 ease-out select-none">
+    <div className="relative h-44 sm:h-48 rounded-xl overflow-hidden bg-[#0A0A0A] flex items-center justify-center border border-[#2F2F2F] shadow-inner group-hover:border-neutral-600 transition-all duration-300 ease-out select-none">
       {/* Decorative background glow overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent z-10 pointer-events-none" />
 
+      {/* Subtle Ambient Vignette Behind Portrait Art */}
+      {!hasError && (
+        <img
+          src={resolvedImgSrc}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-15 scale-125 pointer-events-none select-none z-0"
+        />
+      )}
+
       {/* Shimmer skeleton while loading */}
       {!isLoaded && !hasError && (
-        <div className="absolute inset-0 bg-gradient-to-r from-neutral-900 via-neutral-850 to-neutral-900 animate-pulse z-0 flex items-center justify-center">
-          <div className="w-6 h-6 rounded-full border-2 border-[#3B82F6]/30 border-t-purple-500 animate-spin" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#141414] via-[#1E1E1E] to-[#141414] animate-pulse z-0 flex items-center justify-center">
+          <div className="w-6 h-6 rounded-full border-2 border-[#3B82F6]/30 border-t-[#3B82F6] animate-spin" />
         </div>
       )}
 
       {hasError ? (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-neutral-950/90 backdrop-blur-md rounded-2xl p-4 text-center z-20 animate-in fade-in duration-200">
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0A0A0A]/95 backdrop-blur-md rounded-2xl p-4 text-center z-20 animate-in fade-in duration-200">
           <span className="text-rose-500 text-base mb-1.5">⚠️</span>
-          <span className="text-[9px] font-mono font-extrabold text-rose-350 uppercase tracking-widest mb-3">
+          <span className="text-[9px] font-mono font-extrabold text-rose-300 uppercase tracking-widest mb-3">
             Load Failed
           </span>
           <span className="text-[9px] font-mono text-neutral-500 uppercase tracking-wider">
@@ -136,7 +146,7 @@ export function PanelCardThumbnail({
           key={`${imgUrl}-${retryKey}`}
           src={resolvedImgSrc}
           alt={`Panel #${resolvedDisplayIdx + 1}`}
-          className={`w-full h-full object-contain transition-all duration-300 ease-out z-10 ${
+          className={`relative z-10 w-full h-full object-contain transition-all duration-300 ease-out ${
             !isLoaded ?"opacity-90 scale-98" :"opacity-100 scale-100"
           } ${
             isProcessing
@@ -208,9 +218,9 @@ export function PanelCardThumbnail({
       <div
         className={["absolute top-2 left-2 z-20 backdrop-blur-md px-2 py-0.5 rounded-lg text-[9px] font-mono font-bold leading-none border transition-all duration-300",
           isSelected
-            ?"bg-gradient-to-r from-blue-600 to-indigo-600 border-blue-400 text-white shadow-md"
-            :"bg-neutral-900 border-neutral-700 text-blue-400 shadow-inner",
-        ].join("")}
+            ?"bg-[#3B82F6] border-[#60A5FA] text-white shadow-md"
+            :"bg-neutral-900 border-neutral-700 text-[#60A5FA] shadow-inner",
+        ].join(" ")}
       >
         #{resolvedDisplayIdx + 1}
       </div>
@@ -218,9 +228,9 @@ export function PanelCardThumbnail({
       {/* Operation status badge */}
       {status && (
         <div
-          className={["absolute top-2 backdrop-blur-md px-2 py-0.5 rounded-lg text-[9px] font-mono font-bold leading-none border z-20 transition-all duration-300","left-12",
+          className={["absolute top-2 left-12 backdrop-blur-md px-2 py-0.5 rounded-lg text-[9px] font-mono font-bold leading-none border z-20 transition-all duration-300",
             status.bg,
-          ].join("")}
+          ].join(" ")}
         >
           {status.text}
         </div>
@@ -232,9 +242,9 @@ export function PanelCardThumbnail({
           onClick={onCheckboxClick}
           className={["relative rounded-full p-1 border transition-all duration-300 ease-out cursor-pointer active:scale-90",
             isSelected
-              ?"bg-blue-600 border-blue-500 text-white shadow-md  scale-105"
-              :"bg-neutral-900/60 border-neutral-700 hover:border-neutral-500 opacity-0 group-hover:opacity-100",
-          ].join("")}
+              ?"bg-[#3B82F6] border-[#60A5FA] text-white shadow-md scale-105"
+              :"bg-neutral-900/70 border-neutral-700 hover:border-neutral-500 opacity-0 group-hover:opacity-100",
+          ].join(" ")}
         >
           <Check
             className={`h-2.5 w-2.5 ${
@@ -244,6 +254,14 @@ export function PanelCardThumbnail({
           />
         </div>
       </div>
+
+      {/* Persistent In-Timeline badge (hides cleanly when hover quick-action dock appears) */}
+      {isInTimeline && (
+        <span className="absolute bottom-2 left-2 z-20 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md font-mono text-[9px] font-bold border border-emerald-500/45 bg-emerald-950/90 text-emerald-300 backdrop-blur-sm shadow-sm group-hover:opacity-0 transition-opacity duration-150 pointer-events-none">
+          <span className="text-[10px] leading-none font-black">✓</span>
+          <span>TIMELINE</span>
+        </span>
+      )}
 
       {/* Persistent bottom shadow fade */}
       <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/60 via-black/20 to-transparent pointer-events-none z-20" />

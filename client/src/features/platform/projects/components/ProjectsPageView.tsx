@@ -121,9 +121,9 @@ export default function ProjectsPageView({
   };
 
   return (
-    <div className="w-full min-w-0 flex-1 flex flex-col text-[#E5E5E5] animate-fade-in relative z-10 py-4 sm:py-6 max-w-7xl mx-auto">
+    <div className="w-full min-w-0 flex-1 flex flex-col text-[#E5E5E5] animate-fade-in relative z-10">
       {/* ── MAIN COVER WRAPPER CARD ── */}
-      <div className="rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-4 sm:p-8 lg:p-9 shadow-2xl space-y-8 relative overflow-hidden text-left">
+      <div className="flex-1 rounded-[24px] sm:rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-5 sm:p-7 lg:p-8 shadow-2xl space-y-8 relative overflow-hidden text-left">
         {/* 1. Header with Search and CTAs */}
         <div className="relative z-10">
           <ProjectsPageHeader
@@ -169,12 +169,12 @@ export default function ProjectsPageView({
         <div>
           {isAiTab ? (
             loadingAiSeries ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-                <ProjectCardSkeleton count={6} />
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
+                <ProjectCardSkeleton count={8} />
               </div>
             ) : filteredAiSeries.length === 0 ? (
-              <div className="border border-white/10 bg-[#141416] rounded-2xl p-10 text-center flex flex-col items-center justify-center max-w-xl mx-auto mt-6">
-                <div className="w-14 h-14 rounded-2xl bg-neutral-900 border border-white/10 flex items-center justify-center text-purple-400 mb-4">
+              <div className="border border-[#2F2F2F] bg-[#141414] rounded-2xl p-10 text-center flex flex-col items-center justify-center max-w-xl mx-auto mt-6">
+                <div className="w-14 h-14 rounded-2xl bg-[#1E1E1E] border border-[#2F2F2F] flex items-center justify-center text-[#3B82F6] mb-4">
                   <Sparkles className="w-7 h-7" />
                 </div>
                 <h3 className="text-lg font-bold text-white mb-2">
@@ -188,14 +188,14 @@ export default function ProjectsPageView({
                 <button
                   type="button"
                   onClick={() => navigateTo("/creative-suite/ai-series")}
-                  className="px-6 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-lg font-bold text-xs transition-colors cursor-pointer inline-flex items-center gap-2"
+                  className="px-6 py-2.5 bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded-lg font-bold text-xs transition-colors cursor-pointer inline-flex items-center gap-2"
                 >
-                  <Sparkles className="w-4 h-4 text-amber-300" />
+                  <Sparkles className="w-4 h-4 text-white" />
                   <span>Construct AI Series</span>
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 stagger-container">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4 stagger-container">
                 {filteredAiSeries.map((s) => (
                   <AISeriesGridCard
                     key={s.series_id}

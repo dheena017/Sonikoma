@@ -184,7 +184,8 @@ async def resolve_url_to_buffer(
         return _make_result(buf, mime)
 
     # 4c. Direct zero-latency filesystem resolution for /media/ and /videos/
-    _project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+    from database import config as db_cfg
+    _data_root = db_cfg.DATA_DIR
     if "/media/" in working_url or working_url.startswith("media/"):
         clean_name = working_url.split("/media/")[-1] if "/media/" in working_url else working_url.split("media/")[-1]
         clean_name = clean_name.split("?")[0]
@@ -202,7 +203,7 @@ async def resolve_url_to_buffer(
             "image_cache",
             "temp",
         ]:
-            cand_path = os.path.join(_project_root, "data", candidate_sub, clean_name)
+            cand_path = os.path.join(_data_root, candidate_sub, clean_name)
             if os.path.exists(cand_path) and os.path.isfile(cand_path):
                 with open(cand_path, 'rb') as f:
                     buf = f.read()
@@ -214,7 +215,7 @@ async def resolve_url_to_buffer(
         clean_name = working_url.split("/videos/")[-1] if "/videos/" in working_url else working_url.split("videos/")[-1]
         clean_name = clean_name.split("?")[0]
         for vid_dir in [os.path.join("media", "videos"), "media"]:
-            cand_path = os.path.join(_project_root, "data", vid_dir, clean_name)
+            cand_path = os.path.join(_data_root, vid_dir, clean_name)
             if os.path.exists(cand_path) and os.path.isfile(cand_path):
                 with open(cand_path, 'rb') as f:
                     buf = f.read()

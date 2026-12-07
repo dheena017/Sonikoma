@@ -61,6 +61,11 @@ interface ProfileAccountTabProps {
     value: string
   ) => Promise<boolean>;
   isDirty?: boolean;
+  fetchWithInterceptor?: any;
+  addNotification?: (
+    msg: string,
+    type: "success" | "error" | "info" | "warning"
+  ) => void;
 }
 
 const ACHIEVEMENTS = [
@@ -104,6 +109,8 @@ export default function ProfileAccountTab({
   unlockedAchievements,
   onRedeemReward,
   isDirty = false,
+  fetchWithInterceptor,
+  addNotification,
 }: ProfileAccountTabProps) {
   const [rewardsToast, setRewardsToast] = React.useState<string | null>(null);
 
@@ -125,9 +132,8 @@ export default function ProfileAccountTab({
       return;
     }
 
-    const isBadge = name.toLowerCase().includes("badge");
-    const rewardType = isBadge ? "badge" : "credits";
-    const rewardValue = isBadge ? name : "100";
+    const rewardType = "badge";
+    const rewardValue = name;
 
     const ok = await onRedeemReward(cost, rewardType, rewardValue);
     if (ok) {
@@ -380,14 +386,6 @@ export default function ProfileAccountTab({
             </div>
 
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => handleClaimReward(150, "+100 Smart Credits")}
-                className="bg-[#181818] hover:bg-[#222222] border border-[#2C2C2C] hover:border-neutral-500 text-neutral-200 hover:text-white py-1.5 px-3 rounded-lg text-xs font-medium transition-all cursor-pointer active:scale-95 shadow-sm"
-                title="Exchange 150 pts for 100 bonus trial credits"
-              >
-                Claim Credits (150 pts)
-              </button>
               <button
                 type="button"
                 onClick={() => handleClaimReward(200, "Pro Editor Badge")}

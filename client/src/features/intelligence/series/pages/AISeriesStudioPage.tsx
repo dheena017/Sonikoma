@@ -1209,7 +1209,7 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
         <main
           id="ai-series-studio-canvas"
           tabIndex={0}
-          className="flex-1 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden flex flex-col items-center justify-start p-2 sm:p-4 space-y-2 bg-gradient-to-b from-[#090A10] via-[#07080C] to-[#050608] focus:outline-none relative min-h-0"
+          className="flex-1 overflow-y-auto studio-visible-scrollbar flex flex-col items-center justify-start p-2 sm:p-4 space-y-2 bg-gradient-to-b from-[#090A10] via-[#07080C] to-[#050608] focus:outline-none relative min-h-0"
         >
           {/* EMPTY STATE: When no storyboard shots exist yet in this chapter */}
           {panels.length === 0 ? (

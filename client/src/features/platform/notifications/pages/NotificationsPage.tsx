@@ -92,9 +92,9 @@ const NotificationsPage = React.memo(
     };
 
     return (
-      <div className="w-full flex-1 text-[#E5E5E5] py-4 sm:py-6 max-w-7xl mx-auto relative animate-fade-in text-left">
+      <div className="w-full flex-1 flex flex-col text-[#E5E5E5] relative animate-fade-in text-left">
         {/* ── MAIN COVER WRAPPER CARD ── */}
-        <div className="rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-6 sm:p-8 lg:p-9 shadow-2xl space-y-7 relative overflow-hidden text-left">
+        <div className="flex-1 rounded-[24px] sm:rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-5 sm:p-7 lg:p-8 shadow-2xl space-y-7 relative overflow-hidden text-left">
           {/* Unified Page Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2F2F2F] pb-5">
             <div>

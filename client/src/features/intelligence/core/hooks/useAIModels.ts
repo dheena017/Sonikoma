@@ -36,55 +36,17 @@ export function useAIModels() {
     isFetching = true;
     fetchPromise = (async () => {
       try {
-        // 1. Collect custom credentials headers from local storage (BYOK)
         const reqHeaders: Record<string, string> = {
           "Content-Type": "application/json",
         };
         const sonikoma_token =
           localStorage.getItem("sonikoma_token") ||
           sessionStorage.getItem("sonikoma_token");
-        if (sonikoma_token)
+        if (sonikoma_token) {
           reqHeaders["Authorization"] = `Bearer ${sonikoma_token}`;
+        }
 
-        const gemini =
-          localStorage.getItem("user_gemini_key") ||
-          localStorage.getItem("sonikoma_key_gemini") ||
-          "";
-        const openai =
-          localStorage.getItem("user_openai_key") ||
-          localStorage.getItem("sonikoma_key_openai") ||
-          "";
-        const anthropic =
-          localStorage.getItem("user_anthropic_key") ||
-          localStorage.getItem("sonikoma_key_anthropic") ||
-          "";
-        const huggingface =
-          localStorage.getItem("user_huggingface_key") ||
-          localStorage.getItem("sonikoma_key_huggingface") ||
-          "";
-        const groq =
-          localStorage.getItem("user_groq_key") ||
-          localStorage.getItem("sonikoma_key_groq") ||
-          "";
-        const deepseek =
-          localStorage.getItem("user_deepseek_key") ||
-          localStorage.getItem("sonikoma_key_deepseek") ||
-          "";
-        const elevenlabs =
-          localStorage.getItem("user_elevenlabs_key") ||
-          localStorage.getItem("sonikoma_key_elevenlabs") ||
-          "";
-        const deepl =
-          localStorage.getItem("user_deepl_key") ||
-          localStorage.getItem("sonikoma_key_deepl") ||
-          "";
-
-        if (gemini) reqHeaders["X-User-Gemini-Key"] = gemini;
-        if (openai) reqHeaders["X-User-OpenAI-Key"] = openai;
-        if (anthropic) reqHeaders["X-User-Anthropic-Key"] = anthropic;
-        if (huggingface) reqHeaders["X-User-HuggingFace-Key"] = huggingface;
-
-        // 2. Fetch backend health to see which backend env keys are active
+        // 1. Fetch backend health to see which .env API keys are active
         let env: Record<string, boolean> = {};
         try {
           const healthData = await api.checkHealth();
@@ -93,72 +55,33 @@ export function useAIModels() {
           // fallback
         }
 
-        const availableProviders: { id: string; name: string; key?: string }[] =
-          [];
-        if (gemini || env.GEMINI_API_KEY) {
-          availableProviders.push({
-            id: "gemini",
-            name: "Google",
-            key: gemini || undefined,
-          });
+        const availableProviders: { id: string; name: string }[] = [];
+        if (env.GEMINI_API_KEY) {
+          availableProviders.push({ id: "gemini", name: "Google" });
         }
-        if (openai || env.OPENAI_API_KEY) {
-          availableProviders.push({
-            id: "openai",
-            name: "OpenAI",
-            key: openai || undefined,
-          });
+        if (env.OPENAI_API_KEY) {
+          availableProviders.push({ id: "openai", name: "OpenAI" });
         }
-        if (anthropic || env.ANTHROPIC_API_KEY) {
-          availableProviders.push({
-            id: "anthropic",
-            name: "Anthropic",
-            key: anthropic || undefined,
-          });
+        if (env.ANTHROPIC_API_KEY) {
+          availableProviders.push({ id: "anthropic", name: "Anthropic" });
         }
-        if (groq || env.GROQ_API_KEY) {
-          availableProviders.push({
-            id: "groq",
-            name: "Groq",
-            key: groq || undefined,
-          });
+        if (env.GROQ_API_KEY) {
+          availableProviders.push({ id: "groq", name: "Groq" });
         }
-        if (deepseek || env.DEEPSEEK_API_KEY) {
-          availableProviders.push({
-            id: "deepseek",
-            name: "DeepSeek",
-            key: deepseek || undefined,
-          });
+        if (env.DEEPSEEK_API_KEY) {
+          availableProviders.push({ id: "deepseek", name: "DeepSeek" });
         }
-        if (elevenlabs || env.ELEVENLABS_API_KEY) {
-          availableProviders.push({
-            id: "elevenlabs",
-            name: "ElevenLabs",
-            key: elevenlabs || undefined,
-          });
+        if (env.ELEVENLABS_API_KEY) {
+          availableProviders.push({ id: "elevenlabs", name: "ElevenLabs" });
         }
-        if (deepl || env.DEEPL_API_KEY) {
-          availableProviders.push({
-            id: "deepl",
-            name: "DeepL",
-            key: deepl || undefined,
-          });
+        if (env.DEEPL_API_KEY) {
+          availableProviders.push({ id: "deepl", name: "DeepL" });
         }
-        if (huggingface || env.HUGGINGFACE_API_KEY) {
-          availableProviders.push({
-            id: "huggingface",
-            name: "Hugging Face",
-            key: huggingface || undefined,
-          });
+        if (env.HUGGINGFACE_API_KEY) {
+          availableProviders.push({ id: "huggingface", name: "Hugging Face" });
         }
 
-        // If user has not configured any keys for any provider, return empty list
-        if (availableProviders.length === 0) {
-          cachedModels = [];
-          return [];
-        }
-
-        // 3. Query the live API only for configured providers
+        // 2. Query live API for .env-configured providers
         let aggregatedLiveModels: AIModel[] = [];
 
         for (const provider of availableProviders) {
@@ -168,7 +91,6 @@ export function useAIModels() {
               headers: reqHeaders,
               body: JSON.stringify({
                 provider: provider.id,
-                apiKey: provider.key,
               }),
             });
 
@@ -262,7 +184,7 @@ export function useAIModels() {
         return aggregatedLiveModels;
       } catch (err) {
         console.error(
-          "Failed to load live AI models for entered API keys",
+          "Failed to load live AI models from backend .env configuration",
           err
         );
         return [];
@@ -279,19 +201,6 @@ export function useAIModels() {
 
   useEffect(() => {
     fetchAllModels();
-
-    const handleKeysUpdated = () => {
-      cachedModels = null;
-      fetchAllModels(true);
-    };
-
-    window.addEventListener("sonikoma-keys-updated", handleKeysUpdated);
-    window.addEventListener("storage", handleKeysUpdated);
-
-    return () => {
-      window.removeEventListener("sonikoma-keys-updated", handleKeysUpdated);
-      window.removeEventListener("storage", handleKeysUpdated);
-    };
   }, [fetchAllModels]);
 
   const refetchModels = async () => {

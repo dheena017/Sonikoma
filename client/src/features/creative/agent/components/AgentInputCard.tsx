@@ -479,7 +479,7 @@ export const AgentInputCard: React.FC<AgentInputCardProps> = ({
         <section className="bg-[#181818]/90 border border-[#2A2A2A] rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-[#242424]">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-400">
+              <div className="p-2 rounded-xl bg-[#3B82F6]/10 border border-[#3B82F6]/20 text-[#60A5FA]">
                 <Monitor className="w-4 h-4" />
               </div>
               <div>
@@ -491,7 +491,7 @@ export const AgentInputCard: React.FC<AgentInputCardProps> = ({
                 </p>
               </div>
             </div>
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-[11px] font-mono text-purple-300">
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#3B82F6]/10 border border-[#3B82F6]/20 text-[11px] font-mono text-[#93C5FD]">
               {videoFormat === "shorts" ? "9:16 Vertical" : "16:9 Full HD"}
             </span>
           </div>

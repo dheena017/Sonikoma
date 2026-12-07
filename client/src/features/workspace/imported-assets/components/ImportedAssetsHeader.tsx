@@ -141,7 +141,7 @@ export default function ImportedAssetsHeader({
   // ──────────────────────────────────────────────────────────────────────────
   if (selectedScrapedLength > 0) {
     const selectionLeft = (
-      <div className="flex items-center gap-1.5 sm:gap-2.5 flex-nowrap shrink-0">
+      <div className="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
         <div className="flex items-center gap-1.5 sm:gap-2 bg-blue-500/10 border border-blue-500/30 rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 shrink-0">
           <div className="h-5 w-5 rounded bg-blue-600 flex items-center justify-center text-white text-[10px] font-mono font-black shadow-sm shrink-0">
             {selectedScrapedLength}
@@ -216,14 +216,14 @@ export default function ImportedAssetsHeader({
     );
 
     const selectionRight = (
-      <div className="flex items-center gap-1.5 sm:gap-2 flex-nowrap shrink-0">
+      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end">
         {/* Insert / Add to Storyboard Primary Action Button */}
         {handleAddToStoryboard && (
           <button
             type="button"
             onClick={handleAddToStoryboard}
             disabled={isBusy}
-            className="relative overflow-hidden h-8 px-3 sm:px-4 rounded-xl font-black text-[11px] sm:text-xs font-mono uppercase tracking-wider transition-all flex items-center gap-1.5 sm:gap-2 border border-[#60A5FA]/40 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 hover:from-blue-500 hover:to-indigo-500 text-white cursor-pointer active:scale-95 disabled:opacity-50 shrink-0 shadow-sm whitespace-nowrap"
+            className="relative overflow-hidden h-8 px-3 sm:px-4 rounded-xl font-black text-[11px] sm:text-xs font-mono uppercase tracking-wider transition-all flex items-center gap-1.5 sm:gap-2 border border-[#60A5FA]/40 bg-[#3B82F6] hover:bg-[#2563EB] text-white cursor-pointer active:scale-95 disabled:opacity-50 shrink-0 shadow-sm whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             <span>+ Add to Timeline</span>
@@ -308,7 +308,7 @@ export default function ImportedAssetsHeader({
       <EditorHeaderFrame
         left={selectionLeft}
         right={selectionRight}
-        className="!flex-nowrap items-center border-b-0 rounded-2xl bg-gradient-to-r from-blue-950/40 via-neutral-950/95 to-neutral-950/95 border border-blue-500/30 p-2 sm:p-3 shadow-lg"
+        className="!flex-wrap items-center border-b-0 rounded-2xl bg-gradient-to-r from-blue-950/40 via-neutral-950/95 to-neutral-950/95 border border-blue-500/30 p-2 sm:p-3 shadow-lg"
       />
     );
   }
@@ -318,7 +318,7 @@ export default function ImportedAssetsHeader({
   // ──────────────────────────────────────────────────────────────────────────
   const titleBlock = (
     <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink-0">
-      <div className="h-8 w-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 shadow-md flex items-center justify-center shrink-0">
+      <div className="h-8 w-8 rounded-xl bg-[#3B82F6] shadow-md flex items-center justify-center shrink-0">
         <Images className="h-4 w-4 text-white" />
       </div>
       <div className="flex items-center gap-2 min-w-0">
@@ -326,8 +326,8 @@ export default function ImportedAssetsHeader({
           <span className="hidden sm:inline">Imported Assets</span>
           <span className="sm:hidden">Assets</span>
         </h3>
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-[10px] font-bold text-indigo-300 font-mono shrink-0">
-          <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse" />
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#3B82F6]/15 border border-[#3B82F6]/30 text-[10px] font-bold text-[#93C5FD] font-mono shrink-0">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6] animate-pulse" />
           <span>
             {filteredCount !== undefined
               ? `${filteredCount} / ${scrapedImagesLength}`
@@ -342,7 +342,7 @@ export default function ImportedAssetsHeader({
   );
 
   const rightBlock = (
-    <div className="flex items-center gap-1 sm:gap-2 flex-nowrap min-w-0">
+    <div className="flex items-center justify-end gap-1.5 sm:gap-2 flex-wrap min-w-0">
       {/* Filters & View Layout */}
       {centerBlock}
 
@@ -432,7 +432,7 @@ export default function ImportedAssetsHeader({
     <EditorHeaderFrame
       left={titleBlock}
       right={rightBlock}
-      className="!flex-nowrap items-center gap-2 sm:gap-3 !overflow-x-auto no-scrollbar"
+      className="!flex-wrap items-center gap-2 !overflow-visible"
     />
   );
 }

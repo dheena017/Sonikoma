@@ -21,11 +21,15 @@ logger = logging.getLogger("sonikoma.core.config")
 # Project root calculation & dotenv loading
 BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 APP_DIR = os.path.abspath(os.path.join(BACKEND_DIR, "app"))
-# PROJECT_ROOT points to backend/ — data/ now lives at backend/data/
+# PROJECT_ROOT points to backend/ — DATA_DIR honors SONIKOMA_DATA_DIR in Desktop builds
 PROJECT_ROOT = BACKEND_DIR
 _SONIKOMA_ROOT = os.path.abspath(os.path.join(BACKEND_DIR, ".."))
 
-# Load .env from project root (Sonikoma/) first, then from backend/ if present
+# Load optional desktop userData .env first, then workspace/backend .env without overriding explicit process env
+_desktop_env_file = (os.environ.get("SONIKOMA_ENV_FILE") or "").strip()
+if _desktop_env_file and os.path.exists(_desktop_env_file):
+    load_dotenv(dotenv_path=_desktop_env_file)
+
 dotenv_path = os.path.join(_SONIKOMA_ROOT, ".env")
 if os.path.exists(dotenv_path):
     load_dotenv(dotenv_path=dotenv_path)
@@ -36,11 +40,15 @@ NODE_ENV = os.getenv("NODE_ENV", "development")
 IS_PRODUCTION = (NODE_ENV.lower() == "production")
 API_VERSION = os.getenv("API_VERSION", "1.0.0")
 
+DATA_DIR = os.path.abspath(
+    (os.environ.get("SONIKOMA_DATA_DIR") or "").strip() or os.path.join(PROJECT_ROOT, "data")
+)
+
 # Setup temp & storage directories
-tempfile.tempdir = os.path.join(PROJECT_ROOT, "data", "temp")
+tempfile.tempdir = os.path.join(DATA_DIR, "temp")
 os.makedirs(tempfile.tempdir, exist_ok=True)
 
-STORAGE_DIR = os.path.join(PROJECT_ROOT, "data", "storage")
+STORAGE_DIR = os.path.join(DATA_DIR, "storage")
 os.makedirs(STORAGE_DIR, exist_ok=True)
 
 

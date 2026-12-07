@@ -3,8 +3,15 @@ import ImportedAssetsDeck from "@/features/workspace/imported-assets/components/
 import StoryboardTimeline from "@/features/workspace/storyboard/components/StoryboardTimeline";
 import QuickVideoPreview from "@/features/workspace/viewer/components/QuickVideoPreview";
 import LayoutEditorPage from "@/features/workspace/shell/components/EditorPageLayout";
+import {
+  type EditorLayoutMode,
+  EDITOR_LAYOUT_STORAGE_KEY,
+  loadSavedEditorLayout,
+  WorkspaceSectionTabs,
+} from "@/features/workspace/shell/components/EditorLayoutSwitcher";
 import { VideoPreviewAdvancedSettings } from "@/shared/ui/video/AdvancedSettings";
-import { getUserCredits } from "@/features/auth/api/auth";
+import { AudioSettingsPanel } from "@/features/workspace/shell/components/AudioSettingsPanel";
+import { AutoCropSettingsPanel } from "@/features/workspace/shell/components/AutoCropSettingsPanel";
 import { Sliders, Save, X } from "lucide-react";
 import { useImageEditorStore } from "@/features/workspace/shell/hooks/useEditorState";
 import { useProjectStore } from "@/features/platform/projects/store/useProjectStore";
@@ -46,6 +53,44 @@ const EditorPage: React.FC<EditorPageProps> = ({
   const [isSidebarCollapsed, setIsSidebarCollapsed] = React.useState(true);
   const [currentSection, setCurrentSection] = React.useState("storyboard");
   const [isFocusMode, setIsFocusMode] = React.useState(false);
+  const [editorLayoutMode, setEditorLayoutMode] =
+    React.useState<EditorLayoutMode>(loadSavedEditorLayout);
+  const [activeDeckTab, setActiveDeckTab] = React.useState<
+    "storyboard" | "assets"
+  >("storyboard");
+
+  const handleChangeEditorLayoutMode = React.useCallback(
+    (mode: EditorLayoutMode) => {
+      setEditorLayoutMode(mode);
+      try {
+        window.localStorage.setItem(EDITOR_LAYOUT_STORAGE_KEY, mode);
+      } catch {
+        // Ignore storage write errors
+      }
+    },
+    []
+  );
+
+  React.useEffect(() => {
+    if (currentSection === "assets" || currentSection === "raw-images") {
+      setActiveDeckTab("assets");
+    } else if (
+      currentSection === "storyboard" ||
+      currentSection === "timeline"
+    ) {
+      setActiveDeckTab("storyboard");
+    }
+  }, [currentSection]);
+
+  const handleWorkspaceTabSelect = React.useCallback(
+    (tab: "storyboard" | "assets" | "monitor") => {
+      if (tab === "assets" || tab === "storyboard") {
+        setActiveDeckTab(tab);
+      }
+      setCurrentSection(tab);
+    },
+    []
+  );
 
   const [activeTab, setActiveTab] = React.useState(() => {
     return new URLSearchParams(window.location.search).get("tab") || "";
@@ -231,28 +276,6 @@ const EditorPage: React.FC<EditorPageProps> = ({
 
   const [isSaving, setIsSaving] = React.useState(false);
   const stableNoop = React.useCallback(() => { }, []);
-  const [userCredits, setUserCredits] = React.useState<number | null>(
-    appLogic.user?.credit_balance ?? appLogic.user?.credits ?? null
-  );
-
-
-  React.useEffect(() => {
-    let active = true;
-    const fetchCredits = async () => {
-      try {
-        const balance = await getUserCredits(fetchWithInterceptor);
-        if (active && balance !== null) {
-          setUserCredits(balance);
-        }
-      } catch (e) {
-        console.error("Failed to fetch user credits in EditorPage:", e);
-      }
-    };
-    fetchCredits();
-    return () => {
-      active = false;
-    };
-  }, [fetchWithInterceptor]);
 
   const handleSave = () => {
     onRequestProjectConfirmation();
@@ -412,8 +435,6 @@ const EditorPage: React.FC<EditorPageProps> = ({
     ]
   );
 
-  const hasEnoughCredits = userCredits === null || userCredits >= 20;
-
   return (
     <LayoutEditorPage
       projectId={projectId}
@@ -462,21 +483,32 @@ const EditorPage: React.FC<EditorPageProps> = ({
       fetchWithInterceptor={fetchWithInterceptor}
       locationSearch={window.location.search}
       user={appLogic.user}
+      editorLayoutMode={editorLayoutMode}
+      onChangeEditorLayoutMode={handleChangeEditorLayoutMode}
+      lockDesktopScroll={
+        !(
+          activeTab === "video-settings" ||
+          activeTab === "settings" ||
+          activeTab === "audio-settings" ||
+          activeTab === "autocrop-settings"
+        ) &&
+        (editorLayoutMode === "split" || editorLayoutMode === "focus")
+      }
     >
-      <main className="flex-1 w-full relative bg-transparent min-w-0 flex flex-col">
+      <main className="flex-1 w-full relative bg-transparent min-w-0 flex flex-col min-h-0">
         {/* Scrolling Overlay Content (Storyboard, Assets, Meta) */}
         <div
           className={`relative z-10 bg-transparent min-h-0 min-w-0 flex-1 flex flex-col ${activeTab === "video-settings" ||
               activeTab === "settings" ||
               activeTab === "audio-settings" ||
               activeTab === "autocrop-settings"
-              ? "px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6 w-full max-w-5xl mx-auto"
-              : `border-t border-[#2F2F2F]/40 px-2.5 sm:px-5 lg:px-6 py-2 sm:py-4 flex flex-col gap-3 sm:gap-7 w-full max-w-[1720px] mx-auto flex-1 min-h-0 ${isFocusMode ? "hidden" : "flex flex-col flex-1"
+              ? "p-3 sm:p-4 flex flex-col gap-4 w-full"
+              : `border-t border-[#2F2F2F]/40 p-2 sm:p-2.5 flex flex-col gap-2.5 w-full min-h-0 ${isFocusMode ? "hidden" : "flex flex-col"
               }`
             }`}
         >
           {activeTab === "video-settings" || activeTab === "settings" ? (
-            <div className="w-full space-y-6 rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] shadow-2xl p-6 sm:p-8">
+            <div className="w-full space-y-5 rounded-2xl border border-[#2F2F2F] bg-[#121212] shadow-xl p-4 sm:p-5">
               {/* Settings Header */}
               <div className="flex items-center justify-between border-b border-[#2F2F2F] pb-4">
                 <div className="flex items-center gap-3">
@@ -591,182 +623,310 @@ const EditorPage: React.FC<EditorPageProps> = ({
                 />
               </div>
             </div>
+          ) : activeTab === "audio-settings" ? (
+            <AudioSettingsPanel
+              appLogic={appLogic}
+              projectId={projectId}
+              fetchWithInterceptor={fetchWithInterceptor}
+              addNotification={addNotification}
+              onClose={handleCloseSettings}
+            />
+          ) : activeTab === "autocrop-settings" ? (
+            <AutoCropSettingsPanel
+              appLogic={appLogic}
+              projectId={projectId}
+              fetchWithInterceptor={fetchWithInterceptor}
+              addNotification={addNotification}
+              onClose={handleCloseSettings}
+            />
           ) : (
-            <>
-              {/* TOP: Video Preview Player / Viewport Monitor */}
-              <div
-                id="section-monitor"
-                data-section="section-monitor"
-                className={`w-full scroll-mt-20 min-h-0 ${
-                  currentSection === "monitor"
-                    ? "flex flex-col flex-1 min-h-0 h-full lg:min-h-[calc(100vh-180px)]"
-                    : "hidden lg:flex lg:flex-col"
-                }`}
-              >
-                <QuickVideoPreview
-                  panels={panels}
-                  videoUrl={videoUrl}
-                  setVideoUrl={setVideoUrl}
-                  currentPanelIndex={currentPanelIndex}
-                  setCurrentPanelIndex={setCurrentPanelIndex}
-                  activePreviewTab={activePreviewTab}
-                  setActivePreviewTab={setActivePreviewTab}
-                  musicTheme={musicTheme}
-                  voiceActor={voiceActor}
-                  navigateTo={navigateTo}
-                  seriesTitle={seriesTitle}
-                  chapterNumber={chapterNumber}
-                  chapterTitle={chapterTitle}
-                  targetUrl={targetUrl}
-                  isRendering={isRendering}
-                  renderProgress={renderProgress}
-                  onExportVideo={handleRenderFinalVideo}
-                  handleRenderFinalVideo={handleRenderFinalVideo}
-                  onSave={handleSave}
-                  isSaving={isSaving}
-                  isDirty={appLogic?.isDirty}
-                  progressStatus={progressStatus}
-                  hasEnoughCredits={hasEnoughCredits}
-                  addNotification={addNotification}
-                  onOpenVideoEditor={() => setCurrentSection("video-editor")}
-                  seriesSlug={seriesSlug}
-                  chapterSlug={chapterSlug}
-                />
-              </div>
+            (() => {
+              const normalizedFocusSection: "storyboard" | "assets" | "monitor" =
+                currentSection === "monitor"
+                  ? "monitor"
+                  : currentSection === "assets" || currentSection === "raw-images"
+                  ? "assets"
+                  : "storyboard";
 
-              {/* MIDDLE: Storyboard Workspace */}
-              <div
-                id="section-storyboard"
-                data-section="section-timeline"
-                className={`w-full scroll-mt-20 min-h-0 ${currentSection === "storyboard" ||
-                    currentSection === "timeline"
-                    ? "flex flex-col flex-1 min-h-0"
-                    : "hidden lg:flex lg:flex-col"
-                  }`}
-              >
-                <StoryboardTimeline
-                  isLoading={isHydrating}
-                  panels={panels}
-                  setPanels={setPanels}
-                  currentPanelIndex={currentPanelIndex}
-                  setCurrentPanelIndex={setCurrentPanelIndex}
-                  activePreviewTab={activePreviewTab}
-                  setActivePreviewTab={setActivePreviewTab}
-                  setPlaybackTime={setPlaybackTime}
-                  hasScrapedImages={scrapedImages.length > 0}
-                  setVideoUrl={setVideoUrl}
-                  addNotification={addNotification}
-                  targetUrl={targetUrl}
-                  fetchWithInterceptor={fetchWithInterceptor}
-                  selectedModel={selectedModel}
-                  setConsoleLogs={stableNoop}
-                  voiceActor={voiceActor}
-                  musicTheme={musicTheme}
-                  onOpenPreview={() => {
-                    setCurrentSection("monitor");
-                    const container = document.getElementById(
-                      "main-scroll-container"
-                    );
-                    if (container) container.scrollTo({ top: 0, behavior: "smooth" });
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
-                  speechRate={appLogic.speechRate}
-                  speechPitch={appLogic.speechPitch}
-                  narrationStyle={narrationStyle}
-                  playStoryboardAudio={playStoryboardAudio}
-                  autoPlayAudio={autoPlayAudio}
-                  bubbleSensitivity={bubbleSensitivity}
-                  bubbleDetectionStyle={bubbleDetectionStyle}
-                  bubbleEraseMethod={bubbleEraseMethod}
-                  bubbleDilation={bubbleDilation}
-                  bubbleInpaintRadius={bubbleInpaintRadius}
-                  cropSensitivity={cropSensitivity}
-                  cropPaddingPx={cropPaddingPx}
-                  cropBackgroundMode={cropBackgroundMode}
-                  aspectRatioLock={aspectRatioLock}
-                  minPanelAreaPct={minPanelAreaPct}
-                  overlapMergeThreshold={overlapMergeThreshold}
-                  useLocalCV={useLocalCV}
-                  saveProject={saveProject}
-                  cropModel={cropModel}
-                  cropMinHeightPx={cropMinHeightPx}
-                  cropCannyLow={cropCannyLow}
-                  cropCannyHigh={cropCannyHigh}
-                  cropCloseKernelSize={cropCloseKernelSize}
-                  autoSplitTallStrips={autoSplitTallStrips}
-                  cropGuidance={cropGuidance}
-                  cropFocusMode={cropFocusMode}
-                  handleCancelBatch={handleCancelBatch}
-                  audioFeedback={audioFeedback}
-                  selectedPanelIds={selectedPanelIds}
-                  setSelectedPanelIds={handleSetSelectedPanelIds}
-                  enableDialogueAudio={appLogic.enableDialogueAudio}
-                  enableNarrativeAudio={appLogic.enableNarrativeAudio}
-                />
-              </div>
+              const showMonitorDesktop =
+                editorLayoutMode !== "focus" ||
+                normalizedFocusSection === "monitor";
+              const showStoryboardDesktop =
+                editorLayoutMode === "stacked" ||
+                (editorLayoutMode === "focus"
+                  ? normalizedFocusSection === "storyboard"
+                  : activeDeckTab === "storyboard");
+              const showAssetsDesktop =
+                editorLayoutMode === "stacked" ||
+                (editorLayoutMode === "focus"
+                  ? normalizedFocusSection === "assets"
+                  : activeDeckTab === "assets");
 
-              {/* BOTTOM: Imported Assets (Resource Pool) */}
-              <div
-                id="section-assets"
-                className={`w-full scroll-mt-20 min-h-0 ${currentSection === "assets" || currentSection === "raw-images"
-                    ? "flex flex-col flex-1 min-h-0"
-                    : "hidden lg:flex lg:flex-col"
+              const activeWorkspaceTab =
+                editorLayoutMode === "focus"
+                  ? normalizedFocusSection
+                  : activeDeckTab;
+
+              const layoutRightNote =
+                editorLayoutMode === "split" ? (
+                  <span className="hidden xl:inline-flex items-center gap-1.5 text-[11px] font-mono text-neutral-400">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6]" />
+                    Scene #{Math.min(currentPanelIndex + 1, Math.max(1, panels.length))} synced with left preview
+                  </span>
+                ) : editorLayoutMode === "tabbed" ? (
+                  <span className="hidden sm:inline text-[11px] font-mono text-neutral-400">
+                    Scene #{Math.min(currentPanelIndex + 1, Math.max(1, panels.length))} active
+                  </span>
+                ) : (
+                  <span className="hidden sm:inline text-[11px] font-mono text-neutral-400">
+                    Full-height single workspace
+                  </span>
+                );
+
+              return (
+                <div
+                  className={`w-full min-h-0 ${
+                    editorLayoutMode === "split"
+                      ? "flex flex-col gap-2.5 lg:flex-1 lg:h-full lg:grid lg:grid-cols-[375px_minmax(0,1fr)] xl:grid-cols-[405px_minmax(0,1fr)] 2xl:grid-cols-[435px_minmax(0,1fr)] lg:gap-2.5 lg:items-stretch lg:overflow-hidden"
+                      : editorLayoutMode === "focus"
+                      ? "flex flex-col gap-2.5 lg:flex-1 lg:h-full lg:overflow-hidden"
+                      : "flex flex-col gap-3"
                   }`}
-              >
-                <div className="bg-transparent flex-1 flex flex-col h-full min-h-0">
-                  <ImportedAssetsDeck
-                    isDashboardOnly={false}
-                    scrapedImages={scrapedImages}
-                    isScraping={isScraping}
-                    selectedScraped={selectedScraped}
-                    setSelectedScraped={handleSetSelectedScraped}
-                    setScrapedImages={setScrapedImages}
-                    mergingIndices={mergingIndices}
-                    setConsoleLogs={stableNoop}
-                    panels={panels}
-                    setPanels={setPanels}
-                    currentPanelIndex={currentPanelIndex}
-                    handleMergeWithNext={handleStitchWithNext}
-                    setEditingImageIdx={setEditingImageIdx}
-                    openEditingImageIdx={setEditingImageIdx}
-                    setEditCropTop={setEditCropTop}
-                    setEditCropBottom={setEditCropBottom}
-                    setEditCropLeft={setEditCropLeft}
-                    setEditCropRight={setEditCropRight}
-                    setEditAutoTrim={setEditAutoTrim}
-                    addNotification={addNotification}
-                    fetchWithInterceptor={fetchWithInterceptor}
-                    setErrorPopup={setErrorPopup}
-                    showBubbleModal={showBubbleModal}
-                    setShowBubbleModal={setShowBubbleModal}
-                    isCleaningBubbles={isCleaningBubbles}
-                    cleanProgress={cleanProgress}
-                    bubbleCroppingImgUrl={bubbleCroppingImgUrl}
-                    showAutoCropModal={showAutoCropModal}
-                    setShowAutoCropModal={setShowAutoCropModal}
-                    isBatchCropping={isBatchCropping}
-                    batchProgress={batchProgress}
-                    croppingImgUrl={croppingImgUrl}
-                    handleAutoCropSelected={handleOpenAutoCropPreview}
-                    handleCleanBubblesSelected={handleCleanBubblesSelected}
-                    handleCancelBatch={handleCancelBatch}
-                    addPanelsToStoryboard={addPanelsToStoryboard}
-                    audioFeedback={audioFeedback}
-                    seriesTitle={seriesTitle}
-                    chapterNumber={chapterNumber}
-                    chapterTitle={chapterTitle}
-                    targetUrl={targetUrl}
-                    selectedSource={selectedSource}
-                    selectedModel={selectedModel}
-                    consoleLogs={consoleLogs}
-                    resetWorkspace={resetWorkspace}
-                    rating={rating}
-                    likes={likes}
-                    views={views}
-                  />
+                >
+                  {/* Video Preview Player / Viewport Monitor */}
+                  <div
+                    id="section-monitor"
+                    data-section="section-monitor"
+                    className={`w-full scroll-mt-20 min-h-0 ${
+                      editorLayoutMode === "split"
+                        ? "lg:col-start-1 lg:row-start-1 lg:h-full lg:overflow-hidden"
+                        : editorLayoutMode === "focus"
+                        ? "lg:order-2 lg:flex-1 lg:overflow-hidden"
+                        : "lg:order-1"
+                    } ${currentSection === "monitor" ? "flex flex-col" : "hidden"} ${
+                      showMonitorDesktop ? "lg:flex lg:flex-col" : "lg:hidden"
+                    }`}
+                  >
+                    <QuickVideoPreview
+                      layoutVariant={
+                        editorLayoutMode === "split" ? "column" : "banner"
+                      }
+                      panels={panels}
+                      videoUrl={videoUrl}
+                      setVideoUrl={setVideoUrl}
+                      currentPanelIndex={currentPanelIndex}
+                      setCurrentPanelIndex={setCurrentPanelIndex}
+                      activePreviewTab={activePreviewTab}
+                      setActivePreviewTab={setActivePreviewTab}
+                      musicTheme={musicTheme}
+                      voiceActor={voiceActor}
+                      navigateTo={navigateTo}
+                      seriesTitle={seriesTitle}
+                      chapterNumber={chapterNumber}
+                      chapterTitle={chapterTitle}
+                      targetUrl={targetUrl}
+                      isRendering={isRendering}
+                      renderProgress={renderProgress}
+                      onExportVideo={handleRenderFinalVideo}
+                      handleRenderFinalVideo={handleRenderFinalVideo}
+                      onSave={handleSave}
+                      isSaving={isSaving}
+                      isDirty={appLogic?.isDirty}
+                      progressStatus={progressStatus}
+                      addNotification={addNotification}
+                      onOpenVideoEditor={() => setCurrentSection("video-editor")}
+                      seriesSlug={seriesSlug}
+                      chapterSlug={chapterSlug}
+                    />
+                  </div>
+
+                  {/* Right Pane (Split) / Flow Group (Tabbed, Focus, Stacked) */}
+                  <div
+                    className={
+                      editorLayoutMode === "split"
+                        ? "flex flex-col gap-2.5 min-w-0 lg:col-start-2 lg:row-start-1 lg:h-full lg:min-h-0 lg:overflow-hidden"
+                        : "contents"
+                    }
+                  >
+                    {editorLayoutMode !== "stacked" && (
+                      <div
+                        className={`hidden lg:block shrink-0 ${
+                          editorLayoutMode === "focus"
+                            ? "lg:order-1"
+                            : editorLayoutMode === "tabbed"
+                            ? "lg:order-2"
+                            : ""
+                        }`}
+                      >
+                        <WorkspaceSectionTabs
+                          activeTab={activeWorkspaceTab}
+                          onSelectTab={handleWorkspaceTabSelect}
+                          panelsCount={panels.length}
+                          scrapedCount={scrapedImages.length}
+                          includeMonitor={editorLayoutMode === "focus"}
+                          rightSlot={layoutRightNote}
+                        />
+                      </div>
+                    )}
+
+                    {/* Storyboard Workspace */}
+                    <div
+                      id="section-storyboard"
+                      data-section="section-timeline"
+                      className={`w-full scroll-mt-20 min-h-0 ${
+                        editorLayoutMode === "split"
+                          ? "lg:flex-1 lg:overflow-hidden"
+                          : editorLayoutMode === "stacked"
+                          ? "lg:order-2"
+                          : editorLayoutMode === "tabbed"
+                          ? "lg:order-3"
+                          : "lg:order-2 lg:flex-1 lg:overflow-hidden"
+                      } ${
+                        currentSection === "storyboard" ||
+                        currentSection === "timeline"
+                          ? "flex flex-col"
+                          : "hidden"
+                      } ${
+                        showStoryboardDesktop ? "lg:flex lg:flex-col" : "lg:hidden"
+                      }`}
+                    >
+                      <StoryboardTimeline
+                        isLoading={isHydrating}
+                        panels={panels}
+                        setPanels={setPanels}
+                        currentPanelIndex={currentPanelIndex}
+                        setCurrentPanelIndex={setCurrentPanelIndex}
+                        activePreviewTab={activePreviewTab}
+                        setActivePreviewTab={setActivePreviewTab}
+                        setPlaybackTime={setPlaybackTime}
+                        hasScrapedImages={scrapedImages.length > 0}
+                        setVideoUrl={setVideoUrl}
+                        addNotification={addNotification}
+                        targetUrl={targetUrl}
+                        fetchWithInterceptor={fetchWithInterceptor}
+                        selectedModel={selectedModel}
+                        setConsoleLogs={stableNoop}
+                        voiceActor={voiceActor}
+                        musicTheme={musicTheme}
+                        onOpenPreview={() => {
+                          setCurrentSection("monitor");
+                          const container = document.getElementById(
+                            "main-scroll-container"
+                          );
+                          if (container)
+                            container.scrollTo({ top: 0, behavior: "smooth" });
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        speechRate={appLogic.speechRate}
+                        speechPitch={appLogic.speechPitch}
+                        narrationStyle={narrationStyle}
+                        playStoryboardAudio={playStoryboardAudio}
+                        autoPlayAudio={autoPlayAudio}
+                        bubbleSensitivity={bubbleSensitivity}
+                        bubbleDetectionStyle={bubbleDetectionStyle}
+                        bubbleEraseMethod={bubbleEraseMethod}
+                        bubbleDilation={bubbleDilation}
+                        bubbleInpaintRadius={bubbleInpaintRadius}
+                        cropSensitivity={cropSensitivity}
+                        cropPaddingPx={cropPaddingPx}
+                        cropBackgroundMode={cropBackgroundMode}
+                        aspectRatioLock={aspectRatioLock}
+                        minPanelAreaPct={minPanelAreaPct}
+                        overlapMergeThreshold={overlapMergeThreshold}
+                        useLocalCV={useLocalCV}
+                        saveProject={saveProject}
+                        cropModel={cropModel}
+                        cropMinHeightPx={cropMinHeightPx}
+                        cropCannyLow={cropCannyLow}
+                        cropCannyHigh={cropCannyHigh}
+                        cropCloseKernelSize={cropCloseKernelSize}
+                        autoSplitTallStrips={autoSplitTallStrips}
+                        cropGuidance={cropGuidance}
+                        cropFocusMode={cropFocusMode}
+                        handleCancelBatch={handleCancelBatch}
+                        audioFeedback={audioFeedback}
+                        selectedPanelIds={selectedPanelIds}
+                        setSelectedPanelIds={handleSetSelectedPanelIds}
+                        enableDialogueAudio={appLogic.enableDialogueAudio}
+                        enableNarrativeAudio={appLogic.enableNarrativeAudio}
+                      />
+                    </div>
+
+                    {/* Imported Assets (Resource Pool) */}
+                    <div
+                      id="section-assets"
+                      className={`w-full scroll-mt-20 min-h-0 ${
+                        editorLayoutMode === "split"
+                          ? "lg:flex-1 lg:overflow-hidden"
+                          : editorLayoutMode === "stacked"
+                          ? "lg:order-3"
+                          : editorLayoutMode === "tabbed"
+                          ? "lg:order-3"
+                          : "lg:order-2 lg:flex-1 lg:overflow-hidden"
+                      } ${
+                        currentSection === "assets" ||
+                        currentSection === "raw-images"
+                          ? "flex flex-col"
+                          : "hidden"
+                      } ${showAssetsDesktop ? "lg:flex lg:flex-col" : "lg:hidden"}`}
+                    >
+                      <div className="bg-transparent flex flex-col flex-1 min-h-0">
+                        <ImportedAssetsDeck
+                          isDashboardOnly={false}
+                          scrapedImages={scrapedImages}
+                          isScraping={isScraping}
+                          selectedScraped={selectedScraped}
+                          setSelectedScraped={handleSetSelectedScraped}
+                          setScrapedImages={setScrapedImages}
+                          mergingIndices={mergingIndices}
+                          setConsoleLogs={stableNoop}
+                          panels={panels}
+                          setPanels={setPanels}
+                          currentPanelIndex={currentPanelIndex}
+                          handleMergeWithNext={handleStitchWithNext}
+                          setEditingImageIdx={setEditingImageIdx}
+                          openEditingImageIdx={setEditingImageIdx}
+                          setEditCropTop={setEditCropTop}
+                          setEditCropBottom={setEditCropBottom}
+                          setEditCropLeft={setEditCropLeft}
+                          setEditCropRight={setEditCropRight}
+                          setEditAutoTrim={setEditAutoTrim}
+                          addNotification={addNotification}
+                          fetchWithInterceptor={fetchWithInterceptor}
+                          setErrorPopup={setErrorPopup}
+                          showBubbleModal={showBubbleModal}
+                          setShowBubbleModal={setShowBubbleModal}
+                          isCleaningBubbles={isCleaningBubbles}
+                          cleanProgress={cleanProgress}
+                          bubbleCroppingImgUrl={bubbleCroppingImgUrl}
+                          showAutoCropModal={showAutoCropModal}
+                          setShowAutoCropModal={setShowAutoCropModal}
+                          isBatchCropping={isBatchCropping}
+                          batchProgress={batchProgress}
+                          croppingImgUrl={croppingImgUrl}
+                          handleAutoCropSelected={handleOpenAutoCropPreview}
+                          handleCleanBubblesSelected={handleCleanBubblesSelected}
+                          handleCancelBatch={handleCancelBatch}
+                          addPanelsToStoryboard={addPanelsToStoryboard}
+                          audioFeedback={audioFeedback}
+                          seriesTitle={seriesTitle}
+                          chapterNumber={chapterNumber}
+                          chapterTitle={chapterTitle}
+                          targetUrl={targetUrl}
+                          selectedSource={selectedSource}
+                          selectedModel={selectedModel}
+                          consoleLogs={consoleLogs}
+                          resetWorkspace={resetWorkspace}
+                          rating={rating}
+                          likes={likes}
+                          views={views}
+                        />
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </>
+              );
+            })()
           )}
 
           {/* ✂️ Interactive Auto-Crop Preview & Panel Type Confirmation Modal */}

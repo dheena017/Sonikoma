@@ -70,8 +70,8 @@ export default function DashboardProjectSection({
   const renderAiSeriesContent = () => {
     if (loadingAiSeries) {
       return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-          <ProjectCardSkeleton count={3} />
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
+          <ProjectCardSkeleton count={4} />
         </div>
       );
     }
@@ -100,8 +100,8 @@ export default function DashboardProjectSection({
     }
 
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-        {filteredAiSeries.slice(0, 6).map((series) => (
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
+        {filteredAiSeries.slice(0, 8).map((series) => (
           <AISeriesGridCard
             key={series.series_id}
             series={series}
@@ -118,8 +118,8 @@ export default function DashboardProjectSection({
   const renderProjectsContent = () => {
     if (loading) {
       return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <ProjectCardSkeleton count={3} />
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
+          <ProjectCardSkeleton count={4} />
         </div>
       );
     }
@@ -167,8 +167,8 @@ export default function DashboardProjectSection({
     }
 
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-        {projects.slice(0, 6).map((project) => (
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
+        {projects.slice(0, 8).map((project) => (
           <ProjectCard
             key={project.project_id}
             project={project}

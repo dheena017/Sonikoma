@@ -2,7 +2,7 @@
 
 from typing import Optional
 
-from fastapi import APIRouter, Header, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query
 
 from features.platform.health.schemas import (
     BackendStatusResponse,
@@ -29,19 +29,9 @@ router = health_router
     summary="Comprehensive Backend Status & Telemetry",
     description="Authentic real-time diagnostics including CPU, Memory, GPU, Storage, SQLite metrics, background job queues, and AI provider availability.",
 )
-async def get_backend_status_endpoint(
-    x_user_gemini_key: Optional[str] = Header(None, alias="X-User-Gemini-Key"),
-    x_user_huggingface_key: Optional[str] = Header(None, alias="X-User-Huggingface-Key"),
-    x_user_openai_key: Optional[str] = Header(None, alias="X-User-Openai-Key"),
-    x_user_anthropic_key: Optional[str] = Header(None, alias="X-User-Anthropic-Key"),
-):
+async def get_backend_status_endpoint():
     from features.platform.dashboard.services_system import get_comprehensive_backend_status
-    return get_comprehensive_backend_status(
-        gemini_key_override=x_user_gemini_key,
-        huggingface_key_override=x_user_huggingface_key,
-        openai_key_override=x_user_openai_key,
-        anthropic_key_override=x_user_anthropic_key,
-    )
+    return get_comprehensive_backend_status()
 
 
 @router.get(
@@ -49,18 +39,8 @@ async def get_backend_status_endpoint(
     response_model=HealthCheckResponse,
     summary="Health check and capability probe",
 )
-async def get_health_status_endpoint(
-    x_user_gemini_key: Optional[str] = Header(None, alias="X-User-Gemini-Key"),
-    x_user_huggingface_key: Optional[str] = Header(None, alias="X-User-Huggingface-Key"),
-    x_user_openai_key: Optional[str] = Header(None, alias="X-User-Openai-Key"),
-    x_user_anthropic_key: Optional[str] = Header(None, alias="X-User-Anthropic-Key"),
-):
-    return get_health_status(
-        gemini_key=x_user_gemini_key,
-        huggingface_key=x_user_huggingface_key,
-        openai_key=x_user_openai_key,
-        anthropic_key=x_user_anthropic_key,
-    )
+async def get_health_status_endpoint():
+    return get_health_status()
 
 
 @router.get(
@@ -116,3 +96,6 @@ async def add_custom_log_endpoint(payload: CustomLogPayload):
         return add_system_log(payload)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+

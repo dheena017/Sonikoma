@@ -103,7 +103,7 @@ class UIStreamLogHandler(logging.Handler):
 
             # Persist to Database asynchronously (lazy import to avoid circular dependency)
             try:
-                from features.system.logs import insert_system_log
+                from features.platform.dashboard.repositories.logs import insert_system_log
                 insert_system_log(
                     level,
                     module,

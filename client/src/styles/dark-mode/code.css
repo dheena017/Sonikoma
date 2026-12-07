@@ -1,0 +1,10 @@
+/* ==========================================================================
+   DARK MODE — TERMINAL & CODE OUTPUT BLOCKS
+   ========================================================================== */
+
+code,
+pre {
+  background-color: #0a0a0a !important;
+  color: #e5e5e5 !important;
+  border-color: #2f2f2f !important;
+}

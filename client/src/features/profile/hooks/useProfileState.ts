@@ -4,10 +4,8 @@ import {
   updatePassword,
   getSessions,
   terminateSession,
-  claimCredits,
   upgradePlan,
   saveCard,
-  purchaseCredits,
   getApiKeys,
   createApiKey,
   deleteApiKey,
@@ -19,12 +17,7 @@ import {
 import { getProjects, deleteProject } from "@/features/platform/projects/api/projects";
 import { getUserAvatarUrl } from "@/shared/utils/avatar";
 
-export type ProfileTabId =
-  | "account"
-  | "projects"
-  | "analytics"
-  | "billing"
-  | "security";
+export type ProfileTabId = "account" | "security";
 
 export interface UseProfileStateOptions {
   user?: any;
@@ -54,13 +47,7 @@ export function useProfileState({
     try {
       const searchParams = new URLSearchParams(window.location.search);
       const tabParam = searchParams.get("tab")?.toLowerCase() as ProfileTabId;
-      const validTabs: ProfileTabId[] = [
-        "account",
-        "projects",
-        "analytics",
-        "billing",
-        "security",
-      ];
+      const validTabs: ProfileTabId[] = ["account", "security"];
       if (tabParam && validTabs.includes(tabParam)) {
         return tabParam;
       }
@@ -271,12 +258,7 @@ export function useProfileState({
   };
 
   // --- Real Billing Tab Data ---
-  const [userCredits, setUserCredits] = useState<number>(user?.credits ?? 0);
   const [streakDays, setStreakDays] = useState<number>(user?.streak_days ?? 1);
-  const [hasClaimedToday, setHasClaimedToday] = useState<boolean>(
-    user?.has_claimed_today ?? user?.claimed_today ?? false
-  );
-  const [claimNotification, setClaimNotification] = useState<boolean>(false);
   const [subscriptionTier, setSubscriptionTier] = useState<string>(
     user?.subscription_tier || "Free"
   );
@@ -306,39 +288,10 @@ export function useProfileState({
 
   useEffect(() => {
     if (user) {
-      setUserCredits(user.credits ?? 0);
       setStreakDays(user.streak_days ?? 1);
-      setHasClaimedToday(user.has_claimed_today ?? user.claimed_today ?? false);
       setSubscriptionTier(user.subscription_tier || "Free");
     }
   }, [user]);
-
-  const handleClaimCredits = async () => {
-    if (hasClaimedToday) {
-      addNotification?.("Daily credits already claimed for today!", "info");
-      return;
-    }
-    try {
-      if (fetchWithInterceptor) {
-        const res = await claimCredits(fetchWithInterceptor);
-        if (res && res.success) {
-          setUserCredits(res.new_balance ?? userCredits + 25);
-          setHasClaimedToday(true);
-          setStreakDays(res.streak_days ?? streakDays + 1);
-          setClaimNotification(true);
-          setTimeout(() => setClaimNotification(false), 4000);
-          addNotification?.(
-            res.message || "Claimed daily bonus credits!",
-            "success"
-          );
-          if (onRefreshUser) await onRefreshUser();
-          return;
-        }
-      }
-    } catch (err: any) {
-      addNotification?.(err?.message || "Failed to claim credits", "error");
-    }
-  };
 
   const handleUpgradePlan = async () => {
     try {
@@ -370,31 +323,6 @@ export function useProfileState({
       addNotification?.("Payment card details updated", "success");
     } catch (err: any) {
       addNotification?.("Failed to save card info", "error");
-    }
-  };
-
-  const handlePurchaseCredits = async (
-    amountCredits: number,
-    priceUSD: number
-  ) => {
-    try {
-      if (fetchWithInterceptor) {
-        const res = await purchaseCredits(fetchWithInterceptor, {
-          credits: amountCredits,
-          price: priceUSD,
-        });
-        if (res && res.success) {
-          setUserCredits((prev) => prev + amountCredits);
-          addNotification?.(
-            `Purchased +${amountCredits} credits for $${priceUSD}!`,
-            "success"
-          );
-          if (onRefreshUser) await onRefreshUser();
-          return;
-        }
-      }
-    } catch (err: any) {
-      addNotification?.("Failed to purchase credits", "error");
     }
   };
 
@@ -594,7 +522,6 @@ export function useProfileState({
   const handleExportData = () => {
     const exportObject = {
       profile: profileUser,
-      credits: userCredits,
       streak: streakDays,
       projectsCount: projectsList.length,
       exportedAt: new Date().toISOString(),
@@ -654,17 +581,12 @@ export function useProfileState({
     projectsList,
     fetchProjects,
     handleBatchDeleteProjects,
-    userCredits,
     streakDays,
-    hasClaimedToday,
-    claimNotification,
     subscriptionTier,
     invoices,
     cardInfo,
-    handleClaimCredits,
     handleUpgradePlan,
     handleUpdateCard,
-    handlePurchaseCredits,
     apiTokens,
     newTokenName,
     setNewTokenName,

@@ -23,7 +23,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { useProjectStore } from"@/features/platform/projects/store/useProjectStore";
-import { SonikomaLogo } from"@/shared/ui/branding";
+import HorizontalScrollStrip from "@/shared/ui/common/HorizontalScrollStrip";
 import { getProxiedImageUrl, getSourceIcon, getSourceName } from"@/shared/utils";
 import { timeAgo } from"@/shared/utils/dateUtils";
 import { aiSeriesApi, AISeriesProject } from"@/features/intelligence/series/api/aiSeries";
@@ -361,63 +361,67 @@ export const ActiveProjectSelectorDrawer: React.FC<
   if (!isDrawerOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden flex justify-end">
+    <div className="fixed top-[var(--desktop-titlebar-h,0px)] bottom-[var(--desktop-statusbar-h,0px)] left-0 right-0 z-50 overflow-hidden flex justify-end">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"
+        className="fixed top-[var(--desktop-titlebar-h,0px)] bottom-[var(--desktop-statusbar-h,0px)] left-0 right-0 bg-black/75 backdrop-blur-sm transition-opacity"
         onClick={() => setDrawerOpen(false)}
       />
 
       {/* Drawer Panel */}
-      <div className="relative w-full max-w-lg h-full bg-[#141414] border-l border-[#2F2F2F] text-[#E5E5E5] shadow-2xl flex flex-col z-10 animate-fade-in">
-        {/* ─── Website Logo & Header ─── */}
-        <div className="p-4 border-b border-[#2F2F2F] flex items-center justify-between bg-[#181818]">
-          <div className="flex items-center gap-3.5">
-            <SonikomaLogo size="sm" iconOnly={true} />
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-bold text-base text-[#E5E5E5] font-sans tracking-tight">
-                  Select Active Project
-                </h3>
-              </div>
-              <p className="text-[11px] text-[#9CA3AF] font-sans leading-tight">
-                Global workspace active context switcher
+      <div className="relative w-full max-w-lg h-full bg-[#121212] border-l border-[#2F2F2F] text-[#E5E5E5] shadow-2xl flex flex-col z-10 animate-fade-in">
+        {/* Header */}
+        <div className="px-4 py-3.5 border-b border-[#2F2F2F] flex items-center justify-between gap-3 bg-[#181818] shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-[#3B82F6]/15 border border-[#3B82F6]/30 flex items-center justify-center shrink-0">
+              <Layers className="w-4 h-4 text-[#60A5FA]" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="font-bold text-sm text-white font-sans tracking-tight truncate">
+                Select Active Project
+              </h3>
+              <p className="text-[11px] text-neutral-400 font-sans truncate">
+                Switch active workspace context
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             {navigateTo && (
               <>
                 <button
+                  type="button"
                   onClick={() => {
                     setDrawerOpen(false);
                     navigateTo("/projects");
                   }}
-                  className="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5"
-                  title="View All Projects Workspace"
+                  className="h-8 px-2.5 rounded-xl bg-[#222222] hover:bg-[#2A2A2A] border border-[#2F2F2F] hover:border-neutral-600 text-neutral-200 hover:text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                  title="View All Projects"
                 >
-                  <FolderOpen className="w-3.5 h-3.5 text-[#3B82F6]" />
+                  <FolderOpen className="w-3.5 h-3.5 text-[#60A5FA] shrink-0" />
                   <span className="hidden sm:inline">All Projects</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => {
                     setDrawerOpen(false);
                     navigateTo("/scraper");
                   }}
-                  className="btn-primary px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 uppercase tracking-wider"
+                  className="h-8 px-3 rounded-xl bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer shadow-sm"
                   title="Scrape Webtoon / New Project"
                 >
-                  <PlusCircle className="w-3.5 h-3.5" />
+                  <PlusCircle className="w-3.5 h-3.5 shrink-0" />
                   <span className="hidden sm:inline">New Project</span>
                 </button>
               </>
             )}
             <button
+              type="button"
               onClick={() => setDrawerOpen(false)}
-              className="p-1.5 rounded-xl text-[#9CA3AF] hover:text-[#E5E5E5] hover:bg-[#262626] transition-colors cursor-pointer"
+              aria-label="Close project selector"
+              className="h-8 w-8 rounded-xl text-neutral-400 hover:text-white hover:bg-white/[0.07] transition-colors cursor-pointer flex items-center justify-center shrink-0"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -436,7 +440,7 @@ export const ActiveProjectSelectorDrawer: React.FC<
               missingProjectInfo?.isJobId || missingId.startsWith("job_");
 
             return (
-              <div className="p-4 border-b border-rose-500/20 bg-gradient-to-b from-rose-950/20 to-[#0d0e19] space-y-3.5">
+              <div className="p-4 border-b border-rose-500/20 bg-[#141414] space-y-3.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] uppercase font-bold text-rose-400 tracking-wider flex items-center gap-1.5 font-mono">
                     <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />{""}
@@ -447,7 +451,7 @@ export const ActiveProjectSelectorDrawer: React.FC<
                   </span>
                 </div>
 
-                <div className="bg-[#1a121d] border border-rose-500/30 rounded-2xl p-3.5 space-y-3">
+                <div className="bg-[#181818] border border-rose-500/30 rounded-2xl p-3.5 space-y-3">
                   <div>
                     <h4 className="font-extrabold text-sm text-white flex items-center gap-2">
                       <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
@@ -493,7 +497,7 @@ export const ActiveProjectSelectorDrawer: React.FC<
             (activeProjectId && !activeProjectData)
           ) {
             return (
-              <div className="p-4 border-b border-white/10 bg-gradient-to-b from-[#131427] to-[#0d0e19] space-y-3.5">
+              <div className="p-4 border-b border-[#2F2F2F] bg-[#141414] space-y-3.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] uppercase font-bold text-[#3B82F6] tracking-wider flex items-center gap-1.5 font-mono">
                     <Activity className="w-3.5 h-3.5 text-[#3B82F6] animate-spin" />{""}
@@ -503,7 +507,7 @@ export const ActiveProjectSelectorDrawer: React.FC<
                     Loading...
                   </span>
                 </div>
-                <div className="bg-[#14201d] border border-white/10 rounded-2xl p-4 flex items-center gap-3 animate-pulse">
+                <div className="bg-[#1E1E1E] border border-[#2F2F2F] rounded-2xl p-4 flex items-center gap-3 animate-pulse">
                   <div className="w-12 h-12 rounded-xl bg-neutral-800 shrink-0" />
                   <div className="flex-1 space-y-2">
                     <div className="h-4 bg-neutral-800 rounded w-1/2" />
@@ -516,38 +520,16 @@ export const ActiveProjectSelectorDrawer: React.FC<
 
           if (!activeProjectId || !activeProjectData) {
             return (
-              <div className="p-4 border-b border-[#2F2F2F] bg-[#121212] space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] uppercase font-bold text-neutral-400 tracking-wider flex items-center gap-1.5 font-mono">
-                    <Zap className="w-3.5 h-3.5 text-amber-400" /> NO ACTIVE
-                    PROJECT
-                  </span>
-                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-full border border-[#2F2F2F] bg-[#1E1E1E] text-neutral-400 font-mono">
-                    Idle
-                  </span>
+              <div className="px-4 py-2.5 border-b border-[#2F2F2F] bg-[#141414] flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Zap className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <p className="text-xs text-neutral-300 truncate">
+                    No active project selected — choose one below
+                  </p>
                 </div>
-                <div className="bg-[#1E1E1E] border border-[#2F2F2F] rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-sm">
-                  <div>
-                    <h4 className="font-extrabold text-xs text-white">
-                      No project currently active
-                    </h4>
-                    <p className="text-[11px] text-neutral-400 mt-0.5">
-                      Select a project below to enable your workspace tools.
-                    </p>
-                  </div>
-                  {navigateTo && (
-                    <button
-                      onClick={() => {
-                        setDrawerOpen(false);
-                        navigateTo("/scraper");
-                      }}
-                      className="px-3.5 py-2 bg-[#2A2A2A] hover:bg-[#333333] border border-[#2F2F2F] hover:border-neutral-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm hover: shrink-0 flex items-center gap-1.5 cursor-pointer active:scale-95 group"
-                    >
-                      <PlusCircle className="w-3.5 h-3.5 text-[#3B82F6] group-hover:text-white transition-colors" />
-                      <span>New Project</span>
-                    </button>
-                  )}
-                </div>
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full border border-white/[0.08] bg-white/[0.04] text-neutral-400 shrink-0">
+                  Idle
+                </span>
               </div>
             );
           }
@@ -596,7 +578,7 @@ export const ActiveProjectSelectorDrawer: React.FC<
                       <img
                         src={getProxiedImageUrl(activeCover, proj?.url)}
                         alt={proj?.title}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover object-top"
                       />
                     ) : (
                       <div className="w-full h-full bg-[#121212] flex items-center justify-center text-[#3B82F6] font-bold text-sm">
@@ -658,22 +640,6 @@ export const ActiveProjectSelectorDrawer: React.FC<
                         <span>Studio</span>
                       </button>
 
-                      <button
-                        onClick={() => {
-                          setDrawerOpen(false);
-                          navigateTo(
-                            `/editor/image?project_id=${encodeURIComponent(
-                              activeProjectId!
-                            )}`
-                          );
-                        }}
-                        className="px-2 py-1.5 rounded-lg bg-[#141414] hover:bg-[#222222] border border-[#282828] text-neutral-200 hover:text-white text-[11px] font-medium flex items-center gap-1 transition-all cursor-pointer active:scale-95"
-                        title="Open Image Cropper & Cleaner"
-                      >
-                        <Zap className="w-3 h-3 text-[#F59E0B]" />
-                        <span>Image</span>
-                      </button>
-
                       {proj?.series_slug && (
                         <button
                           onClick={() => {
@@ -706,37 +672,39 @@ export const ActiveProjectSelectorDrawer: React.FC<
           );
         })()}
 
-        {/* ─── Search & Filter Controls ─── */}
-        <div className="p-4 pb-2 border-b border-[#2F2F2F] bg-[#181818] space-y-3">
+        {/* Search & Filter Controls */}
+        <div className="px-4 py-3 border-b border-[#2F2F2F] bg-[#141414] space-y-2.5 shrink-0">
           <div className="flex items-center gap-2">
-            <div className="relative flex-grow">
-              <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#3B82F6]" />
+            <div className="relative flex-1 min-w-0">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none" />
               <input
                 type="text"
                 placeholder="Search projects..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-8 py-2 bg-[#121212] border border-[#2F2F2F] rounded-xl text-xs text-[#E5E5E5] placeholder-[#6B7280] focus:outline-none focus:border-neutral-600 transition-colors"
+                className="w-full h-9 pl-9 pr-8 bg-[#1E1E1E] border border-[#2F2F2F] hover:border-neutral-600 focus:border-[#3B82F6] rounded-xl text-xs text-white placeholder-neutral-500 focus:outline-none transition-colors"
               />
               {searchQuery && (
                 <button
+                  type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-2.5 top-2.5 text-[#9CA3AF] hover:text-[#E5E5E5]"
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
 
-            {/* Custom Website Sort Dropdown */}
+            {/* Sort Dropdown */}
             <div className="relative shrink-0" ref={sortRef}>
               <button
                 type="button"
                 onClick={() => setIsSortOpen((prev) => !prev)}
-                className={`h-9 px-3.5 bg-[#121212] border rounded-xl text-xs font-medium flex items-center gap-2 transition-all cursor-pointer select-none active:scale-95 ${
+                className={`h-9 px-3 bg-[#1E1E1E] border rounded-xl text-xs font-medium flex items-center gap-2 transition-all cursor-pointer select-none active:scale-95 whitespace-nowrap ${
                   isSortOpen
-                    ? "border-neutral-500 text-white bg-[#1A1A1A]"
-                    : "border-[#2F2F2F] text-neutral-200 hover:border-neutral-500 hover:text-white"
+                    ? "border-[#3B82F6]/50 text-white bg-[#2A2A2A]"
+                    : "border-[#2F2F2F] text-neutral-200 hover:border-neutral-600 hover:text-white"
                 }`}
                 title="Sort projects"
               >
@@ -749,7 +717,7 @@ export const ActiveProjectSelectorDrawer: React.FC<
               </button>
 
               {isSortOpen && (
-                <div className="absolute right-0 top-full mt-1.5 w-40 rounded-xl border border-[#2F2F2F] bg-[#181818] p-1 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150">
+                <div className="absolute right-0 top-full mt-1.5 w-40 rounded-xl border border-[#2F2F2F] bg-[#1E1E1E] p-1 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150">
                   {SORT_OPTIONS.map((opt) => {
                     const isSelected = sortBy === opt.id;
                     return (
@@ -760,15 +728,15 @@ export const ActiveProjectSelectorDrawer: React.FC<
                           setSortBy(opt.id);
                           setIsSortOpen(false);
                         }}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                        className={`w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                           isSelected
-                            ? "bg-[#252525] text-white font-bold"
-                            : "text-neutral-300 hover:bg-[#202020] hover:text-white"
+                            ? "bg-[#3B82F6]/15 text-white font-semibold"
+                            : "text-neutral-300 hover:bg-white/[0.06] hover:text-white"
                         }`}
                       >
                         <span>{opt.label}</span>
                         {isSelected && (
-                          <Check className="w-3.5 h-3.5 text-[#3B82F6]" />
+                          <Check className="w-3.5 h-3.5 text-[#60A5FA]" />
                         )}
                       </button>
                     );
@@ -778,8 +746,8 @@ export const ActiveProjectSelectorDrawer: React.FC<
             </div>
           </div>
 
-          {/* Category Filter Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden text-xs">
+          {/* Category Filter Tabs with Left/Right Scroll Arrows */}
+          <HorizontalScrollStrip className="text-xs" scrollStep={170}>
             {[
               { id: "all", label: "All Projects" },
               {
@@ -788,7 +756,7 @@ export const ActiveProjectSelectorDrawer: React.FC<
                 isAi: true,
                 count: aiSeriesList.length,
               },
-              { id: "favorites", label: "★ Favorites" },
+              { id: "favorites", label: "Favorites", isFav: true },
               { id: "recent", label: "Recent" },
               { id: "draft", label: "Drafts" },
               { id: "processing", label: "Processing" },
@@ -798,23 +766,27 @@ export const ActiveProjectSelectorDrawer: React.FC<
               return (
                 <button
                   key={tab.id}
+                  type="button"
                   onClick={() => setActiveTab(tab.id as any)}
-                  className={`px-3 py-1.5 rounded-xl transition-all text-xs font-semibold whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
+                  className={`h-8 px-3 rounded-xl transition-all text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 border ${
                     isActive
-                      ? "bg-[#252525] text-white border border-[#3A3A3A] font-bold shadow-xs"
-                      : "text-neutral-400 bg-[#121212] border border-[#262626] hover:text-white hover:border-neutral-600 hover:bg-[#1E1E1E]"
+                      ? "bg-[#3B82F6]/15 text-white border-[#3B82F6]/35 font-semibold"
+                      : "text-neutral-400 bg-[#1E1E1E] border-[#2F2F2F] hover:text-white hover:border-neutral-600 hover:bg-[#2A2A2A]"
                   }`}
                 >
                   {tab.isAi && (
-                    <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                    <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                  )}
+                  {tab.isFav && (
+                    <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400 shrink-0" />
                   )}
                   <span>{tab.label}</span>
                   {tab.count !== undefined && (
                     <span
-                      className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold ${
+                      className={`px-1.5 py-0.2 rounded-full text-[10px] font-semibold tabular-nums ${
                         isActive
-                          ?"bg-white/20 text-white"
-                          :"bg-neutral-800 text-neutral-400"
+                          ? "bg-[#3B82F6]/25 text-[#93C5FD]"
+                          : "bg-white/[0.07] text-neutral-400"
                       }`}
                     >
                       {tab.count}
@@ -823,11 +795,11 @@ export const ActiveProjectSelectorDrawer: React.FC<
                 </button>
               );
             })}
-          </div>
+          </HorizontalScrollStrip>
         </div>
 
-        {/* ─── Real Projects List ─── */}
-        <div className="flex-grow overflow-y-auto p-4 space-y-3 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden bg-[#141414]">
+        {/* Real Projects List */}
+        <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5 custom-scrollbar bg-[#121212]">
           {activeTab ==="ai_series" ? (
             loadingAiSeries ? (
               <div className="flex flex-col items-center justify-center py-20 text-[#9CA3AF] gap-3">
@@ -892,7 +864,7 @@ export const ActiveProjectSelectorDrawer: React.FC<
                           <img
                             src={s.cover_image_url}
                             alt={s.title}
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-cover object-top"
                           />
                         ) : (
                           <FormatIcon className="w-5 h-5 text-[#3B82F6]" />
@@ -1020,7 +992,7 @@ export const ActiveProjectSelectorDrawer: React.FC<
                         <img
                           src={getProxiedImageUrl(cover, p.url)}
                           alt={p.title}
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover object-top"
                         />
                       ) : (
                         <div className="w-full h-full bg-[#121212] flex items-center justify-center text-[#3B82F6] font-bold text-sm border border-[#2F2F2F]">
@@ -1086,17 +1058,18 @@ export const ActiveProjectSelectorDrawer: React.FC<
                     </button>
 
                     {isActive ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#141414] text-neutral-200 border border-[#2F2F2F] shadow-sm select-none">
-                        <Check className="w-3.5 h-3.5 text-[#3B82F6]" />
+                      <span className="inline-flex items-center gap-1.5 h-8 px-3 rounded-xl text-xs font-semibold bg-[#3B82F6]/15 text-[#93C5FD] border border-[#3B82F6]/35 select-none">
+                        <Check className="w-3.5 h-3.5 text-[#60A5FA]" />
                         <span>Active</span>
                       </span>
                     ) : (
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleSelectProject(p.project_id);
                         }}
-                        className="btn-secondary px-3.5 py-1.5 rounded-xl text-xs font-bold"
+                        className="h-8 px-3 rounded-xl bg-white/[0.06] hover:bg-[#3B82F6] border border-white/[0.08] hover:border-[#3B82F6] text-neutral-200 hover:text-white text-xs font-semibold transition-all cursor-pointer active:scale-95"
                       >
                         Activate
                       </button>
@@ -1112,7 +1085,7 @@ export const ActiveProjectSelectorDrawer: React.FC<
       {/* Confirmation Modal for Unsaved Changes */}
       {showConfirmModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#11121c] border border-white/15 rounded-2xl max-w-sm w-full p-5 text-center shadow-2xl animate-in zoom-in-95 duration-200">
+          <div className="bg-[#181818] border border-[#2F2F2F] rounded-2xl max-w-sm w-full p-5 text-center shadow-2xl animate-in zoom-in-95 duration-200">
             <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mx-auto text-amber-400 mb-4">
               <AlertTriangle className="w-6 h-6" />
             </div>

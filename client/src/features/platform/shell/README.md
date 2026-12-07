@@ -28,8 +28,8 @@ URL / Route State
 useAppRouter() ──► activePath, breadcrumbs, navigation dispatch
        │
        ▼
-  MainLayout ──┬──► MainHeader (Active project, Notifications, ServerStatus)
-               ├──► MainSidebar / MainMiniSidebar (Navigation links, Collapsed state)
+  MainLayout ──┬──► MainHeader (Active project, Notifications)
+               ├──► MainSidebar (Navigation links, pushed sidebar)
                └──► Children Container (Routed page content)
 ```
 
@@ -39,12 +39,9 @@ MainLayout
 ├── MainHeader
 │   ├── SonikomaLogo
 │   ├── ActiveProjectBar (from platform/projects)
-│   ├── ServerStatusIndicator (from shared/ui/status)
 │   ├── NotificationDropdown (from platform/notifications)
 │   └── UserAvatarMenu
-├── Sidebar Container
-│   ├── MainSidebar (when expanded)
-│   └── MainMiniSidebar (when collapsed)
+├── Sidebar (Pushed navigation panel below header)
 ├── GlobalSearchBar (Command Palette Dialog)
 └── Main Content Viewport (<main>{children}</main>)
 ```
@@ -59,9 +56,9 @@ MainLayout
 
 ## 7. Dependencies & Public Contract
 - **Exports**: `MainLayout`, `MainHeader`, `MainSidebar`, `MainMiniSidebar`, `GlobalSearchBar`, `LoadingPage`, `useAppRouter`.
-- **Imports from `@/shared/`**: `SonikomaLogo`, `ServerStatusIndicator`, `useThemeMode`, `useProjectStore`.
+- **Imports from `@/shared/`**: `SonikomaLogo`, `useThemeMode`, `useProjectStore`.
 
 ## 8. Testing & Quality Assurance
-- Verifies responsive transitions between `MainSidebar` and `MainMiniSidebar`.
+- Verifies responsive transitions of `MainSidebar` (pushed layout on desktop, drawer on mobile).
 - Validates keyboard shortcut trigger (`Ctrl+K` / `Cmd+K`) for `GlobalSearchBar`.
 - Type check: strict TypeScript compilation with zero `any` leaks.

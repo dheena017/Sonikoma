@@ -1124,7 +1124,7 @@ const StoryboardTimeline = React.memo(
       return (
         <div
           id="panels_timeline_section"
-          className="w-full min-w-0 min-h-[190px] rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-4 sm:p-6 lg:p-7 space-y-3 shadow-2xl flex flex-col relative overflow-hidden text-left"
+          className="w-full min-w-0 min-h-[160px] lg:flex-1 lg:min-h-0 rounded-2xl border border-[#2F2F2F] bg-[#121212] p-2.5 sm:p-3 space-y-2.5 shadow-xl flex flex-col relative overflow-hidden text-left"
         >
           <StoryboardHeader
             panelsLength={0}
@@ -1154,7 +1154,7 @@ const StoryboardTimeline = React.memo(
     return (
       <div
         id="panels_timeline_section"
-        className="w-full min-w-0 min-h-[190px] rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-4 sm:p-6 lg:p-7 space-y-3 transition-all pb-4 relative shadow-2xl flex flex-col overflow-hidden text-left"
+        className="w-full min-w-0 min-h-[160px] lg:flex-1 lg:min-h-0 rounded-2xl border border-[#2F2F2F] bg-[#121212] p-2.5 sm:p-3 space-y-2 transition-all relative shadow-xl flex flex-col overflow-hidden text-left"
       >
         <StoryboardAnalysisBanner
           isAnalyzingAll={isAnalyzingAll}
@@ -1217,7 +1217,8 @@ const StoryboardTimeline = React.memo(
           />
         )}
 
-        {filteredPanels.length === 0 && panels.length > 0 ? (
+        <div className="flex-1 min-h-0 flex flex-col overflow-y-auto custom-scrollbar">
+          {filteredPanels.length === 0 && panels.length > 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center space-y-3 font-mono">
             <p className="text-neutral-400 text-xs">
               No scenes match your search or filter
@@ -1283,7 +1284,7 @@ const StoryboardTimeline = React.memo(
             }
 
             return (
-              <div className="flex flex-col lg:flex-row gap-6 w-full items-stretch flex-1 min-h-0">
+              <div className="flex flex-col lg:flex-row gap-3 w-full items-stretch flex-1 min-h-0">
                 <StoryboardSidebar
                   episodeGroups={episodeGroups}
                   panels={panels}
@@ -1343,6 +1344,7 @@ const StoryboardTimeline = React.memo(
             );
           })()
         )}
+        </div>
 
         {showDeleteConfirm && (
           <DeleteConfirmModal

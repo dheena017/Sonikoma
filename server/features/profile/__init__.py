@@ -3,7 +3,7 @@ backend/features/profile/__init__.py
 ─────────────────────────────────────────────────────────────────────────────
 Profile Feature Module:
 Exports canonical router, services, and Pydantic schemas for creator profile,
-avatar assets, workspace preferences, credit balance, and developer API keys.
+avatar assets, workspace preferences, and developer API keys.
 ─────────────────────────────────────────────────────────────────────────────
 """
 
@@ -18,12 +18,6 @@ from .router import (
 from .services import (
     get_creator_analytics,
     get_user_achievements_and_points,
-    get_available_credits,
-    record_credit_transaction,
-    check_credits,
-    deduct_credits,
-    get_credit_transactions,
-    LowCreditBalanceError,
 )
 from .schemas import (
     PortfolioLink,
@@ -32,11 +26,8 @@ from .schemas import (
     UserProfileResponse,
     UserPreferences,
     StandardMessageResponse,
-    ClaimDailyCreditsResponse,
-    CreditsBalanceResponse,
     RedeemPointsRequest,
     SaveCardRequest,
-    PurchaseCreditsRequest,
     ApiKeyCreate,
     ApiKeyResponse,
 )
@@ -53,12 +44,6 @@ __all__ = [
     # Services
     "get_creator_analytics",
     "get_user_achievements_and_points",
-    "get_available_credits",
-    "record_credit_transaction",
-    "check_credits",
-    "deduct_credits",
-    "get_credit_transactions",
-    "LowCreditBalanceError",
     "services",
     # Schemas
     "PortfolioLink",
@@ -67,11 +52,8 @@ __all__ = [
     "UserProfileResponse",
     "UserPreferences",
     "StandardMessageResponse",
-    "ClaimDailyCreditsResponse",
-    "CreditsBalanceResponse",
     "RedeemPointsRequest",
     "SaveCardRequest",
-    "PurchaseCreditsRequest",
     "ApiKeyCreate",
     "ApiKeyResponse",
 ]

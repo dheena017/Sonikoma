@@ -608,10 +608,10 @@ const ScraperPageInner = (props: ScraperPageProps) => {
     <section
       id="main_workspace"
       aria-label="Scraper workspace"
-      className="w-full min-w-0 flex-1 flex flex-col items-center justify-start py-4 sm:py-6 lg:py-8 animate-fade-in relative z-10 text-left text-[#E5E5E5]"
+      className="w-full min-w-0 flex-1 flex flex-col animate-fade-in relative z-10 text-left text-[#E5E5E5]"
     >
       {/* ── MAIN COVER WRAPPER CARD MATCHING PROJECTS & DASHBOARD ── */}
-      <div className="w-full max-w-7xl mx-auto rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-4 sm:p-8 lg:p-9 shadow-2xl space-y-8 relative overflow-hidden text-left">
+      <div className="w-full flex-1 rounded-[24px] sm:rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-5 sm:p-7 lg:p-8 shadow-2xl space-y-8 relative overflow-hidden text-left">
         {matchingProject && (
           <WorkspaceResumeCard
             matchingProject={matchingProject as any}

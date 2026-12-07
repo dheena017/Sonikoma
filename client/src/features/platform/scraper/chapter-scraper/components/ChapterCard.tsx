@@ -24,6 +24,7 @@ import {
 
 import type { Chapter as BaseChapter } from"../types/ChapterTypes";
 import { getProxiedImageUrl, getSourceName } from"@/shared/utils/imageProxy";
+import FloatingMenuPortal from "@/shared/ui/common/FloatingMenuPortal";
 
 type ChapterCardChapter = BaseChapter & {
   duration?: string;
@@ -101,29 +102,13 @@ export const ChapterCard: React.FC<ChapterCardProps> = ({
   const [imgSrc, setImgSrc] = useState<string>(() =>
     getProxiedImageUrl(rawCover, chapter.url)
   );
-  const menuRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setImageError(false);
     const cover = chapter.cover_image || getFirstPanel() ||"";
     setImgSrc(getProxiedImageUrl(cover, chapter.url));
   }, [chapter.cover_image, chapter.first_panel_image, chapter.images, chapter.url]);
-
-  useEffect(() => {
-    if (!isMenuOpen) return;
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsMenuOpen(false);
-      }
-    };
-    const handleScroll = () => setIsMenuOpen(false);
-    document.addEventListener("mousedown", handleClickOutside);
-    window.addEventListener("scroll", handleScroll, true);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      window.removeEventListener("scroll", handleScroll, true);
-    };
-  }, [isMenuOpen]);
 
   const handleBookmarkClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -335,6 +320,7 @@ export const ChapterCard: React.FC<ChapterCardProps> = ({
               <span className="text-[10px] text-neutral-600 font-mono">#{chapter.index}</span>
             )}
             <button
+              ref={menuButtonRef}
               className="text-neutral-500 hover:text-white p-1 rounded-lg hover:bg-[#1A1A26] transition-all cursor-pointer"
               onClick={handleMenuToggle}
             >
@@ -437,53 +423,56 @@ export const ChapterCard: React.FC<ChapterCardProps> = ({
           </div>
         </div>
 
-        {/* Dropdown */}
-        {isMenuOpen && (
-          <div
-            ref={menuRef}
-            onClick={(e) => e.stopPropagation()}
-            className="absolute right-2 bottom-14 w-52 bg-[#0E0E14]/98 backdrop-blur-xl border border-[#2A2A36] rounded-xl shadow-2xl shadow-black/70 z-40 overflow-hidden py-1"
+        {/* Dropdown rendered in portal so card overflow never clips it */}
+        <FloatingMenuPortal
+          isOpen={isMenuOpen}
+          anchorEl={menuButtonRef.current}
+          onClose={() => setIsMenuOpen(false)}
+          width={184}
+        >
+          <button
+            type="button"
+            onClick={(e) => { handleBookmarkClick(e); setIsMenuOpen(false); }}
+            className="w-full px-2.5 py-1.5 text-left text-xs font-medium text-neutral-200 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
           >
-            <button
-              onClick={(e) => { handleBookmarkClick(e); setIsMenuOpen(false); }}
-              className="w-full px-3 py-2 text-left text-xs text-neutral-200 hover:bg-[#1A1A26] flex items-center gap-2.5 transition-colors cursor-pointer"
-            >
-              {isBookmarked ? (
-                <><BookmarkCheck size={13} className="text-amber-400 fill-current" /><span>Remove Bookmark</span></>
-              ) : (
-                <><Bookmark size={13} className="text-neutral-400" /><span>Bookmark Chapter</span></>
-              )}
-            </button>
-            <button
-              onClick={(e) => { e.stopPropagation(); if (onMarkReadToggle) onMarkReadToggle(chapter.url); setIsMenuOpen(false); }}
-              className="w-full px-3 py-2 text-left text-xs text-neutral-200 hover:bg-[#1A1A26] flex items-center gap-2.5 transition-colors cursor-pointer"
-            >
-              {isRead ? (
-                <><XCircle size={13} className="text-rose-400" /><span>Mark as Unread</span></>
-              ) : (
-                <><CheckCircle2 size={13} className="text-emerald-400" /><span>Mark as Read</span></>
-              )}
-            </button>
-            <div className="h-px bg-[#1E1E28] mx-2 my-1" />
-            <button
-              onClick={handleCopyLink}
-              className="w-full px-3 py-2 text-left text-xs text-neutral-200 hover:bg-[#1A1A26] flex items-center gap-2.5 transition-colors cursor-pointer"
-            >
-              {copied ? (
-                <><Check size={13} className="text-emerald-400" /><span>Copied!</span></>
-              ) : (
-                <><Copy size={13} className="text-neutral-400" /><span>Copy Chapter Link</span></>
-              )}
-            </button>
-            <button
-              onClick={handleExportSingleJSON}
-              className="w-full px-3 py-2 text-left text-xs text-neutral-200 hover:bg-[#1A1A26] flex items-center gap-2.5 transition-colors cursor-pointer"
-            >
-              <Download size={13} className="text-neutral-400" />
-              <span>Export Metadata (JSON)</span>
-            </button>
-          </div>
-        )}
+            {isBookmarked ? (
+              <><BookmarkCheck size={13} className="text-amber-400 fill-current shrink-0" /><span>Remove Bookmark</span></>
+            ) : (
+              <><Bookmark size={13} className="text-neutral-400 shrink-0" /><span>Bookmark Chapter</span></>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); if (onMarkReadToggle) onMarkReadToggle(chapter.url); setIsMenuOpen(false); }}
+            className="w-full px-2.5 py-1.5 text-left text-xs font-medium text-neutral-200 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
+          >
+            {isRead ? (
+              <><XCircle size={13} className="text-rose-400 shrink-0" /><span>Mark as Unread</span></>
+            ) : (
+              <><CheckCircle2 size={13} className="text-emerald-400 shrink-0" /><span>Mark as Read</span></>
+            )}
+          </button>
+          <div className="h-px bg-white/10 my-1" />
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            className="w-full px-2.5 py-1.5 text-left text-xs font-medium text-neutral-200 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
+          >
+            {copied ? (
+              <><Check size={13} className="text-emerald-400 shrink-0" /><span>Copied!</span></>
+            ) : (
+              <><Copy size={13} className="text-neutral-400 shrink-0" /><span>Copy Chapter Link</span></>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={handleExportSingleJSON}
+            className="w-full px-2.5 py-1.5 text-left text-xs font-medium text-neutral-200 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
+          >
+            <Download size={13} className="text-neutral-400 shrink-0" />
+            <span>Export Metadata (JSON)</span>
+          </button>
+        </FloatingMenuPortal>
       </div>
     </div>
   );

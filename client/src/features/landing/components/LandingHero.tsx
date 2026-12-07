@@ -82,10 +82,10 @@ export function LandingHero({
   };
 
   return (
-    <section className="relative pt-14 sm:pt-18 pb-24 sm:pb-32 px-4 sm:px-6 overflow-hidden">
+    <section className="relative pt-8 sm:pt-12 lg:pt-14 pb-12 sm:pb-16 lg:pb-20 px-4 sm:px-6 overflow-hidden">
       <LandingAnimeScene themeMode={themeMode} />
 
-      <div className="max-w-5xl mx-auto text-center space-y-6 sm:space-y-8 relative z-10">
+      <div className="max-w-5xl mx-auto text-center space-y-5 sm:space-y-6 relative z-10">
         {/* Top Pill Tag */}
         <div
           className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase border transition-all shadow-sm ${
@@ -100,7 +100,7 @@ export function LandingHero({
 
         {/* Main Headline */}
         <h1
-          className={`text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[1.08] max-w-4xl mx-auto transition-colors ${
+          className={`text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08] max-w-4xl mx-auto transition-colors ${
             isLight ? "text-slate-950" : "text-white"
           }`}
         >
@@ -118,7 +118,7 @@ export function LandingHero({
 
         {/* Sub-headline */}
         <p
-          className={`text-base md:text-lg max-w-2xl mx-auto font-medium leading-relaxed transition-colors ${
+          className={`text-sm sm:text-base lg:text-lg max-w-2xl mx-auto font-medium leading-relaxed transition-colors ${
             isLight ? "text-slate-600" : "text-neutral-300"
           }`}
         >
@@ -128,9 +128,9 @@ export function LandingHero({
         </p>
 
         {/* HERO COMPONENT: ADVANCED OMNIBAR CARD */}
-        <div className="pt-2 sm:pt-4 max-w-3xl lg:max-w-4xl mx-auto w-full text-left relative">
+        <div className="pt-1 sm:pt-2 max-w-3xl lg:max-w-4xl mx-auto w-full text-left relative">
           <div
-            className={`relative rounded-[30px] border transition-all duration-300 p-4 sm:p-6 backdrop-blur-2xl shadow-[0_24px_70px_rgba(0,0,0,0.38)] space-y-4 ${
+            className={`relative rounded-[28px] border transition-all duration-300 p-4 sm:p-5 backdrop-blur-2xl shadow-[0_24px_70px_rgba(0,0,0,0.38)] space-y-3.5 ${
               isLight
                 ? "bg-white/95 border-slate-200/90 shadow-slate-200/60"
                 : "bg-[#181818] border-[#2F2F2F] shadow-xl"
@@ -444,7 +444,7 @@ export function LandingHero({
           </div>
 
           {/* Bottom Value Proof Badges */}
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 pt-5 text-xs font-semibold">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5 pt-3.5 sm:pt-4 text-xs font-semibold">
             <span
               className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full border transition-all ${
                 isLight

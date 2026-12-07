@@ -22,7 +22,7 @@ import threading
 from logging.handlers import RotatingFileHandler
 from typing import List, Dict, Any
 
-from .formatters import ColoredFormatter
+from .formatters import ColoredFormatter, PlainFileFormatter
 from .filters import (
     create_standard_filter_pipeline,
     get_global_endpoint_filter,
@@ -185,13 +185,18 @@ def setup_logging():
     console_handler.setFormatter(ColoredFormatter(use_colors=_should_use_colors()))
     console_handler.addFilter(filter_pipeline)
 
-    # 2. UI Log Stream Handler
+    # 2. UI Log Stream Handler (preserve existing instance; close stale file/stream handlers)
     ui_handler_exists = False
     for handler in root_logger.handlers[:]:
         if isinstance(handler, UIStreamLogHandler):
             ui_handler_exists = True
         else:
             root_logger.removeHandler(handler)
+            if isinstance(handler, RotatingFileHandler):
+                try:
+                    handler.close()
+                except Exception:
+                    pass
 
     if not ui_handler_exists:
         ui_handler = UIStreamLogHandler()
@@ -199,11 +204,12 @@ def setup_logging():
 
     root_logger.addHandler(console_handler)
 
-    # 3. Rotating File Handler (Persistent logs under data/logs/sonikoma.log)
+    # 3. Rotating File Handler (Persistent plain-text logs under data/logs/sonikoma.log)
     try:
         base_dir = os.path.dirname(__file__)
         project_root = os.path.abspath(os.path.join(base_dir, "..", "..", ".."))
-        log_dir = os.path.join(project_root, "data", "logs")
+        data_root = os.path.abspath((os.environ.get("SONIKOMA_DATA_DIR") or "").strip() or os.path.join(project_root, "data"))
+        log_dir = os.path.join(data_root, "logs")
         os.makedirs(log_dir, exist_ok=True)
         log_file_path = os.path.join(log_dir, "sonikoma.log")
 
@@ -213,18 +219,21 @@ def setup_logging():
             backupCount=5,
             encoding="utf-8",
         )
-        file_formatter = logging.Formatter(
+        file_formatter = PlainFileFormatter(
             "%(asctime)s [%(levelname)-7s] [%(name)s] %(message)s",
-            datefmt="%Y-%m-%d %H:%M:%S"
+            datefmt="%Y-%m-%d %H:%M:%S",
         )
         file_handler.setFormatter(file_formatter)
         file_handler.setLevel(logging.DEBUG)
         file_handler.addFilter(filter_pipeline)
         root_logger.addHandler(file_handler)
 
-        # Attach file_handler to non-propagating loggers (sonikoma, uvicorn) to avoid duplicate lines
+        # Ensure non-propagating loggers keep PlainFileFormatter on file handlers and attach if missing
         for target_name in ("sonikoma", "uvicorn", "uvicorn.error", "uvicorn.access"):
             t_log = logging.getLogger(target_name)
+            for h in t_log.handlers:
+                if isinstance(h, RotatingFileHandler):
+                    h.setFormatter(file_formatter)
             if not t_log.propagate and not any(isinstance(h, RotatingFileHandler) for h in t_log.handlers):
                 t_log.addHandler(file_handler)
     except Exception as e:

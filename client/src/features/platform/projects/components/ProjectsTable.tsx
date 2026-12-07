@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { getProxiedImageUrl, getSourceIcon, getSourceName } from "@/shared/utils";
 import type { Project } from "@/features/platform/projects/types";
+import FloatingMenuPortal from "@/shared/ui/common/FloatingMenuPortal";
 
 export interface ProjectsTableProps {
   projects: Project[];
@@ -44,11 +45,12 @@ export default function ProjectsTable({
   onCopyLink,
   onDelete,
 }: ProjectsTableProps) {
+  const [menuAnchorEl, setMenuAnchorEl] = React.useState<HTMLButtonElement | null>(null);
   const allSelected =
     projects.length > 0 && selectedProjects.size === projects.length;
 
   return (
-    <div className="overflow-x-auto bg-[#0c0d12]/95 border border-white/10 rounded-2xl shadow-2xl backdrop-blur-2xl min-h-[340px] pb-12">
+    <div className="overflow-x-auto bg-[#0c0d12]/95 border border-white/10 rounded-2xl shadow-2xl backdrop-blur-2xl">
       <table className="w-full text-left text-sm whitespace-nowrap">
         <thead className="bg-[#12131e]/90 border-b border-white/10 text-neutral-400 uppercase tracking-wider font-semibold text-[10px] font-mono">
           <tr>
@@ -73,14 +75,12 @@ export default function ProjectsTable({
           </tr>
         </thead>
         <tbody className="divide-y divide-white/5">
-          {projects.map((project, idx) => {
+          {projects.map((project) => {
             const isSelected = selectedProjects.has(project.project_id);
             const isProcessing =
               project.status?.toLowerCase() === "processing" ||
               project.status?.toLowerCase() === "exporting";
             const SourceIcon = getSourceIcon?.(project.url) || ExternalLink;
-            const openUpward =
-              idx >= projects.length - 2 && projects.length > 2;
 
             return (
               <tr
@@ -187,112 +187,105 @@ export default function ProjectsTable({
                 </td>
                 <td className="p-4 relative">
                   <button
-                    onClick={(e) => onToggleMenu(e, project.project_id)}
+                    type="button"
+                    onClick={(e) => {
+                      setMenuAnchorEl(e.currentTarget);
+                      onToggleMenu(e, project.project_id);
+                    }}
                     className="p-1.5 rounded-xl text-neutral-400 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
                   >
                     <MoreVertical className="w-5 h-5" />
                   </button>
 
-                  {openMenuId === project.project_id && (
-                    <div
-                      className={`absolute right-4 w-52 bg-[#0c0d16]/98 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.95)] p-2 z-50 animate-in fade-in zoom-in-95 duration-150 space-y-0.5 ${
-                        openUpward ? "bottom-12" : "top-12"
-                      }`}
-                      onClick={(e) => e.stopPropagation()}
+                  <FloatingMenuPortal
+                    isOpen={openMenuId === project.project_id}
+                    anchorEl={menuAnchorEl}
+                    onClose={() => {
+                      if (openMenuId === project.project_id) {
+                        onToggleMenu({ stopPropagation: () => {} } as React.MouseEvent, project.project_id);
+                      }
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        onOpenProject(project);
+                        onToggleMenu(e, project.project_id);
+                      }}
+                      className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-neutral-200 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
                     >
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          onOpenProject(project);
-                          onToggleMenu(e, project.project_id);
-                        }}
-                        className="group/item w-full text-left px-2.5 py-1.5 text-xs font-mono font-medium text-neutral-300 hover:bg-white/[0.08] hover:text-white rounded-xl flex items-center gap-2.5 transition-all cursor-pointer"
-                      >
-                        <div className="w-7 h-7 rounded-lg bg-[#3B82F6]/10 border border-[#3B82F6]/20 flex items-center justify-center text-[#3B82F6] group-hover/item:bg-[#3B82F6]/20 group-hover/item:text-[#60A5FA] transition-colors">
-                          <Play className="w-3.5 h-3.5 fill-purple-400/20" />
-                        </div>
-                        <span className="font-semibold">Resume</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          onOpenDetails(e, project);
-                          onToggleMenu(e, project.project_id);
-                        }}
-                        className="group/item w-full text-left px-2.5 py-1.5 text-xs font-mono font-medium text-neutral-300 hover:bg-white/[0.08] hover:text-white rounded-xl flex items-center gap-2.5 transition-all cursor-pointer"
-                      >
-                        <div className="w-7 h-7 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 group-hover/item:bg-blue-500/20 group-hover/item:text-blue-300 transition-colors">
-                          <FolderOpen className="w-3.5 h-3.5" />
-                        </div>
-                        <span className="font-semibold">Details</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          onRename(e, project);
-                          onToggleMenu(e, project.project_id);
-                        }}
-                        className="group/item w-full text-left px-2.5 py-1.5 text-xs font-mono font-medium text-neutral-300 hover:bg-white/[0.08] hover:text-white rounded-xl flex items-center gap-2.5 transition-all cursor-pointer"
-                      >
-                        <div className="w-7 h-7 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 group-hover/item:bg-blue-500/20 group-hover/item:text-blue-300 transition-colors">
-                          <Edit2 className="w-3.5 h-3.5" />
-                        </div>
-                        <span className="font-semibold">Rename</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          onExport(e, project);
-                          onToggleMenu(e, project.project_id);
-                        }}
-                        className="group/item w-full text-left px-2.5 py-1.5 text-xs font-mono font-medium text-neutral-300 hover:bg-white/[0.08] hover:text-white rounded-xl flex items-center gap-2.5 transition-all cursor-pointer"
-                      >
-                        <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 group-hover/item:bg-emerald-500/20 group-hover/item:text-emerald-300 transition-colors">
-                          <Download className="w-3.5 h-3.5" />
-                        </div>
-                        <span className="font-semibold">Export</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          onCopyLink(e, project);
-                          onToggleMenu(e, project.project_id);
-                        }}
-                        className="group/item w-full text-left px-2.5 py-1.5 text-xs font-mono font-medium text-neutral-300 hover:bg-white/[0.08] hover:text-white rounded-xl flex items-center gap-2.5 transition-all cursor-pointer"
-                      >
-                        <div className="w-7 h-7 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 group-hover/item:bg-amber-500/20 group-hover/item:text-amber-300 transition-colors">
-                          <Link className="w-3.5 h-3.5" />
-                        </div>
-                        <span className="font-semibold">Copy Link</span>
-                      </button>
-                      <div className="h-px bg-white/10 my-1" />
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          onDelete(e, project.project_id);
-                          onToggleMenu(e, project.project_id);
-                        }}
-                        className="group/item w-full text-left px-2.5 py-1.5 text-xs font-mono font-medium text-rose-400 hover:bg-rose-500/15 rounded-xl flex items-center gap-2.5 transition-all cursor-pointer"
-                      >
-                        <div className="w-7 h-7 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 group-hover/item:bg-rose-500/20 group-hover/item:text-rose-300 transition-colors">
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </div>
-                        <span className="font-semibold">Delete</span>
-                      </button>
-                    </div>
-                  )}
+                      <Play className="w-3.5 h-3.5 text-[#3B82F6] shrink-0" />
+                      <span>Resume</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        onOpenDetails(e, project);
+                        onToggleMenu(e, project.project_id);
+                      }}
+                      className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-neutral-200 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
+                    >
+                      <FolderOpen className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                      <span>Details</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        onRename(e, project);
+                        onToggleMenu(e, project.project_id);
+                      }}
+                      className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-neutral-200 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
+                    >
+                      <Edit2 className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                      <span>Rename</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        onExport(e, project);
+                        onToggleMenu(e, project.project_id);
+                      }}
+                      className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-neutral-200 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <span>Export</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        onCopyLink(e, project);
+                        onToggleMenu(e, project.project_id);
+                      }}
+                      className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-neutral-200 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
+                    >
+                      <Link className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <span>Copy Link</span>
+                    </button>
+                    <div className="h-px bg-white/10 my-1" />
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        onDelete(e, project.project_id);
+                        onToggleMenu(e, project.project_id);
+                      }}
+                      className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-rose-400 hover:bg-rose-500/15 rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                      <span>Delete</span>
+                    </button>
+                  </FloatingMenuPortal>
                 </td>
               </tr>
             );

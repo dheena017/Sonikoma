@@ -7,7 +7,6 @@ import {
   MessageSquare,
   Search,
   RefreshCw,
-  Loader2,
   ExternalLink,
   LayoutGrid,
   List,
@@ -26,6 +25,7 @@ import {
 } from "lucide-react";
 import type { YouTubeVideoItem } from "./YouTubeChannelHome";
 import CyberSelect from "@/shared/ui/common/CyberSelect";
+import RouteLoadingFallback from "@/shared/ui/feedback/RouteLoadingFallback";
 
 interface YouTubeVideosPanelProps {
   onWatchVideo: (videoId: string, video: YouTubeVideoItem) => void;
@@ -362,12 +362,7 @@ export default function YouTubeVideosPanel({
 
       {/* ── 3. VIDEOS FEED ── */}
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-20 gap-3">
-          <Loader2 className="w-8 h-8 text-red-500 animate-spin" />
-          <p className="text-xs text-[#9CA3AF] font-sans">
-            Loading channel videos catalog…
-          </p>
-        </div>
+        <RouteLoadingFallback status="Loading videos..." />
       ) : filteredAndSorted.length === 0 ? (
         <div className="p-16 text-center border border-[#2F2F2F] rounded-2xl bg-[#141414] space-y-3">
           <Video className="w-12 h-12 text-[#6B7280] mx-auto" />
@@ -381,7 +376,7 @@ export default function YouTubeVideosPanel({
         </div>
       ) : viewMode === "grid" ? (
         /* ── GRID VIEW ── */
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
           {filteredAndSorted.map((vid) => {
             const isShort = isShortVideo(vid);
             return (

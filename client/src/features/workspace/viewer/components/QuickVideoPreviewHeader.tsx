@@ -34,6 +34,7 @@ export interface QuickVideoPreviewHeaderProps {
   targetUrl?: string;
   navigateTo?: (path: string) => void;
   advancedSettingsProps?: any;
+  compactLayout?: boolean;
 }
 
 export const QuickVideoPreviewHeader: React.FC<
@@ -60,6 +61,7 @@ export const QuickVideoPreviewHeader: React.FC<
   targetUrl,
   navigateTo,
   advancedSettingsProps,
+  compactLayout = false,
 }) => {
   const [showAdvancedSettings, setShowAdvancedSettings] = useState(false);
   const finalExport = onExportVideo || handleRenderFinalVideo || onExport;
@@ -70,26 +72,44 @@ export const QuickVideoPreviewHeader: React.FC<
         <Sparkles className="h-4 w-4 text-white" />
       </div>
       <h3 className="text-xs sm:text-sm font-black text-white uppercase tracking-[0.16em] font-mono truncate whitespace-nowrap">
-        <span className="hidden sm:inline">Quick Video Preview</span>
-        <span className="sm:hidden">Preview</span>
+        {compactLayout ? (
+          <span>Preview</span>
+        ) : (
+          <>
+            <span className="hidden sm:inline">Quick Video Preview</span>
+            <span className="sm:hidden">Preview</span>
+          </>
+        )}
       </h3>
     </div>
   );
 
   const centerBlock = (
-    <div className="flex items-center bg-neutral-950/90 p-0.5 rounded-xl border border-neutral-800 shadow-inner shrink-0">
+    <div
+      className={`flex items-center bg-[#121212] p-0.5 rounded-xl border border-[#2F2F2F] shadow-inner ${
+        compactLayout ? "w-full justify-between" : "shrink-0"
+      }`}
+    >
       <button
         type="button"
         onClick={() => setMonitorTab("timeline")}
-        className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-mono font-bold transition-all cursor-pointer whitespace-nowrap ${
+        className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-mono font-bold transition-all cursor-pointer whitespace-nowrap ${
+          compactLayout ? "flex-1" : ""
+        } ${
           monitorTab ==="timeline"
             ?"bg-[#3B82F6] hover:bg-[#2563EB] text-white shadow-md  border border-blue-400/40"
             :"text-neutral-400 hover:text-neutral-200 hover:bg-neutral-900 border border-transparent"
         }`}
       >
         <Layers className="h-3.5 w-3.5 shrink-0" />
-        <span className="hidden md:inline">Storyboard Preview</span>
-        <span className="md:hidden">Storyboard</span>
+        {compactLayout ? (
+          <span>Storyboard</span>
+        ) : (
+          <>
+            <span className="hidden md:inline">Storyboard Preview</span>
+            <span className="md:hidden">Storyboard</span>
+          </>
+        )}
         {panelsCount > 0 && (
           <span
             className={`text-[9px] font-mono px-1.5 py-0.2 rounded ${
@@ -106,15 +126,23 @@ export const QuickVideoPreviewHeader: React.FC<
       <button
         type="button"
         onClick={() => setMonitorTab("video")}
-        className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-mono font-bold transition-all cursor-pointer whitespace-nowrap ${
+        className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-mono font-bold transition-all cursor-pointer whitespace-nowrap ${
+          compactLayout ? "flex-1" : ""
+        } ${
           monitorTab ==="video"
             ?"bg-[#3B82F6] hover:bg-[#2563EB] text-white shadow-md  border border-blue-400/40"
             :"text-neutral-400 hover:text-neutral-200 hover:bg-neutral-900 border border-transparent"
         }`}
       >
         <Video className="h-3.5 w-3.5 shrink-0" />
-        <span className="hidden md:inline">Final Video</span>
-        <span className="md:hidden">Final</span>
+        {compactLayout ? (
+          <span>Final Video</span>
+        ) : (
+          <>
+            <span className="hidden md:inline">Final Video</span>
+            <span className="md:hidden">Final</span>
+          </>
+        )}
         <span
           className={`hidden sm:inline text-[8px] font-mono px-1 py-0.2 rounded border uppercase ${
             monitorTab ==="video"
@@ -174,10 +202,16 @@ export const QuickVideoPreviewHeader: React.FC<
           title="Export and render final video"
         >
           <Video className="h-3.5 w-3.5 text-white shrink-0" />
-          <span className="hidden md:inline">
-            {isRendering ? "Rendering..." : "Export Video"}
-          </span>
-          <span className="md:hidden">{isRendering ? "..." : "Export"}</span>
+          {compactLayout ? (
+            <span>{isRendering ? "..." : "Export"}</span>
+          ) : (
+            <>
+              <span className="hidden md:inline">
+                {isRendering ? "Rendering..." : "Export Video"}
+              </span>
+              <span className="md:hidden">{isRendering ? "..." : "Export"}</span>
+            </>
+          )}
         </button>
       )}
 
@@ -200,7 +234,7 @@ export const QuickVideoPreviewHeader: React.FC<
         <button
           type="button"
           onClick={onClose}
-          className="h-8 w-8 rounded-xl bg-neutral-900/90 hover:bg-red-500/20 hover:text-red-300 hover:border-red-500/40 border border-neutral-800 text-neutral-400 flex items-center justify-center transition-all cursor-pointer shadow-md shrink-0"
+          className={`h-8 w-8 rounded-xl bg-[#141414] hover:bg-rose-500/20 hover:text-rose-300 hover:border-rose-500/40 border border-[#2F2F2F] text-neutral-400 flex items-center justify-center transition-all cursor-pointer shadow-md shrink-0`}
           title="Hide Quick Video Preview"
         >
           <X className="h-4 w-4" />
@@ -211,13 +245,22 @@ export const QuickVideoPreviewHeader: React.FC<
 
   return (
     <>
-      <EditorHeaderFrame
-        left={titleBlock}
-        center={centerBlock}
-        right={rightBlock}
-        centerClassName="flex-1 min-w-0 flex justify-center mx-1 sm:mx-2"
-        className="!flex-nowrap items-center gap-2 sm:gap-3 !overflow-x-auto no-scrollbar"
-      />
+      {compactLayout ? (
+        <EditorHeaderFrame
+          left={titleBlock}
+          right={rightBlock}
+          bottom={centerBlock}
+          className="!rounded-xl !bg-[#161616] !border-[#2F2F2F] !p-2 !gap-1.5"
+        />
+      ) : (
+        <EditorHeaderFrame
+          left={titleBlock}
+          center={centerBlock}
+          right={rightBlock}
+          centerClassName="flex-1 min-w-0 flex justify-center mx-1 sm:mx-2"
+          className="!flex-nowrap items-center gap-2 sm:gap-3 !overflow-x-auto no-scrollbar !rounded-xl !bg-[#161616] !border-[#2F2F2F] !p-2 sm:!px-3 sm:!py-2"
+        />
+      )}
 
       {/* Collapsible Advanced Settings Modal */}
       {showAdvancedSettings && advancedSettingsProps && (

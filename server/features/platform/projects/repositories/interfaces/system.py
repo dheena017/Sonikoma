@@ -63,7 +63,7 @@ class ISystemRepository(ABC):
 
     @abstractmethod
     def get_global_analytics(self) -> Dict[str, Any]:
-        """Collects dashboard metrics: total registered users, credits, compiled videos, active projects."""
+        """Collects dashboard metrics: total registered users, compiled videos, active projects."""
         pass
 
     @abstractmethod

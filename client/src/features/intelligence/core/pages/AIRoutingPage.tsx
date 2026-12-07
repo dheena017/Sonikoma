@@ -18,7 +18,6 @@ import {
   Activity,
   ArrowRight,
   X,
-  Key,
   Copy,
   Check,
   DollarSign,
@@ -28,11 +27,15 @@ import {
 } from "lucide-react";
 import TierModelCard, {
   DynamicModelOption,
-  isProviderKeyConfiguredInVault,
 } from "../components/TierModelCard";
+import {
+  useAIModelStore,
+  isProviderConfiguredInEnv,
+} from "../hooks/useAIModelStore";
 import CascadeSimulatorModal from "../components/CascadeSimulatorModal";
 import PipelineTelemetryModal from "../components/PipelineTelemetryModal";
 import CyberSelect from "@/shared/ui/common/CyberSelect";
+import RouteLoadingFallback from "@/shared/ui/feedback/RouteLoadingFallback";
 
 interface AIRoutingPageProps {
   addNotification?: (msg: string, type?: string) => void;
@@ -448,7 +451,7 @@ export const getModelDisplayDetails = (
   const providerName = found?.provider_name || provInfo.provider_name;
   const color =
     PROVIDER_COLOR_MAP[providerKey] || PROVIDER_COLOR_MAP.gemini;
-  const isConfigured = isProviderKeyConfiguredInVault(providerKey);
+  const isConfigured = isProviderConfiguredInEnv(providerKey);
 
   // Formatted human-friendly name if not in catalog
   let name = found?.name;
@@ -484,31 +487,17 @@ export default function AIRoutingPage({ addNotification }: AIRoutingPageProps) {
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [saved, setSaved] = useState<boolean>(false);
 
-  const [keyUpdateTick, setKeyUpdateTick] = useState(0);
+  const configuredProviders = useAIModelStore((s) => s.configuredProviders);
+  const refreshConfiguredProviders = useAIModelStore(
+    (s) => s.refreshConfiguredProviders
+  );
 
-  const hasUserKey = useMemo(() => {
-    // Server environment has built-in keys (Gemini, HuggingFace, Edge-TTS, Whisper, Pollinations)
-    return true;
-  }, [keyUpdateTick]);
-
-  // Helper to check if a specific model's provider is configured with an API key
-  const isModelConfiguredInWebsite = (modelId: string = "") => {
+  // Helper to check if a specific model's provider is configured in server .env
+  const isModelConfiguredInEnv = (modelId: string = "") => {
     if (!modelId) return false;
     const info = inferModelProviderInfo(modelId);
-    return isProviderKeyConfiguredInVault(info.provider);
+    return isProviderConfiguredInEnv(info.provider, configuredProviders);
   };
-
-  useEffect(() => {
-    const handleKeyChange = () => setKeyUpdateTick((t) => t + 1);
-    window.addEventListener("sonikoma-keys-updated", handleKeyChange);
-    window.addEventListener("api-key-updated", handleKeyChange);
-    window.addEventListener("storage", handleKeyChange);
-    return () => {
-      window.removeEventListener("sonikoma-keys-updated", handleKeyChange);
-      window.removeEventListener("api-key-updated", handleKeyChange);
-      window.removeEventListener("storage", handleKeyChange);
-    };
-  }, []);
 
   const handleResetSingleTask = (task: string) => {
     const def = CAPABILITY_DEFINITIONS.find((d) => d.task === task);
@@ -694,9 +683,7 @@ export default function AIRoutingPage({ addNotification }: AIRoutingPageProps) {
           if (rData.success && rData.routing) serverRoutingMap = rData.routing;
         }
 
-        // Initialize routes:
-        // If user has NOT entered an API key in website, default AI models remain EMPTY ("")
-        // unless custom configured or provider is local / key is present in website vault!
+        // Initialize routes using server routing defaults or custom local selections
         const initialRoutes: CapabilityRoute[] = CAPABILITY_DEFINITIONS.map(
           (def) => {
             const localSaved = customLocalRouting?.find(
@@ -734,6 +721,7 @@ export default function AIRoutingPage({ addNotification }: AIRoutingPageProps) {
 
         setRoutes(initialRoutes);
         setOriginalRoutes(initialRoutes);
+        void refreshConfiguredProviders();
         console.log(`[AI Routing] Loaded ${initialRoutes.length} capability cascades with 3-tier failovers.`);
       } catch (err) {
         console.error("Failed to load AI model routing data:", err);
@@ -743,7 +731,7 @@ export default function AIRoutingPage({ addNotification }: AIRoutingPageProps) {
     };
 
     loadRoutingData();
-  }, [keyUpdateTick]);
+  }, [refreshConfiguredProviders]);
 
   // Update specific tier model for a task
   const handleModelChange = (
@@ -757,17 +745,17 @@ export default function AIRoutingPage({ addNotification }: AIRoutingPageProps) {
     );
   };
 
-  // Reset to default specialized configurations (only for configured providers, else empty)
+  // Reset to default specialized configurations (only for .env-configured providers, else empty)
   const handleResetDefaults = () => {
     const defaults: CapabilityRoute[] = CAPABILITY_DEFINITIONS.map((def) => ({
       ...def,
-      primary_model: isModelConfiguredInWebsite(def.default_primary)
+      primary_model: isModelConfiguredInEnv(def.default_primary)
         ? def.default_primary
         : "",
-      fallback_model: isModelConfiguredInWebsite(def.default_fallback)
+      fallback_model: isModelConfiguredInEnv(def.default_fallback)
         ? def.default_fallback
         : "",
-      tertiary_model: isModelConfiguredInWebsite(def.default_tertiary)
+      tertiary_model: isModelConfiguredInEnv(def.default_tertiary)
         ? def.default_tertiary
         : "",
     }));
@@ -993,20 +981,13 @@ export default function AIRoutingPage({ addNotification }: AIRoutingPageProps) {
   });
 
   if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
-        <div className="w-10 h-10 rounded-full border-2 border-[#3B82F6] border-t-transparent animate-spin" />
-        <p className="text-xs text-neutral-400 font-mono tracking-wide">
-          Loading AI Model Catalog & Dynamic Routing Matrix…
-        </p>
-      </div>
-    );
+    return <RouteLoadingFallback status="Loading AI models..." />;
   }
 
   return (
-    <div className="flex-1 w-full max-w-7xl mx-auto py-5 sm:py-7 animate-in fade-in duration-200 text-left text-[#E5E5E5]">
+    <div className="flex-1 w-full flex flex-col animate-in fade-in duration-200 text-left text-[#E5E5E5]">
       {/* ── MAIN COVER WRAPPER CARD ── */}
-      <div className="rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-6 sm:p-8 lg:p-9 shadow-2xl space-y-8 relative overflow-hidden">
+      <div className="flex-1 rounded-[24px] sm:rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-5 sm:p-7 lg:p-8 shadow-2xl space-y-8 relative overflow-hidden">
         {/* ── UNIFIED SINGLE HERO HEADER ────────────────────────────────────── */}
         <div className="space-y-6 pb-6 border-b border-[#2F2F2F] relative z-40">
           {/* 1. Header Top: Title & Action CTAs */}
@@ -1120,40 +1101,6 @@ export default function AIRoutingPage({ addNotification }: AIRoutingPageProps) {
         </div>
 
         <div className="space-y-6">
-          {/* ── 1.1 MISSING API KEYS WARNING BANNER ────────────────────────────── */}
-          {!hasUserKey && (
-            <div className="p-4 sm:p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-in fade-in shadow-lg">
-              <div className="flex items-start gap-3.5">
-                <div className="p-2.5 rounded-xl bg-amber-500/20 text-amber-400 shrink-0">
-                  <AlertCircle className="w-5 h-5" />
-                </div>
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-bold text-white font-sans">
-                      No API Keys Configured in Website
-                    </h3>
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/30 text-amber-300 uppercase">
-                      Setup Required
-                    </span>
-                  </div>
-                  <p className="text-xs text-neutral-300 leading-relaxed max-w-3xl">
-                    You need to enter your API key in the website (AI Vault) to
-                    activate and select AI models. All default AI models remain
-                    empty until an API key is entered in your browser vault.
-                  </p>
-                </div>
-              </div>
-
-              <a
-                href="/ai-core/api-keys"
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase tracking-wider transition-all shadow-md shrink-0 cursor-pointer self-start sm:self-center active:scale-95"
-              >
-                <Key className="w-3.5 h-3.5" />
-                <span>Enter API Key in AI Vault</span>
-              </a>
-            </div>
-          )}
-
         {/* ── 4. PIPELINE TASK CARDS WITH 3-TIER CASCADE FLOW ───────────────── */}
         <div className="space-y-4">
           {filteredRoutes.map((route) => {

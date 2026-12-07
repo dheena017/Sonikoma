@@ -280,20 +280,6 @@ export const fetchWithAuth = async (
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  // Automatically attach BYOK custom user keys from local storage
-  const keys = [
-    { storage: "user_gemini_key", header: "X-User-Gemini-Key" },
-    { storage: "user_openai_key", header: "X-User-OpenAI-Key" },
-    { storage: "user_anthropic_key", header: "X-User-Anthropic-Key" },
-    { storage: "user_huggingface_key", header: "X-User-HuggingFace-Key" },
-  ];
-  for (const { storage, header } of keys) {
-    const val = localStorage.getItem(storage);
-    if (val && !headers.has(header)) {
-      headers.set(header, val);
-    }
-  }
-
   return window.fetch(input, {
     ...init,
     headers,

@@ -30,65 +30,65 @@ let _catalogLoaded = false;
 let _isCatalogFetching = false;
 let _lastCatalogFetch = 0;
 
-export const getConfiguredProviders = (): Set<string> => {
-  const configured = new Set<string>();
-  configured.add("local"); // Local edge-tts and local tools always available
+export const BUILTIN_ENV_PROVIDERS = new Set<string>([
+  "local",
+  "edgetts",
+  "edge_tts",
+  "stablediffusion",
+  "stable_diffusion",
+  "whisper",
+  "pollinations",
+  "video_kinetic",
+  "video",
+  "voice_cloning",
+  "enhancer",
+]);
 
-  if (typeof window === "undefined") {
-    configured.add("gemini");
-    return configured;
+const ENV_KEY_PROVIDER_MAP: Record<string, string[]> = {
+  GEMINI_API_KEY: ["gemini", "google"],
+  OPENAI_API_KEY: ["openai"],
+  ANTHROPIC_API_KEY: ["anthropic"],
+  HUGGINGFACE_API_KEY: ["huggingface", "flux"],
+  DEEPSEEK_API_KEY: ["deepseek"],
+  GROQ_API_KEY: ["groq"],
+  ELEVENLABS_API_KEY: ["elevenlabs"],
+  DEEPL_API_KEY: ["deepl"],
+  REPLICATE_API_TOKEN: ["replicate"],
+};
+
+export const buildConfiguredProvidersFromEnv = (
+  envFlags: Record<string, boolean> = {}
+): Set<string> => {
+  const configured = new Set<string>(BUILTIN_ENV_PROVIDERS);
+  for (const [envVar, providers] of Object.entries(ENV_KEY_PROVIDER_MAP)) {
+    if (envFlags[envVar]) {
+      providers.forEach((p) => configured.add(p));
+    }
   }
-
-  // Check LocalStorage API Keys
-  const gemini =
-    localStorage.getItem("sonikoma_key_gemini") ||
-    localStorage.getItem("user_gemini_key");
-  const openai =
-    localStorage.getItem("sonikoma_key_openai") ||
-    localStorage.getItem("user_openai_key");
-  const anthropic =
-    localStorage.getItem("sonikoma_key_anthropic") ||
-    localStorage.getItem("user_anthropic_key");
-  const huggingface =
-    localStorage.getItem("sonikoma_key_huggingface") ||
-    localStorage.getItem("user_huggingface_key");
-  const deepseek =
-    localStorage.getItem("sonikoma_key_deepseek") ||
-    localStorage.getItem("user_deepseek_key");
-  const groq =
-    localStorage.getItem("sonikoma_key_groq") ||
-    localStorage.getItem("user_groq_key");
-  const elevenlabs =
-    localStorage.getItem("sonikoma_key_elevenlabs") ||
-    localStorage.getItem("user_elevenlabs_key");
-  const deepl =
-    localStorage.getItem("sonikoma_key_deepl") ||
-    localStorage.getItem("user_deepl_key");
-
-  if (gemini && gemini.trim()) configured.add("gemini");
-  if (openai && openai.trim()) configured.add("openai");
-  if (anthropic && anthropic.trim()) configured.add("anthropic");
-  if (huggingface && huggingface.trim()) configured.add("huggingface");
-  if (deepseek && deepseek.trim()) configured.add("deepseek");
-  if (groq && groq.trim()) configured.add("groq");
-  if (elevenlabs && elevenlabs.trim()) configured.add("elevenlabs");
-  if (deepl && deepl.trim()) configured.add("deepl");
-
-  // Default fallback: allow gemini
-  if (configured.size === 1 && configured.has("local")) {
-    configured.add("gemini");
-  }
-
   return configured;
+};
+
+export const isProviderConfiguredInEnv = (
+  providerKey: string = "",
+  configuredProviders?: Set<string>
+): boolean => {
+  const p = providerKey.toLowerCase().trim();
+  if (!p) return false;
+  if (BUILTIN_ENV_PROVIDERS.has(p)) return true;
+  const source =
+    configuredProviders ?? useAIModelStore.getState().configuredProviders;
+  return source.has(p);
 };
 
 interface AIModelState {
   selectedModel: string;
   selectionMode: SelectionMode;
   configuredProviders: Set<string>;
+  envFlags: Record<string, boolean>;
+  envLoaded: boolean;
   dynamicModels: AIModelInfo[];
   loadCatalogFromBackend: () => Promise<void>;
-  refreshConfiguredProviders: () => void;
+  refreshConfiguredProviders: () => Promise<void>;
   setSelectedModel: (modelId: string, mode?: SelectionMode) => void;
   setSelectionMode: (mode: SelectionMode) => void;
   resetToSystemDefault: () => void;
@@ -100,7 +100,6 @@ const STORAGE_KEY_MODEL = "sonikoma_selected_model";
 const STORAGE_KEY_MODE = "sonikoma_model_selection_mode";
 
 export const useAIModelStore = create<AIModelState>((set, get) => {
-  // Initialize from storage or defaults
   const initialModel =
     typeof window !== "undefined"
       ? localStorage.getItem(STORAGE_KEY_MODEL) || SYSTEM_DEFAULT_MODEL
@@ -111,14 +110,9 @@ export const useAIModelStore = create<AIModelState>((set, get) => {
       ? (localStorage.getItem(STORAGE_KEY_MODE) as SelectionMode) || "system"
       : "system";
 
-  const initialProviders = getConfiguredProviders();
+  const initialProviders = buildConfiguredProvidersFromEnv();
 
-  // Listen for storage and API key update events across browser tabs
   if (typeof window !== "undefined") {
-    const handleSync = () => {
-      set({ configuredProviders: getConfiguredProviders() });
-    };
-
     window.addEventListener("storage", (e) => {
       if (e.key === STORAGE_KEY_MODEL && e.newValue) {
         set({ selectedModel: e.newValue });
@@ -126,35 +120,56 @@ export const useAIModelStore = create<AIModelState>((set, get) => {
       if (e.key === STORAGE_KEY_MODE && e.newValue) {
         set({ selectionMode: e.newValue as SelectionMode });
       }
-      if (e.key?.startsWith("sonikoma_key_") || e.key?.startsWith("user_")) {
-        handleSync();
-      }
     });
 
-    window.addEventListener("sonikoma_api_keys_updated", handleSync);
-
-    // Automatically trigger catalog hydration from backend
+    // Automatically hydrate model catalog and .env provider status from backend
     setTimeout(() => {
       get().loadCatalogFromBackend();
     }, 0);
   }
 
+  const fetchEnvStatus = async () => {
+    try {
+      const res = await fetch("/api/v1/system/health");
+      if (res.ok) {
+        const data = await res.json();
+        const envFlags = (data.env || {}) as Record<string, boolean>;
+        set({
+          envFlags,
+          envLoaded: true,
+          configuredProviders: buildConfiguredProvidersFromEnv(envFlags),
+        });
+      }
+    } catch {
+      // keep existing state on transient offline
+    }
+  };
+
   return {
     selectedModel: initialModel,
     selectionMode: initialMode,
     configuredProviders: initialProviders,
+    envFlags: {},
+    envLoaded: false,
     dynamicModels: [],
 
     loadCatalogFromBackend: async () => {
+      if (!get().envLoaded) {
+        void fetchEnvStatus();
+      }
+
       // Prevent duplicate fetches if already loaded recently or currently fetching
       if (_catalogLoaded && Date.now() - _lastCatalogFetch < 30000) return;
       if (_isCatalogFetching) return;
       _isCatalogFetching = true;
 
       try {
-        const res = await fetch("/api/v1/ai/models");
-        if (res.ok) {
-          const data = await res.json();
+        const [modelsRes] = await Promise.all([
+          fetch("/api/v1/ai/models"),
+          fetchEnvStatus(),
+        ]);
+        if (modelsRes.ok) {
+          const data = await modelsRes.json();
           if (data.success && Array.isArray(data.models_breakdown)) {
             const mapped: AIModelInfo[] = data.models_breakdown.map(
               (m: any) => ({
@@ -188,8 +203,8 @@ export const useAIModelStore = create<AIModelState>((set, get) => {
       }
     },
 
-    refreshConfiguredProviders: () => {
-      set({ configuredProviders: getConfiguredProviders() });
+    refreshConfiguredProviders: async () => {
+      await fetchEnvStatus();
     },
 
     setSelectedModel: (modelId: string, mode: SelectionMode = "manual") => {

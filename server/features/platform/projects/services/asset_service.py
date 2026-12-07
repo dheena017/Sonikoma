@@ -9,10 +9,9 @@ import logging
 import os
 from typing import Optional
 
-logger = logging.getLogger("sonikoma.services.project.asset_service")
+from database.config import MEDIA_DIR
 
-_BACKEND_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-_PROJECT_ROOT = os.path.abspath(os.path.join(_BACKEND_ROOT, ".."))
+logger = logging.getLogger("sonikoma.services.project.asset_service")
 
 
 def cleanup_cached_url(url: Optional[str]) -> None:
@@ -21,7 +20,7 @@ def cleanup_cached_url(url: Optional[str]) -> None:
     if "data/media/" in url:
         try:
             filename = url.split("/")[-1]
-            local_path = os.path.abspath(os.path.join(_BACKEND_ROOT, "data", "media", filename))
+            local_path = os.path.abspath(os.path.join(MEDIA_DIR, filename))
             if os.path.exists(local_path):
                 os.remove(local_path)
                 logger.info(f"[Storage] Deleted cached file: {local_path}")
@@ -34,7 +33,7 @@ def delete_video_file(video_url: Optional[str]) -> None:
         return
     try:
         filename = video_url.split("/")[-1]
-        local_path = os.path.abspath(os.path.join(_BACKEND_ROOT, "data", "media", filename))
+        local_path = os.path.abspath(os.path.join(MEDIA_DIR, filename))
         if os.path.exists(local_path):
             os.remove(local_path)
             logger.info(f"[Storage] Deleted compiled video file: {local_path}")

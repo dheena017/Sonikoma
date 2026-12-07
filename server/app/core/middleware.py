@@ -260,33 +260,8 @@ async def add_process_time_header(request: Request, call_next):
     should_log = (status >= 400) or (request.method in ("POST", "PUT", "DELETE", "PATCH")) or (not is_silenced)
 
     if should_log:
-        method_colors = {
-            "GET": "\x1b[32m",
-            "POST": "\x1b[33m",
-            "PUT": "\x1b[34m",
-            "DELETE": "\x1b[31m"
-        }
-        m_color = method_colors.get(request.method, "\x1b[37m")
-
-        if status >= 500:
-            s_color = "\x1b[31m"
-        elif status >= 400:
-            s_color = "\x1b[33m"
-        elif status >= 300:
-            s_color = "\x1b[36m"
-        else:
-            s_color = "\x1b[32m"
-
-        reset = "\x1b[0m"
-        grey = "\x1b[90m"
-        cyan = "\x1b[36m"
-
         logger.info(
-            f"{grey}[{request_id}]{reset} "
-            f"{m_color}{request.method}{reset} "
-            f"{cyan}{request.url.path}{reset} -> "
-            f"{s_color}{status}{reset} "
-            f"{grey}({elapsed_ms}ms){reset}"
+            f"[{request_id}] {request.method} {request.url.path} -> {status} ({elapsed_ms}ms)"
         )
     return response
 

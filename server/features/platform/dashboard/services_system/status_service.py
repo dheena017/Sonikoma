@@ -365,7 +365,6 @@ def get_comprehensive_backend_status(
         counts.scrape_sessions = _get_count("platform_scrape_sessions")
         counts.system_logs = _get_count("platform_system_logs")
         counts.token_usage_logs = _get_count("intelligence_token_usage")
-        counts.credit_transactions = _get_count("profile_credit_transactions")
         counts.platform_settings = _get_count("admin_settings")
         counts.content_moderation_logs = _get_count("admin_moderation_logs")
 
@@ -419,18 +418,22 @@ def get_comprehensive_backend_status(
         "database": db_cfg.DB_PATH,
     }
 
-    yolo_candidate = os.path.join(root_path, "data", "models", "yolov8n-seg.pt")
-    yolo_model_path = yolo_candidate if os.path.exists(yolo_candidate) else os.path.join(root_path, "yolov8n-seg.pt")
+    yolo_candidates = [
+        os.path.join(db_cfg.DATA_DIR, "models", "yolov8n-seg.pt"),
+        os.path.join(root_path, "data", "models", "yolov8n-seg.pt"),
+        os.path.join(root_path, "yolov8n-seg.pt"),
+    ]
+    yolo_model_path = next((p for p in yolo_candidates if os.path.exists(p)), yolo_candidates[-1])
     dirs_to_inspect["yolo_model"] = yolo_model_path
     dir_stats = {name: _get_dir_stats(p) for name, p in dirs_to_inspect.items()}
     total_app_storage = sum(d.size_bytes for d in dir_stats.values()) + db_file_size
 
-    # 5. AI Providers & Keys
+    # 5. AI Providers & Keys (strictly from server .env)
     ai_status = AIProvidersStatus(
-        gemini=bool(gemini_key_override or os.getenv("GEMINI_API_KEY")),
-        openai=bool(openai_key_override or os.getenv("OPENAI_API_KEY")),
-        anthropic=bool(anthropic_key_override or os.getenv("ANTHROPIC_API_KEY")),
-        huggingface=bool(huggingface_key_override or os.getenv("HUGGINGFACE_API_KEY")),
+        gemini=bool(os.getenv("GEMINI_API_KEY")),
+        openai=bool(os.getenv("OPENAI_API_KEY")),
+        anthropic=bool(os.getenv("ANTHROPIC_API_KEY")),
+        huggingface=bool(os.getenv("HUGGINGFACE_API_KEY")),
         youtube_oauth=bool(os.getenv("YOUTUBE_CLIENT_ID") and os.getenv("YOUTUBE_CLIENT_SECRET")),
     )
 

@@ -79,12 +79,6 @@ class ModelDiscoveryService:
         keys["pollinations"] = "builtin_free"
         keys["stablediffusion"] = "builtin_local"
 
-        # 3. User runtime keys override
-        if user_keys:
-            for p, k in user_keys.items():
-                if k:
-                    keys[p.lower()] = k
-
         return keys
 
     @classmethod

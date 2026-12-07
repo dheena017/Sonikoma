@@ -1,0 +1,49 @@
+/* ==========================================================================
+   DOCUMENT & VIEWPORT RESET
+   ========================================================================== */
+
+html,
+body,
+#root {
+  color-scheme: dark;
+  background-color: #0a0a0a;
+  color: #e5e5e5;
+  font-family: var(--font-sans);
+  overflow: hidden !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  max-width: 100vw !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+html,
+body {
+  background-color: #0a0a0a !important;
+  color: #e5e5e5 !important;
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  max-height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+  background-color: #050507;
+}

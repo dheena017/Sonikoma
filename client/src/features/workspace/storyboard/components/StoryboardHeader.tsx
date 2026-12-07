@@ -11,6 +11,7 @@ import {
   Download,
   X,
   Volume2,
+  SlidersHorizontal,
 } from"lucide-react";
 import EditorHeaderFrame from"@/features/workspace/shell/components/EditorHeaderFrame";
 import StoryboardFilterBar, {
@@ -275,53 +276,39 @@ export default function StoryboardHeader({
         center={centerBlock}
         right={selectionRightBlock}
         centerClassName="order-3 w-full sm:order-none sm:w-auto sm:flex-1 sm:min-w-0 flex justify-center"
-        className="flex-wrap sm:flex-nowrap"
+        className="!flex-wrap gap-2"
       />
     );
   }
 
   // Standard Mode Left Title Block
   const titleBlock = (
-    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-      <div className="h-8 w-8 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center shrink-0 shadow-md">
+    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+      <div className="h-8 w-8 rounded-xl bg-[#3B82F6] flex items-center justify-center shrink-0 shadow-md">
         <Film className="h-4 w-4 text-white" />
       </div>
-      <div className="min-w-0">
-        <div className="flex items-center gap-2 flex-wrap">
-          <h3 className="text-xs sm:text-sm font-black text-white uppercase tracking-[0.16em] font-mono truncate">
-            Storyboard
-          </h3>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-[10px] font-bold text-blue-400 font-mono">
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
-            {filteredCount !== undefined && filteredCount !== panelsLength
-              ? `${filteredCount} / ${panelsLength}`
-              : panelsLength}{" "}
-            {panelsLength === 1 ? "Scene" : "Scenes"}
-          </span>
-          {viewLayout === "scroll" && panelsLength > 1 && (
-            <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-neutral-900/90 border border-neutral-700 text-[10px] text-neutral-300 font-mono shadow-sm">
-              <span className="flex items-center justify-center w-3.5 h-3.5 rounded bg-neutral-800 text-neutral-300 text-[9px] font-bold">
-                ⇧
-              </span>
-              <span>
-                Hold{" "}
-                <kbd className="px-1 py-0.5 rounded bg-neutral-800 border border-neutral-700 text-white font-bold text-[9px] leading-none">
-                  Shift
-                </kbd>{" "}
-                + Scroll to move horizontally
-              </span>
-            </span>
-          )}
-        </div>
-        <p className="text-[10px] sm:text-[11px] text-neutral-400 font-mono mt-0.5 truncate hidden lg:block">
-          Motion sequence timeline, speech transcript alignment & audio-sync
-        </p>
+      <div className="flex items-center gap-2 flex-wrap min-w-0">
+        <h3 className="text-xs sm:text-sm font-black text-white uppercase tracking-[0.16em] font-mono truncate">
+          Storyboard
+        </h3>
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-[10px] font-bold text-blue-400 font-mono shrink-0">
+          <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
+          {filteredCount !== undefined && filteredCount !== panelsLength
+            ? `${filteredCount} / ${panelsLength}`
+            : panelsLength}{" "}
+          {panelsLength === 1 ? "Scene" : "Scenes"}
+        </span>
       </div>
     </div>
   );
 
   const rightBlock = (
-    <div className="flex items-center gap-2 shrink-0">
+    <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0">
+      <div className="flex items-center shrink-0">
+        {centerBlock}
+      </div>
+
+      <div className="h-4 w-px bg-neutral-800 shrink-0 hidden sm:block" />
       {/* Select All Quick Action */}
       {panelsLength > 0 && selectAllPanels && (
         <button
@@ -374,11 +361,11 @@ export default function StoryboardHeader({
           onClick={handleGenerateAllAudio}
           disabled={isGeneratingAudio || isAnalyzingAll}
           title="Generate voice narration & dialogue audio for all panels"
-          className="h-8 px-3 rounded-xl text-[11px] font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 border border-purple-400/40 bg-[#8B5CF6] hover:bg-[#7C3AED] text-white shadow-md transition-colors duration-75 cursor-pointer active:scale-95 active:duration-75 disabled:opacity-50 disabled:cursor-not-allowed [touch-action:manipulation]"
+          className="h-8 px-3 rounded-xl text-[11px] font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 border border-[#3B82F6]/45 bg-[#1E1E1E] hover:bg-[#2A2A2A] text-white shadow-sm transition-colors duration-75 cursor-pointer active:scale-95 active:duration-75 disabled:opacity-50 disabled:cursor-not-allowed [touch-action:manipulation]"
         >
           <Volume2
-            className={`w-3.5 h-3.5 ${
-              isGeneratingAudio ? "animate-pulse text-purple-200" : ""
+            className={`w-3.5 h-3.5 text-[#60A5FA] ${
+              isGeneratingAudio ? "animate-pulse" : ""
             }`}
           />
           <span className="hidden xl:inline">
@@ -407,12 +394,13 @@ export default function StoryboardHeader({
           type="button"
           onClick={() => setShowBulkOps(!showBulkOps)}
           title="Bulk actions"
-          className={`text-[11px] font-mono font-bold border rounded-xl px-3 py-1.5 transition-colors duration-75 shadow-sm active:scale-95 active:duration-75 cursor-pointer [touch-action:manipulation] ${
+          className={`text-[11px] font-mono font-bold border rounded-xl px-2.5 sm:px-3 py-1.5 flex items-center gap-1.5 transition-colors duration-75 shadow-sm active:scale-95 active:duration-75 cursor-pointer [touch-action:manipulation] ${
             showBulkOps
               ? "border-blue-500/40 bg-blue-600/20 text-blue-300"
               : "border-neutral-800 bg-neutral-900/90 hover:bg-neutral-800 text-neutral-300 hover:text-white"
           }`}
         >
+          <SlidersHorizontal className="w-3.5 h-3.5 text-neutral-400" />
           <span className="hidden sm:inline">Bulk</span>
         </button>
       )}
@@ -422,10 +410,8 @@ export default function StoryboardHeader({
   return (
     <EditorHeaderFrame
       left={titleBlock}
-      center={centerBlock}
       right={rightBlock}
-      centerClassName="order-3 w-full sm:order-none sm:w-auto sm:flex-1 sm:min-w-0 flex justify-center"
-      className="flex-wrap sm:flex-nowrap"
+      className="!flex-wrap items-center gap-2"
     />
   );
 }

@@ -6,7 +6,6 @@ import {
   Lock,
   Link as LinkIcon,
   RefreshCw,
-  Loader2,
   ChevronLeft,
   Play,
   Search,
@@ -26,6 +25,7 @@ import {
 import CyberSelect from "@/shared/ui/common/CyberSelect";
 import type { YouTubeVideoItem } from "./YouTubeChannelHome";
 import YouTubeCreatePlaylistPanel from "./YouTubeCreatePlaylistPanel";
+import RouteLoadingFallback from "@/shared/ui/feedback/RouteLoadingFallback";
 
 export interface PlaylistItem {
   id: string;
@@ -365,12 +365,7 @@ export default function YouTubePlaylistsManager({
           </div>
 
           {loadingVideos ? (
-            <div className="flex flex-col items-center justify-center py-16 gap-3">
-              <Loader2 className="w-7 h-7 text-[#3B82F6] animate-spin" />
-              <p className="text-xs text-neutral-400 font-mono">
-                Loading playlist items…
-              </p>
-            </div>
+            <RouteLoadingFallback status="Loading playlist items..." />
           ) : selectedVideos.length === 0 ? (
             <div className="p-12 text-center border border-neutral-800/60 rounded-2xl bg-neutral-950/40">
               <p className="text-xs text-neutral-500 font-mono">
@@ -539,12 +534,7 @@ export default function YouTubePlaylistsManager({
 
       {/* ── 3. PLAYLISTS CARDS GRID ── */}
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-24 gap-3">
-          <Loader2 className="w-8 h-8 text-[#3B82F6] animate-spin" />
-          <p className="text-xs text-[#9CA3AF] font-sans">
-            Loading playlists from YouTube…
-          </p>
-        </div>
+        <RouteLoadingFallback status="Loading playlists..." />
       ) : filteredPlaylists.length === 0 ? (
         <div className="p-16 text-center border border-[#2F2F2F] rounded-2xl bg-[#141414] space-y-3">
           <ListVideo className="w-10 h-10 text-[#6B7280] mx-auto" />
@@ -561,7 +551,7 @@ export default function YouTubePlaylistsManager({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
           {filteredPlaylists.map((pl) => (
             <div
               key={pl.id}

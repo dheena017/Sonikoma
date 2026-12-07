@@ -114,32 +114,3 @@ class ISessionRepository(ABC):
     def get_audit_logs(self, user_id: str) -> List[Dict[str, Any]]:
         """Retrieves audit trails for a specific user account."""
         pass
-
-
-class ICreditRepository(ABC):
-    """Abstract interface contract for credit checking, balance updates, and transaction history."""
-
-    @abstractmethod
-    def get_available_credits(self, user_id: str) -> int:
-        """Retrieves the current remaining balance of creator credits."""
-        pass
-
-    @abstractmethod
-    def record_credit_transaction(self, user_id: str, amount: int, transaction_type: str, description: Optional[str] = None) -> Dict[str, Any]:
-        """Logs a credit adjustment transaction."""
-        pass
-
-    @abstractmethod
-    def check_credits(self, user_id: str, required_amount: int) -> bool:
-        """Checks if a user has sufficient credits to execute an operation."""
-        pass
-
-    @abstractmethod
-    def deduct_credits(self, user_id: str, required_amount: int, description: Optional[str] = None) -> None:
-        """Deducts credits from a user profile and logs the transaction. Raises balance error if insufficient."""
-        pass
-
-    @abstractmethod
-    def get_credit_transactions(self, user_id: str) -> List[Dict[str, Any]]:
-        """Retrieves transactional ledger logs showing history of credit updates."""
-        pass

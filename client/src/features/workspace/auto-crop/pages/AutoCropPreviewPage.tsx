@@ -41,99 +41,18 @@ import { AutoCropSlicesTab } from"../components/AutoCropSlicesTab";
 import { AutoCropCompareTab } from"../components/AutoCropCompareTab";
 import { AutoCropTuningTab } from"../components/AutoCropTuningTab";
 import { AutoCropBigScreenModal } from"../components/AutoCropBigScreenModal";
+import RouteLoadingFallback from "@/shared/ui/feedback/RouteLoadingFallback";
 
 // Re-export for external consumers
 export type { AutoCropPreviewPageProps, PreviewItem };
 
-// ── FULL-HEIGHT CYBER SCANNER & SKELETON LOADER ─────────────────────────────
+// ── CLEAN MINIMAL PANEL DETECTION LOADER ─────────────────────────────────────
 function AutoCropFullLoadingSkeleton({ count = 1 }: { count?: number }) {
   return (
-    <div className="w-full h-full flex-1 flex flex-col items-center justify-center p-3 sm:p-6 space-y-4 sm:space-y-5 animate-in fade-in duration-200 select-none max-w-4xl mx-auto">
-      {/* Top Animated Scanner & Step Indicator */}
-      <div className="flex flex-col items-center justify-center text-center space-y-3 max-w-lg mx-auto">
-        <div className="relative">
-          <div className="absolute -inset-2.5 bg-gradient-to-r from-emerald-500/30 via-teal-500/20 to-sky-500/30 rounded-full blur-lg animate-pulse" />
-          <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-neutral-900 border border-emerald-500/40 flex items-center justify-center shadow-xl">
-            <Loader2 className="h-6 w-6 sm:h-7 sm:w-7 animate-spin text-emerald-400" />
-            <Scissors className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-300 absolute inset-0 m-auto animate-pulse" />
-          </div>
-        </div>
-
-        <div className="space-y-1">
-          <div className="flex items-center justify-center gap-2">
-            <h3 className="text-sm sm:text-base font-bold text-white tracking-tight">
-              Auto-Cropping & Detecting Panels...
-            </h3>
-            <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-mono text-emerald-300 font-bold animate-pulse">
-              AI Vision
-            </span>
-          </div>
-          <p className="text-xs text-neutral-400 max-w-sm mx-auto leading-relaxed">
-            Scanning gutter seams, bounding dialog bubbles, and generating
-            precision cuts for {count} source image{count > 1 ?"s" :""}.
-          </p>
-        </div>
-
-        {/* Animated Cyber Progress Bar */}
-        <div className="w-full max-w-xs h-1.5 bg-neutral-900 rounded-full overflow-hidden border border-neutral-800 relative">
-          <div className="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-300 rounded-full w-3/4 animate-[pulse_1.2s_ease-in-out_infinite]" />
-        </div>
-
-        {/* Live Processing Steps Badges */}
-        <div className="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap text-[10px] sm:text-[11px] font-mono">
-          <span className="px-2 py-0.5 rounded-lg bg-neutral-900/90 border border-emerald-500/30 text-emerald-300 flex items-center gap-1 shadow-sm">
-            <CheckCircle2 className="h-3 w-3 text-emerald-400" />
-            <span>1. Seam Scanning</span>
-          </span>
-          <span className="px-2 py-0.5 rounded-lg bg-neutral-900/90 border border-emerald-500/30 text-emerald-300 flex items-center gap-1 shadow-sm">
-            <Loader2 className="h-3 w-3 animate-spin text-emerald-400" />
-            <span>2. Frame Bounds</span>
-          </span>
-          <span className="px-2 py-0.5 rounded-lg bg-neutral-900/90 border border-neutral-800 text-neutral-500 flex items-center gap-1">
-            <Sparkles className="h-3 w-3 text-neutral-500" />
-            <span>3. Smart Slicing</span>
-          </span>
-        </div>
-      </div>
-
-      {/* Shimmering Skeleton Mockup Layout */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 w-full max-w-2xl flex-1 max-h-[240px]">
-        {/* Strip Scan Preview */}
-        <div className="md:col-span-4 rounded-2xl border border-neutral-800/80 bg-neutral-950/60 p-2.5 flex flex-col gap-2 relative overflow-hidden">
-          <div className="flex items-center justify-between">
-            <div className="h-2 w-16 bg-neutral-800/80 rounded animate-pulse" />
-            <div className="h-2 w-8 bg-neutral-800/80 rounded animate-pulse" />
-          </div>
-          <div className="flex-1 w-full bg-gradient-to-b from-neutral-900/90 via-neutral-900/50 to-neutral-900/90 rounded-xl border border-neutral-800/50 flex flex-col justify-around p-2 relative overflow-hidden">
-            <div className="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-emerald-400/80 to-transparent animate-bounce opacity-75" />
-            <div className="h-8 w-full bg-neutral-800/40 rounded-lg border border-dashed border-emerald-500/20 animate-pulse" />
-            <div className="h-10 w-full bg-neutral-800/40 rounded-lg border border-dashed border-emerald-500/20 animate-pulse" />
-            <div className="h-8 w-full bg-neutral-800/40 rounded-lg border border-dashed border-emerald-500/20 animate-pulse" />
-          </div>
-        </div>
-
-        {/* Panel Thumbnails Grid Preview */}
-        <div className="md:col-span-8 rounded-2xl border border-neutral-800/80 bg-neutral-950/60 p-2.5 flex flex-col gap-2">
-          <div className="flex items-center justify-between">
-            <div className="h-2 w-20 bg-neutral-800/80 rounded animate-pulse" />
-            <div className="h-2 w-10 bg-neutral-800/80 rounded animate-pulse" />
-          </div>
-          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 flex-1 overflow-hidden">
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((k) => (
-              <div
-                key={k}
-                className="rounded-xl bg-neutral-900/70 border border-neutral-800/60 p-1.5 flex flex-col justify-between aspect-[3/4] animate-pulse"
-                style={{ animationDelay:`${k * 100}ms` }}
-              >
-                <div className="h-1.5 w-6 bg-neutral-800 rounded" />
-                <div className="w-5 h-5 rounded-full bg-neutral-800/50 mx-auto" />
-                <div className="h-1.5 w-full bg-neutral-800/60 rounded" />
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
+    <RouteLoadingFallback
+      status="Detecting panels..."
+      subtitle={`Scanning ${count} source image${count > 1 ? "s" : ""}`}
+    />
   );
 }
 

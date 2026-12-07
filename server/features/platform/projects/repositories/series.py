@@ -9,9 +9,9 @@ import os
 import logging
 from typing import List, Dict, Any, Optional
 
+from database import config as db_cfg
 from database.engine import get_db_connection
 from features.platform.projects.services.asset_service import cleanup_cached_url
-from features.platform.projects.repositories.project import _PROJECT_ROOT
 
 logger = logging.getLogger("sonikoma.repositories.project.series")
 
@@ -56,7 +56,7 @@ def delete_series(series_id: str) -> None:
             if c['video_url']:
                 vid_filename = c['video_url'].split('/')[-1]
                 for vid_sub in [os.path.join('media', 'videos'), 'media']:
-                    video_path = os.path.abspath(os.path.join(_PROJECT_ROOT, 'data', vid_sub, vid_filename))
+                    video_path = os.path.abspath(os.path.join(db_cfg.DATA_DIR, vid_sub, vid_filename))
                     if os.path.exists(video_path):
                         try:
                             logger.info(f"[Database] Deleting series compiled video file from disk: {video_path}")

@@ -1,0 +1,58 @@
+/* ==========================================================================
+   DARK MODE — SURFACE HIERARCHY & CHROME
+   Base Palette: Rich Black (#0A0A0A), Charcoal (#121212), Dark Gray (#1E1E1E), Gunmetal (#2A2A2A)
+   ========================================================================== */
+
+:root,
+html,
+body {
+  color-scheme: dark !important;
+  background-color: #0a0a0a !important;
+  color: #e5e5e5 !important;
+}
+
+/* Body & App Root */
+body,
+#app_root,
+.min-h-screen {
+  background-color: #0a0a0a !important;
+  color: #e5e5e5 !important;
+}
+
+/* Header */
+#header_pane,
+header {
+  background-color: #121212 !important;
+  border-bottom: 1px solid #2f2f2f !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Sidebar / Aside */
+#sidebar_pane,
+aside {
+  background-color: #121212 !important;
+  border-right: 1px solid #2f2f2f !important;
+}
+
+/* Neutral Surface Hierarchy */
+.bg-neutral-955 {
+  background-color: #0a0a0a !important;
+}
+
+.bg-neutral-950,
+.bg-neutral-925 {
+  background-color: #121212 !important;
+}
+
+.bg-neutral-900 {
+  background-color: #1e1e1e !important;
+}
+
+.bg-neutral-850 {
+  background-color: #242424 !important;
+}
+
+.bg-neutral-800 {
+  background-color: #2a2a2a !important;
+}

@@ -9,6 +9,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { YouTubeCommentsViewer } from "./YouTubeCommentsViewer";
+import RouteLoadingFallback from "@/shared/ui/feedback/RouteLoadingFallback";
 
 export interface YouTubeVideoItem {
   id: string;
@@ -83,15 +84,13 @@ export default function YouTubeVideoGrid() {
       </div>
 
       {isLoading ? (
-        <div className="py-8 text-center text-xs text-neutral-500 font-mono animate-pulse">
-          Loading published YouTube videos...
-        </div>
+        <RouteLoadingFallback status="Loading videos..." />
       ) : videos.length === 0 ? (
         <div className="py-6 text-center text-xs text-neutral-500 font-mono">
           No YouTube uploads found. Publish your first video above!
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
           {videos.map((vid) => (
             <div
               key={vid.id}

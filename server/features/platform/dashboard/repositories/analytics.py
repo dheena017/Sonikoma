@@ -31,9 +31,6 @@ def get_global_analytics() -> dict:
         total_users = conn.execute('SELECT COUNT(*) as c FROM auth_users').fetchone()
         new_users_today = conn.execute("SELECT COUNT(*) as c FROM auth_users WHERE date(created_at) = date('now')").fetchone()
 
-        # Credit Velocity
-        total_credits_assigned = conn.execute('SELECT SUM(credits) as c FROM auth_users').fetchone()
-
         # Compute Time (Total duration of panels in completed chapters)
         duration_row = conn.execute('''
             SELECT SUM(p.duration) as d FROM image_panels p
@@ -98,10 +95,6 @@ def get_global_analytics() -> dict:
         avg_panels_row = conn.execute('SELECT AVG(panels_count) as avg_p FROM workspace_chapters').fetchone()
         avg_scenes_per_project = round(avg_panels_row['avg_p'], 1) if avg_panels_row and avg_panels_row['avg_p'] else 0.0
 
-        # Avg credit spend per user
-        avg_credit_spend_row = conn.execute('SELECT AVG(840 - credits) as avg_c FROM auth_users').fetchone()
-        avg_credit_spend = round(avg_credit_spend_row['avg_c'], 1) if avg_credit_spend_row and avg_credit_spend_row['avg_c'] else 0.0
-
         # Revenue MRR, Active Subscriptions & Churn
         has_invoices = conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='profile_invoices'").fetchone() is not None
 
@@ -162,7 +155,6 @@ def get_global_analytics() -> dict:
         return {
             'total_users': total_users['c'] if total_users else 0,
             'new_users_today': new_users_today['c'] if new_users_today else 0,
-            'total_credits': total_credits_assigned['c'] if total_credits_assigned and total_credits_assigned['c'] else 0,
             'total_duration_sec': duration_row['d'] if duration_row and duration_row['d'] else 0,
             'total_series': total_series['c'] if total_series else 0,
             'total_chapters': total_chapters['c'] if total_chapters else 0,
@@ -173,7 +165,6 @@ def get_global_analytics() -> dict:
             'top_creators': top_creators,
             'avg_duration_sec': avg_duration_sec,
             'avg_scenes_per_project': avg_scenes_per_project,
-            'avg_credit_spend': avg_credit_spend,
             'mrr': mrr,
             'active_subscriptions': active_subscriptions,
             'churn_rate': churn_rate,

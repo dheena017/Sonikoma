@@ -97,7 +97,7 @@ export default function ProjectsPageResultView({
     return viewMode === "list" ? (
       <ProjectsTableSkeleton rows={6} columns={5} />
     ) : (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
         <ProjectCardSkeleton count={8} />
       </div>
     );
@@ -219,8 +219,8 @@ export default function ProjectsPageResultView({
             <div
               onClick={() => {
                 const nav = (window as any).navigateTo;
-                if (typeof nav === "function") nav("/image-editor");
-                else window.location.href = "/image-editor";
+                if (typeof nav === "function") nav("/auto-crop");
+                else window.location.href = "/auto-crop";
               }}
               className="p-3.5 rounded-xl bg-[#141414] border border-[#282828] hover:border-emerald-500/40 hover:bg-[#1A1A1A] transition-all cursor-pointer group flex flex-col justify-between"
             >
@@ -255,8 +255,8 @@ export default function ProjectsPageResultView({
             <div
               onClick={() => {
                 const nav = (window as any).navigateTo;
-                if (typeof nav === "function") nav("/characters");
-                else window.location.href = "/characters";
+                if (typeof nav === "function") nav("/creative-suite/ai-series");
+                else window.location.href = "/creative-suite/ai-series";
               }}
               className="p-3.5 rounded-xl bg-[#141414] border border-[#282828] hover:border-amber-500/40 hover:bg-[#1A1A1A] transition-all cursor-pointer group flex flex-col justify-between"
             >
@@ -291,17 +291,17 @@ export default function ProjectsPageResultView({
             <div
               onClick={() => {
                 const nav = (window as any).navigateTo;
-                if (typeof nav === "function") nav("/video-editor");
-                else window.location.href = "/video-editor";
+                if (typeof nav === "function") nav("/scraper/editor");
+                else window.location.href = "/scraper/editor";
               }}
-              className="p-3.5 rounded-xl bg-[#141414] border border-[#282828] hover:border-purple-500/40 hover:bg-[#1A1A1A] transition-all cursor-pointer group flex flex-col justify-between"
+              className="p-3.5 rounded-xl bg-[#141414] border border-[#282828] hover:border-[#3B82F6]/40 hover:bg-[#1E1E1E] transition-all cursor-pointer group flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <div className="p-1.5 rounded-lg bg-purple-500/10 text-purple-400 border border-white/5 shrink-0">
+                  <div className="p-1.5 rounded-lg bg-[#3B82F6]/10 text-[#60A5FA] border border-[#2F2F2F] shrink-0">
                     <Film className="w-3.5 h-3.5" />
                   </div>
-                  <span className="text-[10px] font-mono text-[#6B7280] group-hover:text-purple-400 transition-colors">
+                  <span className="text-[10px] font-mono text-[#6B7280] group-hover:text-[#60A5FA] transition-colors">
                     Pending
                   </span>
                 </div>
@@ -317,7 +317,7 @@ export default function ProjectsPageResultView({
 
               <div className="mt-3 pt-2 border-t border-[#222222] flex items-center justify-between text-[10px] font-mono">
                 <span className="text-[#6B7280]">Step 04</span>
-                <span className="text-purple-400 font-bold flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+                <span className="text-[#60A5FA] font-bold flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
                   Video Editor <ArrowRight className="w-3 h-3" />
                 </span>
               </div>
@@ -355,7 +355,7 @@ export default function ProjectsPageResultView({
   return (
     <>
       {viewMode === "grid" ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 stagger-container">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4 stagger-container">
           {filteredSeries.map((series) => {
             const isSelected = selectedProjects.has(series.id);
             return (

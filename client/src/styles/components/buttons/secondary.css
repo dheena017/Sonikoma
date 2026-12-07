@@ -1,0 +1,38 @@
+/* ==========================================================================
+   COMPONENTS — SECONDARY BUTTON
+   ========================================================================== */
+
+.btn-secondary,
+button.btn-secondary,
+a.btn-secondary,
+[role="button"].btn-secondary {
+  background-color: #141414 !important;
+  background: #141414 !important;
+  color: #ffffff !important;
+  border: 1px solid #2f2f2f !important;
+  border-radius: 0.75rem !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  cursor: pointer !important;
+}
+
+.btn-secondary:hover,
+button.btn-secondary:hover,
+a.btn-secondary:hover,
+[role="button"].btn-secondary:hover,
+.btn-secondary:not(:disabled):hover,
+button.btn-secondary:not(:disabled):hover {
+  background-color: #2a2a2a !important;
+  background: #2a2a2a !important;
+  border-color: #525252 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+}
+
+.btn-secondary:active,
+button.btn-secondary:active,
+a.btn-secondary:active,
+[role="button"].btn-secondary:active {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3) !important;
+}

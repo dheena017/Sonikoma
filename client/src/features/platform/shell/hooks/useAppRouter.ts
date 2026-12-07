@@ -32,36 +32,28 @@ export interface UseAppRouterProps {
 
 const ROUTE_PREFETCH_MAP: Record<string, () => Promise<any>> = {
   "/": () => import("@/features/landing/pages/LandingPage"),
-  "/landing": () => import("@/features/landing/pages/LandingPage"),
   "/login": () => import("@/features/auth/pages/LoginPage"),
   "/register": () => import("@/features/auth/pages/RegisterPage"),
   "/forgot-password": () =>
     import("@/features/auth/pages/ForgotPasswordPage"),
   "/auth-success": () => import("@/features/auth/pages/AuthSuccessPage"),
-  "/auth/callback": () => import("@/features/auth/pages/AuthSuccessPage"),
-  "/auth/redirect": () => import("@/features/auth/pages/AuthSuccessPage"),
-  "/auth/google/callback": () =>
-    import("@/features/auth/pages/AuthSuccessPage"),
-  "/auth/launch": () => import("@/features/auth/pages/AuthSuccessPage"),
   "/dashboard": () => import("@/features/platform/dashboard/pages/DashboardPage"),
   "/projects": () => import("@/features/platform/projects/pages/ProjectsPage"),
   "/creative-suite/ai-series": () =>
     import("@/features/intelligence/series/pages/AISeriesStudioPage"),
-  "/ai-series": () =>
-    import("@/features/intelligence/series/pages/AISeriesStudioPage"),
-  "/ai-series-studio": () =>
-    import("@/features/intelligence/series/pages/AISeriesStudioPage"),
-  "/studio/ai-series": () =>
-    import("@/features/intelligence/series/pages/AISeriesStudioPage"),
   "/scraper": () => import("@/features/platform/scraper/pages/ScraperPage"),
-  "/editor": () => import("@/features/workspace/shell/pages/EditorPage"),
+  "/chapter-scraper": () =>
+    import("@/features/platform/scraper/chapter-scraper/pages/ChapterScraperPage"),
+  "/auto-crop": () =>
+    import("@/features/workspace/auto-crop/pages/AutoCropPreviewPage"),
+  "/scraper/editor": () => import("@/features/workspace/shell/pages/EditorPage"),
   "/creative-suite": () =>
     import("@/features/creative/suite/components/CreativeSuiteLayout"),
+  "/creative-suite/agent": () =>
+    import("@/features/creative/agent/pages/CreativeAgentPage"),
+  "/creative-suite/thumbnails": () =>
+    import("@/features/creative/thumbnails/pages/CreativeThumbnailPage"),
   "/creative-suite/translation": () =>
-    import("@/features/creative/translation/pages/TranslationPage"),
-  "/translation": () =>
-    import("@/features/creative/translation/pages/TranslationPage"),
-  "/creative-suite/panel-assistant": () =>
     import("@/features/creative/translation/pages/TranslationPage"),
   "/creative-suite/youtube": () =>
     import("@/features/creative/youtube/pages/YouTubePage"),
@@ -99,7 +91,7 @@ export function useAppRouter(props?: UseAppRouterProps) {
   propsRef.current = props;
 
   const [lastEditorPath, setLastEditorPath] = useState<string>(
-    "/editor/adjust?idx=0"
+    "/scraper/editor"
   );
   const [activeTheme, setActiveTheme] = useState<string>(() => {
     if (typeof window !== "undefined") {
@@ -129,12 +121,11 @@ export function useAppRouter(props?: UseAppRouterProps) {
         "/dashboard",
         "/projects",
         "/creative-suite/ai-series",
-        "/editor",
+        "/scraper/editor",
         "/scraper",
         "/creative-suite",
         "/profile",
         "/settings/account",
-        "/shortcuts",
         "/notifications",
         "/ai-core",
       ];
@@ -250,14 +241,13 @@ export function useAppRouter(props?: UseAppRouterProps) {
   }, []);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      (window as any).navigateTo = navigateTo;
-      (window as any).prefetchRoute = prefetchRoute;
-      return () => {
-        delete (window as any).navigateTo;
-        delete (window as any).prefetchRoute;
-      };
-    }
+    if (typeof window === "undefined") return;
+    (window as any).navigateTo = navigateTo;
+    (window as any).prefetchRoute = prefetchRoute;
+    return () => {
+      delete (window as any).navigateTo;
+      delete (window as any).prefetchRoute;
+    };
   }, [navigateTo]);
 
   return {

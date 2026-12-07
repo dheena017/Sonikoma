@@ -61,7 +61,7 @@ class ExportService:
         import os
         import tempfile
         import httpx
-        from app.core.config import PROJECT_ROOT
+        from app.core.config import DATA_DIR
         from app.core.exceptions import ResourceNotFoundException
 
         tmp_video_path = None
@@ -75,8 +75,8 @@ class ExportService:
             else:
                 filename = video_url.split("/")[-1].split("?")[0] if video_url else ""
                 candidate_paths = [
-                    os.path.join(PROJECT_ROOT, "data", "media", "videos", filename),
-                    os.path.join(PROJECT_ROOT, "data", "media", filename),
+                    os.path.join(DATA_DIR, "media", "videos", filename),
+                    os.path.join(DATA_DIR, "media", filename),
                 ]
                 for cp in candidate_paths:
                     if os.path.exists(cp) and os.path.isfile(cp):
@@ -105,9 +105,9 @@ class ExportService:
                 else:
                     t_filename = thumbnail_url.split("/")[-1].split("?")[0]
                     t_candidates = [
-                        os.path.join(PROJECT_ROOT, "data", "media", "panels", t_filename),
-                        os.path.join(PROJECT_ROOT, "data", "media", t_filename),
-                        os.path.join(PROJECT_ROOT, "data", "cache", t_filename),
+                        os.path.join(DATA_DIR, "media", "panels", t_filename),
+                        os.path.join(DATA_DIR, "media", t_filename),
+                        os.path.join(DATA_DIR, "cache", t_filename),
                     ]
                     for tp in t_candidates:
                         if os.path.exists(tp) and os.path.isfile(tp):

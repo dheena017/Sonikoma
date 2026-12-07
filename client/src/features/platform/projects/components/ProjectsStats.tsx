@@ -130,9 +130,7 @@ export default function ProjectsStats({
                 onClick={() => onStatusChange(tab)}
                 className={`min-h-9 flex-1 rounded-md px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer sm:flex-none inline-flex items-center justify-center gap-1.5 ${
                   isActive
-                    ? isAi
-                      ? "bg-purple-600 text-white"
-                      : "bg-[#3B82F6] text-white"
+                    ? "bg-[#3B82F6] text-white"
                     : "text-[#A1A1AA] hover:bg-white/5 hover:text-white"
                 }`}
               >

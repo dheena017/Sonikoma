@@ -1,0 +1,39 @@
+/* ==========================================================================
+   ICON PILL SYSTEM — LIGHT MODE BASE OVERRIDES
+   ========================================================================== */
+
+[data-mode="light"] .icon-pill {
+  background-color: #f4f4f5;
+  border-color: #e4e4e7;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+[data-mode="light"] .icon-pill svg {
+  color: #52525b;
+}
+
+[data-mode="light"] .icon-pill.active,
+[data-mode="light"] .icon-pill--active {
+  background-color: rgba(37, 99, 235, 0.1);
+  border-color: rgba(37, 99, 235, 0.25);
+  box-shadow: none;
+}
+
+[data-mode="light"] .icon-pill.active svg,
+[data-mode="light"] .icon-pill--active svg {
+  color: #2563eb;
+}
+
+[data-mode="light"]
+  .group:hover
+  .icon-pill:not(.active):not(.icon-pill--active) {
+  background-color: rgba(37, 99, 235, 0.08);
+  border-color: rgba(37, 99, 235, 0.18);
+}
+
+[data-mode="light"]
+  .group:hover
+  .icon-pill:not(.active):not(.icon-pill--active)
+  svg {
+  color: #2563eb;
+}

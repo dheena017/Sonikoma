@@ -256,12 +256,8 @@ export function getImageEditorPath(options: {
       activeChapter.startsWith("chapter-") || activeChapter.startsWith("ch-")
         ? activeChapter
         : `chapter-${activeChapter}`;
-    return `/scraper/editor/series/${activeSeries}/chapters/${cleanChapter}/image-editor${queryString}`;
+    return `/scraper/editor/series/${activeSeries}/chapters/${cleanChapter}${queryString}`;
   }
 
-  if (activeProjectId) {
-    return `/scraper/editor/image-editor${queryString}`;
-  }
-
-  return `/image-editor?idx=${activeIdx}`;
+  return `/scraper/editor${queryString}`;
 }

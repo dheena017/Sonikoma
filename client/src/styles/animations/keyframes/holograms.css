@@ -1,0 +1,47 @@
+/* ==========================================================================
+   KEYFRAMES — RINGS, HOLOGRAM PANELS & CRYSTALS
+   ========================================================================== */
+
+/* Energy Concentric Ripple Expansion */
+@keyframes anime-ring-expand {
+  0% {
+    transform: scale(0.3) rotate(0deg);
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: scale(1.6) rotate(90deg);
+    opacity: 0;
+  }
+}
+
+/* Floating 3D Hologram Panels */
+@keyframes anime-holo-float {
+  0% {
+    transform: translateY(0px) rotate(6deg) rotateX(12deg) rotateY(-15deg);
+  }
+  50% {
+    transform: translateY(-16px) rotate(8deg) rotateX(8deg) rotateY(-10deg);
+  }
+  100% {
+    transform: translateY(6px) rotate(4deg) rotateX(15deg) rotateY(-18deg);
+  }
+}
+
+/* Prismatic Crystal Tumble */
+@keyframes anime-crystal-tumble {
+  0% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(-24px) rotate(180deg) scale(1.15);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(0px) rotate(360deg) scale(1);
+    opacity: 0.6;
+  }
+}

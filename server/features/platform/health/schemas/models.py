@@ -107,7 +107,6 @@ class DatabaseTableCounts(BaseModel):
     scrape_sessions: int = 0
     system_logs: int = 0
     token_usage_logs: int = 0
-    credit_transactions: int = 0
     platform_settings: int = 0
     content_moderation_logs: int = 0
 
@@ -216,3 +215,6 @@ class BackendStatusResponse(BaseModel):
     ai_providers: AIProvidersStatus
     capabilities: EngineCapabilitiesStatus
     job_queue: JobQueueStatus
+
+
+

@@ -7,7 +7,6 @@ import {
   MessageSquare,
   Search,
   RefreshCw,
-  Loader2,
   ExternalLink,
   Plus,
   SlidersHorizontal,
@@ -20,6 +19,7 @@ import {
 } from "lucide-react";
 import type { YouTubeVideoItem } from "./YouTubeChannelHome";
 import YouTubeShortsPlayer from "./YouTubeShortsPlayer";
+import RouteLoadingFallback from "@/shared/ui/feedback/RouteLoadingFallback";
 
 interface YouTubeShortsPanelProps {
   onNavigateStudio?: () => void;
@@ -208,12 +208,7 @@ export default function YouTubeShortsPanel({
 
       {/* ── 3. 9:16 VERTICAL SHORTS CARDS GRID ── */}
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-24 gap-3">
-          <Loader2 className="w-8 h-8 text-red-500 animate-spin" />
-          <p className="text-xs text-[#9CA3AF] font-sans">
-            Loading Shorts reels…
-          </p>
-        </div>
+        <RouteLoadingFallback status="Loading Shorts..." />
       ) : sortedShorts.length === 0 ? (
         <div className="p-16 text-center border border-[#2F2F2F] rounded-2xl bg-[#141414] space-y-3">
           <Zap className="w-10 h-10 text-[#6B7280] mx-auto" />
@@ -225,7 +220,7 @@ export default function YouTubeShortsPanel({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,170px),1fr))] gap-4">
           {sortedShorts.map((short, idx) => (
             <div
               key={short.id}

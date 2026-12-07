@@ -48,8 +48,7 @@ export function createFetchWithInterceptor({
       inputStr.includes("/system-logs") ||
       inputStr.includes("/metrics") ||
       inputStr.includes("/health") ||
-      inputStr.includes("/status") ||
-      inputStr.includes("/credits");
+      inputStr.includes("/status");
 
     const startTime = Date.now();
     if (!isQuiet) {
@@ -66,23 +65,6 @@ export function createFetchWithInterceptor({
           const headers = new Headers(init?.headers);
           if (token && !headers.has("Authorization")) {
             headers.set("Authorization", `Bearer ${token}`);
-          }
-
-          const keys = [
-            { storage: "user_gemini_key", header: "X-User-Gemini-Key" },
-            { storage: "user_openai_key", header: "X-User-OpenAI-Key" },
-            { storage: "user_anthropic_key", header: "X-User-Anthropic-Key" },
-            {
-              storage: "user_huggingface_key",
-              header: "X-User-HuggingFace-Key",
-            },
-          ];
-
-          for (const { storage, header } of keys) {
-            const val = localStorage.getItem(storage);
-            if (val && !headers.has(header)) {
-              headers.set(header, val);
-            }
           }
 
           const response = await fetch(input, {
@@ -202,28 +184,6 @@ export function createFetchWithInterceptor({
 
               handled = true;
               return;
-            } else if (response.status === 402) {
-              const errorData = await response
-                .clone()
-                .json()
-                .catch(() => ({}));
-              const detail =
-                errorData.detail ||
-                "You don't have enough credits to perform this action.";
-              errMsg = `Insufficient Credits: ${detail}`;
-              addNotification(
-                `⚡ Out of Credits! ${detail} Visit your profile to top up.`,
-                "error"
-              );
-              setErrorPopup({
-                title: "Insufficient Credits (402)",
-                message: detail,
-                type: "warning",
-                technicalDetails: `HTTP 402 Payment Required\nEndpoint: ${input}`,
-                suggestion:
-                  "Purchase more AI credits or claim your daily bonus in your Profile → Billing page.",
-              });
-              handled = true;
             } else if (response.status === 500) {
               let backendError = "";
               if (contentType.includes("application/json")) {

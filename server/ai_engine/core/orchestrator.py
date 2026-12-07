@@ -38,7 +38,7 @@ _tier_cooldowns: Dict[Tuple[str, str], float] = {}
 class AIOrchestrator:
     """
     Sonikoma Central AI Orchestrator (AI Core).
-    Governs model selection, rate limiting, quota/credits verification,
+    Governs model selection, rate limiting,
     provider routing, fallback cascading, usage collection, cost calculation,
     and ledger recording.
     """
@@ -84,28 +84,6 @@ class AIOrchestrator:
         "prompt_enhancement": {"cross_provider": True, "deterministic": True},
     }
 
-
-    # Credit deduction cost table (in Credits)
-    CREDIT_COST_TABLE = {
-        "panel_analysis": 2,
-        "analyze_image": 2,
-        "analyze_sequence": 2,
-        "analyze_panels": 2,
-        "smart_crop": 1,
-        "ai_smart_crop": 1,
-        "image_diffusion": 5,
-        "sd_generate": 5,
-        "sd_inpaint": 5,
-        "sd_upscale": 3,
-        "sd_style_transfer": 5,
-        "storyboard_narrative": 10,
-        "generate_sequence_narrative": 5,
-        "video_script": 10,
-        "tts": 5,
-        "translation": 1,
-        "seo_optimization": 3,
-        "chat_completion": 1,
-    }
 
     # Custom user/admin override routing
     _custom_capability_routing: Dict[str, Dict[str, Any]] = {}
@@ -362,34 +340,6 @@ class AIOrchestrator:
         return False
 
     @classmethod
-    def check_and_reserve_quota(cls, user_id: Optional[str], capability: str) -> Tuple[bool, int, Optional[str]]:
-        """Validates credit balance and determines required deduction."""
-        if not user_id:
-            return True, 0, None
-
-        required_credits = cls.CREDIT_COST_TABLE.get(capability, 1)
-        try:
-            from features.profile.services.credit_service import get_available_credits
-            available = get_available_credits(user_id)
-            if available < required_credits:
-                return False, required_credits, f"Insufficient credits: need {required_credits}, available {available}"
-            return True, required_credits, None
-        except Exception as e:
-            return True, required_credits, None
-
-    @classmethod
-    def finalize_credits(cls, user_id: Optional[str], capability: str, amount: int, success: bool):
-        """Atomically records credit deduction if successful, or skips/refunds on failure."""
-        if not user_id or amount <= 0:
-            return
-        if success:
-            try:
-                from features.profile.services.credit_service import record_credit_transaction
-                record_credit_transaction(user_id, -amount, capability)
-            except Exception as e:
-                logger.warning(f"[AI Orchestrator] Failed to deduct credits for user '{user_id}': {e}")
-
-    @classmethod
     def record_usage_to_ledger(
         cls,
         user_id: Optional[str],
@@ -476,27 +426,18 @@ class AIOrchestrator:
         """
         Multi-tier execution pipeline of the AI Core.
         Orchestrates:
-          1. Quota & Credit pre-check
-          2. Ordered 3-Tier Candidate Resolution (Primary -> Fallback -> Tertiary)
-          3. Rate limit & credential validation per tier
-          4. Resilient failover cascade execution
-          5. Usage & Cost tracking + Ledger persistence
-          6. Credit finalization or refund
-          7. Actionable error surfacing if all tiers are exhausted
+          1. Ordered 3-Tier Candidate Resolution (Primary -> Fallback -> Tertiary)
+          2. Rate limit & credential validation per tier
+          3. Resilient failover cascade execution
+          4. Usage & Cost tracking + Ledger persistence
+          5. Actionable error surfacing if all tiers are exhausted
         """
         start_time = time.monotonic()
         cap_clean = capability.lower().strip()
         human_cap = CAPABILITY_HUMAN_NAMES.get(cap_clean, cap_clean.replace("_", " ").title())
         model = model or kwargs.get("requested_model")
 
-        # 1. Quota Pre-check
-        quota_ok, credit_amount, quota_err = cls.check_and_reserve_quota(user_id, cap_clean)
-        if not quota_ok:
-            err = AIExecutionError(AIErrorCode.INSUFFICIENT_CREDITS, quota_err or "Insufficient credits", stage="quota_precheck")
-            cls.log_execution_attempt(cap_clean, "none", model or "none", "rejected", 0, job_id, project_id, err)
-            raise err
-
-        # 2. Resolve ordered execution candidates (Tier 1 -> Tier 2 -> Tier 3)
+        # 1. Resolve ordered execution candidates (Tier 1 -> Tier 2 -> Tier 3)
         candidates = cls.resolve_execution_candidates(cap_clean, mode="manual" if model else "system", requested_model=model)
 
         cascade_info = cls.get_task_cascade(cap_clean)
@@ -569,7 +510,7 @@ class AIOrchestrator:
                 p_tokens = getattr(skill_obj, "last_input_tokens", 0) or max(1, len(prompt) // 4)
                 c_tokens = getattr(skill_obj, "last_output_tokens", 0) or max(1, len(raw_result) // 4)
 
-                # Persist to ledger & finalize credits
+                # Persist to ledger
                 cls.record_usage_to_ledger(
                     user_id=user_id,
                     provider=provider,
@@ -580,7 +521,6 @@ class AIOrchestrator:
                     latency_ms=attempt_lat,
                     status="SUCCESS",
                 )
-                cls.finalize_credits(user_id, cap_clean, credit_amount, True)
                 cls.log_execution_attempt(
                     cap_clean, provider, target_model, "success", attempt_lat, job_id, project_id,
                     tokens_info=f"{tier_label} | {p_tokens:,} prompt + {c_tokens:,} completion tokens"
@@ -643,7 +583,6 @@ class AIOrchestrator:
                 continue
 
         # If all candidates failed or no candidates could execute:
-        cls.finalize_credits(user_id, cap_clean, credit_amount, False)
         if last_error:
             raise last_error
         

@@ -20,7 +20,8 @@ T = TypeVar('T')
 # so it survives server restarts (unlike tempfile.gettempdir() which Windows may clear)
 _BACKEND_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 _PROJECT_ROOT = os.path.abspath(os.path.join(_BACKEND_ROOT, '..'))
-PERSISTENT_CACHE_DIR = os.path.join(_BACKEND_ROOT, 'data', 'image_cache')
+_DATA_ROOT = os.path.abspath((os.environ.get("SONIKOMA_DATA_DIR") or "").strip() or os.path.join(_BACKEND_ROOT, "data"))
+PERSISTENT_CACHE_DIR = os.path.join(_DATA_ROOT, 'image_cache')
 
 
 class CacheEntry(Generic[T]):

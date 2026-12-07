@@ -2,7 +2,6 @@
 backend/features/profile/services/__init__.py
 ─────────────────────────────────────────────────────────────────────────────
 Profile services package exporting modular domain services:
-- credit_service: credit balances, ledgers, streak claims, purchasing
 - profile_service: profile metadata, sessions, invoices, audit logs, analytics, achievements
 - avatar_service: image upload and external YouTube OAuth sync
 - preference_service: points redemption, MFA toggling, payment cards, tier upgrades
@@ -10,18 +9,6 @@ Profile services package exporting modular domain services:
 ─────────────────────────────────────────────────────────────────────────────
 """
 
-from features.profile.services.credit_service import (
-    LOW_BALANCE_THRESHOLD,
-    LowCreditBalanceError,
-    get_available_credits,
-    record_credit_transaction,
-    check_credits,
-    deduct_credits,
-    get_credit_transactions,
-    get_credit_balance,
-    claim_daily_credits,
-    purchase_credits,
-)
 from features.profile.services.profile_service import (
     get_user_profile,
     update_user_profile,
@@ -50,17 +37,6 @@ from features.profile.services.api_key_service import (
 )
 
 __all__ = [
-    # Credits
-    "LOW_BALANCE_THRESHOLD",
-    "LowCreditBalanceError",
-    "get_available_credits",
-    "record_credit_transaction",
-    "check_credits",
-    "deduct_credits",
-    "get_credit_transactions",
-    "get_credit_balance",
-    "claim_daily_credits",
-    "purchase_credits",
     # Profile & Account
     "get_user_profile",
     "update_user_profile",

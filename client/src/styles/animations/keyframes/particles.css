@@ -1,0 +1,32 @@
+/* ==========================================================================
+   KEYFRAMES — SPARKLES & EMBERS
+   ========================================================================== */
+
+@keyframes anime-sparkle-rise {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.6);
+  }
+  45% {
+    opacity: 0.95;
+    transform: translateY(-8px) scale(1.1);
+  }
+}
+
+@keyframes anime-ember-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.5);
+  }
+  25% {
+    opacity: 0.85;
+  }
+  75% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(40px, -90px, 0) scale(1.2);
+  }
+}

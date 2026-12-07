@@ -4,7 +4,6 @@ import * as api from "@/shared/api";
 
 import Header from "@/features/platform/shell/components/MainHeader";
 import Sidebar from "@/features/platform/shell/components/MainSidebar";
-import MiniSidebar from "@/features/platform/shell/components/MainMiniSidebar";
 import NotificationStack from "@/features/platform/notifications/components/NotificationStack";
 import { useImageEditorStore } from "@/features/workspace/shell/hooks/useEditorState";
 import { useProjectStore } from "@/features/platform/projects/store/useProjectStore";
@@ -19,9 +18,6 @@ const CreativeSuiteHeader = React.lazy(
 );
 const CreativeSuiteSidebar = React.lazy(
   () => import("@/features/creative/suite/components/CreativeSuiteSidebar")
-);
-const CreativeSuiteMiniSidebar = React.lazy(
-  () => import("@/features/creative/suite/components/CreativeSuiteMiniSidebar")
 );
 const ActiveProjectSelectorDrawer = React.lazy(
   () => import("@/features/platform/projects/components/ActiveProjectSelectorDrawer")
@@ -168,8 +164,6 @@ export default function MainLayout(props: MainLayoutProps) {
     isVideoEditorPage,
     isSidebarOpen,
     setIsSidebarOpen,
-    backendStatus,
-    recheckBackend,
     themeMode,
     toggleThemeMode,
     isStartingBackend,
@@ -284,12 +278,7 @@ export default function MainLayout(props: MainLayoutProps) {
     !isVideoEditorPage;
 
   const isSeriesStudioRoute =
-    currentPath.startsWith("/creative-suite/ai-series") ||
-    currentPath.startsWith("/studio/") ||
-    currentPath.startsWith("/watch/") ||
-    currentPath.startsWith("/read/") ||
-    currentPath.startsWith("/ai-series") ||
-    /^\/series\/[^/]+\/(manhwa|comic|anime)/.test(currentPath);
+    currentPath.startsWith("/creative-suite/ai-series");
 
   const isFullBleedNoScroll =
     isImageEditorPage || isProEditorPage || isVideoEditorPage || isSeriesStudioRoute;
@@ -336,14 +325,11 @@ export default function MainLayout(props: MainLayoutProps) {
     }
   }, [currentPath, fetchWithInterceptor]);
 
-  const isDrawerOpen = useProjectStore((s) => s.isDrawerOpen);
+  const isDrawerOpen = false;
+  void isDrawerOpen;
 
   const handleCloseSidebar = useCallback(
     () => setIsSidebarOpen(false),
-    [setIsSidebarOpen]
-  );
-  const handleOpenSidebar = useCallback(
-    () => setIsSidebarOpen(true),
     [setIsSidebarOpen]
   );
   const handleToggleSidebar = useCallback(
@@ -351,17 +337,99 @@ export default function MainLayout(props: MainLayoutProps) {
     [isSidebarOpen, setIsSidebarOpen]
   );
 
+  // Ctrl+B / Cmd+B shortcut to toggle sidebar
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+        const tag = (e.target as HTMLElement)?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) {
+          return;
+        }
+        e.preventDefault();
+        setIsSidebarOpen(!isSidebarOpen);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isSidebarOpen, setIsSidebarOpen]);
+
   return (
     <div
       id="app_root"
-      className={`h-screen max-h-screen overflow-hidden max-w-full bg-[#07080c] bg-gradient-to-b from-[#07080c] via-[#090a10] to-[#06070a] text-neutral-100 flex flex-col selection:text-white relative ${
-        isAnyAdmin ? "selection:bg-violet-600" : "selection:bg-[#2A2A2A]"
-      }`}
+      className="h-full max-h-full overflow-hidden max-w-full flex-1 min-h-0 bg-[#0A0A0A] text-neutral-100 flex flex-col selection:text-white selection:bg-[#3B82F6]/30 relative"
     >
-      {/* --- Page Navigation Sidebar --- */}
-      <React.Suspense fallback={null}>
-        {isAdminRestricted ? null : isCreativeSuitePath ? (
-          <>
+      {/* Top Header (fixed full width above sidebar & page area) */}
+      {showTopHeader && (
+        <React.Suspense fallback={null}>
+          {isCreativeSuitePath ? (
+            <CreativeSuiteHeader
+              currentPath={currentPath}
+              navigateTo={navigateTo}
+              fetchWithInterceptor={fetchWithInterceptor}
+              onToggleSidebar={handleToggleSidebar}
+              notifications={notifications}
+              markNotificationAsRead={markNotificationAsRead as any}
+              markAllNotificationsAsRead={markAllNotificationsAsRead}
+              deleteNotification={deleteNotification as any}
+              clearAllNotifications={clearAllNotifications}
+              notificationsMuted={notificationsMuted}
+              setNotificationsMuted={setNotificationsMuted}
+              isSidebarOpen={isSidebarOpen}
+              user={user}
+              addNotification={addNotification}
+            />
+          ) : (
+            <Header
+              isProcessing={appLogic.isProcessing}
+              panels={panels}
+              totalCalculatedDuration={totalCalculatedDuration}
+              currentPath={currentPath}
+              editingImageIdx={editingImageIdx}
+              lastEditorPath={lastEditorPath}
+              isBatchCropping={isBatchCropping}
+              isCleaningBubbles={isCleaningBubbles}
+              cleanProgress={cleanProgress}
+              batchProgress={batchProgress}
+              onToggleSidebar={handleToggleSidebar}
+              isSidebarOpen={isSidebarOpen}
+              selectedModel={selectedModel}
+              setSelectedModel={setSelectedModel}
+              volume={volume}
+              setVolume={setVolume}
+              isMuted={isMuted}
+              setIsMuted={setIsMuted}
+              user={user}
+              notifications={notifications}
+              markNotificationAsRead={markNotificationAsRead as any}
+              markAllNotificationsAsRead={markAllNotificationsAsRead}
+              deleteNotification={deleteNotification as any}
+              clearAllNotifications={clearAllNotifications}
+              projectId={headerProjectId}
+              saveStatus={headerSaveStatus}
+              isDirty={headerIsDirty}
+              onSave={headerOnSave}
+              navigateTo={navigateTo}
+              notificationsMuted={notificationsMuted}
+              setNotificationsMuted={setNotificationsMuted}
+              fetchWithInterceptor={fetchWithInterceptor}
+            />
+          )}
+        </React.Suspense>
+      )}
+
+      {/* --- Workspace Body Row: Pushed Sidebar + Main Page Viewport --- */}
+      <div
+        id="main-content-layout"
+        className={`relative z-10 flex-1 flex min-h-0 max-w-full overflow-hidden ${
+          showAutoCropModal || showBubbleModal ? "overflow-hidden" : ""
+        }`}
+      >
+        {/* Pushed Navigation Sidebar (below header) */}
+        <React.Suspense fallback={null}>
+          {isAdminRestricted ||
+          isProEditorPage ||
+          isImageEditorPage ||
+          isVideoEditorPage ? null : isCreativeSuitePath ? (
             <CreativeSuiteSidebar
               currentPath={currentPath}
               navigateTo={navigateTo}
@@ -369,17 +437,7 @@ export default function MainLayout(props: MainLayoutProps) {
               onClose={handleCloseSidebar}
               panels={panels}
             />
-            {!isDrawerOpen && (
-              <CreativeSuiteMiniSidebar
-                currentPath={currentPath}
-                navigateTo={navigateTo}
-                onOpenSidebar={handleOpenSidebar}
-                panels={panels}
-              />
-            )}
-          </>
-        ) : isImageEditorPage || isVideoEditorPage ? null : (
-          <>
+          ) : (
             <Sidebar
               isProcessing={appLogic.isProcessing}
               panels={panels}
@@ -400,151 +458,64 @@ export default function MainLayout(props: MainLayoutProps) {
               chapterSlug={chapterSlugState}
               user={user}
             />
-            {!isDrawerOpen &&
-              !isProEditorPage &&
-              !isAnyAdmin && (
-                <MiniSidebar
-                  currentPath={currentPath}
-                  navigateTo={navigateTo}
-                  notificationsCount={
-                    notifications.filter((n) => !n.isRead).length
-                  }
-                  projectId={projectId}
-                  seriesSlug={seriesSlugState}
-                  chapterSlug={chapterSlugState}
-                  onToggleSidebar={handleToggleSidebar}
-                />
-              )}
-          </>
-        )}
-      </React.Suspense>
-
-      {/* --- Main Contents Controller & Router --- */}
-      <div
-        id="main-content-layout"
-        className={`relative z-10 h-screen max-h-screen overflow-hidden flex-1 flex flex-col max-w-full min-h-0 transition-[padding] duration-300 ease-out ${
-          showAutoCropModal || showBubbleModal ? "overflow-hidden" : ""
-        } ${
-          !isProEditorPage &&
-          !isImageEditorPage &&
-          !isVideoEditorPage
-            ? "lg:pl-14"
-            : ""
-        }`}
-      >
-        {/* Top Header */}
-        {showTopHeader && (
-          <React.Suspense fallback={null}>
-            {isCreativeSuitePath ? (
-              <CreativeSuiteHeader
-                currentPath={currentPath}
-                navigateTo={navigateTo}
-                fetchWithInterceptor={fetchWithInterceptor}
-                onToggleSidebar={handleToggleSidebar}
-                notifications={notifications}
-                markNotificationAsRead={markNotificationAsRead as any}
-                markAllNotificationsAsRead={markAllNotificationsAsRead}
-                deleteNotification={deleteNotification as any}
-                clearAllNotifications={clearAllNotifications}
-                notificationsMuted={notificationsMuted}
-                setNotificationsMuted={setNotificationsMuted}
-                isSidebarOpen={isSidebarOpen}
-                user={user}
-                addNotification={addNotification}
-              />
-            ) : (
-              <Header
-                isProcessing={appLogic.isProcessing}
-                panels={panels}
-                totalCalculatedDuration={totalCalculatedDuration}
-                currentPath={currentPath}
-                editingImageIdx={editingImageIdx}
-                lastEditorPath={lastEditorPath}
-                isBatchCropping={isBatchCropping}
-                isCleaningBubbles={isCleaningBubbles}
-                cleanProgress={cleanProgress}
-                batchProgress={batchProgress}
-                onToggleSidebar={handleToggleSidebar}
-                isSidebarOpen={isSidebarOpen}
-                backendStatus={backendStatus as any}
-                selectedModel={selectedModel}
-                setSelectedModel={setSelectedModel}
-                volume={volume}
-                setVolume={setVolume}
-                isMuted={isMuted}
-                setIsMuted={setIsMuted}
-                user={user}
-                notifications={notifications}
-                markNotificationAsRead={markNotificationAsRead as any}
-                markAllNotificationsAsRead={markAllNotificationsAsRead}
-                deleteNotification={deleteNotification as any}
-                clearAllNotifications={clearAllNotifications}
-                projectId={headerProjectId}
-                saveStatus={headerSaveStatus}
-                isDirty={headerIsDirty}
-                onSave={headerOnSave}
-                navigateTo={navigateTo}
-                notificationsMuted={notificationsMuted}
-                setNotificationsMuted={setNotificationsMuted}
-                fetchWithInterceptor={fetchWithInterceptor}
-              />
-            )}
-          </React.Suspense>
-        )}
-
-        {/* Global Floating Toast Notifications */}
-        <NotificationStack
-          notifications={notifications}
-          removeNotification={removeNotification}
-          notificationsMuted={notificationsMuted}
-        />
-
-        {/* Scrollable Main Children Page Area */}
-        <main
-          id="main-scrollable-area"
-          className={`flex-1 flex flex-col w-full relative min-h-0 custom-purple-scrollbar page-scrollbar ${
-            isFullBleedNoScroll
-              ? "overflow-hidden"
-              : "overflow-y-auto overflow-x-hidden"
-          }`}
-        >
-          {/* Admin Back to Admin Bar */}
-          {localStorage.getItem("sonikoma_admin_token") && (
-            <div className="bg-amber-600/90 text-white text-xs font-semibold py-1.5 px-4 flex items-center justify-between shadow-md z-40 w-full">
-              <span>
-                You are viewing Sonikoma in user mode via Admin Impersonation.
-              </span>
-              <button
-                onClick={() => {
-                  const adminToken = localStorage.getItem(
-                    "sonikoma_admin_token"
-                  );
-                  if (adminToken) {
-                    localStorage.setItem("sonikoma_token", adminToken);
-                    localStorage.removeItem("sonikoma_admin_token");
-                    sessionStorage.removeItem("sonikoma_token");
-                    window.location.href = "/admin";
-                  }
-                }}
-                className="bg-black/20 hover:bg-black/40 px-3 py-1 rounded transition-colors"
-              >
-                Return to Admin
-              </button>
-            </div>
           )}
+        </React.Suspense>
 
-          {/* Children Page Views */}
-          <div
-            key={currentPath}
-            className={`w-full max-w-full min-w-0 min-h-0 flex-1 flex flex-col ${
+        <div className="flex-1 min-w-0 flex flex-col min-h-0 relative overflow-hidden">
+          {/* Global Floating Toast Notifications */}
+          <NotificationStack
+            notifications={notifications}
+            removeNotification={removeNotification}
+            notificationsMuted={notificationsMuted}
+          />
+
+          {/* Scrollable Main Children Page Area */}
+          <main
+            id="main-scrollable-area"
+            className={`flex-1 flex flex-col w-full relative min-h-0 custom-scrollbar page-scrollbar ${
               isFullBleedNoScroll
-                ? "p-0 h-full min-h-0 overflow-hidden"
-                : "pt-6 sm:pt-7 px-4 sm:px-6 lg:px-8 pb-8 page-view-transition"
+                ? "overflow-hidden"
+                : "overflow-y-auto overflow-x-hidden"
             }`}
           >
-            {children}
-          </div>
-        </main>
+            {/* Admin Back to Admin Bar */}
+            {localStorage.getItem("sonikoma_admin_token") && (
+              <div className="bg-amber-600/90 text-white text-xs font-semibold py-1.5 px-4 flex items-center justify-between shadow-md z-40 w-full">
+                <span>
+                  You are viewing Sonikoma in user mode via Admin Impersonation.
+                </span>
+                <button
+                  onClick={() => {
+                    const adminToken = localStorage.getItem(
+                      "sonikoma_admin_token"
+                    );
+                    if (adminToken) {
+                      localStorage.setItem("sonikoma_token", adminToken);
+                      localStorage.removeItem("sonikoma_admin_token");
+                      sessionStorage.removeItem("sonikoma_token");
+                      window.location.href = "/dashboard";
+                    }
+                  }}
+                  className="bg-black/20 hover:bg-black/40 px-3 py-1 rounded transition-colors"
+                >
+                  Return to Admin
+                </button>
+              </div>
+            )}
+
+            {/* Children Page Views */}
+            <div
+              key={currentPath}
+              className={`w-full max-w-full min-w-0 flex-1 flex flex-col ${
+                isFullBleedNoScroll
+                  ? "p-0 h-full min-h-0 overflow-hidden"
+                  : "pt-1.5 pb-3 sm:pb-4 pl-1.5 sm:pl-2 pr-3 sm:pr-4 page-view-transition"
+              }`}
+            >
+              {children}
+            </div>
+          </main>
+        </div>
       </div>
 
       <React.Suspense fallback={null}>

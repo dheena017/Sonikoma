@@ -11,8 +11,10 @@ from fastapi import FastAPI, APIRouter, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, RedirectResponse, JSONResponse
 
-from app.core.config import PROJECT_ROOT
+from app.core.config import PROJECT_ROOT, IS_PRODUCTION
 from app.core.logging import logger
+
+_spa_dist_logged = False
 
 # Import all specific sub-routers directly from their modules
 from features.auth.router import auth_router
@@ -68,15 +70,16 @@ def register_routers(app: FastAPI):
     # Include main API router
     app.include_router(api_router)
 
-    # Serve persistent creator media assets under canonical data/media
-    media_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data", "media"))
-    media_videos_dir = os.path.join(media_dir, "videos")
-    media_panels_dir = os.path.join(media_dir, "panels")
-    media_audio_dir = os.path.join(media_dir, "audio")
-    media_exports_dir = os.path.join(media_dir, "exports")
-    series_images_dir = os.path.join(media_dir, "series_images")
-    series_audio_dir = os.path.join(media_dir, "series_audio")
-    series_videos_dir = os.path.join(media_dir, "series_videos")
+    # Serve persistent creator media assets under canonical DATA_DIR/media
+    from database import config as db_cfg
+    media_dir = os.path.abspath(db_cfg.MEDIA_DIR)
+    media_videos_dir = os.path.abspath(db_cfg.MEDIA_VIDEOS_DIR)
+    media_panels_dir = os.path.abspath(db_cfg.MEDIA_PANELS_DIR)
+    media_audio_dir = os.path.abspath(db_cfg.MEDIA_AUDIO_DIR)
+    media_exports_dir = os.path.abspath(db_cfg.MEDIA_EXPORTS_DIR)
+    series_images_dir = os.path.abspath(db_cfg.MEDIA_SERIES_IMAGES_DIR)
+    series_audio_dir = os.path.abspath(db_cfg.MEDIA_SERIES_AUDIO_DIR)
+    series_videos_dir = os.path.abspath(db_cfg.MEDIA_SERIES_VIDEOS_DIR)
 
     for d in [media_dir, media_videos_dir, media_panels_dir, media_audio_dir, media_exports_dir, series_images_dir, series_audio_dir, series_videos_dir]:
         os.makedirs(d, exist_ok=True)
@@ -95,21 +98,25 @@ def register_routers(app: FastAPI):
     app.mount("/media", StaticFiles(directory=media_dir), name="media")
 
     # Serve locally saved training data
-    training_data_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data", "training_data"))
+    training_data_dir = os.path.abspath(db_cfg.TRAINING_DATA_DIR)
     os.makedirs(training_data_dir, exist_ok=True)
     app.mount("/training_data", StaticFiles(directory=training_data_dir), name="training_data")
 
     # Static Frontend Serving & SPA Support
+    env_dist_path = os.environ.get("SONIKOMA_CLIENT_DIST")
+    repo_client_dist_path = os.path.abspath(os.path.join(PROJECT_ROOT, "..", "client", "dist"))
     frontend_dist_path = os.path.abspath(os.path.join(PROJECT_ROOT, "client", "dist"))
     dist_path = os.path.abspath(os.path.join(PROJECT_ROOT, "dist"))
 
+    global _spa_dist_logged
     active_dist = None
-    if os.path.exists(frontend_dist_path):
-        active_dist = frontend_dist_path
-        logger.info(f"Frontend SPA dist located: {frontend_dist_path}")
-    elif os.path.exists(dist_path):
-        active_dist = dist_path
-        logger.info(f"Root dist located: {dist_path}")
+    for candidate_dist in [env_dist_path, repo_client_dist_path, frontend_dist_path, dist_path]:
+        if candidate_dist and os.path.exists(os.path.join(candidate_dist, "index.html")):
+            active_dist = os.path.abspath(candidate_dist)
+            if IS_PRODUCTION and not _spa_dist_logged:
+                _spa_dist_logged = True
+                logger.info(f"Frontend SPA dist located: {active_dist}")
+            break
 
     if active_dist:
         assets_dir = os.path.join(active_dist, "assets")
@@ -131,12 +138,16 @@ def register_routers(app: FastAPI):
     # SPA Fallback Route for client-side routing & browser navigation (/workspace/*, /editor/*, etc.)
     @app.get("/{fallback_path:path}", include_in_schema=False)
     async def spa_fallback(request: Request, fallback_path: str):
-        if active_dist:
-            # 1. Direct static file check
-            target_file = os.path.join(active_dist, fallback_path)
-            if os.path.isfile(target_file):
+        clean_path = fallback_path.lstrip("/")
+        if active_dist and not clean_path.startswith("api/"):
+            # 1. Direct static file check (with traversal guard)
+            target_file = os.path.abspath(os.path.join(active_dist, clean_path))
+            if (
+                os.path.commonpath([active_dist, target_file]) == active_dist
+                and os.path.isfile(target_file)
+            ):
                 return FileResponse(target_file)
-            
+
             # 2. SPA client-side route fallback to index.html
             index_file = os.path.join(active_dist, "index.html")
             if os.path.isfile(index_file):

@@ -41,14 +41,15 @@ async def lifespan(app: FastAPI):
     required_envs = ["GEMINI_API_KEY"]
     missing_envs = [env for env in required_envs if not os.getenv(env)]
     if missing_envs:
-        print(f"\n\x1b[1;33m[WARNING] Missing Optional Environment Variables: {', '.join(missing_envs)}\x1b[0m")
-        print("\x1b[1;33mSome AI features may be disabled. Local SQLite will be used if DATABASE_URL is unset.\x1b[0m\n")
+        logger.warning(
+            f"[Startup] Missing optional env vars ({', '.join(missing_envs)}); some AI features may be disabled."
+        )
 
-    # Filter out noisy system-logs polling/SSE stream logs and subprocess dumps
-    for logger_name in ("uvicorn.access", "uvicorn.error", "uvicorn"):
+    # Filter out noisy system-logs polling/SSE stream logs and keep third-party loggers quiet
+    for logger_name in ("uvicorn.access", "uvicorn.error", "uvicorn", "uvicorn.asgi"):
         logging.getLogger(logger_name).addFilter(EndpointFilter())
-    for noisy in ("pydub", "pydub.logging_utils", "PIL", "httpcore", "httpx", "urllib3", "asyncio", "watchfiles", "google", "absl"):
-        logging.getLogger(noisy).setLevel(logging.INFO)
+    for noisy in ("pydub", "pydub.logging_utils", "PIL", "httpcore", "httpx", "urllib3", "asyncio", "watchfiles", "watchfiles.main", "google", "google.api_core", "absl"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
     logging.getLogger().addFilter(EndpointFilter())
 
     # Initialize database inside the worker process
@@ -57,9 +58,8 @@ async def lifespan(app: FastAPI):
 
     # Clean up stale training lock file on startup
     try:
-        base_dir = os.path.dirname(os.path.abspath(__file__))
-        project_root = os.path.abspath(os.path.join(base_dir, ".."))
-        training_dir = os.path.join(project_root, "data", "training_data")
+        from database import config as db_cfg
+        training_dir = db_cfg.TRAINING_DATA_DIR
         lock_file = os.path.join(training_dir, "training.lock")
         if os.path.exists(lock_file):
             os.remove(lock_file)
@@ -103,27 +103,13 @@ async def lifespan(app: FastAPI):
         except Exception as e:
             logger.warning(f"[System] Skill registry initialization failed during startup: {e}")
 
-        # Pre-warm vision models unless disabled (default to lazy-loading in development for fast startup)
-        from app.core.config import IS_PRODUCTION
-        default_skip = "false" if IS_PRODUCTION else "true"
-        skip_prewarm = (
-            os.getenv("SKIP_MODEL_PREWARM", default_skip).lower() in ("1", "true", "yes")
-            or os.getenv("RENDER") is not None
-        )
-        if not skip_prewarm:
-            logger.info("[Startup] No pre-warm models configured.")
-        else:
-            logger.info("[Startup] Skipping AI model pre-warming (models will lazy-load on demand to preserve memory).")
-
-        # Start automatic training background monitor service if enabled
+        # Start automatic training background monitor service only when explicitly enabled
         if os.getenv("ENABLE_TRAINING_MONITOR", "false").lower() == "true":
             try:
                 from features.ai.training.training_monitor import start_background_monitor
                 start_background_monitor()
             except Exception as e:
                 logger.warning(f"[Startup] Training data monitor service not available: {e}")
-        else:
-            logger.info("[Startup] Training monitor is disabled via ENABLE_TRAINING_MONITOR.")
 
         # Warm up persistent image cache in background
         try:
@@ -151,11 +137,11 @@ async def lifespan(app: FastAPI):
     for name in list(logging.root.manager.loggerDict.keys()):
         target_logger = logging.getLogger(name)
         for h in target_logger.handlers:
-            if not isinstance(h, UIStreamLogHandler):
+            if not isinstance(h, (UIStreamLogHandler, logging.FileHandler)):
                 h.setFormatter(ColoredFormatter(use_colors=_should_use_colors()))
 
     for h in logging.getLogger().handlers:
-        if not isinstance(h, UIStreamLogHandler):
+        if not isinstance(h, (UIStreamLogHandler, logging.FileHandler)):
             h.setFormatter(ColoredFormatter(use_colors=_should_use_colors()))
 
     _print_startup_banner()

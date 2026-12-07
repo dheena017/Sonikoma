@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   ArrowRight,
   CheckSquare,
@@ -19,7 +19,7 @@ import {
 import type { Project } from "@/features/platform/projects/types";
 import { getProxiedImageUrl, getSourceIcon, getSourceName } from "@/shared/utils";
 import { timeAgo } from "@/shared/utils/dateUtils";
-import { Tooltip } from "@/shared/ui/common/TooltipPortal";
+import FloatingMenuPortal from "@/shared/ui/common/FloatingMenuPortal";
 
 interface ProjectCardProps {
   project: Project;
@@ -81,6 +81,7 @@ export default function ProjectCard({
   const [imgSrc, setImgSrc] = useState<string>(() =>
     getProxiedImageUrl(project.cover_image, project.url)
   );
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setImageError(false);
@@ -116,7 +117,7 @@ export default function ProjectCard({
       )}
 
       {/* ─── Thumbnail ─────────────────────────────────── */}
-      <div className="relative aspect-[16/10] w-full bg-neutral-900 overflow-hidden flex-shrink-0 rounded-t-2xl">
+      <div className="relative aspect-[16/9] w-full bg-neutral-900 overflow-hidden flex-shrink-0 rounded-t-2xl">
         {imgSrc && !imageError ? (
           <>
             <img
@@ -154,10 +155,10 @@ export default function ProjectCard({
         )}
 
         {/* Top badges row */}
-        <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5">
+        <div className="absolute top-2 right-2 z-10 flex items-center gap-1">
           {/* Status badge */}
           <div
-            className={`px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-md border backdrop-blur-sm ${statusColor}`}
+            className={`px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-md border backdrop-blur-sm ${statusColor}`}
           >
             {project.status || "Draft"}
           </div>
@@ -165,6 +166,7 @@ export default function ProjectCard({
           {/* 3-dot menu */}
           <div className="relative z-30" onClick={(e) => e.stopPropagation()}>
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
@@ -173,17 +175,17 @@ export default function ProjectCard({
               }}
               aria-label="Project actions & options"
               title="Project actions & options"
-              className="w-7 h-7 rounded-lg bg-black/60 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-white/10 flex items-center justify-center cursor-pointer"
+              className="w-6 h-6 rounded-lg bg-black/60 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-white/10 flex items-center justify-center cursor-pointer"
             >
-              <MoreVertical className="w-3.5 h-3.5" />
+              <MoreVertical className="w-3 h-3" />
             </button>
           </div>
         </div>
 
         {/* Bottom thumbnail badges */}
-        <div className="absolute bottom-2 inset-x-2 z-10 flex items-center justify-between pointer-events-none">
+        <div className="absolute bottom-1.5 inset-x-2 z-10 flex items-center justify-between pointer-events-none">
           {formatEpisodeLabel(project.episode, project.chapter_slug) ? (
-            <div className="px-2 py-0.5 bg-black/80 backdrop-blur-sm border border-neutral-800 rounded-md text-[9px] font-bold text-white tracking-wider flex items-center gap-1.5 font-mono">
+            <div className="px-1.5 py-0.5 bg-black/80 backdrop-blur-sm border border-neutral-800 rounded-md text-[9px] font-bold text-white tracking-wider flex items-center gap-1 font-mono">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
               <span>
                 {formatEpisodeLabel(project.episode, project.chapter_slug)}
@@ -193,153 +195,144 @@ export default function ProjectCard({
             <div />
           )}
 
-          <div className="px-2 py-0.5 bg-black/80 backdrop-blur-sm border border-neutral-800 rounded-md text-[9px] font-medium text-neutral-400 tracking-wider flex items-center gap-1 font-mono">
+          <div className="px-1.5 py-0.5 bg-black/80 backdrop-blur-sm border border-neutral-800 rounded-md text-[9px] font-medium text-neutral-400 tracking-wider flex items-center gap-1 font-mono">
             <Clock className="w-2.5 h-2.5 text-neutral-500" />
             <span>{timeAgo(project.created_at)}</span>
           </div>
         </div>
       </div>
 
-      {/* Dropdown menu */}
-      {openMenuId === project.project_id && (
-        <div
-          className="absolute right-2 top-11 w-48 bg-[#181818] border border-neutral-700/80 rounded-xl shadow-2xl p-1.5 z-50 space-y-0.5"
-          onClick={(e) => e.stopPropagation()}
+      {/* Dropdown menu rendered in portal so compact card overflow never clips it */}
+      <FloatingMenuPortal
+        isOpen={openMenuId === project.project_id}
+        anchorEl={menuButtonRef.current}
+        onClose={() => {
+          if (openMenuId === project.project_id) {
+            onToggleMenu?.({ stopPropagation: () => {} } as React.MouseEvent, project.project_id);
+          }
+        }}
+      >
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            onOpenProject(project);
+            onToggleMenu?.(e, project.project_id);
+          }}
+          className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-neutral-200 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
         >
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              e.preventDefault();
+          <Play className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+          <span>Resume</span>
+        </button>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            if (onOpenDetails) {
+              onOpenDetails(e, project);
+            } else {
               onOpenProject(project);
-              onToggleMenu?.(e, project.project_id);
-            }}
-            className="group/item w-full text-left px-2.5 py-1.5 text-xs font-mono font-medium text-neutral-300 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2.5 cursor-pointer"
-          >
-            <div className="w-6 h-6 rounded-md bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-              <Play className="w-3 h-3" />
-            </div>
-            <span className="font-semibold">Resume</span>
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              e.preventDefault();
-              if (onOpenDetails) {
-                onOpenDetails(e, project);
-              } else {
-                onOpenProject(project);
+            }
+            onToggleMenu?.(e, project.project_id);
+          }}
+          className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-neutral-200 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
+        >
+          <FolderOpen className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+          <span>Details</span>
+        </button>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            if (onRename) {
+              onRename(e, project);
+            }
+            onToggleMenu?.(e, project.project_id);
+          }}
+          className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-neutral-200 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
+        >
+          <Edit2 className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+          <span>Rename</span>
+        </button>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            if (onExport) {
+              onExport(e, project);
+            } else {
+              const nav = (window as any).navigateTo;
+              const target = `/scraper?id=${encodeURIComponent(
+                project.project_id
+              )}&export=true`;
+              if (typeof nav === "function") nav(target);
+              else {
+                window.history.pushState({}, "", target);
+                window.dispatchEvent(new Event("popstate"));
               }
-              onToggleMenu?.(e, project.project_id);
-            }}
-            className="group/item w-full text-left px-2.5 py-1.5 text-xs font-mono font-medium text-neutral-300 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2.5 cursor-pointer"
-          >
-            <div className="w-6 h-6 rounded-md bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-              <FolderOpen className="w-3 h-3" />
-            </div>
-            <span className="font-semibold">Details</span>
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              e.preventDefault();
-              if (onRename) {
-                onRename(e, project);
+            }
+            onToggleMenu?.(e, project.project_id);
+          }}
+          className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-neutral-200 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
+        >
+          <Download className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+          <span>Export</span>
+        </button>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            if (onCopyLink) {
+              onCopyLink(e, project);
+            } else {
+              const url = `${
+                window.location.origin
+              }/scraper?id=${encodeURIComponent(project.project_id)}`;
+              navigator.clipboard.writeText(url);
+              if (typeof (window as any).alertAsync === "function") {
+                (window as any).alertAsync(
+                  "Link copied to clipboard!",
+                  "Success",
+                  "emerald"
+                );
               }
-              onToggleMenu?.(e, project.project_id);
-            }}
-            className="group/item w-full text-left px-2.5 py-1.5 text-xs font-mono font-medium text-neutral-300 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2.5 cursor-pointer"
-          >
-            <div className="w-6 h-6 rounded-md bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-              <Edit2 className="w-3 h-3" />
-            </div>
-            <span className="font-semibold">Rename</span>
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              e.preventDefault();
-              if (onExport) {
-                onExport(e, project);
-              } else {
-                const nav = (window as any).navigateTo;
-                const target = `/scraper?id=${encodeURIComponent(
-                  project.project_id
-                )}&export=true`;
-                if (typeof nav === "function") nav(target);
-                else {
-                  window.history.pushState({}, "", target);
-                  window.dispatchEvent(new Event("popstate"));
-                }
-              }
-              onToggleMenu?.(e, project.project_id);
-            }}
-            className="group/item w-full text-left px-2.5 py-1.5 text-xs font-mono font-medium text-neutral-300 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2.5 cursor-pointer"
-          >
-            <div className="w-6 h-6 rounded-md bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-              <Download className="w-3 h-3" />
-            </div>
-            <span className="font-semibold">Export</span>
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              e.preventDefault();
-              if (onCopyLink) {
-                onCopyLink(e, project);
-              } else {
-                const url = `${
-                  window.location.origin
-                }/scraper?id=${encodeURIComponent(project.project_id)}`;
-                navigator.clipboard.writeText(url);
-                if (typeof (window as any).alertAsync === "function") {
-                  (window as any).alertAsync(
-                    "Link copied to clipboard!",
-                    "Success",
-                    "emerald"
-                  );
-                }
-              }
-              onToggleMenu?.(e, project.project_id);
-            }}
-            className="group/item w-full text-left px-2.5 py-1.5 text-xs font-mono font-medium text-neutral-300 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2.5 cursor-pointer"
-          >
-            <div className="w-6 h-6 rounded-md bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
-              <Link className="w-3 h-3" />
-            </div>
-            <span className="font-semibold">Copy Link</span>
-          </button>
-          <div className="h-px bg-white/10 my-1" />
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              e.preventDefault();
-              if (onDelete) {
-                onDelete(e, project.project_id);
-              }
-              onToggleMenu?.(e, project.project_id);
-            }}
-            className="group/item w-full text-left px-2.5 py-1.5 text-xs font-mono font-medium text-rose-400 hover:bg-rose-500/15 rounded-lg flex items-center gap-2.5 cursor-pointer"
-          >
-            <div className="w-6 h-6 rounded-md bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
-              <Trash2 className="w-3 h-3" />
-            </div>
-            <span className="font-semibold">Delete</span>
-          </button>
-        </div>
-      )}
+            }
+            onToggleMenu?.(e, project.project_id);
+          }}
+          className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-neutral-200 hover:bg-white/10 hover:text-white rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
+        >
+          <Link className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          <span>Copy Link</span>
+        </button>
+        <div className="h-px bg-white/10 my-1" />
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            if (onDelete) {
+              onDelete(e, project.project_id);
+            }
+            onToggleMenu?.(e, project.project_id);
+          }}
+          className="w-full text-left px-2.5 py-1.5 text-xs font-medium text-rose-400 hover:bg-rose-500/15 rounded-lg flex items-center gap-2 transition-colors cursor-pointer"
+        >
+          <Trash2 className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+          <span>Delete</span>
+        </button>
+      </FloatingMenuPortal>
 
       {/* ─── Card Body ─────────────────────────────────── */}
-      <div className="p-4 flex flex-col flex-1 gap-2 relative z-10">
+      <div className="p-3 flex flex-col flex-1 gap-1.5 relative z-10">
         {/* Source label */}
         <div className="flex items-center gap-1.5">
-          <SourceIcon className="h-3 w-3 text-neutral-500" />
-          <span className="text-[10px] text-neutral-500 font-mono tracking-wider uppercase truncate">
+          <SourceIcon className="h-3 w-3 text-neutral-500 shrink-0" />
+          <span className="text-[9.5px] text-neutral-500 font-mono tracking-wider uppercase truncate">
             {getSourceName(project.url)}
           </span>
         </div>
@@ -360,7 +353,7 @@ export default function ProjectCard({
           />
         ) : (
           <h3
-            className="text-sm sm:text-base font-bold text-neutral-100 leading-snug line-clamp-1 group-hover:text-blue-400"
+            className="text-sm font-bold text-neutral-100 leading-snug line-clamp-1 group-hover:text-blue-400"
             title={titleText}
           >
             {titleText}
@@ -368,14 +361,14 @@ export default function ProjectCard({
         )}
 
         {/* Genre + Author row */}
-        <div className="flex items-center gap-2 flex-wrap text-xs">
+        <div className="flex items-center gap-1.5 min-w-0 text-xs">
           {project.genre && (
-            <span className="text-[10px] bg-neutral-800/90 text-blue-400 border border-blue-500/25 px-2 py-0.5 rounded-md font-semibold">
+            <span className="text-[10px] bg-neutral-800/90 text-blue-400 border border-blue-500/25 px-1.5 py-0.5 rounded-md font-semibold shrink-0">
               {project.genre}
             </span>
           )}
           {project.author && (
-            <span className="text-[11px] text-neutral-400 font-medium truncate">
+            <span className="text-[11px] text-neutral-400 font-medium truncate min-w-0">
               {project.author}
             </span>
           )}
@@ -384,13 +377,13 @@ export default function ProjectCard({
         {/* ─── Footer ───────────────────────────────────── */}
         <div className="pt-2 mt-auto flex items-center justify-between gap-2 border-t border-neutral-800/80">
           {/* Storyboard Panels & Imported Assets Counts */}
-          <div className="flex items-center gap-3 text-xs font-mono">
+          <div className="flex items-center gap-2 text-[11px] font-mono min-w-0">
             {/* Storyboard Count */}
             <div
-              className="flex items-center gap-1 text-neutral-400"
+              className="flex items-center gap-1 text-neutral-400 whitespace-nowrap"
               title={`${project.panels_count ?? 0} Storyboard Panels`}
             >
-              <Film className="h-3.5 w-3.5 shrink-0 text-blue-400" />
+              <Film className="h-3 w-3 shrink-0 text-blue-400" />
               <span className="font-semibold text-neutral-200">
                 {project.panels_count ?? 0}
               </span>
@@ -399,10 +392,10 @@ export default function ProjectCard({
 
             {/* Imported Assets Count */}
             <div
-              className="flex items-center gap-1 text-neutral-400"
+              className="flex items-center gap-1 text-neutral-400 whitespace-nowrap"
               title={`${project.imported_assets_count ?? 0} Imported Assets`}
             >
-              <Layers className="h-3.5 w-3.5 shrink-0 text-neutral-400" />
+              <Layers className="h-3 w-3 shrink-0 text-neutral-400" />
               <span className="font-semibold text-neutral-200">
                 {project.imported_assets_count ?? 0}
               </span>
@@ -417,7 +410,7 @@ export default function ProjectCard({
               e.stopPropagation();
               onOpenProject(project);
             }}
-            className="inline-flex items-center justify-center gap-1.5 h-7 px-3 rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] text-xs font-semibold text-white shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1 h-6.5 px-2.5 rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] text-[11px] font-semibold text-white shrink-0 cursor-pointer"
           >
             <span>Resume</span>
             <ArrowRight className="w-3 h-3 text-white" />

@@ -105,17 +105,17 @@ export function LandingHeader({
 
   return (
     <nav
-      className={`sticky top-0 z-50 backdrop-blur-xl border-b transition-colors duration-300 flex-shrink-0 ${
+      className={`relative z-50 w-full h-14 border-b transition-colors duration-300 shrink-0 ${
         isLight
-          ? "bg-white/95 border-slate-200/90 shadow-sm"
-          : "bg-[#0a0b0e]/95 border-[#2F2F2F] shadow-[0_4px_24px_-4px_rgba(0,0,0,0.6)]"
+          ? "bg-white/95 border-slate-200/90 shadow-sm backdrop-blur-xl"
+          : "bg-[#121212] border-[#2F2F2F]"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 sm:h-20 flex items-center justify-between gap-4">
+      <div className="w-full px-3 sm:px-4 h-full flex items-center justify-between gap-2 sm:gap-4 min-w-0">
         {/* Brand Logo */}
         <div className="shrink-0 flex items-center">
           <SonikomaLogo
-            size="md"
+            size="sm"
             showSubtitle={true}
             subtitleText="Comic to Video AI"
             onClick={scrollToTop}
@@ -123,12 +123,12 @@ export function LandingHeader({
         </div>
 
         {/* Desktop Navigation Links */}
-        <div className="hidden lg:flex items-center gap-1 xl:gap-1.5">
+        <div className="hidden lg:flex items-center gap-0.5 xl:gap-1 min-w-0">
           {/* Features */}
           <Tooltip text="Explore core AI capabilities" placement="bottom">
             <button
               onClick={() => scrollToTarget("features")}
-              className={`px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer select-none focus:outline-none ${
+              className={`px-2.5 xl:px-3.5 py-1.5 rounded-xl text-[13px] font-semibold transition-all duration-200 cursor-pointer select-none focus:outline-none whitespace-nowrap ${
                 isLight
                   ? "text-slate-600 hover:text-blue-600 hover:bg-slate-100"
                   : "text-neutral-300 hover:text-white hover:bg-white/5"
@@ -142,7 +142,7 @@ export function LandingHeader({
           <Tooltip text="Learn how Sonikoma works in 5 steps" placement="bottom">
             <button
               onClick={() => scrollToTarget("how-it-works")}
-              className={`px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer select-none focus:outline-none ${
+              className={`px-2.5 xl:px-3.5 py-1.5 rounded-xl text-[13px] font-semibold transition-all duration-200 cursor-pointer select-none focus:outline-none whitespace-nowrap ${
                 isLight
                   ? "text-slate-600 hover:text-blue-600 hover:bg-slate-100"
                   : "text-neutral-300 hover:text-white hover:bg-white/5"
@@ -156,7 +156,7 @@ export function LandingHeader({
           <Tooltip text="Interactive transformation preview" placement="bottom">
             <button
               onClick={() => scrollToTarget("demo-showcase")}
-              className={`px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer select-none focus:outline-none ${
+              className={`px-2.5 xl:px-3.5 py-1.5 rounded-xl text-[13px] font-semibold transition-all duration-200 cursor-pointer select-none focus:outline-none whitespace-nowrap ${
                 isLight
                   ? "text-slate-600 hover:text-blue-600 hover:bg-slate-100"
                   : "text-neutral-300 hover:text-white hover:bg-white/5"
@@ -172,7 +172,7 @@ export function LandingHeader({
               onClick={() => setIsExploreOpen((prev) => !prev)}
               onMouseEnter={() => setIsExploreOpen(true)}
               aria-expanded={isExploreOpen}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer select-none focus:outline-none ${
+              className={`flex items-center gap-1.5 px-2.5 xl:px-3.5 py-1.5 rounded-xl text-[13px] font-semibold transition-all duration-200 cursor-pointer select-none focus:outline-none whitespace-nowrap ${
                 isExploreOpen
                   ? isLight
                     ? "bg-slate-100 text-blue-600"
@@ -234,10 +234,10 @@ export function LandingHeader({
           </div>
 
           {/* Pricing */}
-          <Tooltip text="View pricing plans & credits" placement="bottom">
+          <Tooltip text="View pricing plans" placement="bottom">
             <button
               onClick={() => scrollToTarget("pricing")}
-              className={`px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer select-none focus:outline-none ${
+              className={`px-2.5 xl:px-3.5 py-1.5 rounded-xl text-[13px] font-semibold transition-all duration-200 cursor-pointer select-none focus:outline-none whitespace-nowrap ${
                 isLight
                   ? "text-slate-600 hover:text-blue-600 hover:bg-slate-100"
                   : "text-neutral-300 hover:text-white hover:bg-white/5"
@@ -251,7 +251,7 @@ export function LandingHeader({
           <Tooltip text="Frequently asked questions" placement="bottom">
             <button
               onClick={() => scrollToTarget("faq")}
-              className={`px-3.5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer select-none focus:outline-none ${
+              className={`px-2.5 xl:px-3.5 py-1.5 rounded-xl text-[13px] font-semibold transition-all duration-200 cursor-pointer select-none focus:outline-none whitespace-nowrap ${
                 isLight
                   ? "text-slate-600 hover:text-blue-600 hover:bg-slate-100"
                   : "text-neutral-300 hover:text-white hover:bg-white/5"
@@ -263,7 +263,7 @@ export function LandingHeader({
         </div>
 
         {/* Right Action Buttons */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {/* Optional Theme Mode Switch */}
           {toggleThemeMode && (
             <Tooltip
@@ -272,7 +272,7 @@ export function LandingHeader({
             >
               <button
                 onClick={toggleThemeMode}
-                className={`p-2 rounded-xl border transition-colors cursor-pointer ${
+                className={`h-9 w-9 flex items-center justify-center rounded-xl border transition-colors cursor-pointer shrink-0 ${
                   isLight
                     ? "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200"
                     : "bg-[#141414] border-[#2F2F2F] text-neutral-300 hover:bg-[#2A2A2A] hover:text-white"
@@ -300,9 +300,9 @@ export function LandingHeader({
             <button
               disabled={isNavigating}
               onClick={onLogin}
-              className={`hidden sm:inline-flex items-center justify-center h-10 px-4 text-sm font-semibold transition-all duration-200 cursor-pointer rounded-xl select-none focus:outline-none border border-transparent ${
+              className={`hidden sm:inline-flex items-center justify-center h-9 px-3.5 text-[13px] font-semibold transition-all duration-200 cursor-pointer rounded-xl select-none focus:outline-none whitespace-nowrap shrink-0 ${
                 isLight
-                  ? "text-slate-700 hover:text-slate-950 hover:bg-slate-100"
+                  ? "text-slate-700 hover:text-slate-950 hover:bg-slate-100 border border-transparent"
                   : "bg-[#141414] border border-[#2F2F2F] hover:bg-[#2A2A2A] hover:border-neutral-500 text-white"
               }`}
             >
@@ -315,7 +315,7 @@ export function LandingHeader({
             <button
               disabled={isNavigating}
               onClick={onGetStarted}
-              className="group relative h-10 px-4 sm:px-5 bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-60 text-white text-xs sm:text-sm font-bold rounded-xl transition-all duration-200 shadow-md shadow-blue-500/25 active:scale-95 cursor-pointer select-none focus:outline-none inline-flex items-center justify-center gap-2"
+              className="group relative h-9 px-3.5 sm:px-4 bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-60 text-white text-xs sm:text-[13px] font-bold rounded-xl transition-all duration-200 shadow-md shadow-blue-500/25 active:scale-95 cursor-pointer select-none focus:outline-none inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
             >
               {isNavigating ? (
                 <>
@@ -353,7 +353,7 @@ export function LandingHeader({
       {/* Mobile Navigation Dropdown */}
       {isMobileMenuOpen && (
         <div
-          className={`lg:hidden border-t px-4 py-5 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200 ${
+          className={`lg:hidden absolute top-full inset-x-0 z-50 border-t px-4 py-5 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200 ${
             isLight
               ? "bg-white border-slate-200 text-slate-900 shadow-xl"
               : "bg-[#0d0e12] border-[#2F2F2F] text-white shadow-2xl"

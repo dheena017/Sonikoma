@@ -1,5 +1,5 @@
 import { useRef, useCallback, useState, useMemo } from "react";
-import { useAppState } from "@/app/store/useAppState";
+import { useAppState } from "@/features/platform/shell/hooks/useAppState";
 import * as api from "@/shared/api";
 import { useProjectStore } from "@/features/platform/projects/store/useProjectStore";
 import { usePipelineActions } from "@/features/platform/projects/hooks/usePipelineActions";

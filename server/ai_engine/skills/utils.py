@@ -143,34 +143,21 @@ def robust_parse_json(text: Any) -> dict:
 
 
 def resolve_api_key(provider: str, user_api_key: Any = None, user_keys: Optional[dict] = None) -> Optional[str]:
-    """Resolves correct API key dynamically checking user settings then env vars."""
-    if user_keys and isinstance(user_keys, dict) and user_keys.get(provider):
-        return user_keys.get(provider)
-    if user_api_key:
-        if isinstance(user_api_key, dict):
-            if user_api_key.get(provider):
-                return user_api_key.get(provider)
-        else:
-            return user_api_key
-
-    if provider == "openai":
-        return os.getenv("OPENAI_API_KEY")
-    elif provider == "anthropic":
-        return os.getenv("ANTHROPIC_API_KEY")
-    elif provider == "groq":
-        return os.getenv("GROQ_API_KEY")
-    elif provider == "deepseek":
-        return os.getenv("DEEPSEEK_API_KEY")
-    elif provider == "huggingface":
-        return os.getenv("HUGGINGFACE_API_KEY")
-    elif provider == "elevenlabs":
-        return os.getenv("ELEVENLABS_API_KEY")
-    elif provider == "deepl":
-        return os.getenv("DEEPL_API_KEY")
-    elif provider == "replicate":
-        return os.getenv("REPLICATE_API_TOKEN")
-    else:
-        return os.getenv("GEMINI_API_KEY")
+    """Resolves API key strictly from server environment (.env) variables."""
+    env_map = {
+        "openai": "OPENAI_API_KEY",
+        "anthropic": "ANTHROPIC_API_KEY",
+        "groq": "GROQ_API_KEY",
+        "deepseek": "DEEPSEEK_API_KEY",
+        "huggingface": "HUGGINGFACE_API_KEY",
+        "elevenlabs": "ELEVENLABS_API_KEY",
+        "deepl": "DEEPL_API_KEY",
+        "replicate": "REPLICATE_API_TOKEN",
+        "gemini": "GEMINI_API_KEY",
+    }
+    env_var = env_map.get((provider or "gemini").lower().strip(), "GEMINI_API_KEY")
+    raw = os.getenv(env_var)
+    return raw.strip() if raw and raw.strip() else None
 
 
 

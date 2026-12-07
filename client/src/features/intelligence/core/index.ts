@@ -9,10 +9,6 @@ export type {
   AISmartRoutingDrawerProps as AIModelSelectorProps,
 } from "./components/AISmartRoutingDrawer";
 
-// Export HeaderCreditsPopover
-export { default as HeaderCreditsPopover } from "./components/HeaderCreditsPopover";
-export type { HeaderCreditsPopoverProps } from "./components/HeaderCreditsPopover";
-
 // Export Hooks & Stores
 export * from "./hooks/useAIModels";
 export * from "./hooks/useAutoAnalysis";

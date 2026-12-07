@@ -1,0 +1,48 @@
+/* ==========================================================================
+   MICRO-INTERACTIONS — ENERGY SHEEN & SCANNER EFFECTS
+   ========================================================================== */
+
+/* Button Energy Sheen */
+.anime-button-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.anime-button-sheen::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 50%;
+  height: 200%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.25),
+    transparent
+  );
+  transform: translateX(-100%) rotate(25deg);
+  transition: none;
+  pointer-events: none;
+}
+
+.anime-button-sheen:hover::after {
+  animation: anime-energy-sheen 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Scanner Line */
+.scanner-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgb(168, 85, 247),
+    transparent
+  );
+  box-shadow: none;
+  animation: scan-laser 2.5s ease-in-out infinite;
+  z-index: 20;
+}

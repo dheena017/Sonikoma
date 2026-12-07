@@ -347,7 +347,7 @@ export default function YouTubeChannelHome({
             onClick={() => onNavigateTab("studio")}
             className="flex items-center gap-3 p-3.5 bg-gradient-to-r from-red-950/40 to-neutral-900/80 hover:from-red-900/40 hover:to-neutral-850 border border-red-500/30 hover:border-red-500/60 rounded-2xl transition-all cursor-pointer group shadow-lg text-left"
           >
-            <div className="p-2 rounded-xl bg-[#14141E] border border-white/[0.08] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+            <div className="p-2 rounded-xl bg-[#181818] border border-[#2F2F2F] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
               <YouTubeOfficialLogo className="w-5 h-3.5" />
             </div>
             <div className="min-w-0">
@@ -580,7 +580,7 @@ export default function YouTubeChannelHome({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
                   {topVideos.map((vid, idx) => (
                     <div
                       key={vid.id}
@@ -669,8 +669,8 @@ export default function YouTubeChannelHome({
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                  {playlists.slice(0, 4).map((pl) => (
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
+                  {playlists.slice(0, 8).map((pl) => (
                     <div
                       key={pl.id}
                       onClick={() =>
@@ -761,8 +761,8 @@ export default function YouTubeChannelHome({
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                  {shorts.slice(0, 6).map((short) => (
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,170px),1fr))] gap-4">
+                  {shorts.slice(0, 8).map((short) => (
                     <div
                       key={short.id}
                       onClick={() => onWatchVideo(short.id, short)}

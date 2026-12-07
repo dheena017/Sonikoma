@@ -1,0 +1,41 @@
+/* ==========================================================================
+   LOADING PAGE — PROGRESS TRACK & BARS
+   ========================================================================== */
+
+.loading-progress-track {
+  width: 100%;
+  height: 6px;
+  background: #121212;
+  border: 1px solid #2f2f2f;
+  border-radius: 9999px;
+  overflow: hidden;
+  position: relative;
+}
+
+.loading-page-shell-light .loading-progress-track {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.loading-progress-determinate {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #3b82f6, #3b82f6);
+  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.loading-progress-indeterminate {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(59, 130, 246, 0.85) 40%,
+    rgba(59, 130, 246, 0.95) 60%,
+    transparent 100%
+  );
+  animation: loading-bar-shimmer 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}

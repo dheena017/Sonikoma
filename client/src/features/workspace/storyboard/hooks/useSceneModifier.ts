@@ -1,4 +1,4 @@
-import { normalizeLog } from "@/shared/types/logs";
+import { normalizeLog } from "@/shared/utils/logNormalizer";
 import React from "react";
 import { GeneratedPanel } from "@/shared/types";
 

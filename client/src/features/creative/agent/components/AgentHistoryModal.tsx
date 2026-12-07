@@ -272,7 +272,7 @@ export const AgentHistoryModal: React.FC<AgentHistoryModalProps> = ({
                     <div className="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-black/80 backdrop-blur-sm border border-white/10 text-[9px] font-mono font-bold text-white flex items-center gap-1 shadow-sm">
                       {isShorts ? (
                         <>
-                          <Smartphone className="w-2.5 h-2.5 text-purple-400" />
+                          <Smartphone className="w-2.5 h-2.5 text-[#60A5FA]" />
                           <span>9:16 Shorts</span>
                         </>
                       ) : (
@@ -352,7 +352,7 @@ export const AgentHistoryModal: React.FC<AgentHistoryModalProps> = ({
                         </div>
                         <div className="h-1.5 w-full bg-neutral-800 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 transition-all duration-300 rounded-full"
+                            className="h-full bg-[#3B82F6] transition-all duration-300 rounded-full"
                             style={{ width:`${run.progress}%` }}
                           />
                         </div>

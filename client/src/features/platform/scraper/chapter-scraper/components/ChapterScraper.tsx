@@ -356,8 +356,7 @@ export const ChapterScraper: React.FC<ChapterScraperProps> = ({
     const currentPath = window.location.pathname;
     if (
       currentPath.startsWith("/scraper/") &&
-      !currentPath.startsWith("/scraper/editor") &&
-      !currentPath.startsWith("/scraper/audio-settings")
+      !currentPath.startsWith("/scraper/editor")
     ) {
       window.history.replaceState(null,"","/chapter-scraper");
     }
@@ -742,7 +741,7 @@ export const ChapterScraper: React.FC<ChapterScraperProps> = ({
   };
 
   return (
-    <div className="w-full flex-1 flex flex-col text-neutral-100 animate-fade-in relative z-10 py-2 max-w-7xl mx-auto selection:bg-[#2A2A2A] space-y-8">
+    <div className="w-full flex-1 flex flex-col text-neutral-100 animate-fade-in relative z-10 selection:bg-[#2A2A2A] space-y-8">
       {/* ── TOP PERSISTENT NAV: New Chapter button (when series is loaded) ── */}
       {seriesMetadata && (
         <div className="flex items-center justify-between">
@@ -1244,7 +1243,7 @@ export const ChapterScraper: React.FC<ChapterScraperProps> = ({
             return (
               <>
           {viewMode ==="grid" ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-4">
               {pagedChapters.map((chapter) => (
                 <ChapterCard
                   key={chapter.url}

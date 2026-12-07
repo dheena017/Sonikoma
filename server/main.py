@@ -13,10 +13,13 @@ import warnings
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 sys.dont_write_bytecode = True
 
-# Suppress known external library deprecation warnings
+# Suppress known external library deprecation & EOL future warnings (inherited by subprocesses)
 warnings.filterwarnings("ignore", message=".*pkg_resources is deprecated.*")
 warnings.filterwarnings("ignore", category=UserWarning, module="imageio_ffmpeg")
 warnings.filterwarnings("ignore", category=DeprecationWarning)
+warnings.filterwarnings("ignore", category=FutureWarning)
+warnings.filterwarnings("ignore", category=FutureWarning, module=r"google\.api_core.*")
+os.environ.setdefault("PYTHONWARNINGS", "ignore::FutureWarning,ignore::DeprecationWarning")
 
 # Ensure backend directory is on sys.path for top-level package resolution
 BACKEND_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -27,9 +30,9 @@ for p in [BACKEND_DIR, APP_DIR, PROJECT_ROOT]:
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from app.core.config import API_VERSION, IS_PRODUCTION, BACKEND_PORT
-from app.core.logging import ColoredFormatter, setup_logging, logger
-from app.core.logging.filters import EndpointFilter, DeduplicationFilter
+from app.core.config import API_VERSION, BACKEND_PORT, IS_PRODUCTION
+from app.core.logging import ColoredFormatter, PlainFileFormatter, setup_logging
+from app.core.logging.filters import DeduplicationFilter, EndpointFilter
 
 # ─────────────────────────────────────────────────────────────────────────────
 # CLI ENTRYPOINT (Supervisor Process)
@@ -41,7 +44,8 @@ if __name__ == "__main__":
 
     log_level_name = os.getenv("LOG_LEVEL", "info" if IS_PRODUCTION else "debug").lower()
 
-    log_dir = os.path.join(BACKEND_DIR, "data", "logs")
+    from app.core.config import DATA_DIR
+    log_dir = os.path.join(DATA_DIR, "logs")
     os.makedirs(log_dir, exist_ok=True)
     log_file_path = os.path.join(log_dir, "sonikoma.log")
 
@@ -66,7 +70,8 @@ if __name__ == "__main__":
                 "use_colors": True,
             },
             "file": {
-                "format": "%(asctime)s [%(levelname)-7s] [%(name)s] %(message)s",
+                "()": PlainFileFormatter,
+                "fmt": "%(asctime)s [%(levelname)-7s] [%(name)s] %(message)s",
                 "datefmt": "%Y-%m-%d %H:%M:%S",
             },
         },
@@ -167,6 +172,11 @@ if __name__ == "__main__":
                 "level": "WARNING",
                 "propagate": False,
             },
+            "asyncio": {
+                "handlers": ["default"],
+                "level": "WARNING",
+                "propagate": False,
+            },
         },
     }
 
@@ -186,7 +196,7 @@ if __name__ == "__main__":
         "reload": not IS_PRODUCTION,
         "reload_dirs": code_dirs if code_dirs else [BACKEND_DIR],
         "reload_includes": ["*.py"],
-        "reload_excludes": ["*.pyc", "*__pycache__*"],
+        "reload_excludes": ["*.pyc", "*__pycache__*", "*dist*", "*dist-desktop*", "*data*", "*.log*", "*.db*", "*node_modules*", "*.venv*"],
     }
     if IS_PRODUCTION:
         run_args["workers"] = 1

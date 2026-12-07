@@ -23,7 +23,7 @@ const CreativeSuiteDashboardTools: React.FC<
   CreativeSuiteDashboardToolsProps
 > = ({ tools, activePanelsCount, navigateTo }) => {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,250px),1fr))] gap-4">
       {tools.map((tool) => {
         const Icon = tool.icon;
         const isLocked = tool.requiresPanels && activePanelsCount === 0;
@@ -32,7 +32,7 @@ const CreativeSuiteDashboardTools: React.FC<
           <div
             key={tool.id}
             onClick={() => navigateTo(tool.path)}
-            className={`bg-[#1E1E1E] border border-[#2F2F2F] rounded-2xl p-5 hover:border-neutral-700 hover:bg-[#2A2A2A] hover:-translate-y-1 hover:shadow-xl transition-all duration-200 cursor-pointer flex flex-col justify-between group relative shadow-md ${
+            className={`bg-[#1E1E1E] border border-[#2F2F2F] rounded-2xl p-4 hover:border-neutral-700 hover:bg-[#2A2A2A] hover:-translate-y-1 hover:shadow-xl transition-all duration-200 cursor-pointer flex flex-col justify-between group relative shadow-md ${
               isLocked ? "opacity-75 hover:border-[#EF4444]/40" : ""
             }`}
           >

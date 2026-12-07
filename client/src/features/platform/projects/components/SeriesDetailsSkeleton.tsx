@@ -3,8 +3,8 @@ import { Skeleton, ProjectCardSkeleton } from "@/shared/ui/loading";
 
 export function SeriesDetailsSkeleton() {
   return (
-    <div className="w-full min-w-0 flex-1 flex flex-col items-center justify-start py-4 sm:py-6 lg:py-8 animate-fade-in relative z-10 text-left select-none">
-      <div className="w-full max-w-7xl mx-auto rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-4 sm:p-8 lg:p-9 shadow-2xl space-y-8 relative overflow-hidden text-left">
+    <div className="w-full min-w-0 flex-1 flex flex-col animate-fade-in relative z-10 text-left select-none">
+      <div className="w-full flex-1 rounded-[24px] sm:rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-5 sm:p-7 lg:p-8 shadow-2xl space-y-8 relative overflow-hidden text-left">
         {/* Hero Banner Skeleton */}
         <div className="relative rounded-2xl overflow-hidden border border-[#2F2F2F] bg-[#1E1E1E] p-6 md:p-8 shadow-md flex flex-col lg:flex-row gap-8 items-start">
           <Skeleton className="w-48 h-64 md:w-56 shrink-0 rounded-xl" />
@@ -26,7 +26,7 @@ export function SeriesDetailsSkeleton() {
             <Skeleton className="h-6 w-36 rounded-xl" />
             <Skeleton className="h-8 w-28 rounded-xl" />
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
             <ProjectCardSkeleton count={8} />
           </div>
         </div>

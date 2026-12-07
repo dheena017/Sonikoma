@@ -157,7 +157,6 @@ class EndpointFilter(logging.Filter):
         "/status",
         "/api/v1/status",
         "/api/v1/system/status",
-        "/api/v1/auth/credits",
         "/api/v1/auth/session",
         "/proxy-image",
         "/api/v1/proxy/image",
@@ -216,6 +215,23 @@ class EndpointFilter(logging.Filter):
         "hpack",
         "h2",
         "httpcore",
+        "asyncio",
+    )
+
+    # Routine ASGI/uvicorn startup/reloader chatter that clogs terminal & file logs
+    UVICORN_NOISE_PHRASES: Tuple[str, ...] = (
+        "will watch for changes in these directories",
+        "started reloader process",
+        "started server process",
+        "finished server process",
+        "waiting for application startup",
+        "application startup complete",
+        "waiting for application shutdown",
+        "application shutdown complete",
+        "shutting down",
+        "uvicorn running on",
+        "current configuration will not reload",
+        "using proactor:",
     )
 
     # Windows asyncio false-alarm: fires when browser disconnects mid-stream (e.g. video seek/close).
@@ -370,6 +386,15 @@ class EndpointFilter(logging.Filter):
 
             # Check traceback text too
             if record.exc_text and any(sig in record.exc_text for sig in self.WINDOWS_STREAM_RESET_SIGNATURES):
+                GLOBAL_METRICS.record_silenced()
+                return False
+
+            # Suppress noisy Uvicorn / WatchFiles / asyncio lifecycle boilerplate
+            msg_lower = record.getMessage().lower()
+            if any(phrase in msg_lower for phrase in self.UVICORN_NOISE_PHRASES):
+                GLOBAL_METRICS.record_silenced()
+                return False
+            if "watchfiles detected changes in" in msg_lower and "dist-desktop" in msg_lower:
                 GLOBAL_METRICS.record_silenced()
                 return False
 

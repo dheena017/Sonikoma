@@ -152,7 +152,7 @@ export default function AuthSuccessPage({
             <div className="pt-2 w-full flex flex-col sm:flex-row gap-2.5">
               <button
                 onClick={() => navigateTo("/login")}
-                className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer"
+                className="flex-1 py-2.5 px-4 rounded-xl bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 Return to Login
@@ -171,14 +171,14 @@ export default function AuthSuccessPage({
           <div className="flex flex-col items-center space-y-6">
             {/* Glowing Icon Container */}
             <div className="relative group">
-              <div className="absolute -inset-2 bg-gradient-to-r from-purple-600/30 via-indigo-500/30 to-cyan-400/30 rounded-full blur-md animate-pulse pointer-events-none" />
-              <div className="relative flex items-center justify-center w-20 h-20 rounded-2xl bg-[#161924] border border-neutral-700/60 shadow-xl">
+              <div className="absolute -inset-2 bg-[#3B82F6]/25 rounded-full blur-md animate-pulse pointer-events-none" />
+              <div className="relative flex items-center justify-center w-20 h-20 rounded-2xl bg-[#181818] border border-[#2F2F2F] shadow-xl">
                 {status ==="verifying" ? (
-                  <Loader2 className="w-10 h-10 text-purple-400 animate-spin" />
+                  <Loader2 className="w-10 h-10 text-[#3B82F6] animate-spin" />
                 ) : (
                   <div className="relative flex items-center justify-center">
                     <SonikomaLogo size="lg" iconOnly />
-                    <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 border-2 border-[#161924] flex items-center justify-center text-white shadow-md">
+                    <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 border-2 border-[#181818] flex items-center justify-center text-white shadow-md">
                       <CheckCircle2 className="w-4 h-4" />
                     </div>
                   </div>
@@ -206,14 +206,14 @@ export default function AuthSuccessPage({
             <div className="w-full space-y-2 pt-1">
               <div className="w-full h-2 bg-neutral-800/80 rounded-full overflow-hidden p-0.5 border border-neutral-700/40">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-purple-500 via-indigo-500 to-cyan-400 transition-all duration-700 ease-out"
+                  className="h-full rounded-full bg-[#3B82F6] transition-all duration-700 ease-out"
                   style={{ width:`${progress}%` }}
                 />
               </div>
 
               <div className="flex items-center justify-between text-[11px] text-neutral-400 font-mono">
                 <span className="flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-purple-400" />
+                  <Sparkles className="w-3 h-3 text-[#60A5FA]" />
                   Synchronizing studio data...
                 </span>
                 <span className="text-neutral-500">{progress}%</span>
@@ -224,7 +224,7 @@ export default function AuthSuccessPage({
             <div className="w-full pt-1">
               <button
                 onClick={handleEnterDashboard}
-                className="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 hover:from-purple-500 hover:via-indigo-500 hover:to-blue-500 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-200 shadow-lg active:scale-[0.98] cursor-pointer"
+                className="w-full py-3 px-5 rounded-xl bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-200 shadow-lg active:scale-[0.98] cursor-pointer"
               >
                 <span>Enter Studio Dashboard</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />

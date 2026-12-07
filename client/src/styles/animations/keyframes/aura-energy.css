@@ -1,0 +1,54 @@
+/* ==========================================================================
+   KEYFRAMES — AURA, BORDER & ENERGY SHEEN
+   ========================================================================== */
+
+@keyframes anime-aura-pulse {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.45;
+    filter: blur(80px);
+  }
+  50% {
+    transform: scale(1.08) rotate(3deg);
+    opacity: 0.75;
+    filter: blur(100px);
+  }
+}
+
+@keyframes anime-border-sweep {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes anime-energy-sheen {
+  0% {
+    transform: translateX(-100%) rotate(25deg);
+  }
+  100% {
+    transform: translateX(250%) rotate(25deg);
+  }
+}
+
+/* Cosmic Aurora Light Waves */
+@keyframes anime-aurora-pulse {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(3vw, -2vh, 0) scale(1.18) rotate(4deg);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(-2vw, 3vh, 0) scale(1.08) rotate(-3deg);
+    opacity: 0.5;
+  }
+}

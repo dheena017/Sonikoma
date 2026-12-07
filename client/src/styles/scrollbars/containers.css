@@ -1,0 +1,135 @@
+/* ==========================================================================
+   SCROLLBARS — PAGE, SIDEBAR & PANEL CONTAINERS (VISIBLE)
+   ========================================================================== */
+
+#main-scrollable-area,
+#landing-scroll-area,
+#main-scroll-container,
+#ai-series-studio-canvas,
+.page-scrollbar,
+.custom-scrollbar,
+.custom-purple-scrollbar,
+.scrollbar-thin,
+.hide-scrollbar,
+.no-scrollbar,
+.scrollbar-none,
+.mini-sidebar-scrollbar {
+  -ms-overflow-style: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+@supports (-moz-appearance: none) {
+  #main-scrollable-area,
+  #landing-scroll-area,
+  #main-scroll-container,
+  #ai-series-studio-canvas,
+  .page-scrollbar,
+  .custom-scrollbar,
+  .custom-purple-scrollbar,
+  .scrollbar-thin,
+  .hide-scrollbar,
+  .no-scrollbar,
+  .scrollbar-none,
+  .mini-sidebar-scrollbar {
+    scrollbar-width: thin !important;
+    scrollbar-color: #52525b #121212 !important;
+  }
+}
+
+#main-scrollable-area {
+  overscroll-behavior-y: contain;
+}
+
+#main-scrollable-area::-webkit-scrollbar,
+#landing-scroll-area::-webkit-scrollbar,
+#main-scroll-container::-webkit-scrollbar,
+#ai-series-studio-canvas::-webkit-scrollbar,
+.page-scrollbar::-webkit-scrollbar,
+.custom-scrollbar::-webkit-scrollbar,
+.custom-purple-scrollbar::-webkit-scrollbar,
+.scrollbar-thin::-webkit-scrollbar,
+.hide-scrollbar::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar,
+.mini-sidebar-scrollbar::-webkit-scrollbar {
+  display: block !important;
+  width: 8px !important;
+  height: 8px !important;
+}
+
+#main-scrollable-area::-webkit-scrollbar-button,
+#landing-scroll-area::-webkit-scrollbar-button,
+#main-scroll-container::-webkit-scrollbar-button,
+#ai-series-studio-canvas::-webkit-scrollbar-button,
+.page-scrollbar::-webkit-scrollbar-button,
+.custom-scrollbar::-webkit-scrollbar-button,
+.custom-purple-scrollbar::-webkit-scrollbar-button,
+.scrollbar-thin::-webkit-scrollbar-button,
+.hide-scrollbar::-webkit-scrollbar-button,
+.no-scrollbar::-webkit-scrollbar-button,
+.scrollbar-none::-webkit-scrollbar-button,
+.mini-sidebar-scrollbar::-webkit-scrollbar-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+#main-scrollable-area::-webkit-scrollbar-track,
+#landing-scroll-area::-webkit-scrollbar-track,
+#main-scroll-container::-webkit-scrollbar-track,
+#ai-series-studio-canvas::-webkit-scrollbar-track,
+.page-scrollbar::-webkit-scrollbar-track,
+.custom-scrollbar::-webkit-scrollbar-track,
+.custom-purple-scrollbar::-webkit-scrollbar-track,
+.scrollbar-thin::-webkit-scrollbar-track,
+.hide-scrollbar::-webkit-scrollbar-track,
+.no-scrollbar::-webkit-scrollbar-track,
+.scrollbar-none::-webkit-scrollbar-track,
+.mini-sidebar-scrollbar::-webkit-scrollbar-track {
+  background: #121212;
+  border-radius: 9999px;
+}
+
+#main-scrollable-area::-webkit-scrollbar-thumb,
+#landing-scroll-area::-webkit-scrollbar-thumb,
+#main-scroll-container::-webkit-scrollbar-thumb,
+#ai-series-studio-canvas::-webkit-scrollbar-thumb,
+.page-scrollbar::-webkit-scrollbar-thumb,
+.custom-scrollbar::-webkit-scrollbar-thumb,
+.custom-purple-scrollbar::-webkit-scrollbar-thumb,
+.scrollbar-thin::-webkit-scrollbar-thumb,
+.hide-scrollbar::-webkit-scrollbar-thumb,
+.no-scrollbar::-webkit-scrollbar-thumb,
+.scrollbar-none::-webkit-scrollbar-thumb,
+.mini-sidebar-scrollbar::-webkit-scrollbar-thumb {
+  background: #52525b;
+  border-radius: 9999px;
+  border: 2px solid #121212;
+  min-height: 36px;
+}
+
+#main-scrollable-area::-webkit-scrollbar-thumb:hover,
+#landing-scroll-area::-webkit-scrollbar-thumb:hover,
+#main-scroll-container::-webkit-scrollbar-thumb:hover,
+#ai-series-studio-canvas::-webkit-scrollbar-thumb:hover,
+.page-scrollbar::-webkit-scrollbar-thumb:hover,
+.custom-scrollbar::-webkit-scrollbar-thumb:hover,
+.custom-purple-scrollbar::-webkit-scrollbar-thumb:hover,
+.scrollbar-thin::-webkit-scrollbar-thumb:hover,
+.hide-scrollbar::-webkit-scrollbar-thumb:hover,
+.no-scrollbar::-webkit-scrollbar-thumb:hover,
+.scrollbar-none::-webkit-scrollbar-thumb:hover,
+.mini-sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #60a5fa !important;
+}
+
+.horizontal-scroll-hidden {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.horizontal-scroll-hidden::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}

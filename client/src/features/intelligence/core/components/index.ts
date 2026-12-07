@@ -1,5 +1,3 @@
-export { default as HeaderCreditsPopover } from "./HeaderCreditsPopover";
-export type { HeaderCreditsPopoverProps } from "./HeaderCreditsPopover";
 export {
   default as AIModelSelector,
   default as AISmartRoutingDrawer,

@@ -5,7 +5,7 @@ Canonical Pydantic request/response schemas for:
 - User registration, login, and bearer tokens
 - Password reset, forgot password, and credential rotation
 - User profile, creator settings, MFA, and portfolio links
-- Developer API keys and billing/credits operations
+- Developer API keys and billing operations
 ─────────────────────────────────────────────────────────────────────────────
 """
 

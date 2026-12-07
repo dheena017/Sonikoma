@@ -62,8 +62,8 @@ export const ImportedAssetsSidebar: React.FC<ImportedAssetsSidebarProps> = ({
 
   if (isEpisodeCollapsed) {
     return (
-      <aside className="relative bg-[#0c0d16]/70 border border-white/10 backdrop-blur-xl rounded-2xl shrink-0 shadow-2xl lg:sticky lg:top-24 self-start transition-all duration-300 overflow-hidden w-10 p-2">
-        <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-blue-500 via-indigo-500 to-blue-500 opacity-80" />
+      <aside className="relative bg-[#141414] border border-[#2F2F2F] rounded-2xl shrink-0 shadow-2xl lg:sticky lg:top-24 self-start transition-all duration-300 overflow-hidden w-10 p-2">
+        <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#3B82F6] via-[#60A5FA] to-[#3B82F6] opacity-80" />
         <button
           type="button"
           onClick={() => setIsEpisodeCollapsed?.(false)}
@@ -87,11 +87,11 @@ export const ImportedAssetsSidebar: React.FC<ImportedAssetsSidebarProps> = ({
   }
 
   return (
-    <aside className="relative bg-[#0c0d16]/70 border border-white/10 backdrop-blur-xl rounded-2xl shrink-0 shadow-2xl lg:sticky lg:top-24 self-start transition-all duration-300 overflow-hidden w-full lg:w-56 p-4 space-y-3">
-      <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-blue-500 via-indigo-500 to-blue-500 opacity-80" />
+    <aside className="relative bg-[#141414] border border-[#2F2F2F] rounded-2xl shrink-0 shadow-2xl lg:sticky lg:top-24 self-start transition-all duration-300 overflow-hidden w-full lg:w-56 p-4 space-y-3">
+      <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#3B82F6] via-[#60A5FA] to-[#3B82F6] opacity-80" />
 
       {/* Header */}
-      <div className="relative flex items-center justify-between gap-2 border-b border-neutral-850/80 pb-3 pt-1.5">
+      <div className="relative flex items-center justify-between gap-2 border-b border-[#2F2F2F] pb-3 pt-1.5">
         <div className="min-w-0 flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-[#2A2A2A] animate-pulse shrink-0" />
           <div className="min-w-0">
@@ -146,7 +146,7 @@ export const ImportedAssetsSidebar: React.FC<ImportedAssetsSidebarProps> = ({
       </div>
 
       {/* Episode Scroll List */}
-      <div className="space-y-1.5 max-h-[55vh] overflow-y-auto overflow-x-hidden p-1 pt-2 pb-2 custom-purple-scrollbar">
+      <div className="space-y-1.5 max-h-[55vh] overflow-y-auto overflow-x-hidden p-1 pt-2 pb-2 custom-scrollbar">
         {/* All Episodes Button */}
         <button
           type="button"

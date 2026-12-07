@@ -60,7 +60,7 @@ export default function SeriesDetailsChapters({
 
   if (viewMode === "grid") {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-7">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
         {chapters.map((chapter) => (
           <div key={chapter.project_id} className="relative group">
             {isBatchMode && (

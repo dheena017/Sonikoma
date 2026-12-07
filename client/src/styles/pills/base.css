@@ -1,0 +1,48 @@
+/* ==========================================================================
+   ICON PILL SYSTEM — BASE & INTERACTIVE STATES
+   ========================================================================== */
+
+.icon-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.875rem;
+  background-color: #262629;
+  border: 1px solid #3f3f46;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: background-color 200ms ease, border-color 200ms ease,
+    box-shadow 200ms ease;
+  flex-shrink: 0;
+}
+
+.icon-pill svg {
+  width: 18px;
+  height: 18px;
+  color: #a1a1aa;
+  transition: color 200ms ease;
+}
+
+/* Active State */
+.icon-pill.active,
+.icon-pill--active {
+  background-color: #27272a;
+  border-color: #52525b;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.icon-pill.active svg,
+.icon-pill--active svg {
+  color: #ffffff;
+}
+
+/* Group Hover State */
+.group:hover .icon-pill:not(.active):not(.icon-pill--active) {
+  background-color: #27272a;
+  border-color: #3f3f46;
+}
+
+.group:hover .icon-pill:not(.active):not(.icon-pill--active) svg {
+  color: #ffffff;
+}

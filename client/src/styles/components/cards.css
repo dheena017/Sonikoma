@@ -1,0 +1,32 @@
+/* ==========================================================================
+   COMPONENTS — CARDS & ICON CONTAINERS
+   ========================================================================== */
+
+div.h-10.w-10.rounded-xl,
+div.h-11.w-11.rounded-xl,
+div.h-10.w-10.rounded-2xl,
+div.h-11.w-11.rounded-2xl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 200ms ease, border-color 200ms ease,
+    box-shadow 200ms ease, transform 200ms ease;
+}
+
+/* Interactive Card Surface */
+.card-interactive {
+  background-color: #1e1e1e;
+  border: 1px solid #2f2f2f;
+  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-interactive:hover {
+  background-color: #262626 !important;
+  border-color: rgba(59, 130, 246, 0.7) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.5) !important;
+}

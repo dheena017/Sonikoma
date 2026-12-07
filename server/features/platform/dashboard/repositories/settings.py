@@ -31,7 +31,6 @@ def get_platform_settings() -> Dict[str, str]:
         'global_banner': '',
         'enable_beta': 'false',
         'max_scenes_per_project': '100',
-        'default_starting_credits': '200',
         'enforce_2fa': 'false',
         'strict_ip_binding': 'false',
         'session_timeout_min': '120',

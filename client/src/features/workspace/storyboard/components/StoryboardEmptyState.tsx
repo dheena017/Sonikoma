@@ -26,8 +26,8 @@ export default function StoryboardEmptyState({
         className="relative w-full flex-1 min-h-[220px] sm:min-h-[260px] flex flex-col items-center justify-center p-6 sm:p-8 rounded-2xl border border-dashed border-neutral-700/70 bg-neutral-950/40 text-center space-y-3 select-none overflow-hidden transition-colors"
       >
         <div className="relative z-10 flex flex-col items-center justify-center space-y-3">
-          <div className="h-12 w-12 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 ">
-            <Sparkles className={`w-6 h-6 ${isSynthesizingScenes ? "animate-spin text-amber-300" : ""}`} />
+          <div className="h-12 w-12 rounded-2xl bg-[#3B82F6]/15 border border-[#3B82F6]/30 flex items-center justify-center text-[#60A5FA]">
+            <Sparkles className={`w-6 h-6 ${isSynthesizingScenes ? "animate-spin text-white" : ""}`} />
           </div>
 
           <div className="space-y-1.5 max-w-md">
@@ -46,9 +46,9 @@ export default function StoryboardEmptyState({
               type="button"
               onClick={onSynthesizeScenes}
               disabled={isSynthesizingScenes}
-              className="mt-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-mono text-xs font-bold flex items-center gap-2 transition-all  cursor-pointer active:scale-95 disabled:opacity-50"
+              className="mt-2 px-5 py-2.5 rounded-xl bg-[#3B82F6] hover:bg-[#2563EB] text-white font-mono text-xs font-bold flex items-center gap-2 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
             >
-              <Sparkles className={`w-4 h-4 text-amber-300 ${isSynthesizingScenes ? "animate-spin" : ""}`} />
+              <Sparkles className={`w-4 h-4 text-white ${isSynthesizingScenes ? "animate-spin" : ""}`} />
               <span>{isSynthesizingScenes ? "Generating Storyboard..." : "Generate Chapter Storyboard"}</span>
             </button>
           )}

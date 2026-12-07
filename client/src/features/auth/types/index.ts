@@ -42,7 +42,6 @@ export interface AuthUser {
   role?: string;
   creator_role?: string;
   avatar_url?: string;
-  credits?: number;
   streak_days?: number;
   has_claimed_today?: boolean;
   is_locked?: boolean;

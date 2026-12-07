@@ -258,12 +258,12 @@ export const ImportedAssetsFilterBar: React.FC<
               }}
               className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold transition-all text-left cursor-pointer ${
                 filterStatus ==="portrait"
-                  ?"bg-purple-600/25 text-purple-300 border border-purple-500/30"
+                  ?"bg-[#3B82F6]/20 text-[#93C5FD] border border-[#3B82F6]/35"
                   :"text-neutral-300 hover:bg-neutral-800 hover:text-white"
               }`}
             >
               <div className="flex items-center gap-2">
-                <ImageIcon className="w-3.5 h-3.5 text-purple-400" />
+                <ImageIcon className="w-3.5 h-3.5 text-[#60A5FA]" />
                 <span>Portrait</span>
               </div>
             </button>

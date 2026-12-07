@@ -47,8 +47,8 @@ export const ThumbnailGallery: React.FC<ThumbnailGalleryProps> = ({
       <div
         className={
           thumbnails.length === 1
-            ? "max-w-2xl mx-auto w-full"
-            : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+            ? "max-w-md w-full"
+            : "grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-4"
         }
       >
         {thumbnails.map((item, index) => (
@@ -108,7 +108,7 @@ export const ThumbnailGallery: React.FC<ThumbnailGalleryProps> = ({
             </div>
 
             {/* Thumbnail Details & Actions */}
-            <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+            <div className="p-3.5 flex-1 flex flex-col justify-between space-y-2.5">
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[10px] font-mono uppercase font-bold text-[#9CA3AF]">

@@ -13,6 +13,7 @@ interface PanelCardControlsProps {
     currentScrapedList?: string[],
     shouldScroll?: boolean
   ) => void;
+  hideMerge?: boolean;
 }
 
 export function PanelCardControls({
@@ -22,6 +23,7 @@ export function PanelCardControls({
   mergingIndices,
   handleMergeWithNext,
   addPanelsToStoryboard,
+  hideMerge = false,
 }: PanelCardControlsProps) {
   const isMerging = mergingIndices.includes(idx);
   const isLast = idx >= scrapedImages.length - 1;
@@ -36,57 +38,59 @@ export function PanelCardControls({
           onClick={() => {
             addPanelsToStoryboard([imgUrl]);
           }}
-          className="w-full flex items-center justify-center gap-2 bg-[#3B82F6] hover:bg-[#2563EB] active:bg-blue-700 text-white text-[11px] h-9 rounded-xl font-mono font-bold tracking-wider transition-all duration-150 cursor-pointer border border-blue-400/40  active:scale-[0.98]"
+          className="w-full flex items-center justify-center gap-1.5 bg-[#3B82F6] hover:bg-[#2563EB] active:bg-blue-700 text-white text-[11px] h-8 rounded-xl font-mono font-bold tracking-wide transition-all duration-150 cursor-pointer border border-[#60A5FA]/40 active:scale-[0.98]"
         >
-          <PlusCircle className="h-4 w-4 shrink-0" />
+          <PlusCircle className="h-3.5 w-3.5 shrink-0" />
           <span>Add to Timeline</span>
         </button>
       </Tooltip>
 
-      {/* Merge with next */}
-      <Tooltip
-        text={
-          isLast
-            ? "This is the final panel in the chapter (no next frame to merge)"
-            : "Stitch and merge this frame vertically with the next frame"
-        }
-        placement="top"
-      >
-        <button
-          type="button"
-          aria-label={
+      {/* Optional standalone Merge button when hideMerge is false */}
+      {!hideMerge && (
+        <Tooltip
+          text={
             isLast
-              ? "Final panel in chapter"
-              : "Stitch and merge with next frame"
+              ? "This is the final panel in the chapter (no next frame to merge)"
+              : "Stitch and merge this frame vertically with the next frame"
           }
-          onClick={() => {
-            if (isLast) return;
-            handleMergeWithNext(idx);
-          }}
-          disabled={isMerging || isLast}
-          className={[
-            "w-full flex items-center justify-center gap-2 text-[11px] h-9 rounded-xl font-mono font-medium tracking-wide transition-all duration-150 border",
-            isLast
-              ? "bg-neutral-900/30 border-neutral-800/40 text-neutral-600 cursor-not-allowed select-none opacity-40"
-              : isMerging
-              ? "bg-neutral-900 border-neutral-700 text-neutral-300 opacity-70 cursor-wait"
-              : "bg-neutral-900/90 hover:bg-neutral-800 border-neutral-800 hover:border-neutral-700 text-neutral-300 hover:text-white cursor-pointer active:scale-[0.98]",
-          ].join(" ")}
+          placement="top"
         >
-          {isMerging ? (
-            <Loader2 className="h-4 w-4 animate-spin text-blue-400 shrink-0" />
-          ) : (
-            <Link2 className="h-3.5 w-3.5 shrink-0 text-neutral-400" />
-          )}
-          <span>
-            {isMerging
-              ? "Merging…"
-              : isLast
-              ? "End of Chapter"
-              : "Merge with Next"}
-          </span>
-        </button>
-      </Tooltip>
+          <button
+            type="button"
+            aria-label={
+              isLast
+                ? "Final panel in chapter"
+                : "Stitch and merge with next frame"
+            }
+            onClick={() => {
+              if (isLast) return;
+              handleMergeWithNext(idx);
+            }}
+            disabled={isMerging || isLast}
+            className={[
+              "w-full flex items-center justify-center gap-2 text-[11px] h-8 rounded-xl font-mono font-medium tracking-wide transition-all duration-150 border",
+              isLast
+                ? "bg-neutral-900/30 border-neutral-800/40 text-neutral-600 cursor-not-allowed select-none opacity-40"
+                : isMerging
+                ? "bg-[#181818] border-[#2F2F2F] text-neutral-300 opacity-70 cursor-wait"
+                : "bg-[#141414] hover:bg-[#2A2A2A] border-[#2F2F2F] hover:border-neutral-500 text-neutral-300 hover:text-white cursor-pointer active:scale-[0.98]",
+            ].join(" ")}
+          >
+            {isMerging ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#60A5FA] shrink-0" />
+            ) : (
+              <Link2 className="h-3.5 w-3.5 shrink-0 text-neutral-400" />
+            )}
+            <span>
+              {isMerging
+                ? "Merging…"
+                : isLast
+                ? "End of Chapter"
+                : "Merge with Next"}
+            </span>
+          </button>
+        </Tooltip>
+      )}
     </div>
   );
 }

@@ -87,7 +87,6 @@ def get_user_profile(user_id: str, current_user: dict) -> Dict[str, Any]:
         "newsletter": bool(current_user.get("newsletter")),
         "language": current_user.get("language") or "en",
         "portfolio_links": portfolio_links,
-        "credits": current_user.get("credits") if current_user.get("credits") is not None else 840,
         "unlocked_rewards": unlocked_rewards,
         "mfa_enabled": bool(current_user.get("mfa_enabled")),
         "social_connections": social_connections,
@@ -505,9 +504,7 @@ def get_user_achievements_and_points(user_id: str) -> dict:
             unlocked_rewards = []
 
         for reward in unlocked_rewards:
-            if "+100 AI Credits" in reward:
-                points -= 150
-            elif "Pro Editor Badge" in reward:
+            if "Pro Editor Badge" in reward:
                 points -= 200
 
         points = max(0, points)

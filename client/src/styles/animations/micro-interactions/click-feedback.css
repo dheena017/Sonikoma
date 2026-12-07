@@ -1,0 +1,41 @@
+/* ==========================================================================
+   MICRO-INTERACTIONS — INSTANT CLICK FEEDBACK & ZOOM NEUTRALIZATION
+   ========================================================================== */
+
+/* Universal Instant Click Feedback (Hardware-Accelerated, 0ms Delay) */
+button,
+a,
+[role="button"],
+.btn-clickable,
+.cursor-pointer {
+  transition: opacity 0.05s ease-out;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button:active:not(:disabled),
+a:active,
+[role="button"]:active:not([aria-disabled="true"]),
+.btn-clickable:active,
+.cursor-pointer:active,
+[class*="active:scale"]:active,
+[class*="group-active:scale"]:active,
+.group:active [class*="group-active:scale"] {
+  --tw-scale-x: 1 !important;
+  --tw-scale-y: 1 !important;
+  transform: none !important;
+  opacity: 0.85;
+}
+
+/* Universal Neutralization of Zoom In / Out Animations */
+[class*="zoom-in"],
+[class*="zoom-out"] {
+  --tw-enter-scale: 1 !important;
+  --tw-exit-scale: 1 !important;
+}
+
+button:disabled,
+[role="button"][aria-disabled="true"] {
+  cursor: not-allowed !important;
+}

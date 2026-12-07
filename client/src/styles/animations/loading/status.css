@@ -1,0 +1,52 @@
+/* ==========================================================================
+   LOADING PAGE — TITLE & STATUS PILL
+   ========================================================================== */
+
+.loading-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #e5e5e5;
+  margin-bottom: 10px;
+}
+
+.loading-page-shell-light .loading-title {
+  color: #09090b;
+}
+
+.loading-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 16px;
+  border-radius: 9999px;
+  background: #121212;
+  border: 1px solid #2f2f2f;
+  margin-bottom: 28px;
+}
+
+.loading-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: #3b82f6;
+  animation: loading-dot-pulse 1.6s ease-in-out infinite;
+}
+
+.loading-status-text {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e5e5e5;
+  font-family: monospace;
+}
+
+.loading-page-shell-light .loading-status-pill {
+  background: rgba(59, 130, 246, 0.08);
+  border-color: rgba(59, 130, 246, 0.2);
+}
+
+.loading-page-shell-light .loading-status-text {
+  color: #2563eb;
+}

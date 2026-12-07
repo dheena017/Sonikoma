@@ -131,7 +131,7 @@ export const StoryboardChapterGroup = ({
             ))}
           </HorizontalScrollContainer>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 w-full rounded-2xl border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-4 sm:p-5 shadow-xl">
+          <div className="grid grid-cols-1 sm:grid-cols-[repeat(auto-fill,minmax(256px,1fr))] gap-3 w-full rounded-xl border border-[#2F2F2F]/80 bg-[#0E0E0E]/60 p-2.5 sm:p-3 shadow-lg">
             {panels.map((panel, idx) => (
               <StoryboardCard
                 key={`${panel.id}-${idx}`}
@@ -192,7 +192,7 @@ export const StoryboardChapterGroup = ({
         }));
 
   return (
-    <div className="flex-1 w-full min-w-0 space-y-6">
+    <div className="flex-1 w-full min-w-0 space-y-3">
       {visibleGroups.map(({ grp, gIdx }) => {
         const grpPanels = panels.filter((panel, globalIdx) => {
           if (panel.episode_label) {
@@ -207,9 +207,9 @@ export const StoryboardChapterGroup = ({
         return (
           <div
             key={`timeline-ep-${gIdx}`}
-            className="bg-neutral-955 border border-neutral-850 rounded-2xl p-4 sm:p-5 space-y-3 shadow-xl"
+            className="bg-[#141414] border border-[#2F2F2F] rounded-2xl p-3 space-y-2.5 shadow-xl"
           >
-            <div className="flex items-center justify-between border-b border-neutral-850/80 pb-2.5">
+            <div className="flex items-center justify-between border-b border-[#2F2F2F] pb-2">
               <div className="flex items-center gap-2">
                 <div className="px-3 py-1 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-400 font-mono text-xs font-bold flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
@@ -272,7 +272,7 @@ export const StoryboardChapterGroup = ({
                 })}
               </HorizontalScrollContainer>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 w-full rounded-2xl border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-4 sm:p-5 shadow-xl">
+              <div className="grid grid-cols-1 sm:grid-cols-[repeat(auto-fill,minmax(256px,1fr))] gap-3 w-full rounded-xl border border-[#2F2F2F]/80 bg-[#0E0E0E]/60 p-2.5 sm:p-3 shadow-lg">
                 {grpPanels.map((panel, localIdx) => {
                   const globalIdx = grp.startIndex + localIdx;
                   return (

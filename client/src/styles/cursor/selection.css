@@ -1,0 +1,29 @@
+/* ==========================================================================
+   CURSOR SYSTEM — BASE & TEXT SELECTION
+   ========================================================================== */
+
+/* Base default arrow on root and layout backdrops */
+body {
+  cursor: default;
+}
+
+/* Readable content: Text Selection I-beam */
+p,
+article,
+blockquote,
+pre,
+code,
+.text-selectable,
+.selectable-text,
+[data-selectable="true"] {
+  cursor: text;
+  user-select: text;
+}
+
+/* Non-clickable navigation chrome & fixed UI labels */
+nav,
+aside,
+header,
+footer {
+  user-select: none;
+}

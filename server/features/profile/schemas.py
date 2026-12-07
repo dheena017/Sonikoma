@@ -55,7 +55,6 @@ class UserProfileResponse(BaseModel):
     newsletter: Optional[bool] = False
     language: Optional[str] = "en"
     portfolio_links: Optional[List[PortfolioLink]] = []
-    credits: Optional[int] = 0
     unlocked_rewards: Optional[List[str]] = []
     mfa_enabled: Optional[bool] = False
     social_connections: Optional[Dict[str, bool]] = None
@@ -80,29 +79,13 @@ class UserPreferences(BaseModel):
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 3. Credits, Gamification & Billing
+# 3. Gamification & Billing
 # ─────────────────────────────────────────────────────────────────────────────
 
 class StandardMessageResponse(BaseModel):
     """Standard success/message response."""
     success: bool
     message: str
-
-
-class ClaimDailyCreditsResponse(BaseModel):
-    """Daily bonus claim transaction response."""
-    success: bool
-    message: str
-    new_balance: Optional[int] = None
-    streak_days: Optional[int] = 1
-
-
-class CreditsBalanceResponse(BaseModel):
-    """User credit balance response schema."""
-    success: bool
-    credits: int
-    low_balance: bool = False
-    threshold: int = 20
 
 
 class RedeemPointsRequest(BaseModel):
@@ -118,12 +101,6 @@ class SaveCardRequest(BaseModel):
     cardNo: str
     cardExpiry: str
     cardCvv: str
-
-
-class PurchaseCreditsRequest(BaseModel):
-    """Credit purchase transaction schema."""
-    credits: int
-    amount: float
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -153,13 +130,10 @@ __all__ = [
     "UserProfileResponse",
     # Preferences & Settings
     "UserPreferences",
-    # Credits & Billing
+    # Gamification & Billing
     "StandardMessageResponse",
-    "ClaimDailyCreditsResponse",
-    "CreditsBalanceResponse",
     "RedeemPointsRequest",
     "SaveCardRequest",
-    "PurchaseCreditsRequest",
     # API Keys
     "ApiKeyCreate",
     "ApiKeyResponse",

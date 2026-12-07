@@ -1,7 +1,5 @@
 import { useState, useEffect } from "react";
-import "@/styles/animations/loading.css";
 import { SonikomaLogo } from "@/shared/ui/branding";
-import { Sparkles } from "lucide-react";
 
 export type ThemeMode = "dark" | "light";
 
@@ -12,21 +10,13 @@ interface LoadingPageProps {
   progress?: number;
 }
 
-const HUMAN_LOADING_MESSAGES = [
-  "Preparing your AI webtoon parser and panel slice tools...",
-  "Initializing video keyframe motion and camera zoom engine...",
-  "Loading character voice synthesis and audio mixing controls...",
-  "Synchronizing your studio environment — almost ready!",
-];
-
 export default function LoadingPage({
-  status = "Initializing Studio...",
+  status = "Loading...",
   subtitle,
   progress,
   themeMode,
 }: LoadingPageProps) {
   const [activeMode, setActiveMode] = useState<ThemeMode>(themeMode || "dark");
-  const [messageIndex, setMessageIndex] = useState(0);
 
   useEffect(() => {
     if (themeMode) {
@@ -44,83 +34,63 @@ export default function LoadingPage({
     }
   }, [themeMode]);
 
-  // Cycle through human-understandable status messages every 2.5 seconds
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setMessageIndex((prev) => (prev + 1) % HUMAN_LOADING_MESSAGES.length);
-    }, 2500);
-    return () => clearInterval(interval);
-  }, []);
-
   const clampedProgress =
     typeof progress === "number" ? Math.min(100, Math.max(0, progress)) : null;
-  const hasProgress = clampedProgress !== null;
   const isLight = activeMode === "light";
-
-  const activeSubtitle = subtitle || HUMAN_LOADING_MESSAGES[messageIndex];
 
   return (
     <div
-      className={`loading-page-shell fixed inset-0 z-[9999] flex flex-col items-center justify-center overflow-hidden select-none ${
-        isLight ? "loading-page-shell-light" : "loading-page-shell-dark"
+      role="status"
+      aria-live="polite"
+      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center p-6 overflow-hidden select-none ${
+        isLight ? "bg-slate-50 text-slate-900" : "bg-[#07080c] text-[#E5E5E5]"
       }`}
-      style={{
-        fontFamily:
-          "'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif",
-      }}
     >
-      {/* Luxury Glass Studio Card */}
-      <div className="loading-studio-card max-w-md w-full mx-4 flex flex-col items-center text-center space-y-4 p-8">
-        {/* Central Logo */}
-        <div className="pb-1 flex justify-center">
-          <SonikomaLogo
-            size="lg"
-            showSubtitle={true}
-            subtitleText="Comic to Video AI"
-            themeMode={activeMode}
+      <div className="flex flex-col items-center gap-4 text-center max-w-xs w-full">
+        <div className="relative flex items-center justify-center">
+          <SonikomaLogo iconOnly size="md" themeMode={activeMode} />
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute -inset-1.5 rounded-full border-2 border-t-[#3B82F6] animate-spin ${
+              isLight ? "border-slate-200" : "border-[#2F2F2F]"
+            }`}
           />
         </div>
 
-        {/* Status Pill */}
-        <div className="loading-status-pill">
-          <span className="loading-status-dot" />
-          <span className="loading-status-text font-bold tracking-tight">
-            {status}
-          </span>
+        <div className="space-y-1">
+          <p className="text-sm font-medium tracking-tight">{status}</p>
+          {subtitle && (
+            <p
+              className={`text-xs leading-relaxed ${
+                isLight ? "text-slate-500" : "text-[#9CA3AF]"
+              }`}
+            >
+              {subtitle}
+            </p>
+          )}
         </div>
 
-        {/* Human-Understandable Explanatory Text */}
-        <div className="min-h-[44px] flex flex-col items-center justify-center px-4">
-          <p className="text-xs sm:text-sm text-neutral-300 font-medium leading-relaxed transition-all duration-300">
-            {activeSubtitle}
-          </p>
-        </div>
-
-        {/* Progress Track */}
-        <div className="w-full flex flex-col items-center gap-2 pt-1">
-          <div className="loading-progress-track w-full">
-            {hasProgress ? (
+        {clampedProgress !== null && (
+          <div className="w-48 flex flex-col items-center gap-1.5">
+            <div
+              className={`w-full h-1 rounded-full overflow-hidden ${
+                isLight ? "bg-slate-200" : "bg-[#1E1E1E]"
+              }`}
+            >
               <div
-                className="loading-progress-determinate"
+                className="h-full rounded-full bg-[#3B82F6] transition-all duration-300"
                 style={{ width: `${clampedProgress}%` }}
               />
-            ) : (
-              <div className="loading-progress-indeterminate" />
-            )}
-          </div>
-
-          <div className="flex items-center justify-between w-full text-[11px] text-neutral-400 font-mono px-1">
-            <span className="flex items-center gap-1 text-neutral-400 font-sans">
-              <Sparkles className="w-3 h-3 text-blue-400" />
-              <span>Preparing resources</span>
+            </div>
+            <span
+              className={`text-[11px] font-mono ${
+                isLight ? "text-slate-500" : "text-[#9CA3AF]"
+              }`}
+            >
+              {clampedProgress}%
             </span>
-            {hasProgress && (
-              <span className="font-bold text-blue-400 font-mono">
-                {clampedProgress}%
-              </span>
-            )}
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

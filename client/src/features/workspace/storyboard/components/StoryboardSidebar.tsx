@@ -159,7 +159,7 @@ const StoryboardSidebar = ({
               <span>({safeEpisodeGroups.length})</span>
             </div>
 
-            <div className="flex-1 min-h-0 space-y-1.5 overflow-y-auto overflow-x-hidden p-1 custom-purple-scrollbar">
+            <div className="flex-1 min-h-0 space-y-1.5 overflow-y-auto overflow-x-hidden p-1 custom-scrollbar">
               {(() => {
                 const rawSorted = getSortedEpisodeGroups(safeEpisodeGroups);
                 const sorted = timelineEpSortAscending

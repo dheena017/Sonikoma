@@ -8,6 +8,8 @@ and estimated time remaining.
 from typing import Dict, Any, List, Optional
 import os
 
+from database.config import TRAINING_DATA_DIR
+
 
 def _read_log_file(log_path: str) -> Dict[str, Any]:
     """Reads the latest metrics from training results file if available."""
@@ -19,7 +21,7 @@ def _read_log_file(log_path: str) -> Dict[str, Any]:
 def check_training_status(job_id: Optional[str] = None) -> Dict[str, Any]:
     """Returns live training progress, loss scores, and estimated time remaining."""
     if not job_id:
-        lock_file = os.path.join("data", "training_data", "training.lock")
+        lock_file = os.path.join(TRAINING_DATA_DIR, "training.lock")
         is_training = os.path.exists(lock_file)
         return {
             "job_id": None,

@@ -17,7 +17,6 @@ class AIErrorCode(str, Enum):
     RATE_LIMITED = "RATE_LIMITED"
     TIMEOUT = "TIMEOUT"
     INVALID_REQUEST = "INVALID_REQUEST"
-    INSUFFICIENT_CREDITS = "INSUFFICIENT_CREDITS"
     DEPENDENCY_FAILURE = "DEPENDENCY_FAILURE"
     INTERNAL_ERROR = "INTERNAL_ERROR"
 
@@ -111,12 +110,6 @@ def _clean_error_message(
             f"Rate limit or request quota exceeded on {prov_label} for model '{model_label}'. Please retry shortly or switch models in AI Routing.",
         )
 
-    if "insufficient credits" in err_lower or "low credit balance" in err_lower:
-        return (
-            AIErrorCode.INSUFFICIENT_CREDITS,
-            f"Insufficient credits to execute AI request with model '{model_label}'. Please add credits to continue.",
-        )
-
     if "404" in err_lower or "not found" in err_lower or "model not found" in err_lower:
         return (
             AIErrorCode.MODEL_NOT_FOUND,
@@ -133,7 +126,7 @@ def _clean_error_message(
     ):
         return (
             AIErrorCode.AUTH_FAILURE,
-            f"Invalid or unauthorized API key for {prov_label}. Please check your API key in website settings (AI Vault) or .env file.",
+            f"Invalid or unauthorized API key for {prov_label}. Please check your {prov_label} API key in the backend .env file.",
         )
 
     if (

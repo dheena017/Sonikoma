@@ -20,7 +20,7 @@ from .filters import (
     get_current_user_id,
     get_current_trace_id,
 )
-from .formatters import ColoredFormatter
+from .formatters import ColoredFormatter, PlainFileFormatter
 from .handlers import UIStreamLogHandler, log_buffer, listeners
 from .logger import (
     setup_logging,
@@ -49,6 +49,7 @@ __all__ = [
     "get_current_trace_id",
     # Formatters
     "ColoredFormatter",
+    "PlainFileFormatter",
     # Handlers & Buffers
     "UIStreamLogHandler",
     "log_buffer",

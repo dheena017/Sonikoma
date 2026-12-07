@@ -35,6 +35,7 @@ const generateTts = (fetchWithInterceptor: any, data: any) =>
   });
 import { useImageEditorStore } from"@/features/workspace/shell/hooks/useEditorState";
 import { PanelAnalyzingOverlay } from"@/features/workspace/shell/components/PanelAnalyzingOverlay";
+import FloatingMenuPortal from "@/shared/ui/common/FloatingMenuPortal";
 
 let autoPlayHintShown = false;
 
@@ -301,6 +302,7 @@ const StoryboardCard = ({
   const [isMagicProcessing, setIsMagicProcessing] = React.useState(false);
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const [showDetails, setShowDetails] = React.useState(false);
+  const menuButtonRef = React.useRef<HTMLButtonElement>(null);
 
   const hasExtraDetails = Boolean(
     panel.speech_text?.trim() ||
@@ -308,13 +310,6 @@ const StoryboardCard = ({
       panel.visual_description?.trim() ||
       panel.layers
   );
-
-  React.useEffect(() => {
-    if (!isMenuOpen) return;
-    const close = () => setIsMenuOpen(false);
-    window.addEventListener("click", close);
-    return () => window.removeEventListener("click", close);
-  }, [isMenuOpen]);
 
   const handleDuplicatePanel = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -905,13 +900,13 @@ const StoryboardCard = ({
         viewLayout ==="grid"
           ?"w-full min-w-0"
           : panelsLength === 1
-          ?"w-full max-w-[420px] sm:w-[380px] shrink-0"
-          :"w-[85vw] max-w-[340px] sm:w-[300px] shrink-0 snap-center"
-      } group relative rounded-2xl border p-3 sm:p-3.5 space-y-2.5 sm:space-y-3 transition-colors duration-150 select-none outline-none shadow-sm ${
+          ?"w-full max-w-[360px] sm:w-[320px] shrink-0"
+          :"w-[78vw] max-w-[280px] sm:w-[278px] shrink-0 snap-center"
+      } group relative rounded-2xl border p-2.5 space-y-2 transition-colors duration-150 select-none outline-none shadow-sm ${
         isMenuOpen ?"z-50" :"z-0"
       } ${
         isThisPanelAnalyzing
-          ?"border-purple-500/70 bg-[#1E1E1E] ring-1 ring-purple-500/30 shadow-md"
+          ?"border-[#3B82F6]/70 bg-[#1E1E1E] ring-1 ring-[#3B82F6]/30 shadow-md"
           : currentPanelIndex === idx
           ?"border-[#3B82F6] bg-[#222222] shadow-md ring-1 ring-[#3B82F6]/40"
           : isSelected
@@ -923,10 +918,18 @@ const StoryboardCard = ({
       <div
         onClick={handleThumbnailClick}
         className={`relative ${
-          panelsLength === 1 ?"h-64 sm:h-72" :"h-56 sm:h-64"
-        } rounded-xl cursor-pointer select-none bg-neutral-950 border border-neutral-800/80 shadow-inner flex items-center justify-center p-1.5 group/thumb hover:border-neutral-700 transition-colors duration-150`}
+          panelsLength === 1 ? "h-56 sm:h-64" : "h-44 sm:h-48"
+        } rounded-xl overflow-hidden cursor-pointer select-none bg-[#0A0A0A] border border-[#2F2F2F] shadow-inner flex items-center justify-center group/thumb hover:border-neutral-600 transition-colors duration-150`}
       >
-        <div className="w-full h-full rounded-xl overflow-hidden flex items-center justify-center relative">
+        <div className="w-full h-full overflow-hidden flex items-center justify-center relative">
+          {panel.image_url && (
+            <img
+              src={panel.image_url}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-15 scale-125 pointer-events-none select-none"
+            />
+          )}
           <img
             src={panel.image_url}
             alt={`Panel #${idx + 1}`}
@@ -934,7 +937,7 @@ const StoryboardCard = ({
             decoding="async"
             draggable={false}
             onDragStart={(e) => e.preventDefault()}
-            className="w-full h-full object-contain object-center rounded-xl"
+            className="relative z-10 w-full h-full object-contain object-center"
             style={{ filter: getPanelFilterStyle(panel) }}
             onLoad={(e) => {
               const img = e.currentTarget;
@@ -1015,6 +1018,7 @@ const StoryboardCard = ({
           {/* 3-Dots More Options Menu */}
           <div className="relative">
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
@@ -1026,12 +1030,12 @@ const StoryboardCard = ({
               <MoreVertical className="h-3 w-3" />
             </button>
 
-            {/* Dropdown Menu */}
-            {isMenuOpen && (
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="absolute right-0 top-7 w-48 bg-neutral-900 border border-neutral-800 rounded-xl p-1.5 shadow-xl z-50 animate-in fade-in duration-100 font-sans space-y-0.5"
-              >
+            <FloatingMenuPortal
+              isOpen={isMenuOpen}
+              anchorEl={menuButtonRef.current}
+              onClose={() => setIsMenuOpen(false)}
+              width={184}
+            >
                 {/* Panel Resolution & Aspect Ratio Info */}
                 {dimensions && (
                   <div className="px-2 py-1 bg-neutral-950 rounded-lg border border-neutral-800/80 flex items-center justify-between text-[9px] font-mono text-neutral-400 select-none mb-1">
@@ -1054,9 +1058,9 @@ const StoryboardCard = ({
                     setIsMenuOpen(false);
                     handleMagicMotion();
                   }}
-                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-neutral-300 hover:text-white hover:bg-neutral-800 transition-colors duration-75 active:scale-[0.98] active:duration-75 [touch-action:manipulation] cursor-pointer text-left"
+                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-neutral-200 hover:text-white hover:bg-white/10 transition-colors cursor-pointer text-left"
                 >
-                  <Wand2 className="w-3.5 h-3.5 text-neutral-400" />
+                  <Wand2 className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
                   <span>Magic Motion</span>
                 </button>
 
@@ -1064,9 +1068,9 @@ const StoryboardCard = ({
                 <button
                   type="button"
                   onClick={handleOpenAssistant}
-                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-neutral-300 hover:text-white hover:bg-neutral-800 transition-colors duration-75 active:scale-[0.98] active:duration-75 [touch-action:manipulation] cursor-pointer text-left"
+                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-neutral-200 hover:text-white hover:bg-white/10 transition-colors cursor-pointer text-left"
                 >
-                  <Bot className="w-3.5 h-3.5 text-purple-400" />
+                  <Bot className="w-3.5 h-3.5 text-[#60A5FA] shrink-0" />
                   <span>Panel Assistant</span>
                 </button>
 
@@ -1078,9 +1082,9 @@ const StoryboardCard = ({
                     setIsMenuOpen(false);
                     handleGenerateVoice();
                   }}
-                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-neutral-300 hover:text-white hover:bg-neutral-800 transition-colors duration-75 active:scale-[0.98] active:duration-75 [touch-action:manipulation] cursor-pointer text-left"
+                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-neutral-200 hover:text-white hover:bg-white/10 transition-colors cursor-pointer text-left"
                 >
-                  <Mic className="w-3.5 h-3.5 text-neutral-400" />
+                  <Mic className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
                   <span>Create Voice Audio</span>
                 </button>
 
@@ -1088,9 +1092,9 @@ const StoryboardCard = ({
                 <button
                   type="button"
                   onClick={handleCopyText}
-                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-neutral-300 hover:text-white hover:bg-neutral-800 transition-colors duration-75 active:scale-[0.98] active:duration-75 [touch-action:manipulation] cursor-pointer text-left"
+                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-neutral-200 hover:text-white hover:bg-white/10 transition-colors cursor-pointer text-left"
                 >
-                  <Copy className="w-3.5 h-3.5 text-neutral-400" />
+                  <Copy className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
                   <span>Copy Dialogue</span>
                 </button>
 
@@ -1098,26 +1102,25 @@ const StoryboardCard = ({
                 <button
                   type="button"
                   onClick={handleDuplicatePanel}
-                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-neutral-300 hover:text-white hover:bg-neutral-800 transition-colors duration-75 active:scale-[0.98] active:duration-75 [touch-action:manipulation] cursor-pointer text-left"
+                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-neutral-200 hover:text-white hover:bg-white/10 transition-colors cursor-pointer text-left"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                  <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                   <span>Duplicate Panel</span>
                 </button>
 
                 {/* Divider */}
-                <div className="h-[1px] bg-neutral-800 my-1" />
+                <div className="h-[1px] bg-white/10 my-1" />
 
                 {/* 6. Delete Panel */}
                 <button
                   type="button"
                   onClick={handleDeletePanel}
-                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 transition-colors duration-75 active:scale-[0.98] active:duration-75 [touch-action:manipulation] cursor-pointer text-left"
+                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-rose-400 hover:bg-rose-500/15 transition-colors cursor-pointer text-left"
                 >
-                  <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+                  <Trash2 className="w-3.5 h-3.5 text-rose-400 shrink-0" />
                   <span>Delete Panel</span>
                 </button>
-              </div>
-            )}
+            </FloatingMenuPortal>
           </div>
 
           {/* Selection Checkbox */}
@@ -1140,7 +1143,7 @@ const StoryboardCard = ({
 
         {/* Motion overlay text */}
         {panel.motion_type && (
-          <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/80 backdrop-blur-sm text-[9px] font-mono uppercase tracking-wider text-indigo-300 border border-indigo-500/30 z-20">
+          <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/80 backdrop-blur-sm text-[9px] font-mono uppercase tracking-wider text-[#93C5FD] border border-[#3B82F6]/30 z-20">
             {panel.motion_type.replace("_","")}
           </div>
         )}
@@ -1158,12 +1161,12 @@ const StoryboardCard = ({
                 onClick={() => setShowDetails(false)}
                 className={`px-1.5 py-0.5 rounded-md text-[10px] font-medium flex items-center gap-1 transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer ${
                   !showDetails
-                    ?"bg-purple-950/60 text-purple-200 shadow-xs border border-purple-500/40 font-semibold"
+                    ?"bg-[#3B82F6]/15 text-blue-200 shadow-xs border border-[#3B82F6]/40 font-semibold"
                     :"text-neutral-400 hover:text-neutral-200"
                 }`}
                 title="Story Narrator"
               >
-                <Mic className="w-2.5 h-2.5 text-purple-400" />
+                <Mic className="w-2.5 h-2.5 text-[#60A5FA]" />
                 <span>Narrator</span>
               </button>
 
@@ -1205,7 +1208,7 @@ const StoryboardCard = ({
                         !showDetails ?"narrative" :"speech"
                       );
                     }}
-                    className="h-6 px-1.5 rounded-md text-[10px] font-medium flex items-center gap-1 border border-purple-500/30 bg-purple-950/30 hover:bg-purple-900/40 text-purple-300 hover:text-white transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer disabled:opacity-50 shrink-0"
+                    className="h-6 px-1.5 rounded-md text-[10px] font-medium flex items-center gap-1 border border-[#3B82F6]/30 bg-[#3B82F6]/10 hover:bg-[#3B82F6]/20 text-[#93C5FD] hover:text-white transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer disabled:opacity-50 shrink-0"
                     title={
                       !showDetails
                         ?"Synthesize story narration voice"
@@ -1215,9 +1218,9 @@ const StoryboardCard = ({
                     {isGeneratingVoice &&
                     generatingVoiceMode ===
                       (!showDetails ?"narrative" :"speech") ? (
-                      <RefreshCw className="w-2.5 h-2.5 animate-spin text-purple-400" />
+                      <RefreshCw className="w-2.5 h-2.5 animate-spin text-[#60A5FA]" />
                     ) : (
-                      <Mic className="w-2.5 h-2.5 text-purple-400" />
+                      <Mic className="w-2.5 h-2.5 text-[#60A5FA]" />
                     )}
                     <span>
                       {isGeneratingVoice &&
@@ -1301,7 +1304,7 @@ const StoryboardCard = ({
                 handleModifyNarrative?.(panel.id, e.target.value)
               }
               placeholder="Story narration explaining actions, atmosphere, and context..."
-              className="w-full min-h-[46px] bg-neutral-900 border border-neutral-800 text-xs rounded-lg p-2 text-neutral-100 placeholder-neutral-500 outline-none focus:border-neutral-700 font-sans transition-colors resize-y leading-relaxed"
+              className="w-full min-h-[44px] bg-neutral-900 border border-neutral-800 text-xs rounded-lg p-2 text-neutral-100 placeholder-neutral-500 outline-none focus:border-[#3B82F6]/60 font-sans transition-colors resize-none leading-relaxed"
             />
           ) : (
             <div className="space-y-1.5 animate-in fade-in duration-150">
@@ -1423,10 +1426,10 @@ const StoryboardCard = ({
         </div>
 
         {/* 2. Motion & Timing Row */}
-        <div className="grid grid-cols-2 gap-1.5 pt-0.5 select-none">
+        <div className="grid grid-cols-[1.15fr_1fr] gap-1.5 pt-0.5 select-none">
           {/* Motion Selector */}
-          <div className="relative flex items-center gap-1.5 bg-neutral-900 border border-neutral-800 hover:border-indigo-500/40 rounded-lg px-2.5 py-1 h-7.5 transition-colors cursor-pointer">
-            <Video className="w-3.5 h-3.5 text-indigo-400 shrink-0 pointer-events-none" />
+          <div className="relative flex items-center gap-1.5 bg-neutral-900 border border-neutral-800 hover:border-[#3B82F6]/40 rounded-lg px-2.5 py-1 h-7.5 transition-colors cursor-pointer">
+            <Video className="w-3.5 h-3.5 text-[#60A5FA] shrink-0 pointer-events-none" />
             <select
               value={panel.motion_type ??""}
               onChange={(e) => handleModifyMotion(panel.id, e.target.value)}
@@ -1577,13 +1580,13 @@ const StoryboardCard = ({
               type="button"
               disabled={isMagicProcessing}
               onClick={handleMagicMotion}
-              className="h-7.5 rounded-lg border border-purple-500/30 bg-purple-950/30 hover:bg-purple-900/40 text-purple-300 hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] disabled:opacity-40 outline-none focus:outline-none focus:ring-0"
+              className="h-7.5 rounded-lg border border-[#3B82F6]/30 bg-[#3B82F6]/10 hover:bg-[#3B82F6]/20 text-[#93C5FD] hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] disabled:opacity-40 outline-none focus:outline-none focus:ring-0"
               title="Magic Motion"
             >
               {isMagicProcessing ? (
-                <RefreshCw className="h-3.5 w-3.5 animate-spin text-purple-300" />
+                <RefreshCw className="h-3.5 w-3.5 animate-spin text-[#93C5FD]" />
               ) : (
-                <Wand2 className="h-3.5 w-3.5 text-purple-400" />
+                <Wand2 className="h-3.5 w-3.5 text-[#60A5FA]" />
               )}
               <span>{isMagicProcessing ?"Magic..." :"Magic"}</span>
             </button>

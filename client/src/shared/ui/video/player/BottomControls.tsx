@@ -111,14 +111,14 @@ export const VideoPreviewBottomControls: React.FC<
 }) => {
   return (
     <div
-      className={`absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/95 via-black/80 to-transparent pt-12 pb-6 px-6 z-30 transition-all duration-300 ${
+      className={`absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/95 via-black/80 to-transparent pt-8 pb-3 px-3 sm:px-4 z-30 transition-all duration-300 ${
         visible
           ?"opacity-100 translate-y-0"
           :"opacity-0 translate-y-4 pointer-events-none"
       }`}
     >
       {/* PROGRESS SCRUBBER ROW WITH HOVER TIMELINE MARKS & CHIPS */}
-      <div className="relative group/scrub mb-4">
+      <div className="relative group/scrub mb-2.5">
         {/* FLOATING PRECISE SEEKING POPUP CONTAINER */}
         {hoverProgress.isHovering && (
           <div
@@ -273,25 +273,25 @@ export const VideoPreviewBottomControls: React.FC<
       </div>
 
       {/* BUTTON CONTROLS LINE */}
-      <div className="flex items-center justify-between gap-4 px-2 py-1">
+      <div className="flex items-center justify-between gap-2 px-0.5 py-0.5">
         {/* LEFT COMMANDS */}
-        <div className="flex items-center gap-3 flex-wrap">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-nowrap">
           <button
             onClick={handleSkipBackward}
             className="h-8 w-8 rounded-xl hover:bg-neutral-800/80 border border-transparent hover:border-white/10 text-neutral-300 hover:text-white flex items-center justify-center transition-all cursor-pointer"
             title="Skip backward 10s"
           >
-            <SkipBack className="h-4 w-4" />
+            <SkipBack className="h-3.5 w-3.5" />
           </button>
 
           <button
             onClick={togglePlay}
-            className="h-10 w-10 rounded-full bg-[#3B82F6] hover:bg-[#2563EB] border border-blue-400/40 shadow-md text-white flex items-center justify-center transition-all cursor-pointer active:scale-95"
+            className="h-9 w-9 rounded-full bg-[#3B82F6] hover:bg-[#2563EB] border border-blue-400/40 shadow-md text-white flex items-center justify-center transition-all cursor-pointer active:scale-95 shrink-0"
           >
             {isPlaying ? (
-              <Pause className="h-4 w-4 fill-white" />
+              <Pause className="h-3.5 w-3.5 fill-white" />
             ) : (
-              <Play className="h-4 w-4 fill-white translate-x-px" />
+              <Play className="h-3.5 w-3.5 fill-white translate-x-px" />
             )}
           </button>
 
@@ -300,7 +300,7 @@ export const VideoPreviewBottomControls: React.FC<
             className="h-8 w-8 rounded-xl hover:bg-neutral-800/80 border border-transparent hover:border-white/10 text-neutral-300 hover:text-white flex items-center justify-center transition-all cursor-pointer"
             title="Skip forward 10s"
           >
-            <SkipForward className="h-4 w-4" />
+            <SkipForward className="h-3.5 w-3.5" />
           </button>
 
           {/* VOLUME BUTTON & SLIDER */}
@@ -328,7 +328,7 @@ export const VideoPreviewBottomControls: React.FC<
                   setVolume(val);
                   if (val > 0) setIsMuted(false);
                 }}
-                className="w-24 accent-purple-500 bg-neutral-800 rounded-full h-1 cursor-pointer"
+                className="w-24 accent-blue-500 bg-neutral-800 rounded-full h-1 cursor-pointer"
               />
             </div>
           </div>

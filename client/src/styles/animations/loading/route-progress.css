@@ -1,0 +1,58 @@
+/* ==========================================================================
+   LOADING — ROUTE PROGRESS BAR & SLIDER
+   ========================================================================== */
+
+@keyframes route-progress-indeterminate {
+  0% {
+    transform: translateX(-100%) scaleX(0.2);
+  }
+  50% {
+    transform: translateX(0%) scaleX(0.7);
+  }
+  100% {
+    transform: translateX(100%) scaleX(0.2);
+  }
+}
+
+.route-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #3b82f6 0%, #ec4899 50%, #f59e0b 100%);
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.route-progress-bar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.85),
+    transparent
+  );
+  animation: route-progress-indeterminate 1.2s cubic-bezier(0.4, 0, 0.2, 1)
+    infinite;
+  transform-origin: left;
+}
+
+@keyframes progress-slider-move {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-progress-slider {
+  animation: progress-slider-move 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}

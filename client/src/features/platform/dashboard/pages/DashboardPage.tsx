@@ -3,7 +3,6 @@ import {
   DashboardHeader,
   DashboardStats,
   DashboardProjectSection,
-  DashboardOnboardingGuide,
 } from "../components";
 import { useDashboardPage } from "../hooks";
 
@@ -14,7 +13,6 @@ export default function DashboardPage() {
     loading,
     error,
     searchQuery,
-    onboardingTasks,
     openMenuId,
     renamingProjectId,
     filteredProjects,
@@ -37,9 +35,9 @@ export default function DashboardPage() {
   } = useDashboardPage();
 
   return (
-    <div className="w-full flex-1 flex flex-col text-[#E5E5E5] animate-fade-in relative z-10 py-4 sm:py-6 max-w-7xl mx-auto">
+    <div className="w-full flex-1 flex flex-col text-[#E5E5E5] animate-fade-in relative z-10">
       {/* ── MAIN COVER WRAPPER CARD ── */}
-      <div className="rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-4 sm:p-8 lg:p-9 shadow-2xl space-y-8 relative overflow-hidden text-left">
+      <div className="flex-1 rounded-[24px] sm:rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-5 sm:p-7 lg:p-8 shadow-2xl space-y-8 relative overflow-hidden text-left">
         {/* 1. Header with CTAs */}
         <div className="relative z-10">
           <DashboardHeader
@@ -53,15 +51,7 @@ export default function DashboardPage() {
           <DashboardStats stats={stats} loading={loading} />
         </div>
 
-        {/* 3. Getting Started Pipeline Guide */}
-        <div className="relative z-10">
-          <DashboardOnboardingGuide
-            tasks={onboardingTasks}
-            onNewSeries={handleNewSeries}
-          />
-        </div>
-
-        {/* 4. Recent Series Workspace (Normal Projects & AI Series tabs) */}
+        {/* 3. Recent Series Workspace (Normal Projects & AI Series tabs) */}
         <div className="relative z-10">
           <DashboardProjectSection
             themeMode={themeMode}

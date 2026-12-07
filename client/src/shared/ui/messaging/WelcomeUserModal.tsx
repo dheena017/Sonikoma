@@ -43,7 +43,7 @@ const STARTER_TEMPLATES = [
     title:"Celestial Sorcery",
     genre:"Fantasy / Magic",
     badge:"Trending",
-    badgeColor:"bg-purple-500/20 text-purple-300 border-purple-400/30",
+    badgeColor:"bg-blue-500/20 text-blue-300 border-blue-400/30",
     image:"/voice-lyra.jpg",
     description:"Ornate spell incantations & cinematic palace reveals",
   },
@@ -91,7 +91,7 @@ export function WelcomeUserModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 selection:bg-purple-500/30 font-sans"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 selection:bg-[#3B82F6]/30 font-sans"
       data-modal="true"
     >
       {/* Backdrop blur overlay */}
@@ -153,13 +153,13 @@ export function WelcomeUserModal({
           {/* CORE STUDIO CAPABILITIES (3 VISUAL CARDS WITH IMAGES) */}
           <div className="space-y-2">
             <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400 flex items-center gap-1.5">
-              <Layers className="w-3 h-3 text-purple-400" />
+              <Layers className="w-3 h-3 text-[#60A5FA]" />
               What You Can Create Today
             </span>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {/* Feature 1: Slicing & Clean Inpainting */}
-              <div className="p-2.5 rounded-2xl bg-neutral-900/60 border border-white/10 hover:border-purple-500/30 transition-all flex sm:flex-col gap-3 group">
+              <div className="p-2.5 rounded-2xl bg-neutral-900/60 border border-white/10 hover:border-[#3B82F6]/30 transition-all flex sm:flex-col gap-3 group">
                 <div className="relative w-20 h-20 sm:w-full sm:h-24 rounded-xl overflow-hidden shrink-0 border border-white/5">
                   <img
                     src="/motion-scroll-dungeon.jpg"
@@ -167,13 +167,13 @@ export function WelcomeUserModal({
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                  <span className="absolute bottom-1 left-1.5 text-[8px] font-mono font-bold text-purple-300 bg-black/70 px-1.5 py-0.5 rounded border border-purple-500/30">
+                  <span className="absolute bottom-1 left-1.5 text-[8px] font-mono font-bold text-[#93C5FD] bg-black/70 px-1.5 py-0.5 rounded border border-[#3B82F6]/30">
                     Vision OCR
                   </span>
                 </div>
                 <div className="space-y-0.5 min-w-0">
                   <h4 className="text-xs font-bold text-white flex items-center gap-1">
-                    <Wand2 className="w-3 h-3 text-purple-400 shrink-0" />
+                    <Wand2 className="w-3 h-3 text-[#60A5FA] shrink-0" />
                     Auto Inpainting
                   </h4>
                   <p className="text-[11px] text-neutral-400 leading-snug line-clamp-2">
@@ -254,7 +254,7 @@ export function WelcomeUserModal({
                     onClick={() => setSelectedTemplate(tmpl.id)}
                     className={`relative p-2 rounded-2xl text-left transition-all border cursor-pointer overflow-hidden flex flex-col justify-between ${
                       isSelected
-                        ?"bg-purple-950/40 border-purple-500 ring-2 ring-purple-500/30 shadow-lg"
+                        ?"bg-[#3B82F6]/15 border-[#3B82F6] ring-2 ring-[#3B82F6]/30 shadow-lg"
                         :"bg-neutral-900/40 border-neutral-800 hover:border-neutral-700 hover:bg-neutral-900/70"
                     }`}
                   >
@@ -272,7 +272,7 @@ export function WelcomeUserModal({
                         {tmpl.badge}
                       </span>
                       {isSelected && (
-                        <div className="absolute top-1.5 left-1.5 bg-purple-600 text-white p-0.5 rounded-full shadow-md">
+                        <div className="absolute top-1.5 left-1.5 bg-[#3B82F6] text-white p-0.5 rounded-full shadow-md">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                         </div>
                       )}
@@ -305,7 +305,7 @@ export function WelcomeUserModal({
             </span>
             <span className="text-neutral-600">•</span>
             <span className="flex items-center gap-1.5 text-neutral-300">
-              <Film className="w-3 h-3 text-purple-400" />
+              <Film className="w-3 h-3 text-[#60A5FA]" />
               9:16 Shorts & 16:9 4K
             </span>
           </div>
@@ -329,7 +329,7 @@ export function WelcomeUserModal({
             <button
               type="button"
               onClick={handleConfirmClick}
-              className="px-5 py-2.5 bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-500 hover:from-purple-500 hover:via-blue-500 hover:to-cyan-400 text-white font-bold rounded-xl text-xs tracking-wide transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+              className="px-5 py-2.5 bg-[#3B82F6] hover:bg-[#2563EB] text-white font-bold rounded-xl text-xs tracking-wide transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer shadow-sm"
             >
               <span>{confirmText}</span>
               <ArrowRight className="h-3.5 w-3.5" />

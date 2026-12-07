@@ -1,0 +1,35 @@
+/* ==========================================================================
+   MICRO-INTERACTIONS — PAGE TRANSITIONS & MOTION UTILITIES
+   ========================================================================== */
+
+.page-transition {
+  animation: page-entry 0.12s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.page-view-transition {
+  animation: page-view-entry 0.14s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+.animate-float-subtle {
+  animation: float-subtle 3s ease-in-out infinite;
+}
+
+.animate-route-bar {
+  animation: route-bar-sweep 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-slide-down {
+  animation: slide-down 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-infinite-scroll {
+  animation: infinite-scroll 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-shimmer-sweep {
+  animation: shimmer-sweep 2.5s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+}

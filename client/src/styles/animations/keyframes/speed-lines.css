@@ -1,0 +1,31 @@
+/* ==========================================================================
+   KEYFRAMES — SPEED LINES & STREAKS
+   ========================================================================== */
+
+@keyframes anime-hero-speed {
+  0% {
+    opacity: 0;
+    transform: translateX(0) scaleX(0.3);
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(160vw) scaleX(1.55);
+  }
+}
+
+@keyframes anime-hero-speed-vertical {
+  0% {
+    opacity: 0;
+    transform: translateY(-20vh) scaleY(0.2);
+  }
+  20% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(120vh) scaleY(1.4);
+  }
+}

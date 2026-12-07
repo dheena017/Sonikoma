@@ -2,7 +2,7 @@ import "@/shared/utils/authFetch"; // Global fetch interceptor — auto-attaches
 import "@/shared/utils/logger";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import App from "@/app/App";
+import App from "@/features/platform/shell/ApplicationRoot";
 import ErrorBoundary from "@/shared/ui/common/ErrorBoundary";
 import "@/styles/index.css";
 

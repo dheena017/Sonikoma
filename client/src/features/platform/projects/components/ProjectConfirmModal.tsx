@@ -83,23 +83,44 @@ interface ProjectConfirmModalProps {
 }
 
 // ── Shared Style Classes ──
-const inputCls ="w-full bg-[#0a0a12] border border-white/[0.08] focus:border-neutral-600 rounded-2xl px-4 py-3 text-sm text-neutral-200 outline-none transition-all shadow-inner placeholder:text-neutral-600 focus:bg-[#0e0f1a]";
+const inputCls ="w-full bg-[#121212] border border-[#2F2F2F] focus:border-[#3B82F6] rounded-2xl px-4 py-3 text-sm text-neutral-200 outline-none transition-all shadow-inner placeholder:text-neutral-600 focus:bg-[#181818]";
 
-const selectCls ="w-full bg-[#0a0a12] border border-white/[0.08] focus:border-neutral-600 rounded-2xl px-4 py-3 text-sm text-neutral-200 outline-none transition-all shadow-inner cursor-pointer focus:bg-[#0e0f1a]";
+const selectCls ="w-full bg-[#121212] border border-[#2F2F2F] focus:border-[#3B82F6] rounded-2xl px-4 py-3 text-sm text-neutral-200 outline-none transition-all shadow-inner cursor-pointer focus:bg-[#181818]";
 
 const labelCls ="text-[10px] font-bold text-neutral-500 uppercase tracking-wider font-mono flex items-center gap-1.5 mb-1.5";
 
-const cardCls ="bg-[#0e0f19]/80 border border-white/[0.07] rounded-2xl p-5 space-y-4";
+const cardCls ="bg-[#141414] border border-[#2F2F2F] rounded-2xl p-5 space-y-4";
 
 type TabKey ="metadata" |"ai" |"distribution";
 
 // ── Configuration Constants (Decoupled & Extensible) ──
+const PRESET_COLOR_STYLES: Record<
+  "blue" | "sky" | "emerald",
+  { idle: string; active: string; icon: string }
+> = {
+  blue: {
+    idle: "bg-[#181818] hover:bg-[#222222] border-[#2F2F2F] hover:border-[#3B82F6]/40 text-neutral-300 hover:text-white",
+    active: "bg-[#3B82F6]/15 border-[#3B82F6]/50 text-white shadow-sm",
+    icon: "text-[#60A5FA]",
+  },
+  sky: {
+    idle: "bg-[#181818] hover:bg-[#222222] border-[#2F2F2F] hover:border-[#3B82F6]/40 text-neutral-300 hover:text-white",
+    active: "bg-[#3B82F6]/15 border-[#3B82F6]/50 text-white shadow-sm",
+    icon: "text-[#93C5FD]",
+  },
+  emerald: {
+    idle: "bg-[#181818] hover:bg-[#222222] border-[#2F2F2F] hover:border-[#10B981]/40 text-neutral-300 hover:text-white",
+    active: "bg-[#10B981]/15 border-[#10B981]/45 text-white shadow-sm",
+    icon: "text-[#34D399]",
+  },
+};
+
 const PRESETS = [
   {
     id:"shorts" as const,
     label:"Shorts / TikTok",
     icon: Flame,
-    color:"blue",
+    color:"blue" as const,
     config: {
       targetLayout:"9:16",
       narrationTone:"Dramatic",
@@ -112,7 +133,7 @@ const PRESETS = [
     id:"movie" as const,
     label:"Full Video (16:9)",
     icon: Film,
-    color:"indigo",
+    color:"sky" as const,
     config: {
       targetLayout:"16:9",
       narrationTone:"Cinematic",
@@ -125,7 +146,7 @@ const PRESETS = [
     id:"reel" as const,
     label:"Story Reel",
     icon: Tv,
-    color:"cyan",
+    color:"emerald" as const,
     config: {
       targetLayout:"9:16",
       narrationTone:"Dialogue-focused",
@@ -545,12 +566,12 @@ export default function ProjectConfirmModal({
       />
 
       {/* Side Panel */}
-      <div className="relative ml-auto h-full w-full max-w-[660px] bg-[#09090f]/95 backdrop-blur-2xl border-l border-white/[0.07] shadow-2xl overflow-hidden z-10 animate-in slide-in-from-right-4 duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex flex-col">
+      <div className="relative ml-auto h-full w-full max-w-[660px] bg-[#121212] border-l border-[#2F2F2F] shadow-2xl overflow-hidden z-10 animate-in slide-in-from-right-4 duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex flex-col">
         {/* Top accent line */}
         <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#3B82F6] via-[#60A5FA] to-[#3B82F6]" />
 
         {/* ── Header ── */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-white/[0.06] shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 bg-[#181818] border-b border-[#2F2F2F] shrink-0">
           <div className="flex items-center gap-3.5">
             <SonikomaLogo size="sm" badge="Studio" />
             <div>
@@ -563,15 +584,17 @@ export default function ProjectConfirmModal({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-neutral-500 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.07] p-2 rounded-xl transition-all cursor-pointer active:scale-95"
+            aria-label="Close modal"
+            className="text-neutral-400 hover:text-white bg-[#141414] hover:bg-[#2A2A2A] border border-[#2F2F2F] hover:border-neutral-500 p-2 rounded-xl transition-all cursor-pointer active:scale-95"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* ── Navigation Tabs ── */}
-        <div className="px-6 py-2.5 bg-[#0a0a14] border-b border-white/[0.06] flex items-center gap-2 shrink-0">
+        <div className="px-6 py-2.5 bg-[#141414] border-b border-[#2F2F2F] flex items-center gap-2 shrink-0">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;
@@ -580,15 +603,15 @@ export default function ProjectConfirmModal({
                 key={tab.key}
                 type="button"
                 onClick={() => setActiveTab(tab.key)}
-                className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer select-none ${
+                className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer select-none border ${
                   isActive
-                    ?"bg-[#3B82F6]/20 text-[#60A5FA] border border-[#3B82F6]/35 shadow-sm"
-                    :"text-neutral-500 hover:text-neutral-300 hover:bg-white/[0.03] border border-transparent"
+                    ?"bg-[#3B82F6]/15 text-white border-[#3B82F6]/45 shadow-sm"
+                    :"bg-transparent text-neutral-400 hover:text-white hover:bg-[#1E1E1E] border-transparent"
                 }`}
               >
                 <Icon
                   className={`w-3.5 h-3.5 ${
-                    isActive ?"text-[#3B82F6]" :"text-neutral-500"
+                    isActive ?"text-[#60A5FA]" :"text-neutral-500"
                   }`}
                 />
                 <span>{tab.label}</span>
@@ -598,7 +621,7 @@ export default function ProjectConfirmModal({
         </div>
 
         {/* ── Tab Content Area ── */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-5 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-white/10 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-[#3B82F6]/40">
+        <div className="flex-1 overflow-y-auto p-6 space-y-5 bg-[#121212] custom-scrollbar [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-track]:bg-[#121212] [&::-webkit-scrollbar-thumb]:bg-[#3F3F46] [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-[#3B82F6]">
           {/* TAB 1: METADATA & DETAILS */}
           {activeTab ==="metadata" && (
             <div className="space-y-4 animate-in fade-in duration-200">
@@ -704,8 +727,8 @@ export default function ProjectConfirmModal({
 
               <div className={cardCls}>
                 <div className="flex items-center gap-2 mb-1">
-                  <div className="p-1.5 bg-indigo-500/10 border border-[#2F2F2F] rounded-xl">
-                    <ImageIcon className="h-3.5 w-3.5 text-indigo-400" />
+                  <div className="p-1.5 bg-[#3B82F6]/10 border border-[#3B82F6]/25 rounded-xl">
+                    <ImageIcon className="h-3.5 w-3.5 text-[#3B82F6]" />
                   </div>
                   <span className="text-xs font-bold text-white">
                     Cover Art &amp; Visibility
@@ -713,7 +736,7 @@ export default function ProjectConfirmModal({
                 </div>
 
                 <div className="flex gap-4 items-start">
-                  <div className="w-[80px] h-[108px] shrink-0 rounded-2xl overflow-hidden border border-white/[0.08] bg-[#0a0a12] flex items-center justify-center relative group">
+                  <div className="w-[80px] h-[108px] shrink-0 rounded-2xl overflow-hidden border border-[#2F2F2F] bg-[#121212] flex items-center justify-center relative group">
                     {displayCoverUrl ? (
                       <>
                         <img
@@ -786,7 +809,7 @@ export default function ProjectConfirmModal({
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <label className="cursor-pointer px-3 py-2 bg-white/[0.04] hover:bg-white/[0.07] text-neutral-400 hover:text-white rounded-xl text-xs font-semibold transition-all flex items-center gap-2 border border-white/[0.07] w-fit">
+                      <label className="cursor-pointer px-3 py-2 bg-[#181818] hover:bg-[#222222] text-neutral-300 hover:text-white rounded-xl text-xs font-semibold transition-all flex items-center gap-2 border border-[#2F2F2F] w-fit">
                         <Upload className="w-3 h-3 text-[#3B82F6]" />
                         Upload File
                         <input
@@ -845,7 +868,7 @@ export default function ProjectConfirmModal({
 
                 <div className="space-y-1.5">
                   <label className={labelCls}>
-                    <Eye className="h-3 w-3 text-indigo-400" />
+                    <Eye className="h-3 w-3 text-[#3B82F6]" />
                     Visibility Status
                   </label>
                   <select
@@ -868,23 +891,30 @@ export default function ProjectConfirmModal({
           {activeTab ==="ai" && (
             <div className="space-y-4 animate-in fade-in duration-200">
               {/* Presets */}
-              <div className="bg-[#0e0f19]/80 border border-white/[0.07] rounded-2xl p-4 flex items-center justify-between gap-2 overflow-x-auto">
-                <span className="text-[10px] font-mono font-bold text-neutral-500 uppercase tracking-wider flex items-center gap-1.5 shrink-0">
-                  <Zap className="w-3.5 h-3.5 text-amber-400" />
+              <div className="bg-[#141414] border border-[#2F2F2F] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2.5">
+                <span className="text-[10px] font-mono font-bold text-neutral-400 uppercase tracking-wider flex items-center gap-1.5 shrink-0">
+                  <Zap className="w-3.5 h-3.5 text-[#3B82F6]" />
                   Quick Presets:
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {PRESETS.map((preset) => {
                     const Icon = preset.icon;
+                    const styles = PRESET_COLOR_STYLES[preset.color];
+                    const isMatched =
+                      targetLayout === preset.config.targetLayout &&
+                      narrationTone === preset.config.narrationTone &&
+                      voiceActor === preset.config.voiceActor;
                     return (
                       <button
                         key={preset.id}
                         type="button"
                         onClick={() => applyPreset(preset.id)}
-                        className={`px-3 py-1.5 bg-${preset.color}-500/10 hover:bg-${preset.color}-500/20 border border-${preset.color}-500/25 text-${preset.color}-300 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer`}
+                        className={`px-3 py-1.5 border rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                          isMatched ? styles.active : styles.idle
+                        }`}
                       >
-                        <Icon className={`w-3 h-3 text-${preset.color}-400`} />
-                        {preset.label}
+                        <Icon className={`w-3.5 h-3.5 ${styles.icon}`} />
+                        <span>{preset.label}</span>
                       </button>
                     );
                   })}
@@ -894,8 +924,8 @@ export default function ProjectConfirmModal({
               {/* Layout & Narration */}
               <div className={cardCls}>
                 <div className="flex items-center gap-2 mb-1">
-                  <div className="p-1.5 bg-blue-500/10 border border-blue-500/20 rounded-xl">
-                    <Video className="h-3.5 w-3.5 text-blue-400" />
+                  <div className="p-1.5 bg-[#3B82F6]/10 border border-[#3B82F6]/25 rounded-xl">
+                    <Video className="h-3.5 w-3.5 text-[#3B82F6]" />
                   </div>
                   <span className="text-xs font-bold text-white">
                     Video Format &amp; Tone
@@ -911,7 +941,11 @@ export default function ProjectConfirmModal({
                       className={selectCls}
                     >
                       {LAYOUT_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
+                        <option
+                          key={opt.value}
+                          value={opt.value}
+                          className="bg-[#121212] text-neutral-200"
+                        >
                           {opt.label}
                         </option>
                       ))}
@@ -925,7 +959,11 @@ export default function ProjectConfirmModal({
                       className={selectCls}
                     >
                       {TONE_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
+                        <option
+                          key={opt.value}
+                          value={opt.value}
+                          className="bg-[#121212] text-neutral-200"
+                        >
                           {opt.label}
                         </option>
                       ))}
@@ -937,7 +975,7 @@ export default function ProjectConfirmModal({
               {/* AI Pipeline Toggles */}
               <div className={cardCls}>
                 <div className="flex items-center gap-2 mb-1">
-                  <div className="p-1.5 bg-[#3B82F6]/10 border border-[#3B82F6]/20 rounded-xl">
+                  <div className="p-1.5 bg-[#3B82F6]/10 border border-[#3B82F6]/25 rounded-xl">
                     <Sparkles className="h-3.5 w-3.5 text-[#3B82F6]" />
                   </div>
                   <span className="text-xs font-bold text-white">
@@ -954,12 +992,16 @@ export default function ProjectConfirmModal({
                         onClick={() => toggleTask(key)}
                         className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
                           aiTasks[key]
-                            ?"bg-[#3B82F6]/15 border-[#3B82F6]/40 text-[#60A5FA]"
-                            :"bg-white/[0.03] border-white/[0.06] text-neutral-600 hover:text-neutral-400"
+                            ?"bg-[#3B82F6]/15 border-[#3B82F6]/45 text-white shadow-sm"
+                            :"bg-[#181818] hover:bg-[#1E1E1E] border-[#2F2F2F] text-neutral-400 hover:text-neutral-200"
                         }`}
                       >
                         <div className="flex items-center justify-between mb-2">
-                          <Icon className="w-4 h-4" />
+                          <Icon
+                            className={`w-4 h-4 ${
+                              aiTasks[key] ? "text-[#60A5FA]" : "text-neutral-500"
+                            }`}
+                          />
                           {aiTasks[key] && (
                             <CheckCircle2 className="w-3.5 h-3.5 text-[#3B82F6]" />
                           )}
@@ -967,7 +1009,7 @@ export default function ProjectConfirmModal({
                         <p className="text-xs font-bold leading-tight">
                           {label}
                         </p>
-                        <p className="text-[10px] text-neutral-500 font-mono mt-1">
+                        <p className="text-[10px] text-neutral-400 font-mono mt-1">
                           {sub}
                         </p>
                       </button>
@@ -987,7 +1029,11 @@ export default function ProjectConfirmModal({
                       className={selectCls}
                     >
                       {VOICE_ACTORS.map((actor) => (
-                        <option key={actor.value} value={actor.value}>
+                        <option
+                          key={actor.value}
+                          value={actor.value}
+                          className="bg-[#121212] text-neutral-200"
+                        >
                           {actor.label}
                         </option>
                       ))}
@@ -1004,7 +1050,11 @@ export default function ProjectConfirmModal({
                       className={selectCls}
                     >
                       {BGM_STYLES.map((style) => (
-                        <option key={style.value} value={style.value}>
+                        <option
+                          key={style.value}
+                          value={style.value}
+                          className="bg-[#121212] text-neutral-200"
+                        >
                           {style.label}
                         </option>
                       ))}
@@ -1021,8 +1071,8 @@ export default function ProjectConfirmModal({
               {/* Platforms */}
               <div className={cardCls}>
                 <div className="flex items-center gap-2 mb-1">
-                  <div className="p-1.5 bg-teal-500/10 border border-teal-500/20 rounded-xl">
-                    <Globe className="h-3.5 w-3.5 text-teal-400" />
+                  <div className="p-1.5 bg-[#3B82F6]/10 border border-[#3B82F6]/25 rounded-xl">
+                    <Globe className="h-3.5 w-3.5 text-[#3B82F6]" />
                   </div>
                   <span className="text-xs font-bold text-white">
                     Target Platforms
@@ -1037,8 +1087,8 @@ export default function ProjectConfirmModal({
                       onClick={() => togglePlatform(platform)}
                       className={`py-3 px-3.5 rounded-2xl border text-xs font-semibold transition-all cursor-pointer text-left flex items-center justify-between ${
                         targetPlatforms.includes(platform)
-                          ?"bg-[#3B82F6]/15 border-[#3B82F6]/35 text-[#60A5FA] shadow-sm"
-                          :"bg-white/[0.03] border-white/[0.06] text-neutral-600 hover:text-neutral-400"
+                          ?"bg-[#3B82F6]/15 border-[#3B82F6]/45 text-white shadow-sm"
+                          :"bg-[#181818] hover:bg-[#1E1E1E] border-[#2F2F2F] text-neutral-400 hover:text-neutral-200"
                       }`}
                     >
                       <span>{platform}</span>
@@ -1054,8 +1104,8 @@ export default function ProjectConfirmModal({
               <div className={cardCls}>
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-2">
-                    <div className="p-1.5 bg-amber-500/10 border border-amber-500/20 rounded-xl">
-                      <Tags className="h-3.5 w-3.5 text-amber-400" />
+                    <div className="p-1.5 bg-[#3B82F6]/10 border border-[#3B82F6]/25 rounded-xl">
+                      <Tags className="h-3.5 w-3.5 text-[#3B82F6]" />
                     </div>
                     <span className="text-xs font-bold text-white">
                       Tags &amp; Keywords
@@ -1064,24 +1114,24 @@ export default function ProjectConfirmModal({
                   <button
                     type="button"
                     onClick={handleAutoGenerateTags}
-                    className="px-2.5 py-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/25 rounded-xl text-[10px] font-mono font-bold transition-all cursor-pointer flex items-center gap-1.5"
+                    className="px-2.5 py-1.5 bg-[#3B82F6]/15 hover:bg-[#3B82F6]/25 text-[#93C5FD] border border-[#3B82F6]/35 rounded-xl text-[10px] font-mono font-bold transition-all cursor-pointer flex items-center gap-1.5"
                   >
                     <Wand2 className="w-3 h-3" />
                     Auto-Generate
                   </button>
                 </div>
 
-                <div className="flex flex-wrap gap-2 p-3 bg-[#0a0a12] border border-white/[0.07] rounded-2xl min-h-[46px]">
+                <div className="flex flex-wrap gap-2 p-3 bg-[#121212] border border-[#2F2F2F] rounded-2xl min-h-[46px]">
                   {customTags.map((tag) => (
                     <span
                       key={tag}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#3B82F6]/15 text-[#60A5FA] border border-[#3B82F6]/25 text-xs font-mono"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#3B82F6]/15 text-[#93C5FD] border border-[#3B82F6]/30 text-xs font-mono"
                     >
                       {tag}
                       <button
                         type="button"
                         onClick={() => removeTag(tag)}
-                        className="hover:text-white transition-colors"
+                        className="hover:text-white transition-colors cursor-pointer"
                       >
                         <X className="w-2.5 h-2.5" />
                       </button>
@@ -1095,7 +1145,7 @@ export default function ProjectConfirmModal({
                     placeholder={
                       customTags.length === 0 ?"Type tag & press Enter..." :""
                     }
-                    className="bg-transparent border-none outline-none text-sm text-neutral-300 flex-1 min-w-[120px] placeholder:text-neutral-700"
+                    className="bg-transparent border-none outline-none text-sm text-neutral-300 flex-1 min-w-[120px] placeholder:text-neutral-600"
                   />
                 </div>
               </div>
@@ -1103,8 +1153,8 @@ export default function ProjectConfirmModal({
               {/* Organization & Processing settings */}
               <div className={cardCls}>
                 <div className="flex items-center gap-2 mb-1">
-                  <div className="p-1.5 bg-rose-500/10 border border-rose-500/20 rounded-xl">
-                    <Sliders className="h-3.5 w-3.5 text-rose-400" />
+                  <div className="p-1.5 bg-[#3B82F6]/10 border border-[#3B82F6]/25 rounded-xl">
+                    <Sliders className="h-3.5 w-3.5 text-[#3B82F6]" />
                   </div>
                   <span className="text-xs font-bold text-white">
                     Processing &amp; Workspace
@@ -1143,7 +1193,11 @@ export default function ProjectConfirmModal({
                       className={selectCls}
                     >
                       {SENSITIVITY_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
+                        <option
+                          key={opt.value}
+                          value={opt.value}
+                          className="bg-[#121212] text-neutral-200"
+                        >
                           {opt.label}
                         </option>
                       ))}
@@ -1157,7 +1211,11 @@ export default function ProjectConfirmModal({
                       className={selectCls}
                     >
                       {LANGUAGE_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
+                        <option
+                          key={opt.value}
+                          value={opt.value}
+                          className="bg-[#121212] text-neutral-200"
+                        >
                           {opt.label}
                         </option>
                       ))}
@@ -1170,11 +1228,11 @@ export default function ProjectConfirmModal({
         </div>
 
         {/* ── Footer ── */}
-        <div className="px-6 py-4 border-t border-white/[0.06] flex items-center justify-between gap-3 shrink-0 bg-[#09090f]/90 backdrop-blur-xl">
+        <div className="px-6 py-4 border-t border-[#2F2F2F] flex items-center justify-between gap-3 shrink-0 bg-[#181818]">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 bg-white/[0.04] hover:bg-white/[0.07] text-neutral-500 hover:text-neutral-300 rounded-xl text-xs font-semibold tracking-wide transition-all cursor-pointer border border-white/[0.07]"
+            className="px-4 py-2.5 bg-[#141414] hover:bg-[#2A2A2A] text-neutral-300 hover:text-white rounded-xl text-xs font-semibold tracking-wide transition-all cursor-pointer border border-[#2F2F2F] hover:border-neutral-500"
           >
             Cancel
           </button>
@@ -1187,7 +1245,7 @@ export default function ProjectConfirmModal({
                   if (activeTab ==="metadata") setActiveTab("ai");
                   else if (activeTab ==="ai") setActiveTab("distribution");
                 }}
-                className="px-4 py-2.5 bg-white/[0.05] hover:bg-white/[0.08] text-neutral-300 hover:text-white border border-white/[0.08] hover:border-white/[0.14] rounded-xl text-xs font-bold tracking-wide transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2.5 bg-[#141414] hover:bg-[#2A2A2A] text-neutral-200 hover:text-white border border-[#2F2F2F] hover:border-neutral-500 rounded-xl text-xs font-bold tracking-wide transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
               >
                 <span>Next Tab</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -1198,7 +1256,7 @@ export default function ProjectConfirmModal({
               type="button"
               onClick={() => handleConfirm(false)}
               disabled={!seriesTitle.trim() || isSubmitting}
-              className="px-4 py-2.5 bg-white/[0.05] hover:bg-white/[0.08] text-neutral-300 hover:text-white border border-white/[0.08] hover:border-white/[0.14] rounded-xl text-xs font-bold tracking-wide transition-all active:scale-95 flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-4 py-2.5 bg-[#1E1E1E] hover:bg-[#2A2A2A] text-neutral-200 hover:text-white border border-[#2F2F2F] hover:border-neutral-500 rounded-xl text-xs font-bold tracking-wide transition-all active:scale-95 flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {isSavingDraft ? (
                 <>
@@ -1226,7 +1284,7 @@ export default function ProjectConfirmModal({
                 </>
               ) : (
                 <>
-                  <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                  <Sparkles className="h-3.5 w-3.5 text-white" />
                   <span>Launch AI Studio</span>
                 </>
               )}

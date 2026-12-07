@@ -37,7 +37,7 @@ def get_health_status(
     openai_key: Optional[str] = None,
     anthropic_key: Optional[str] = None,
 ) -> HealthCheckResponse:
-    """Build the lightweight health response without HTTP concerns."""
+    """Build the lightweight health response strictly reflecting backend .env credentials."""
     uptime_sec = round(time.time() - START_TIME, 1)
     hours = int(uptime_sec // 3600)
     minutes = int((uptime_sec % 3600) // 60)
@@ -72,10 +72,15 @@ def get_health_status(
             "google_genai": _check_capability("google.genai"),
         },
         env={
-            "GEMINI_API_KEY": bool(gemini_key or os.getenv("GEMINI_API_KEY")),
-            "HUGGINGFACE_API_KEY": bool(huggingface_key or os.getenv("HUGGINGFACE_API_KEY")),
-            "OPENAI_API_KEY": bool(openai_key or os.getenv("OPENAI_API_KEY")),
-            "ANTHROPIC_API_KEY": bool(anthropic_key or os.getenv("ANTHROPIC_API_KEY")),
+            "GEMINI_API_KEY": bool(os.getenv("GEMINI_API_KEY")),
+            "HUGGINGFACE_API_KEY": bool(os.getenv("HUGGINGFACE_API_KEY")),
+            "OPENAI_API_KEY": bool(os.getenv("OPENAI_API_KEY")),
+            "ANTHROPIC_API_KEY": bool(os.getenv("ANTHROPIC_API_KEY")),
+            "DEEPSEEK_API_KEY": bool(os.getenv("DEEPSEEK_API_KEY")),
+            "GROQ_API_KEY": bool(os.getenv("GROQ_API_KEY")),
+            "ELEVENLABS_API_KEY": bool(os.getenv("ELEVENLABS_API_KEY")),
+            "DEEPL_API_KEY": bool(os.getenv("DEEPL_API_KEY")),
+            "REPLICATE_API_TOKEN": bool(os.getenv("REPLICATE_API_TOKEN")),
         },
     )
 

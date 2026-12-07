@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useLandingPage } from "../hooks";
 import {
   LandingHeader,
@@ -42,6 +42,14 @@ export function LandingPage({
 
   const isLight = themeMode === "light";
 
+  useEffect(() => {
+    const scrollArea = document.getElementById("landing-scroll-area");
+    if (scrollArea) {
+      scrollArea.scrollTop = 0;
+    }
+    window.scrollTo(0, 0);
+  }, []);
+
   const handleAction = (callback: () => void) => {
     if (landingUrl.trim()) {
       try {
@@ -54,8 +62,8 @@ export function LandingPage({
 
   return (
     <div
-      className={`h-screen flex flex-col transition-colors duration-300 selection:bg-blue-500 selection:text-white ${
-        isLight ? "bg-[#f8fafc] text-slate-900" : "bg-[#0a0b0e] text-neutral-100"
+      className={`w-full h-full min-h-0 flex-1 flex flex-col overflow-hidden transition-colors duration-300 selection:bg-blue-500 selection:text-white ${
+        isLight ? "bg-[#f8fafc] text-slate-900" : "bg-[#0A0A0A] text-neutral-100"
       }`}
     >
       {/* 1. Global Navigation Header */}
@@ -70,7 +78,7 @@ export function LandingPage({
       {/* 2. Scrollable Body */}
       <div
         id="landing-scroll-area"
-        className={`custom-scrollbar flex-1 overflow-y-auto relative ${
+        className={`custom-scrollbar flex-1 min-h-0 overflow-y-auto overflow-x-hidden relative ${
           isLight ? "bg-[#f8fafc]" : "bg-[#0a0b0e]"
         }`}
       >

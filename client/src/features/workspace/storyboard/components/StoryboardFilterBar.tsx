@@ -151,7 +151,7 @@ export const StoryboardFilterBar: React.FC<StoryboardFilterBarProps> = ({
         </button>
 
         {isDropdownOpen && (
-          <div className="absolute right-0 top-full mt-1.5 w-60 max-h-[420px] overflow-y-auto custom-purple-scrollbar bg-neutral-900/95 border border-neutral-800 rounded-2xl shadow-2xl backdrop-blur-xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 flex flex-col gap-1">
+          <div className="absolute right-0 top-full mt-1.5 w-60 max-h-[420px] overflow-y-auto custom-scrollbar bg-neutral-900/95 border border-neutral-800 rounded-2xl shadow-2xl backdrop-blur-xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 flex flex-col gap-1">
             {/* Content Filter Section */}
             <div className="px-2 py-1 text-[9px] uppercase font-bold text-neutral-500 tracking-wider">
               Content Filter
@@ -287,7 +287,7 @@ export const StoryboardFilterBar: React.FC<StoryboardFilterBarProps> = ({
               }`}
             >
               <div className="flex items-center gap-2">
-                <BookOpen className="w-3.5 h-3.5 text-purple-400" />
+                <BookOpen className="w-3.5 h-3.5 text-[#60A5FA]" />
                 <span>With Narrator</span>
               </div>
               {filterCounts?.narration !== undefined && (

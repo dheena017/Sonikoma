@@ -10,22 +10,6 @@ export type ApiResponse<T> = T & {
   detail?: string;
 };
 
-export interface CreditsPayload {
-  credits: number;
-  low_balance: boolean;
-  threshold: number;
-}
-
-export interface CreditTransaction {
-  id: string;
-  user_id: string;
-  amount: number;
-  feature_name: string;
-  created_at: string;
-  /** Running balance immediately after this transaction was applied (server-computed) */
-  balance_after?: number;
-}
-
 // Auth Related Payload Types
 export interface LoginCredentials {
   email?: string;
@@ -67,12 +51,6 @@ export interface CardData {
   exp_month?: number;
   exp_year?: number;
   cvc?: string;
-  [key: string]: any;
-}
-
-export interface PurchaseCreditsPayload {
-  amount?: number;
-  token?: string;
   [key: string]: any;
 }
 

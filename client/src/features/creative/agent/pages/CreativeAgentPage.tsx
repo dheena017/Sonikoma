@@ -106,9 +106,9 @@ export const CreativeAgentPage: React.FC<CreativeAgentPageProps> = ({
   };
 
   return (
-    <div className="flex-1 w-full max-w-7xl mx-auto py-4 sm:py-6 animate-fade-in text-left text-[#E5E5E5]">
+    <div className="flex-1 w-full flex flex-col animate-fade-in text-left text-[#E5E5E5]">
       {/* ── MAIN STUDIO WRAPPER FRAME ── */}
-      <div className="rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-6 sm:p-8 lg:p-9 shadow-2xl space-y-8 relative text-left">
+      <div className="flex-1 rounded-[24px] sm:rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-5 sm:p-7 lg:p-8 shadow-2xl space-y-8 relative text-left">
         {/* ── Top Hero Header ── */}
         <AgentHeroBanner
           onOpenHistory={() => {
@@ -173,8 +173,8 @@ export const CreativeAgentPage: React.FC<CreativeAgentPageProps> = ({
                 )}
                 {/* Format Badge */}
                 {activeRun.video_format === "shorts" ? (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-purple-500/20 text-purple-300 border border-purple-500/30 flex items-center gap-1">
-                    <Smartphone className="w-3 h-3 text-purple-400" />
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-[#3B82F6]/15 text-[#93C5FD] border border-[#3B82F6]/30 flex items-center gap-1">
+                    <Smartphone className="w-3 h-3 text-[#60A5FA]" />
                     Shorts 9:16
                   </span>
                 ) : (

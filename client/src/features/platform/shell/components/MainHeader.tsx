@@ -2,7 +2,8 @@ import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import {
   Film,
-  Menu,
+  PanelLeft,
+  PanelLeftClose,
   Bell,
   BellOff,
   X,
@@ -26,12 +27,10 @@ import NotificationDropdown from "@/features/platform/notifications/components/N
 import { Notification } from "@/features/platform/notifications";
 import {
   getUserAvatarUrl,
+  getUserDisplayName,
   DEFAULT_USER_AVATAR_DATA_URI,
 } from "@/shared/utils/avatar";
-import { getUserCreditsPayload, claimDailyCredits } from "@/features/auth/api/auth";
 import { getProjects } from "@/features/platform/projects/api/projects";
-import { HeaderCreditsPopover } from "@/features/intelligence/core";
-import ServerStatusIndicator from "@/shared/ui/status/ServerStatusIndicator";
 import { AIModelSelector } from "@/features/intelligence/core";
 import { Tooltip } from "@/shared/ui/common/TooltipPortal";
 import { useProjectStore } from "@/features/platform/projects/store/useProjectStore";
@@ -51,7 +50,7 @@ interface HeaderProps {
   batchProgress?: { current: number; total: number } | null;
   onToggleSidebar?: () => void;
   isSidebarOpen?: boolean;
-  backendStatus: "online" | "offline" | "checking";
+  backendStatus?: "online" | "offline" | "checking";
   selectedModel?: string;
   setSelectedModel?: (model: string) => void;
   volume?: number;
@@ -97,7 +96,6 @@ const HeaderInner = ({
   batchProgress,
   onToggleSidebar,
   isSidebarOpen = false,
-  backendStatus,
   selectedModel = "",
   setSelectedModel,
   volume = 0.8,
@@ -122,7 +120,6 @@ const HeaderInner = ({
 }: HeaderProps) => {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showStats, setShowStats] = useState(false);
-  const [showCreditsPopover, setShowCreditsPopover] = useState(false);
   const {
     activeProjectId,
     activeProjectData,
@@ -134,80 +131,8 @@ const HeaderInner = ({
 
   const notificationsRef = useRef<HTMLDivElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
-  const creditsRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
-
-  // Credits state — polled from server every 30 s and on mount
-  const [credits, setCredits] = useState<number | null>(
-    user?.credits !== undefined ? user.credits : null
-  );
-
-  const handleClaimDailyBonus = async () => {
-    if (!fetchWithInterceptor) return;
-    try {
-      const res = await claimDailyCredits(fetchWithInterceptor);
-      if (res.success && typeof res.new_balance === "number") {
-        setCredits(res.new_balance);
-        if (addNotification) {
-          addNotification(res.message || "Claimed daily bonus!", "success");
-        }
-      } else if (addNotification) {
-        addNotification(res.message || "Failed to claim bonus", "info");
-      }
-    } catch {
-      if (addNotification) {
-        addNotification("Error claiming daily bonus", "error");
-      }
-    }
-  };
-
-  // Tracks whether we've already shown the low-balance toast this browser session.
-  const sessionWarningFiredRef = useRef(false);
-
-  useEffect(() => {
-    if (!fetchWithInterceptor) return;
-    const pollCredits = async () => {
-      if (typeof document !== "undefined" && document.hidden) return;
-      try {
-        const payload = await getUserCreditsPayload(fetchWithInterceptor);
-        if (payload !== null) {
-          setCredits(payload.credits);
-          // Fire a one-shot low-balance warning toast per session
-          if (
-            payload.low_balance &&
-            !sessionWarningFiredRef.current &&
-            addNotification
-          ) {
-            sessionWarningFiredRef.current = true;
-            addNotification(
-              `⚡ Low credits: ${payload.credits} remaining. Top up to keep generating.`,
-              "warning"
-            );
-          }
-        }
-      } catch {
-        // silent — polling errors should not break the header
-      }
-    };
-    pollCredits();
-    const interval = setInterval(pollCredits, 30_000);
-    const handleVisibilityChange = () => {
-      if (!document.hidden) pollCredits();
-    };
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    return () => {
-      clearInterval(interval);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-    };
-  }, [fetchWithInterceptor, addNotification]);
-
-  // Also sync with user prop when it changes (e.g., after daily claim)
-  useEffect(() => {
-    if (user?.credits !== undefined) {
-      setCredits(user.credits);
-    }
-  }, [user?.credits]);
 
   // Search & Navigation Palette states
   const [searchQuery, setSearchQuery] = useState("");
@@ -261,9 +186,6 @@ const HeaderInner = ({
       }
       if (statsRef.current && !statsRef.current.contains(target)) {
         setShowStats(false);
-      }
-      if (creditsRef.current && !creditsRef.current.contains(target)) {
-        setShowCreditsPopover(false);
       }
       if (searchRef.current && !searchRef.current.contains(target)) {
         setShowSearchDropdown(false);
@@ -446,34 +368,37 @@ const HeaderInner = ({
   return (
     <header
       id="header_pane"
-      className="w-full h-16 shrink-0 border-b border-white/10 bg-neutral-950/80 backdrop-blur-xl z-30 pl-3 sm:pl-4 pr-2 sm:pr-6 md:pr-8 flex items-center justify-between gap-1.5 sm:gap-4 select-none shadow-md shadow-black/20"
+      className="w-full h-14 shrink-0 bg-[#121212] z-30 pl-2.5 pr-3 sm:pr-4 flex items-center justify-between gap-2 sm:gap-4 select-none"
     >
-      {/* Left side: Hamburger (mobile only), Brand, and User Profile */}
-      <div className="flex items-center gap-1.5 sm:gap-3 shrink-0 h-full">
-        {/* Mobile-only Menu toggle (< lg) */}
-        <div className="lg:hidden flex items-center justify-center shrink-0">
-          <button
-            onClick={onToggleSidebar}
-            className="h-8.5 w-8.5 flex items-center justify-center rounded-xl bg-[#141414] hover:bg-[#2A2A2A] border border-[#2F2F2F] hover:border-neutral-500 text-white transition-all shadow-sm cursor-pointer active:scale-95 shrink-0"
-            aria-label="Toggle Navigation Menu"
-          >
-            <Menu className="h-4 w-4" />
-          </button>
-        </div>
+      {/* Left side: Sidebar toggle + Brand */}
+      <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 h-full">
+        <button
+          type="button"
+          onClick={onToggleSidebar}
+          aria-label={isSidebarOpen ? "Hide navigation sidebar" : "Show navigation sidebar"}
+          aria-expanded={isSidebarOpen}
+          title={isSidebarOpen ? "Hide sidebar (Ctrl+B)" : "Show sidebar (Ctrl+B)"}
+          className={`h-9 w-9 flex items-center justify-center rounded-xl border transition-all shadow-sm cursor-pointer active:scale-95 shrink-0 ${
+            isSidebarOpen
+              ? "bg-[#3B82F6]/15 border-[#3B82F6]/40 text-[#60A5FA] hover:bg-[#3B82F6]/25"
+              : "bg-[#141414] hover:bg-[#2A2A2A] border-[#2F2F2F] hover:border-neutral-500 text-neutral-200 hover:text-white"
+          }`}
+        >
+          {isSidebarOpen ? (
+            <PanelLeftClose className="h-4 w-4" />
+          ) : (
+            <PanelLeft className="h-4 w-4" />
+          )}
+        </button>
 
         <SonikomaLogo size="sm" onClick={() => navigateTo("/dashboard")} />
       </div>
 
-      {/* Center Side: Global Search Bar */}
-      <GlobalSearchBar className="hidden lg:flex flex-1 max-w-xs lg:max-w-sm mx-4" />
+      {/* Center Side: Global Search Trigger */}
+      <GlobalSearchBar className="lg:flex-1 lg:max-w-xs xl:max-w-sm lg:mx-4" />
 
       {/* Right side: Volume, Notifications, Stats, Profile */}
       <div className="flex items-center gap-1 sm:gap-2 min-w-0 shrink-0 ml-auto">
-        {/* Server Status Pill - Hidden on ultra-small screens (<480px) */}
-        <div className="hidden min-[480px]:block max-lg:[&>button]:px-2 max-lg:[&>button]:gap-1">
-          <ServerStatusIndicator status={backendStatus} />
-        </div>
-
         {/* 🤖 Global AI Model Selector */}
         <AIModelSelector compact className="flex" />
 
@@ -501,47 +426,6 @@ const HeaderInner = ({
           </div>
         )}
 
-        {/* ⚡ Credits Pill & Popover */}
-        {credits !== null && (
-          <div className="relative" ref={creditsRef}>
-            <Tooltip text="Credits & Daily Rewards" placement="bottom">
-              <button
-                onClick={() => {
-                  setShowCreditsPopover(!showCreditsPopover);
-                  setShowNotifications(false);
-                  setShowStats(false);
-                }}
-                aria-label="Your credit balance & daily rewards"
-                className={`h-8.5 flex items-center gap-1.5 px-3 rounded-xl bg-[#141414] hover:bg-[#2A2A2A] border border-[#2F2F2F] hover:border-neutral-500 text-xs font-bold text-white transition-all shadow-sm select-none shrink-0 cursor-pointer active:scale-95 ${
-                  showCreditsPopover
-                    ? "border-amber-500/60 bg-[#2A2A2A]"
-                    : ""
-                }`}
-              >
-                <Zap className="h-3.5 w-3.5 fill-amber-400 text-amber-400 shrink-0" />
-                <span className="font-bold text-amber-300 font-mono text-[11px]">
-                  {credits.toLocaleString()}
-                </span>
-              </button>
-            </Tooltip>
-
-            {showCreditsPopover && (
-              <div className="absolute right-0 top-full mt-2 z-50">
-                <HeaderCreditsPopover
-                  credits={credits}
-                  hasClaimedToday={user?.has_claimed_today}
-                  streakDays={user?.streak_days || 1}
-                  onClaimDaily={handleClaimDailyBonus}
-                  onNavigateToBilling={() => {
-                    setShowCreditsPopover(false);
-                    navigateTo("/profile?tab=billing");
-                  }}
-                />
-              </div>
-            )}
-          </div>
-        )}
-
         {/* Notifications Bell */}
         <div className="relative" ref={notificationsRef}>
           <Tooltip text="Notifications" placement="bottom">
@@ -550,7 +434,7 @@ const HeaderInner = ({
                 setShowNotifications(!showNotifications);
                 setShowStats(false);
               }}
-              className={`h-8.5 w-8.5 flex items-center justify-center rounded-xl bg-[#141414] hover:bg-[#2A2A2A] border border-[#2F2F2F] hover:border-neutral-500 text-white transition-all shadow-sm cursor-pointer active:scale-95 shrink-0 relative ${
+              className={`h-9 w-9 flex items-center justify-center rounded-xl bg-[#141414] hover:bg-[#2A2A2A] border border-[#2F2F2F] hover:border-neutral-500 text-white transition-all shadow-sm cursor-pointer active:scale-95 shrink-0 relative ${
                 showNotifications
                   ? "border-blue-500 bg-[#2A2A2A]"
                   : ""
@@ -563,7 +447,7 @@ const HeaderInner = ({
                 <Bell className="h-4 w-4" />
               )}
               {unreadCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 flex h-4.5 w-4.5 min-w-[18px] items-center justify-center rounded-full bg-[#FF2D55] text-[10px] font-black text-white ring-2 ring-[#18191e] shadow-xs">
+                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-[#3B82F6] text-[10px] font-bold text-white ring-2 ring-[#121212] tabular-nums">
                   {unreadCount > 9 ? "9+" : unreadCount}
                 </span>
               )}
@@ -591,7 +475,7 @@ const HeaderInner = ({
           )}
         </div>
 
-        {/* Active Project Selector Icon Button */}
+        {/* Active Project Selector Button */}
         <div className="relative">
           <Tooltip
             text={
@@ -611,32 +495,38 @@ const HeaderInner = ({
           >
             <button
               onClick={() => setDrawerOpen(true)}
-              className={`h-8.5 w-8.5 flex items-center justify-center rounded-xl bg-[#141414] hover:bg-[#2A2A2A] border transition-all shadow-sm cursor-pointer active:scale-95 shrink-0 relative group ${
+              className={`h-9 flex items-center gap-2 px-2.5 lg:px-3 rounded-xl border transition-all shadow-sm cursor-pointer active:scale-95 shrink-0 relative group ${
                 projectState === "active"
-                  ? "border-[#383838] bg-[#1C1C1C] text-[#3B82F6] hover:border-neutral-500"
+                  ? "bg-[#3B82F6]/10 border-[#3B82F6]/35 text-white hover:bg-[#3B82F6]/20"
                   : projectState === "missing"
                   ? "text-rose-400 border-rose-500/40 bg-rose-500/10"
-                  : "border-[#2F2F2F] hover:border-neutral-500 text-neutral-400 hover:text-white"
+                  : "bg-[#141414] border-[#2F2F2F] hover:bg-[#2A2A2A] hover:border-neutral-500 text-neutral-300 hover:text-white"
               }`}
-              aria-label="Active Project Selector"
+              aria-label="Select Project"
             >
               {projectState === "missing" ? (
-                <AlertCircle className="h-4 w-4 text-rose-400" />
+                <AlertCircle className="h-4 w-4 text-rose-400 shrink-0" />
               ) : projectState === "loading" ? (
-                <Loader2 className="h-4 w-4 text-white animate-spin" />
+                <Loader2 className="h-4 w-4 text-[#60A5FA] animate-spin shrink-0" />
               ) : (
                 <FolderSync
-                  className={`h-4 w-4 transition-colors ${
+                  className={`h-4 w-4 shrink-0 transition-colors ${
                     projectState === "active"
-                      ? "text-[#3B82F6]"
+                      ? "text-[#60A5FA]"
                       : "text-neutral-300 group-hover:text-white"
                   }`}
                 />
               )}
 
-              {projectState === "active" && (
-                <span className="absolute bottom-1 w-3.5 h-[2px] rounded-full bg-[#3B82F6]" />
-              )}
+              <span className="hidden lg:inline max-w-[120px] truncate text-xs font-semibold">
+                {projectState === "missing"
+                  ? "Missing Project"
+                  : projectState === "loading"
+                  ? "Loading..."
+                  : projectState === "active"
+                  ? activeProjectData?.project?.title || "Active Project"
+                  : "Select Project"}
+              </span>
             </button>
           </Tooltip>
         </div>
@@ -645,16 +535,14 @@ const HeaderInner = ({
         <Tooltip text="View Profile & Settings" placement="bottom">
           <button
             onClick={() => navigateTo && navigateTo("/profile")}
-            className="group flex items-center gap-1.5 sm:gap-2 p-1 pl-1.5 sm:pl-3.5 rounded-full border border-[#2F2F2F] bg-[#141414] hover:border-neutral-500 hover:bg-[#2A2A2A] transition-all duration-200 cursor-pointer select-none shrink-0 ml-0.5 sm:ml-1 shadow-sm active:scale-95 focus-visible:outline-none"
+            className="group flex items-center gap-2 h-9 px-2 sm:px-2.5 rounded-xl border border-[#2F2F2F] bg-[#141414] hover:border-neutral-500 hover:bg-[#2A2A2A] transition-all duration-150 cursor-pointer select-none shrink-0 shadow-sm active:scale-95 focus-visible:outline-none"
             data-no-transform
             aria-label="Open User profile"
           >
-            <span className="hidden sm:inline-flex max-w-[130px] truncate items-center rounded-full border border-[#2F2F2F] bg-[#181818] px-2.5 py-1 text-[11px] font-bold tracking-[0.08em] text-white/90 uppercase transition-colors group-hover:text-white">
-              {user?.full_name ||
-                user?.username ||
-                (user?.email ? user.email.split("@")[0] : "Studio Creator")}
+            <span className="hidden sm:inline max-w-[120px] truncate text-xs font-semibold text-neutral-200 transition-colors group-hover:text-white">
+              {getUserDisplayName(user)}
             </span>
-            <div className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#2F2F2F] bg-[#181818] transition-all duration-200 group-hover:border-neutral-400">
+            <div className="relative flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-[#181818]">
               <img
                 key={user?.avatar_url || user?.full_name || "avatar"}
                 src={getUserAvatarUrl(user)}

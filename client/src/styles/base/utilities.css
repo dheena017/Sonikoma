@@ -1,0 +1,16 @@
+/* ==========================================================================
+   GPU ACCELERATION & LAYOUT CONTAINMENT UTILITIES
+   ========================================================================== */
+
+.gpu-accelerated {
+  backface-visibility: hidden;
+}
+
+.render-contain {
+  contain: layout style paint;
+}
+
+.smooth-scroll {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}

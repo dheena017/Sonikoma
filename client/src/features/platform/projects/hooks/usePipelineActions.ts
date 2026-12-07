@@ -4,7 +4,7 @@ import { NotificationType } from "@/features/platform/notifications";
 import { useAutoAnalysis } from "@/features/intelligence/core/hooks/useAutoAnalysis";
 import { useBatchImageActions } from "@/features/workspace/shell/hooks/useBatchImageActions";
 import { useSingleImageEdits } from "@/features/workspace/shell/hooks/useSingleImageEdits";
-import { useAppState } from "@/app/store/useAppState";
+import { useAppState } from "@/features/platform/shell/hooks/useAppState";
 
 interface UsePipelineActionsProps {
   state: ReturnType<typeof useAppState>;

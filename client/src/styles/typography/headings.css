@@ -1,0 +1,27 @@
+/* ==========================================================================
+   TYPOGRAPHY — HEADINGS & BODY COPY
+   ========================================================================== */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: #e5e5e5;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+/* Ensure single-line utility overrides prevent multi-line wrap on headings */
+.truncate,
+.whitespace-nowrap {
+  text-wrap: nowrap !important;
+  white-space: nowrap !important;
+}
+
+p {
+  color: #9ca3af;
+  line-height: 1.6;
+}

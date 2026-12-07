@@ -21,7 +21,7 @@ export default function useLoginForm(props: LoginFormProps) {
   const [infoMessage, setInfoMessage] = React.useState<string | null>(null);
   const [showPassword, setShowPassword] = React.useState(false);
   const [rememberMe, setRememberMe] = React.useState(false);
-  const [activeTheme, setActiveTheme] = React.useState<ThemeKey>("purple");
+  const [activeTheme, setActiveTheme] = React.useState<ThemeKey>("blue");
   const [language, setLanguage] = React.useState<Language>("en");
   const [isCapsLockOn, setIsCapsLockOn] = React.useState(false);
   const [isTourOpen, setIsTourOpen] = React.useState(false);

@@ -60,9 +60,9 @@ async def openai_chat_completion(
     body: OpenAIChatRequest,
     user_keys: dict = Depends(get_all_user_keys)
 ):
-    key = clean_api_key(body.api_key) or user_keys.get("openai") or OPENAI_API_KEY
+    key = user_keys.get("openai") or OPENAI_API_KEY
     if not key:
-        raise HTTPException(status_code=400, detail="OpenAI API key is required.")
+        raise HTTPException(status_code=400, detail="OPENAI_API_KEY is required in backend .env.")
 
     if not OPENAI_AVAILABLE:
         raise HTTPException(status_code=503, detail="openai Python package is not installed.")
@@ -96,9 +96,9 @@ async def openai_vision_analysis(
     body: OpenAIVisionRequest,
     user_keys: dict = Depends(get_all_user_keys)
 ):
-    key = clean_api_key(body.api_key) or user_keys.get("openai") or OPENAI_API_KEY
+    key = user_keys.get("openai") or OPENAI_API_KEY
     if not key:
-        raise HTTPException(status_code=400, detail="OpenAI API key is required.")
+        raise HTTPException(status_code=400, detail="OPENAI_API_KEY is required in backend .env.")
 
     messages = [
         {

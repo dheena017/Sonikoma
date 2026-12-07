@@ -1,7 +1,7 @@
 """
 backend/features/ai/catalog/track_costs.py
 ─────────────────────────────────────────────────────────────────────────────
-Counts token consumption and calculates coin/credit deductions.
+Counts token consumption and calculates estimated USD token costs.
 ─────────────────────────────────────────────────────────────────────────────
 """
 
@@ -14,11 +14,11 @@ def _get_price_per_million(model_name: str) -> Dict[str, float]:
     """Returns estimated USD per 1M input and output tokens."""
     lower = model_name.lower()
     if "pro" in lower or "gpt-4" in lower or "opus" in lower:
-        return {"input_per_m": 2.50, "output_per_m": 10.00, "credit_rate": 5}
+        return {"input_per_m": 2.50, "output_per_m": 10.00}
     elif "flash" in lower or "mini" in lower or "haiku" in lower:
-        return {"input_per_m": 0.15, "output_per_m": 0.60, "credit_rate": 1}
+        return {"input_per_m": 0.15, "output_per_m": 0.60}
     else:
-        return {"input_per_m": 1.00, "output_per_m": 3.00, "credit_rate": 2}
+        return {"input_per_m": 1.00, "output_per_m": 3.00}
 
 
 # ── Public API ───────────────────────────────────────────────────────────────
@@ -28,7 +28,7 @@ def calculate_token_cost(
     words_out: int,
     model_name: str
 ) -> Dict[str, Any]:
-    """Calculates token costs and credits needed for an AI generation."""
+    """Calculates token costs for an AI generation."""
     # Rough estimate: 1 word ~ 1.33 tokens
     tokens_in = int(words_in * 1.33)
     tokens_out = int(words_out * 1.33)
@@ -36,7 +36,6 @@ def calculate_token_cost(
 
     rates = _get_price_per_million(model_name)
     cost_usd = (tokens_in / 1_000_000 * rates["input_per_m"]) + (tokens_out / 1_000_000 * rates["output_per_m"])
-    credits_needed = max(1, int(total_tokens / 500 * rates["credit_rate"]))
 
     return {
         "model": model_name,
@@ -44,7 +43,6 @@ def calculate_token_cost(
         "output_tokens": tokens_out,
         "total_tokens": total_tokens,
         "estimated_cost_usd": round(cost_usd, 6),
-        "credits_deducted": credits_needed
     }
 
 

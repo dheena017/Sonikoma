@@ -1,0 +1,72 @@
+/* ==========================================================================
+   KEYFRAMES — LOADING STAGE & PANEL MOTION
+   ========================================================================== */
+
+@keyframes loading-background-breathe {
+  0%,
+  100% {
+    opacity: 0.68;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes loading-light-sweep {
+  0%,
+  100% {
+    transform: translate3d(-18%, 0, 0);
+  }
+  50% {
+    transform: translate3d(8%, 0, 0);
+  }
+}
+
+@keyframes loading-scanline-drift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(16px);
+  }
+}
+
+@keyframes loading-stage-pulse {
+  0%,
+  100% {
+    opacity: 0.46;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes loading-panel-orbit {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-4deg) scale(0.96);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) rotate(4deg) scale(1);
+  }
+}
+
+@keyframes loading-panel-scan {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  18%,
+  74% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 0;
+    transform: translateY(35px);
+  }
+}

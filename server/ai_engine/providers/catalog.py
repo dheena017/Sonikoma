@@ -218,11 +218,11 @@ async def get_routing_config():
 @router.get("/list-models", summary="List available models for a provider")
 async def api_list_models_get(
     provider: Optional[str] = Query("gemini", description="AI Provider name"),
-    api_key: Optional[str] = Query(None, description="Override API key"),
+    api_key: Optional[str] = Query(None, description="Deprecated; server .env is always used"),
     user_keys: dict = Depends(get_all_user_keys)
 ):
     prov = (provider or "gemini").lower()
-    target_key = clean_api_key(api_key) or user_keys.get(prov)
+    target_key = user_keys.get(prov)
     result = await facade_list_models(provider=prov, api_key=target_key)
     if not result.get("success"):
         raise HTTPException(status_code=result.get("status_code", 400), detail=result.get("error"))
@@ -235,7 +235,7 @@ async def api_list_models_post(
     user_keys: dict = Depends(get_all_user_keys)
 ):
     prov = (body.provider or "gemini").lower()
-    target_key = clean_api_key(body.apiKey) or user_keys.get(prov)
+    target_key = user_keys.get(prov)
     result = await facade_list_models(provider=prov, api_key=target_key)
     if not result.get("success"):
         raise HTTPException(status_code=result.get("status_code", 400), detail=result.get("error"))
@@ -247,9 +247,9 @@ async def enhance_prompt(
     body: EnhancePromptRequest,
     user_keys: dict = Depends(get_all_user_keys)
 ):
-    api_key = clean_api_key(body.apiKey) or user_keys.get("gemini") or GEMINI_API_KEY
+    api_key = user_keys.get("gemini") or GEMINI_API_KEY
     if not api_key:
-        raise HTTPException(status_code=400, detail="Missing Gemini API key for prompt enhancement.")
+        raise HTTPException(status_code=400, detail="Missing GEMINI_API_KEY in backend .env for prompt enhancement.")
     try:
         return await facade_enhance_prompt(prompt=body.prompt, model=body.model, api_key=api_key)
     except Exception as e:

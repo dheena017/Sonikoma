@@ -441,25 +441,25 @@ export default function ProfileProjectsTab({
             <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">
               Total Panels
             </span>
-            <LayoutGrid className="w-4 h-4 text-indigo-400" />
+            <LayoutGrid className="w-4 h-4 text-[#3B82F6]" />
           </div>
           <div className="text-2xl font-black text-white mt-1.5">
             {stats.totalPanels}
           </div>
-          <div className="text-[9px] text-indigo-400/80 font-semibold mt-1">
+          <div className="text-[9px] text-[#60A5FA]/80 font-semibold mt-1">
             Segmented frames
           </div>
         </div>
       </div>
 
       {/* Filter and control options toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-[#0d0d12]/75 backdrop-blur-md p-3 border border-white/10 rounded-2xl shadow-xl shadow-black/20">
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-[#141414] backdrop-blur-md p-3 border border-[#262626] rounded-2xl shadow-xl shadow-black/20">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             onClick={() => setStatusFilter("all")}
             className={`py-2 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all duration-300 cursor-pointer active:scale-95 border ${
               statusFilter === "all"
-                ? "bg-gradient-to-r from-blue-600/20 to-indigo-600/20 text-[#60A5FA] border-[#3B82F6]/40 shadow-sm shadow-black/50"
+                ? "bg-[#3B82F6]/15 text-[#60A5FA] border-[#3B82F6]/40 shadow-sm shadow-black/50"
                 : "bg-transparent border-transparent text-neutral-500 hover:text-neutral-200 hover:bg-white/5"
             }`}
           >
@@ -469,7 +469,7 @@ export default function ProfileProjectsTab({
             onClick={() => setStatusFilter("Completed")}
             className={`py-2 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all duration-300 cursor-pointer active:scale-95 border ${
               statusFilter === "Completed"
-                ? "bg-gradient-to-r from-blue-600/20 to-indigo-600/20 text-[#60A5FA] border-[#3B82F6]/40 shadow-sm shadow-black/50"
+                ? "bg-[#3B82F6]/15 text-[#60A5FA] border-[#3B82F6]/40 shadow-sm shadow-black/50"
                 : "bg-transparent border-transparent text-neutral-500 hover:text-neutral-200 hover:bg-white/5"
             }`}
           >
@@ -479,7 +479,7 @@ export default function ProfileProjectsTab({
             onClick={() => setStatusFilter("Processing")}
             className={`py-2 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all duration-300 cursor-pointer active:scale-95 border ${
               statusFilter === "Processing"
-                ? "bg-gradient-to-r from-blue-600/20 to-indigo-600/20 text-[#60A5FA] border-[#3B82F6]/40 shadow-sm shadow-black/50"
+                ? "bg-[#3B82F6]/15 text-[#60A5FA] border-[#3B82F6]/40 shadow-sm shadow-black/50"
                 : "bg-transparent border-transparent text-neutral-500 hover:text-neutral-200 hover:bg-white/5"
             }`}
           >

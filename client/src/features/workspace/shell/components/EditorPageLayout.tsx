@@ -1,8 +1,8 @@
 import React, { useEffect } from "react";
 import { Film, Layout, Layers, Zap } from "lucide-react";
 import EditorSidebar from "@/features/workspace/shell/components/EditorSidebar";
-import EditorMiniSidebar from "@/features/workspace/shell/components/EditorMiniSidebar";
 import EditorPageHeader from "@/features/workspace/shell/components/EditorPageHeader";
+import { type EditorLayoutMode } from "@/features/workspace/shell/components/EditorLayoutSwitcher";
 import { useImageEditorStore } from "@/features/workspace/shell/hooks/useEditorState";
 
 interface LayoutEditorPageProps {
@@ -41,6 +41,9 @@ interface LayoutEditorPageProps {
   fetchWithInterceptor?: any;
   locationSearch?: string;
   user?: any;
+  editorLayoutMode?: EditorLayoutMode;
+  onChangeEditorLayoutMode?: (mode: EditorLayoutMode) => void;
+  lockDesktopScroll?: boolean;
 }
 
 const LayoutEditorPage: React.FC<LayoutEditorPageProps> = ({
@@ -79,6 +82,9 @@ const LayoutEditorPage: React.FC<LayoutEditorPageProps> = ({
   fetchWithInterceptor,
   locationSearch,
   user,
+  editorLayoutMode,
+  onChangeEditorLayoutMode,
+  lockDesktopScroll = false,
 }) => {
   const isSidebarOpen = !isSidebarCollapsed && !isFocusMode;
 
@@ -89,36 +95,61 @@ const LayoutEditorPage: React.FC<LayoutEditorPageProps> = ({
     };
   }, []);
 
+  // Ctrl+B / Cmd+B shortcut to toggle editor sidebar
+  useEffect(() => {
+    if (isFocusMode) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+        const tag = (e.target as HTMLElement)?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) {
+          return;
+        }
+        e.preventDefault();
+        setIsSidebarCollapsed((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isFocusMode, setIsSidebarCollapsed]);
+
   return (
-    <div className="flex flex-col h-screen max-h-screen overflow-hidden bg-[#0A0A0A] text-[#E5E5E5] relative">
-      {/* Blurred Background Overlay when expanded sidebar is open */}
-      {isSidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/70 backdrop-blur-md z-30 transition-opacity animate-fade-in"
-          onClick={() => setIsSidebarCollapsed(true)}
+    <div className="flex flex-col h-full max-h-full flex-1 min-h-0 overflow-hidden bg-[#0A0A0A] text-[#E5E5E5] relative">
+      {/* Top Header (fixed full width above sidebar & page area) */}
+      {!isFocusMode && (
+        <EditorPageHeader
+          title={title}
+          subtitle={subtitle}
+          seriesTitle={seriesTitle}
+          chapterTitle={chapterTitle}
+          chapterNumber={chapterNumber}
+          onBackToApp={onBackToApp}
+          onSave={onSave}
+          isSaving={isSaving}
+          isDirty={isDirty}
+          isFocusMode={isFocusMode}
+          setIsFocusMode={setIsFocusMode}
+          onToggleSidebar={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+          isSidebarCollapsed={isSidebarCollapsed}
+          isSidebarOpen={isSidebarOpen}
+          notifications={notifications}
+          markNotificationAsRead={markNotificationAsRead}
+          markAllNotificationsAsRead={markAllNotificationsAsRead}
+          deleteNotification={deleteNotification}
+          clearAllNotifications={clearAllNotifications}
+          notificationsMuted={notificationsMuted}
+          setNotificationsMuted={setNotificationsMuted}
+          onNavigateToAll={onNavigateToAll}
+          fetchWithInterceptor={fetchWithInterceptor}
+          navigateTo={navigateTo}
+          user={user}
+          editorLayoutMode={editorLayoutMode}
+          onChangeEditorLayoutMode={onChangeEditorLayoutMode}
         />
       )}
 
-      {/* Sidebars */}
-      {!isFocusMode &&
-        (isSidebarCollapsed ? (
-          <EditorMiniSidebar
-            projectId={projectId}
-            seriesSlug={seriesSlug}
-            chapterSlug={chapterSlug}
-            isCollapsed={isSidebarCollapsed}
-            setIsCollapsed={setIsSidebarCollapsed}
-            currentSection={currentSection}
-            setCurrentSection={setCurrentSection}
-            onBackToApp={onBackToApp}
-            scrapedCount={scrapedCount}
-            panelsCount={panelsCount}
-            isBatchCropping={isBatchCropping}
-            isCleaningBubbles={isCleaningBubbles}
-            navigateTo={navigateTo}
-            locationSearch={locationSearch}
-          />
-        ) : (
+      {/* Body Row below Header: Pushed Sidebar + Scrollable Editor Content */}
+      <div className="flex-1 flex min-h-0 overflow-hidden relative">
+        {!isFocusMode && (
           <EditorSidebar
             projectId={projectId}
             seriesSlug={seriesSlug}
@@ -135,52 +166,16 @@ const LayoutEditorPage: React.FC<LayoutEditorPageProps> = ({
             navigateTo={navigateTo}
             locationSearch={locationSearch}
           />
-        ))}
-
-      {/* Main page layout container sitting beside mini sidebar */}
-      <div
-        className={`flex-1 flex flex-col min-h-0 overflow-hidden transition-[padding] duration-300 ease-out ${
-          isFocusMode ? "pl-0" : "pl-0 md:pl-14"
-        }`}
-      >
-        {/* Fixed Premium Header */}
-        {!isFocusMode && (
-          <EditorPageHeader
-            title={title}
-            subtitle={subtitle}
-            seriesTitle={seriesTitle}
-            chapterTitle={chapterTitle}
-            chapterNumber={chapterNumber}
-            onBackToApp={onBackToApp}
-            onSave={onSave}
-            isSaving={isSaving}
-            isDirty={isDirty}
-            isFocusMode={isFocusMode}
-            setIsFocusMode={setIsFocusMode}
-            onToggleSidebar={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-            isSidebarCollapsed={isSidebarCollapsed}
-            isSidebarOpen={isSidebarOpen}
-            notifications={notifications}
-            markNotificationAsRead={markNotificationAsRead}
-            markAllNotificationsAsRead={markAllNotificationsAsRead}
-            deleteNotification={deleteNotification}
-            clearAllNotifications={clearAllNotifications}
-            notificationsMuted={notificationsMuted}
-            setNotificationsMuted={setNotificationsMuted}
-            onNavigateToAll={onNavigateToAll}
-            fetchWithInterceptor={fetchWithInterceptor}
-            navigateTo={navigateTo}
-            user={user}
-          />
         )}
 
-        {/* Main content sits directly below the fixed header without reserving extra blank space. */}
         <div
           id="main-scroll-container"
-          className="flex flex-1 flex-col min-w-0 transition-[padding] duration-300 ease-out custom-purple-scrollbar overflow-y-auto overflow-x-hidden [contain:layout_style]"
+          className={`flex flex-1 flex-col min-w-0 min-h-0 custom-scrollbar overflow-x-hidden [contain:layout_style] ${
+            lockDesktopScroll ? "overflow-y-auto lg:overflow-hidden" : "overflow-y-auto"
+          }`}
         >
-          <div className="relative flex-1 w-full min-w-0 flex flex-col">
-            <div className="w-full flex flex-col flex-1 min-h-0 min-w-0 pb-3 sm:pb-4 lg:pb-8">
+          <div className="relative flex-1 w-full min-w-0 min-h-0 flex flex-col">
+            <div className="w-full flex flex-col flex-1 min-h-0 min-w-0">
               {children}
             </div>
           </div>

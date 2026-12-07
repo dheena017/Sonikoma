@@ -1,0 +1,21 @@
+/* ==========================================================================
+   KEYFRAMES — SCROLL & SHIMMER SWEEPS
+   ========================================================================== */
+
+@keyframes infinite-scroll {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(150%);
+  }
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}

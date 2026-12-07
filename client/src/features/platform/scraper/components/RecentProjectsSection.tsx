@@ -227,8 +227,8 @@ const RecentProjectsSection: React.FC<RecentProjectsSectionProps> = ({
 
       {activeTab === "ai" ? (
         loadingAiSeries ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <ProjectCardSkeleton count={3} />
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
+            <ProjectCardSkeleton count={4} />
           </div>
         ) : filteredAiSeries.length === 0 ? (
           <div className="bg-neutral-900/20 border border-neutral-800/60 rounded-2xl p-10 text-center flex flex-col items-center gap-4">
@@ -267,7 +267,7 @@ const RecentProjectsSection: React.FC<RecentProjectsSectionProps> = ({
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
               {displayedAiSeries.map((s) => {
                 const fmt = (s.format_type || "manhwa").toLowerCase();
                 const studioUrl = `/creative-suite/ai-series/${s.series_id}?format=${fmt}`;
@@ -281,40 +281,40 @@ const RecentProjectsSection: React.FC<RecentProjectsSectionProps> = ({
                   <div
                     key={s.series_id}
                     onClick={() => navigateTo?.(studioUrl)}
-                    className="p-5 rounded-2xl bg-[#121217] hover:bg-[#181D2A] border border-[#282834] hover:border-[#3B82F6]/60 transition-all duration-200 cursor-pointer space-y-4 group shadow-sm flex flex-col justify-between"
+                    className="p-3.5 rounded-2xl bg-[#121217] hover:bg-[#181D2A] border border-[#282834] hover:border-[#3B82F6]/60 transition-all duration-200 cursor-pointer space-y-2.5 group shadow-sm flex flex-col justify-between"
                   >
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-md border border-[#3B82F6]/30 bg-[#3B82F6]/15 text-[#60A5FA] capitalize flex items-center gap-1.5">
-                          <Icon className="w-3.5 h-3.5 text-[#3B82F6]" />
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border border-[#3B82F6]/30 bg-[#3B82F6]/15 text-[#60A5FA] capitalize flex items-center gap-1">
+                          <Icon className="w-3 h-3 text-[#3B82F6]" />
                           {fmt.replace("_", " ")}
                         </span>
-                        <span className="text-[11px] text-neutral-400 font-mono font-bold bg-[#181820] px-2.5 py-0.5 rounded-full border border-[#282834]">
+                        <span className="text-[10px] text-neutral-400 font-mono font-bold bg-[#181820] px-2 py-0.5 rounded-full border border-[#282834] shrink-0">
                           {chapterCount} Chapters
                         </span>
                       </div>
 
                       <div className="space-y-1">
-                        <h4 className="text-base font-bold text-[#E5E5E5] group-hover:text-[#60A5FA] transition-colors line-clamp-1">
+                        <h4 className="text-sm font-bold text-[#E5E5E5] group-hover:text-[#60A5FA] transition-colors line-clamp-1">
                           {s.title}
                         </h4>
-                        <div className="flex items-center gap-2 text-[11px] text-neutral-500 font-mono">
+                        <div className="flex items-center gap-1.5 text-[10.5px] text-neutral-500 font-mono truncate">
                           <span>{s.genre || "Action Fantasy"}</span>
                           <span>•</span>
-                          <span className="capitalize">{s.art_style?.replace(/_/g, " ") || "2D Cel"}</span>
+                          <span className="capitalize truncate">{s.art_style?.replace(/_/g, " ") || "2D Cel"}</span>
                         </div>
                       </div>
 
                       {s.logline && (
-                        <p className="text-xs text-neutral-400 line-clamp-2 font-sans leading-relaxed">
+                        <p className="text-[11px] text-neutral-400 line-clamp-2 font-sans leading-relaxed">
                           {s.logline}
                         </p>
                       )}
                     </div>
 
-                    <div className="pt-3 border-t border-[#282834] flex items-center justify-between text-xs font-mono text-neutral-400 group-hover:text-white transition-colors">
-                      <span className="text-[11px] font-bold text-[#3B82F6]">Launch Editor Studio</span>
-                      <ExternalLink className="w-4 h-4 text-[#3B82F6] group-hover:translate-x-1 transition-transform" />
+                    <div className="pt-2.5 border-t border-[#282834] flex items-center justify-between text-[11px] font-mono text-neutral-400 group-hover:text-white transition-colors">
+                      <span className="font-bold text-[#3B82F6]">Launch Editor Studio</span>
+                      <ExternalLink className="w-3.5 h-3.5 text-[#3B82F6] group-hover:translate-x-1 transition-transform" />
                     </div>
                   </div>
                 );
@@ -343,8 +343,8 @@ const RecentProjectsSection: React.FC<RecentProjectsSectionProps> = ({
           </>
         )
       ) : loadingProjects ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <ProjectCardSkeleton count={3} />
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
+          <ProjectCardSkeleton count={4} />
         </div>
       ) : filteredProjects.length === 0 ? (
         <div className="bg-neutral-900/20 border border-neutral-800/60 rounded-2xl p-10 text-center flex flex-col items-center gap-4">
@@ -387,7 +387,7 @@ const RecentProjectsSection: React.FC<RecentProjectsSectionProps> = ({
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
             {displayedProjects.map((project) => {
               const projectCardItem: Project = {
                 project_id: project.project_id,

@@ -19,7 +19,7 @@ export default function useRegisterForm(props: RegisterFormProps) {
   const [acceptTerms, setAcceptTerms] = React.useState(false);
   const [subscribeNewsletter, setSubscribeNewsletter] = React.useState(true);
   const [creatorRole, setCreatorRole] = React.useState("manga_artist");
-  const [activeTheme, setActiveTheme] = React.useState<ThemeKey>("purple");
+  const [activeTheme, setActiveTheme] = React.useState<ThemeKey>("blue");
   const [passwordNotification, setPasswordNotification] = React.useState<string | null>(null);
 
   // Password criteria

@@ -15,7 +15,6 @@ from features.profile.schemas import (
     ProfileUpdate,
     UserProfileResponse,
     StandardMessageResponse,
-    ClaimDailyCreditsResponse,
 )
 from features.profile.services.profile_service import (
     get_user_profile,
@@ -26,7 +25,6 @@ from features.profile.services.profile_service import (
     get_user_audit_logs,
     get_user_invoices_service,
 )
-from features.profile.services.credit_service import claim_daily_credits
 
 logger = logging.getLogger("sonikoma.features.profile.details")
 router = APIRouter()
@@ -50,20 +48,6 @@ async def update_user_profile_endpoint(
 ):
     ip_addr = get_client_ip(request)
     return update_user_profile(current_user["user_id"], current_user, body, ip_addr)
-
-
-@router.post(
-    "/claim-daily-credits",
-    response_model=ClaimDailyCreditsResponse,
-    operation_id="claim_daily_credits",
-    summary="Claim daily login streak bonus credits",
-)
-async def claim_daily_credits_endpoint(
-    request: Request,
-    current_user: dict = Depends(get_current_user),
-):
-    ip_addr = get_client_ip(request)
-    return claim_daily_credits(current_user["user_id"], current_user, ip_addr)
 
 
 @router.delete(

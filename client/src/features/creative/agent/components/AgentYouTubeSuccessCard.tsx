@@ -433,10 +433,10 @@ export const AgentYouTubeSuccessCard: React.FC<AgentYouTubeSuccessCardProps> = (
         <div className="p-4 rounded-xl bg-[#141414] border border-[#2A2A2A] space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-mono font-bold text-white flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-purple-400" />
+              <Sparkles className="w-4 h-4 text-[#60A5FA]" />
               AI Thumbnail A/B Test Variants (Rotation Active)
             </span>
-            <span className="text-[10px] font-mono text-purple-300 bg-purple-500/10 border border-purple-500/20 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-mono text-[#93C5FD] bg-[#3B82F6]/10 border border-[#3B82F6]/20 px-2 py-0.5 rounded-full">
               Rotates every 3 hours
             </span>
           </div>

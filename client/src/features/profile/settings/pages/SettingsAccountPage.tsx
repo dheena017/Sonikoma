@@ -152,9 +152,9 @@ export default function SettingsAccountPage({
   };
 
   return (
-    <div className="w-full flex-1 text-[#E5E5E5] py-4 sm:py-6 max-w-7xl mx-auto space-y-8 animate-fade-in text-left">
+    <div className="w-full flex-1 flex flex-col text-[#E5E5E5] animate-fade-in text-left">
       {/* ── MAIN COVER WRAPPER CARD ── */}
-      <div className="rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-6 sm:p-8 lg:p-9 shadow-2xl space-y-8 relative overflow-hidden text-left">
+      <div className="flex-1 rounded-[24px] sm:rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-5 sm:p-7 lg:p-8 shadow-2xl space-y-8 relative overflow-hidden text-left">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#2F2F2F]">
           <div className="space-y-2 max-w-2xl">
@@ -333,13 +333,13 @@ export default function SettingsAccountPage({
 
           {/* Right Column: Security / Password Card */}
           <div className="space-y-8">
-            <div className="bg-[#0b0b0f] border border-neutral-800/80 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl relative overflow-hidden">
+            <div className="bg-[#121212] border border-[#2F2F2F] rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl relative overflow-hidden">
               <div className="absolute top-0 right-0 p-8 opacity-5">
-                <Shield className="w-32 h-32 text-indigo-500" />
+                <Shield className="w-32 h-32 text-[#3B82F6]" />
               </div>
 
-              <div className="flex items-center gap-3 border-b border-neutral-800 pb-4">
-                <Key className="w-5 h-5 text-indigo-400" />
+              <div className="flex items-center gap-3 border-b border-[#2F2F2F] pb-4">
+                <Key className="w-5 h-5 text-[#3B82F6]" />
                 <h2 className="text-sm font-bold text-white uppercase tracking-wider">
                   Update Password
                 </h2>
@@ -361,7 +361,7 @@ export default function SettingsAccountPage({
                       onChange={(e) => setCurrentPassword(e.target.value)}
                       required
                       placeholder="••••••••"
-                      className="w-full bg-[#050508] border border-neutral-850 rounded-xl px-4 py-3 pr-10 text-sm text-neutral-200 focus:outline-none focus:border-[#2F2F2F] focus:ring-1 focus:ring-indigo-500/20 transition-all font-mono"
+                      className="w-full bg-[#181818] border border-[#2F2F2F] rounded-xl px-4 py-3 pr-10 text-sm text-neutral-200 focus:outline-none focus:border-[#3B82F6] focus:ring-1 focus:ring-[#3B82F6]/20 transition-all font-mono"
                     />
                     <button
                       type="button"
@@ -388,7 +388,7 @@ export default function SettingsAccountPage({
                       onChange={(e) => setNewPassword(e.target.value)}
                       required
                       placeholder="Min. 8 characters"
-                      className="w-full bg-[#050508] border border-neutral-850 rounded-xl px-4 py-3 pr-10 text-sm text-neutral-200 focus:outline-none focus:border-[#2F2F2F] focus:ring-1 focus:ring-indigo-500/20 transition-all font-mono"
+                      className="w-full bg-[#181818] border border-[#2F2F2F] rounded-xl px-4 py-3 pr-10 text-sm text-neutral-200 focus:outline-none focus:border-[#3B82F6] focus:ring-1 focus:ring-[#3B82F6]/20 transition-all font-mono"
                     />
                     <button
                       type="button"
@@ -414,7 +414,7 @@ export default function SettingsAccountPage({
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     required
                     placeholder="••••••••"
-                    className="w-full bg-[#050508] border border-neutral-850 rounded-xl px-4 py-3 text-sm text-neutral-200 focus:outline-none focus:border-[#2F2F2F] focus:ring-1 focus:ring-indigo-500/20 transition-all font-mono"
+                    className="w-full bg-[#181818] border border-[#2F2F2F] rounded-xl px-4 py-3 text-sm text-neutral-200 focus:outline-none focus:border-[#3B82F6] focus:ring-1 focus:ring-[#3B82F6]/20 transition-all font-mono"
                   />
                 </div>
 
@@ -422,7 +422,7 @@ export default function SettingsAccountPage({
                   <button
                     type="submit"
                     disabled={passwordLoading}
-                    className="flex items-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs uppercase tracking-wider transition-all disabled:opacity-50"
+                    className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[#3B82F6] hover:bg-[#2563EB] text-white font-bold text-xs uppercase tracking-wider transition-all disabled:opacity-50"
                   >
                     {passwordLoading ? (
                       <>

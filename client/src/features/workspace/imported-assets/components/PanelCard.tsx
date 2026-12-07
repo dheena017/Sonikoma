@@ -105,7 +105,7 @@ function PanelCard({
       case "Landscape":
         return "bg-emerald-950/40 border-emerald-500/30 text-emerald-300";
       default:
-        return "bg-purple-950/30 border-purple-500/30 text-purple-300";
+        return "bg-[#3B82F6]/15 border-[#3B82F6]/35 text-[#93C5FD]";
     }
   }, [aspectRatioLabel]);
 
@@ -258,12 +258,12 @@ function PanelCard({
           viewLayout === "grid" ? "240px 420px" : "245px 420px",
       }}
       className={[
-        "group relative rounded-2xl overflow-hidden border p-2.5 sm:p-3 space-y-2.5 transition-colors duration-150 text-center cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-neutral-700 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 bg-[#1E1E1E]",
+        "group relative rounded-2xl overflow-hidden border p-2 space-y-1.5 transition-colors duration-150 text-center cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-neutral-700 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 bg-[#1E1E1E]",
         viewLayout === "grid"
           ? "w-full min-w-0"
-          : "w-[220px] xs:w-[235px] sm:w-[245px] shrink-0 snap-center",
+          : "w-[210px] xs:w-[220px] sm:w-[224px] shrink-0 snap-center",
         isProcessing
-          ? "border-purple-500/60 bg-[#1E1E1E] shadow-md ring-1 ring-purple-500/30"
+          ? "border-[#3B82F6]/60 bg-[#1E1E1E] shadow-md ring-1 ring-[#3B82F6]/30"
           : isSelected
           ? "border-[#3B82F6] bg-[#222222] shadow-md ring-1 ring-[#3B82F6]/30"
           : "border-[#2F2F2F] hover:border-neutral-600 hover:bg-[#232323]",
@@ -278,6 +278,7 @@ function PanelCard({
         isProcessing={isProcessing}
         isBatchCropping={isBatchCropping}
         bubbleCroppingImgUrl={bubbleCroppingImgUrl}
+        isInTimeline={isInTimeline}
         handleRotateClockwise={handleRotateClockwise}
         handleFlipHorizontal={handleFlipHorizontal}
         handleUndo={handleUndo}
@@ -286,31 +287,25 @@ function PanelCard({
         aspectRatioLabel={aspectRatioLabel}
       />
 
-      {/* Dynamic Resolution, Timeline Status & Aspect Ratio Badges */}
-      <div className="flex items-center justify-between gap-1.5 px-0.5 text-[9px] font-mono select-none min-h-[22px]">
-        <div className="flex items-center gap-1.5 min-w-0">
+      {/* Dynamic Resolution & Aspect Ratio Badges (compact, zero truncation) */}
+      <div className="flex items-center justify-between gap-1.5 px-0.5 text-[10px] font-mono select-none min-h-[20px]">
+        <div className="flex items-center gap-1 min-w-0">
           {dimensions ? (
-            <span className="text-neutral-400 font-bold bg-neutral-900 border border-neutral-800 px-1.5 py-0.5 rounded truncate">
-              {dimensions.width} × {dimensions.height} px
+            <span className="text-neutral-400 font-semibold bg-[#141414] border border-[#2F2F2F] px-1.5 py-0.5 rounded whitespace-nowrap">
+              {dimensions.width}×{dimensions.height}
             </span>
           ) : (
-            <span className="text-neutral-600 font-bold bg-neutral-900/60 border border-neutral-800/60 px-1.5 py-0.5 rounded">
+            <span className="text-neutral-500 font-semibold bg-[#141414] border border-[#2F2F2F] px-1.5 py-0.5 rounded">
               #{displayIdx !== undefined ? displayIdx + 1 : idx + 1}
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          {isInTimeline && (
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md font-mono text-[9px] font-bold border border-emerald-500/50 bg-emerald-950/80 text-emerald-300 shadow-sm">
-              <span className="text-[10px] leading-none font-black">✓</span>
-              <span>TIMELINE</span>
-            </span>
-          )}
+        <div className="flex items-center gap-1 shrink-0">
           {aspectRatioLabel && (
             <span
               className={[
-                "px-1.5 py-0.5 rounded font-bold border transition-colors duration-150",
+                "px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors duration-150",
                 aspectRatioBadgeClass,
               ].join(" ")}
             >
@@ -327,13 +322,17 @@ function PanelCard({
         mergingIndices={mergingIndices}
         handleMergeWithNext={handleMergeWithNext}
         addPanelsToStoryboard={addPanelsToStoryboard}
+        hideMerge
       />
 
-      {/* 3. PanelCardActions renders Edit and Delete action buttons side by side */}
+      {/* Compact single utility row: Merge, Edit, Delete */}
       <PanelCardActions
         idx={idx}
         imgUrl={imgUrl}
         rawImgUrl={rawImgUrl}
+        scrapedImages={scrapedImages}
+        mergingIndices={mergingIndices}
+        handleMergeWithNext={handleMergeWithNext}
         setScrapedImages={setScrapedImages}
         setSelectedScraped={setSelectedScraped}
         setConsoleLogs={setConsoleLogs}

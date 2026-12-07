@@ -79,7 +79,7 @@ async def unified_chat(body: ChatRequest, user_keys: dict = Depends(get_all_user
         if not GEMINI_AVAILABLE:
             raise HTTPException(503, "google-genai package is not installed.")
         if not api_key:
-            raise HTTPException(400, "Gemini API key is required (header X-User-Gemini-Key or body api_key).")
+            raise HTTPException(400, "GEMINI_API_KEY is required in backend .env.")
         model = body.model or GEMINI_MODEL_PRIMARY
         # Convert messages â†’ single contents string (Gemini v2 style)
         user_parts = [m["content"] for m in messages if m["role"] in ("user", "system")]
@@ -221,7 +221,7 @@ async def unified_generate_image(body: ImageRequest, user_keys: dict = Depends(g
         if not HUGGINGFACE_AVAILABLE:
             raise HTTPException(503, "huggingface_hub package is not installed.")
         if not api_key:
-            raise HTTPException(400, "Hugging Face API key required (X-User-HuggingFace-Key or body api_key).")
+            raise HTTPException(400, "HUGGINGFACE_API_KEY is required in backend .env.")
         used_model = body.model or "black-forest-labs/FLUX.1-schnell"
         img_bytes  = await HuggingFaceClient.generate_image(
             prompt=body.prompt,
@@ -323,7 +323,7 @@ async def unified_synthesize(body: SynthesizeRequest, user_keys: dict = Depends(
         if not api_key:
             api_key = ElevenLabsClient.get_api_key()
         if not api_key:
-            raise HTTPException(400, "ElevenLabs API key required (X-User-Elevenlabs-Key or body api_key).")
+            raise HTTPException(400, "ELEVENLABS_API_KEY is required in backend .env.")
         settings = VoiceSettings(stability=0.5, similarity_boost=0.75)
         audio_bytes = await ElevenLabsClient.synthesize_speech(
             text=body.text,

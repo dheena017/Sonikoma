@@ -1,4 +1,5 @@
-import { LogEntry, normalizeLog } from "@/shared/types/logs";
+import type { LogEntry } from "@/shared/types/logs";
+import { normalizeLog } from "@/shared/utils/logNormalizer";
 import React, { useState, useCallback, useMemo } from "react";
 import { NotificationType } from "@/features/platform/notifications";
 import { processWithConcurrency } from "@/shared/utils/batchUtils";

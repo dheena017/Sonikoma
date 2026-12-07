@@ -112,7 +112,7 @@ export function GoodbyeUserModal({
               <div className="flex items-center gap-2.5">
                 <CreditCard className="h-4 w-4 text-amber-400 shrink-0" />
                 <span className="font-semibold text-white">
-                  Subscriptions & Credits
+                  Subscriptions &amp; Billing
                 </span>
               </div>
               <span className="text-[11px] text-amber-400 font-bold bg-amber-500/10 px-2.5 py-0.5 rounded-lg border border-amber-500/20">
@@ -122,10 +122,10 @@ export function GoodbyeUserModal({
 
             <div className="flex items-center justify-between p-3 rounded-2xl bg-neutral-900/60 border border-white/5 text-xs">
               <div className="flex items-center gap-2.5">
-                <ShieldX className="h-4 w-4 text-purple-400 shrink-0" />
+                <ShieldX className="h-4 w-4 text-[#60A5FA] shrink-0" />
                 <span className="font-semibold text-white">Personal Data</span>
               </div>
-              <span className="text-[11px] text-purple-300 font-bold bg-purple-500/10 px-2.5 py-0.5 rounded-lg border border-purple-500/20">
+              <span className="text-[11px] text-[#93C5FD] font-bold bg-[#3B82F6]/10 px-2.5 py-0.5 rounded-lg border border-[#3B82F6]/25">
                 Removed
               </span>
             </div>

@@ -27,7 +27,7 @@ export default function useForgotPasswordForm(props: ForgotPasswordFormProps) {
   const [sliderVal, setSliderVal] = React.useState(0);
   const [isVerified, setIsVerified] = React.useState(false);
   const [resendTimer, setResendTimer] = React.useState(60);
-  const [activeTheme, setActiveTheme] = React.useState<ThemeKey>("purple");
+  const [activeTheme, setActiveTheme] = React.useState<ThemeKey>("blue");
 
   React.useEffect(() => {
     if ((!isSent && !isCodeSent) || resendTimer <= 0) return;

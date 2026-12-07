@@ -16,7 +16,6 @@ from features.auth.repositories import (
     create_user_invoice,
     write_audit_log,
 )
-from features.profile.services.credit_service import record_credit_transaction
 
 logger = logging.getLogger("sonikoma.features.profile.services.preferences")
 
@@ -28,29 +27,8 @@ def redeem_points(
     reward_value: str,
     ip_addr: str = "127.0.0.1",
 ) -> Dict[str, Any]:
-    """Redeem achievement points for credits or badges."""
-    if reward_type == "credits":
-        credits_to_add = int(reward_value)
-        new_credits = record_credit_transaction(user_id, credits_to_add, "points_redemption")
-
-        try:
-            rewards = json.loads(current_user.get("unlocked_rewards") or "[]")
-        except Exception:
-            rewards = []
-
-        reward_name = f"+{credits_to_add} AI Credits"
-        if reward_name not in rewards:
-            rewards.append(reward_name)
-
-        update_user(user_id, {"unlocked_rewards": json.dumps(rewards)})
-        write_audit_log(user_id, f"Exchanged points for +{credits_to_add} compute credits", ip_addr, "Success")
-        return {
-            "success": True,
-            "credits": new_credits,
-            "message": f"Successfully exchanged points for +{credits_to_add} credits!",
-        }
-
-    elif reward_type == "badge":
+    """Redeem achievement points for badges."""
+    if reward_type == "badge":
         try:
             badges = json.loads(current_user.get("unlocked_rewards") or "[]")
         except Exception:
@@ -115,12 +93,9 @@ def upgrade_plan(user_id: str, current_user: dict, ip_addr: str = "127.0.0.1") -
         raise HTTPException(status_code=400, detail="Account is already upgraded to Studio Pro.")
 
     prefs["subscription_tier"] = "pro"
-    current_credits = current_user.get("credits") if current_user.get("credits") is not None else 840
-    new_credits = min(5000, current_credits + 1000)
 
     update_user(user_id, {
         "creator_role": "pro",
-        "credits": new_credits,
         "preferences": json.dumps(prefs),
     })
 

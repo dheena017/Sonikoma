@@ -45,7 +45,7 @@ const PIPELINE_STEPS: PipelineStep[] = [
     action: "Review storyboard",
     desc: "Inspect parsed frames, speech text & scene layout",
     icon: Layout,
-    path: "/editor",
+    path: "/scraper/editor",
   },
   {
     step: 3,
@@ -54,7 +54,7 @@ const PIPELINE_STEPS: PipelineStep[] = [
     action: "Crop & clean panels",
     desc: "Fine-tune gutters, redraw art & erase speech bubbles",
     icon: Scissors,
-    path: "/image-editor",
+    path: "/auto-crop",
   },
   {
     step: 4,
@@ -63,7 +63,7 @@ const PIPELINE_STEPS: PipelineStep[] = [
     action: "Animate & export MP4",
     desc: "Set 2.5D camera motion, voice acting & render reel",
     icon: Film,
-    path: "/video-editor",
+    path: "/scraper/editor",
   },
 ];
 

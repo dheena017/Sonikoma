@@ -267,11 +267,11 @@ export function AutoCropTuningTab({
             onClick={() => handleSelectPreset("manga")}
             className={`p-2.5 rounded-2xl border text-xs font-medium transition-all flex flex-col items-center text-center gap-1.5 !cursor-pointer active:scale-95 ${
               activePreset ==="manga"
-                ?"bg-purple-500/15 border-purple-500 text-purple-300 shadow-md  font-bold"
+                ?"bg-[#3B82F6]/15 border-[#3B82F6] text-[#93C5FD] shadow-md font-bold"
                 :"bg-neutral-900/80 border-neutral-800 hover:border-neutral-700 text-neutral-300 hover:text-white"
             }`}
           >
-            <BookOpen className="h-4 w-4 text-purple-400" />
+            <BookOpen className="h-4 w-4 text-[#60A5FA]" />
             <span className="text-[11px] leading-tight">Manga Page</span>
             <span className="text-[9px] text-neutral-500 font-mono">
               Right-to-Left
@@ -352,11 +352,11 @@ export function AutoCropTuningTab({
             onClick={() => handleSelectPreset("safe_bleed")}
             className={`p-2.5 rounded-2xl border text-xs font-medium transition-all flex flex-col items-center text-center gap-1.5 !cursor-pointer active:scale-95 ${
               activePreset ==="safe_bleed"
-                ?"bg-indigo-500/15 border-indigo-500 text-indigo-300 shadow-md  font-bold"
+                ?"bg-[#3B82F6]/15 border-[#3B82F6] text-[#93C5FD] shadow-md font-bold"
                 :"bg-neutral-900/80 border-neutral-800 hover:border-neutral-700 text-neutral-300 hover:text-white"
             }`}
           >
-            <Shield className="h-4 w-4 text-indigo-400" />
+            <Shield className="h-4 w-4 text-[#60A5FA]" />
             <span className="text-[11px] leading-tight">Safe Bleed</span>
             <span className="text-[9px] text-neutral-500 font-mono">
               +22px Margins
@@ -516,7 +516,7 @@ export function AutoCropTuningTab({
           {/* Background Seam Palette */}
           <div className="p-3.5 rounded-2xl bg-neutral-900/70 border border-neutral-800/90 space-y-2">
             <label className="text-xs font-semibold text-neutral-300 flex items-center gap-1.5">
-              <Palette className="h-3.5 w-3.5 text-purple-400" />
+              <Palette className="h-3.5 w-3.5 text-[#60A5FA]" />
               <span>Gutter Seam Palette</span>
             </label>
             <select
@@ -610,7 +610,7 @@ export function AutoCropTuningTab({
           {/* Toggle 2: Filter Gutter SFX */}
           <label className="flex items-center justify-between p-3 rounded-xl bg-neutral-950 border border-neutral-800/80 hover:border-neutral-700 cursor-pointer transition-colors">
             <div className="flex items-center gap-2.5">
-              <Volume2 className="h-4 w-4 text-purple-400 shrink-0" />
+              <Volume2 className="h-4 w-4 text-[#60A5FA] shrink-0" />
               <div>
                 <span className="text-xs font-semibold text-neutral-200 block">
                   Gutter SFX Filter

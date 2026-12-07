@@ -1,7 +1,10 @@
 {
   "name": "sonikoma",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Sonikoma AI Motion Comic Studio Web Application",
+  "author": "Sonikoma",
+  "main": "desktop/main.cjs",
   "type": "module",
   "scripts": {
     "dev": "soul-dev --kill-port",
@@ -9,6 +12,9 @@
     "dev:server": "soul-runner server --kill-port",
     "deps:audit": "soul-dev --check-deps",
     "build": "npm run build:frontend && npm run build:extension",
+    "desktop:dev": "cross-env APP_URL=http://localhost:5176 npm run build:frontend && electron desktop/main.cjs",
+    "desktop:dir": "cross-env APP_URL=http://localhost:5176 npm run build:frontend && electron-builder --dir --config electron-builder.json",
+    "desktop:win": "cross-env APP_URL=http://localhost:5176 npm run build:frontend && electron-builder --win nsis --config electron-builder.json",
     "preview": "npm --prefix client run preview",
     "build:frontend": "npm run build --prefix client",
     "build:extension": "npm run build --prefix browser-extension",
@@ -23,17 +29,19 @@
     "lint": "node scripts/frontend/lint.cjs"
   },
   "dependencies": {
-    "dotenv": "^16.5.0",
-    "playwright": "^1.62.1",
     "@workspace/config": "file:../../Soul-DevPortal-Packages/config",
     "@workspace/logger": "file:../../Soul-DevPortal-Packages/logger",
-    "@workspace/runner": "file:../../Soul-DevPortal-Packages/runner"
+    "@workspace/runner": "file:../../Soul-DevPortal-Packages/runner",
+    "dotenv": "^16.5.0",
+    "playwright": "^1.62.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
     "@types/node": "^22.20.1",
     "concurrently": "^10.0.3",
     "cross-env": "^10.1.0",
+    "electron": "^42.3.3",
+    "electron-builder": "^26.18.0",
     "prettier": "^2.8.8",
     "rimraf": "^5.0.1",
     "tsx": "^4.21.0"

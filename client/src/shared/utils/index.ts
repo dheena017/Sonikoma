@@ -19,3 +19,4 @@ export * from "./voiceMatcher";
 export * from "./workspaceNavigation";
 export * from "./urlValidator";
 export * from "./dateUtils";
+export * from "./logNormalizer";

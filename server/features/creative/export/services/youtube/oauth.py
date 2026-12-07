@@ -119,14 +119,15 @@ async def get_authenticated_service(user_id: Optional[str] = None, allow_interac
                 message="No active YouTube credentials stored for this user."
             )
 
+        from database import config as db_cfg
         PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
 
         tmp_secrets_path = None
         secrets_text = ""
         secrets_obj = None
 
-        # Canonical data location: data/client_secrets.json
-        client_secrets_file = os.path.join(PROJECT_ROOT, "data", "client_secrets.json")
+        # Canonical data location: DATA_DIR/client_secrets.json
+        client_secrets_file = os.path.join(db_cfg.DATA_DIR, "client_secrets.json")
         if not os.path.exists(client_secrets_file):
             for candidate in [
                 os.path.join(PROJECT_ROOT, "client_secrets.json"),

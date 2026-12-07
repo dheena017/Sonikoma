@@ -1,0 +1,9 @@
+/* ==========================================================================
+   COMPONENTS — HORIZONTAL NAVIGATION RIBBON
+   ========================================================================== */
+
+.nav-scroll-ribbon {
+  display: flex;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}

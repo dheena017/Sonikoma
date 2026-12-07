@@ -11,11 +11,22 @@ import os
 
 DB_DIR = os.path.abspath(os.path.dirname(__file__))
 _BACKEND_ROOT = os.path.abspath(os.path.join(DB_DIR, ".."))
-DATA_DIR = os.path.join(_BACKEND_ROOT, "data")
+_DEFAULT_DATA_DIR = os.path.join(_BACKEND_ROOT, "data")
+_EXPLICIT_DATA_DIR = (os.environ.get("SONIKOMA_DATA_DIR") or "").strip()
+DATA_DIR = os.path.abspath(_EXPLICIT_DATA_DIR) if _EXPLICIT_DATA_DIR else _DEFAULT_DATA_DIR
 
 # ── Tier 1: Relational Persistence & Safeguards ───────────────────────────
 
-DB_PATH = os.environ.get("DATABASE_PATH", os.path.join(DATA_DIR, "sonikoma.db"))
+_ENV_DB_PATH = (os.environ.get("DATABASE_PATH") or "").strip()
+if _ENV_DB_PATH:
+    if os.path.isabs(_ENV_DB_PATH):
+        DB_PATH = _ENV_DB_PATH
+    elif _EXPLICIT_DATA_DIR:
+        DB_PATH = os.path.join(DATA_DIR, os.path.basename(_ENV_DB_PATH))
+    else:
+        DB_PATH = os.path.abspath(os.path.join(_BACKEND_ROOT, "..", _ENV_DB_PATH))
+else:
+    DB_PATH = os.path.join(DATA_DIR, "sonikoma.db")
 BACKUPS_DIR = os.path.join(DATA_DIR, "backups")
 SCHEMA_PATH = os.path.join(DB_DIR, "schema.sql")
 SCHEMA_PG_PATH = SCHEMA_PATH

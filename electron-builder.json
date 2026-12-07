@@ -1,0 +1,32 @@
+{
+  "appId": "com.sonikoma.desktop",
+  "productName": "Sonikoma",
+  "directories": {
+    "output": "release/desktop"
+  },
+  "files": ["desktop/**/*", "client/dist/**/*", "package.json"],
+  "extraResources": [
+    {
+      "from": "server",
+      "to": "server",
+      "filter": [
+        "**/*",
+        "!data/**",
+        "!**/__pycache__/**",
+        "!**/*.pyc",
+        "!**/*.db",
+        "!**/*.db-*",
+        "!**/*.log"
+      ]
+    }
+  ],
+  "win": {
+    "target": "nsis"
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true
+  }
+}

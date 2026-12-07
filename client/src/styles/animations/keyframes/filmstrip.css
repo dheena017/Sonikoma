@@ -1,0 +1,27 @@
+/* ==========================================================================
+   KEYFRAMES — FILMSTRIP & COMIC CELL SHIMMER
+   ========================================================================== */
+
+@keyframes anime-film-shimmer {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translateY(-4px) rotate(1deg);
+  }
+}
+
+@keyframes anime-film-drift-horizontal {
+  0% {
+    transform: translateX(0) skewY(-2deg);
+  }
+  50% {
+    transform: translateX(-3vw) skewY(-1deg);
+  }
+  100% {
+    transform: translateX(0) skewY(-2deg);
+  }
+}
