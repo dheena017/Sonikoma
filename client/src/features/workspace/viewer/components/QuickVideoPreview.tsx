@@ -79,7 +79,7 @@ export const QuickVideoPreview: React.FC<QuickVideoPreviewProps> = ({
       ? Math.min(Math.max(0, currentPanelIndex), panels.length - 1)
       : 0;
   const activePanel = panels[safeIndex] || null;
-  const showSceneCompanion = monitorTab === "timeline" && panels.length > 0;
+  const showSceneCompanion = !isColumn && monitorTab === "timeline" && panels.length > 0;
 
   const totalRuntimeSeconds = panels.reduce(
     (sum, p) => sum + (p.duration || (p as any).duration_sec || 3),
@@ -259,7 +259,7 @@ export const QuickVideoPreview: React.FC<QuickVideoPreviewProps> = ({
                     <p className="text-xs text-neutral-500 flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-neutral-600" />
                       <span>
-                        Visual panel beat — run Analyze Sequence or type dialogue in the Storyboard card below.
+                        Visual panel beat — run Analyze Sequence or edit dialogue in the Storyboard panel.
                       </span>
                     </p>
                   ) : null}
@@ -366,7 +366,7 @@ export const QuickVideoPreview: React.FC<QuickVideoPreviewProps> = ({
         <div
           className={`w-full mx-auto rounded-2xl overflow-hidden border border-[#2F2F2F] bg-[#0A0A0A] shadow-lg relative flex items-center justify-center ${
             isColumn
-              ? "flex-1 min-h-[220px]"
+              ? "flex-1 min-h-[260px]"
               : monitorTab === "video" && videoUrl
               ? "max-w-3xl h-[280px] sm:h-[320px]"
               : "h-[240px] sm:h-[260px]"
