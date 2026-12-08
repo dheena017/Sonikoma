@@ -41,7 +41,7 @@ export const VideoPreviewSettingsMenu: React.FC<
   if (!show) return null;
 
   return (
-    <div className="absolute bottom-20 right-6 bg-neutral-950/98 border border-neutral-800/85 rounded-2xl p-3.5 shadow-2xl backdrop-blur-md w-60 flex flex-col gap-2.5 z-50 animate-fade-in pointer-events-auto">
+    <div className="absolute bottom-24 right-3 sm:right-5 bg-neutral-950/98 border border-neutral-800/85 rounded-2xl p-3.5 shadow-2xl backdrop-blur-md w-60 max-w-[calc(100%-24px)] max-h-[calc(100%-6.5rem)] overflow-y-auto custom-scrollbar flex flex-col gap-2.5 z-50 animate-fade-in pointer-events-auto">
       <div className="flex items-center justify-between border-b border-neutral-900 pb-1.5">
         <span className="text-[9px] font-mono text-neutral-500 uppercase tracking-widest font-black block">
           Player Settings

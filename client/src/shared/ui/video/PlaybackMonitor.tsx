@@ -19,8 +19,13 @@ import { VideoPreviewBottomControls } from "./player/BottomControls";
 import VideoPreviewQuickActionOverlay from "./overlays/QuickActionOverlay";
 import {
   formatDisplayEpisodeLabel,
-  getSortedEpisodeGroups,
 } from "@/features/workspace/imported-assets/components/ImportedAssetsDeck";
+import { useProjectStore } from "@/features/platform/projects/store/useProjectStore";
+import {
+  cleanEpisodeDisplayLabel,
+  getActiveEpisodeGroups,
+  groupPanelsByEpisode,
+} from "@/features/workspace/storyboard/utils/panelGrouping";
 import {
   startAmbientBackgroundMusic,
   stopAmbientBackgroundMusic,
@@ -215,43 +220,53 @@ export default function VideoPreviewCinemaPlayer({
         )
         : 0;
 
-  // Define Chapters dynamically from scraped episode groups if multiple exist
+  const storeEpisodeGroups = useProjectStore(
+    (s) =>
+      s.activeProjectData?.episodeGroups ??
+      s.activeProjectData?.project?.audio_settings?.episode_groups
+  );
+
+  // Define Chapters dynamically from populated timeline panels grouped by episode
   const chapters: Chapter[] = useMemo(() => {
     const rawGroups =
-      ((window as any).__scrapeEpisodeGroups as Array<{
-        episodeLabel: string;
-        startIndex: number;
-        count: number;
-      }>) || [];
+      storeEpisodeGroups && storeEpisodeGroups.length > 0
+        ? storeEpisodeGroups
+        : getActiveEpisodeGroups();
 
-    if (rawGroups.length > 1) {
-      const sorted = getSortedEpisodeGroups(rawGroups);
-      return sorted.map(({ grp }) => {
-        const startIdx = Math.max(
-          0,
-          Math.min(grp.startIndex || 0, panels.length)
-        );
-        const count = grp.count || 0;
-        const endIdx = Math.min(startIdx + count, panels.length);
+    if (rawGroups.length === 0 || panels.length === 0) return [];
 
-        const startTime = panels
-          .slice(0, startIdx)
-          .reduce((acc, p) => acc + (p.duration ?? 0), 0);
-        const episodeDuration = panels
-          .slice(startIdx, endIdx)
-          .reduce((acc, p) => acc + (p.duration ?? 0), 0);
-        const endTime = startTime + episodeDuration;
+    const buckets = groupPanelsByEpisode(panels, rawGroups);
+    const panelToGroupIdx = new Map<GeneratedPanel, number>();
+    buckets.forEach((grpPanels, grpIdx) => {
+      grpPanels.forEach((p) => panelToGroupIdx.set(p, grpIdx));
+    });
 
-        return {
-          title: formatDisplayEpisodeLabel(grp.episodeLabel),
-          startTime,
-          endTime: endTime > startTime ? endTime : startTime,
-        };
-      });
+    const timelineChapters: Chapter[] = [];
+    let accumulatedTime = 0;
+
+    for (const panel of panels) {
+      const duration = panel.duration || (panel as any).duration_sec || 3.0;
+      const grpIdx = panelToGroupIdx.get(panel) ?? 0;
+      const grp = rawGroups[grpIdx];
+      const title = grp
+        ? cleanEpisodeDisplayLabel(formatDisplayEpisodeLabel(grp.episodeLabel))
+        : "Episode";
+
+      const prev = timelineChapters[timelineChapters.length - 1];
+      if (prev && prev.title === title) {
+        prev.endTime = accumulatedTime + duration;
+      } else {
+        timelineChapters.push({
+          title,
+          startTime: accumulatedTime,
+          endTime: accumulatedTime + duration,
+        });
+      }
+      accumulatedTime += duration;
     }
 
-    return [];
-  }, [panels]);
+    return timelineChapters;
+  }, [panels, storeEpisodeGroups]);
 
   // States
   const [isPlaying, setIsPlaying] = useState(false);
@@ -808,7 +823,9 @@ export default function VideoPreviewCinemaPlayer({
   const getActiveChapter = (time: number): Chapter | null => {
     if (!chapters || chapters.length === 0) return null;
     const active = chapters.find(
-      (c) => time >= c.startTime && time <= c.endTime
+      (c, idx) =>
+        (time >= c.startTime && time < c.endTime) ||
+        (idx === chapters.length - 1 && time >= c.startTime)
     );
     return active || chapters[0] || null;
   };

@@ -111,20 +111,50 @@ export const VideoPreviewBottomControls: React.FC<
 }) => {
   return (
     <div
-      className={`absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/95 via-black/80 to-transparent pt-8 pb-3 px-3 sm:px-4 z-30 transition-all duration-300 ${
+      className={`@container absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/95 via-black/85 to-transparent pt-7 pb-2.5 px-3 @[520px]:px-4 z-30 transition-all duration-300 ${
         visible
           ?"opacity-100 translate-y-0"
           :"opacity-0 translate-y-4 pointer-events-none"
       }`}
     >
+      {/* COMPACT METADATA BAR (narrow/embedded views): single-line timecode + chapter switcher */}
+      <div className="flex items-center justify-between gap-2 mb-1.5 px-0.5 @[520px]:hidden">
+        <span className="text-[11px] font-mono font-medium text-neutral-200 tabular-nums whitespace-nowrap select-none">
+          {formatTime(currentTime)}
+          <span className="text-neutral-600 mx-1">/</span>
+          {formatTime(totalDuration)}
+        </span>
+
+        {chapters && chapters.length > 1 && activeChapter && (
+          <button
+            type="button"
+            onClick={() => {
+              setShowChaptersMenu(!showChaptersMenu);
+              setShowSettings(false);
+            }}
+            title={activeChapter.title}
+            className="no-hover-lift inline-flex items-center gap-1 h-6 px-2 bg-neutral-900/90 hover:bg-neutral-800 rounded-lg border border-white/10 text-[10px] font-mono text-neutral-300 transition-colors cursor-pointer whitespace-nowrap max-w-[175px]"
+          >
+            <span className="font-bold text-[#60A5FA] truncate">
+              {activeChapter.title}
+            </span>
+            <ChevronRight
+              className={`h-3 w-3 shrink-0 text-neutral-400 transition-transform duration-150 ${
+                showChaptersMenu ?"-rotate-90 text-[#60A5FA]" :""
+              }`}
+            />
+          </button>
+        )}
+      </div>
+
       {/* PROGRESS SCRUBBER ROW WITH HOVER TIMELINE MARKS & CHIPS */}
-      <div className="relative group/scrub mb-2.5">
+      <div className="relative group/scrub mb-2">
         {/* FLOATING PRECISE SEEKING POPUP CONTAINER */}
         {hoverProgress.isHovering && (
           <div
-            className="absolute bottom-6 flex flex-col items-center z-45 transition-all duration-75 pointer-events-none w-48"
+            className="absolute bottom-6 flex flex-col items-center z-45 transition-all duration-75 pointer-events-none w-40 @[520px]:w-48"
             style={{
-              left:`${Math.max(10, Math.min(90, hoverProgress.percent * 100))}%`,
+              left:`clamp(84px, ${Math.max(0, Math.min(100, hoverProgress.percent * 100))}%, calc(100% - 84px))`,
               transform:"translateX(-50%)",
             }}
           >
@@ -273,20 +303,23 @@ export const VideoPreviewBottomControls: React.FC<
       </div>
 
       {/* BUTTON CONTROLS LINE */}
-      <div className="flex items-center justify-between gap-2 px-0.5 py-0.5">
+      <div className="flex items-center justify-between gap-1 @[520px]:gap-2 px-0.5 py-0.5">
         {/* LEFT COMMANDS */}
-        <div className="flex items-center gap-1.5 sm:gap-2 flex-nowrap">
+        <div className="flex items-center gap-1 @[520px]:gap-1.5 flex-nowrap min-w-0">
           <button
+            type="button"
             onClick={handleSkipBackward}
-            className="h-8 w-8 rounded-xl hover:bg-neutral-800/80 border border-transparent hover:border-white/10 text-neutral-300 hover:text-white flex items-center justify-center transition-all cursor-pointer"
+            className="no-hover-lift h-7 w-7 @[520px]:h-8 @[520px]:w-8 rounded-lg @[520px]:rounded-xl hover:bg-neutral-800/80 border border-transparent hover:border-white/10 text-neutral-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
             title="Skip backward 10s"
           >
             <SkipBack className="h-3.5 w-3.5" />
           </button>
 
           <button
+            type="button"
             onClick={togglePlay}
-            className="h-9 w-9 rounded-full bg-[#3B82F6] hover:bg-[#2563EB] border border-blue-400/40 shadow-md text-white flex items-center justify-center transition-all cursor-pointer active:scale-95 shrink-0"
+            className="no-hover-lift h-8 w-8 @[520px]:h-9 @[520px]:w-9 rounded-full bg-[#3B82F6] hover:bg-[#2563EB] border border-blue-400/40 shadow-md text-white flex items-center justify-center transition-colors cursor-pointer active:scale-95 shrink-0"
+            title={isPlaying ? "Pause (Space)" : "Play (Space)"}
           >
             {isPlaying ? (
               <Pause className="h-3.5 w-3.5 fill-white" />
@@ -296,27 +329,49 @@ export const VideoPreviewBottomControls: React.FC<
           </button>
 
           <button
+            type="button"
             onClick={handleSkipForward}
-            className="h-8 w-8 rounded-xl hover:bg-neutral-800/80 border border-transparent hover:border-white/10 text-neutral-300 hover:text-white flex items-center justify-center transition-all cursor-pointer"
+            className="no-hover-lift h-7 w-7 @[520px]:h-8 @[520px]:w-8 rounded-lg @[520px]:rounded-xl hover:bg-neutral-800/80 border border-transparent hover:border-white/10 text-neutral-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
             title="Skip forward 10s"
           >
             <SkipForward className="h-3.5 w-3.5" />
           </button>
 
           {/* VOLUME BUTTON & SLIDER */}
-          <div className="flex items-center gap-2 group/volume">
+          <div className="relative flex items-center group/volume shrink-0">
             <button
+              type="button"
               onClick={() => setIsMuted(!isMuted)}
-              className="h-8 w-8 rounded-xl hover:bg-neutral-800/80 border border-transparent hover:border-white/10 text-neutral-300 hover:text-white flex items-center justify-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]/50"
+              className="no-hover-lift h-7 w-7 @[520px]:h-8 @[520px]:w-8 rounded-lg @[520px]:rounded-xl hover:bg-neutral-800/80 border border-transparent hover:border-white/10 text-neutral-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]/50"
+              title={isMuted ? "Unmute (M)" : "Mute (M)"}
             >
               {isMuted ? (
-                <VolumeX className="h-4 w-4" />
+                <VolumeX className="h-3.5 w-3.5 @[520px]:h-4 @[520px]:w-4" />
               ) : (
-                <Volume2 className="h-4 w-4" />
+                <Volume2 className="h-3.5 w-3.5 @[520px]:h-4 @[520px]:w-4" />
               )}
             </button>
 
-            <div className="flex items-center overflow-hidden transition-all duration-200 max-w-0 opacity-0 group-hover/volume:max-w-44 group-hover/volume:opacity-100">
+            {/* Compact floating volume pill so narrow columns never overflow or shift icons */}
+            <div className="@[520px]:hidden absolute bottom-full left-0 pb-2 opacity-0 pointer-events-none group-hover/volume:opacity-100 group-hover/volume:pointer-events-auto transition-opacity z-40">
+              <div className="bg-neutral-900/95 border border-white/10 rounded-xl px-2.5 py-2 shadow-xl backdrop-blur-md">
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value={isMuted ? 0 : volume}
+                  onChange={(e) => {
+                    const val = parseFloat(e.target.value);
+                    setVolume(val);
+                    if (val > 0) setIsMuted(false);
+                  }}
+                  className="w-20 accent-blue-500 bg-neutral-800 rounded-full h-1 cursor-pointer block"
+                />
+              </div>
+            </div>
+
+            <div className="hidden @[520px]:flex items-center overflow-hidden transition-all duration-200 max-w-0 opacity-0 group-hover/volume:max-w-28 group-hover/volume:opacity-100 @[520px]:group-hover/volume:pl-1.5">
               <input
                 type="range"
                 min="0"
@@ -333,37 +388,44 @@ export const VideoPreviewBottomControls: React.FC<
             </div>
           </div>
 
-          {/* TIMERS INDICATORS */}
-          <div className="flex items-center gap-2 px-1">
-            <span className="text-xs font-mono font-medium text-neutral-200 tabular-nums select-none">
-              {formatTime(currentTime)}{""}
-              <span className="text-neutral-600">/</span>{""}
+          {/* TIMERS INDICATORS (wide/theater mode) */}
+          <div className="hidden @[520px]:flex items-center px-1.5 shrink-0">
+            <span className="text-xs font-mono font-medium text-neutral-200 tabular-nums whitespace-nowrap select-none">
+              {formatTime(currentTime)}
+              <span className="text-neutral-600 mx-1">/</span>
               {formatTime(totalDuration)}
             </span>
           </div>
 
-          {/* CHAPTER DROPDOWN SELECTION */}
+          {/* CHAPTER DROPDOWN SELECTION (wide/theater mode) */}
           {chapters && chapters.length > 1 && activeChapter && (
-            <div className="relative">
+            <div className="hidden @[520px]:block relative shrink-0">
               <button
+                type="button"
                 onClick={() => {
                   setShowChaptersMenu(!showChaptersMenu);
                   setShowSettings(false);
                 }}
-                className="flex items-center gap-1 px-3 py-1.5 bg-neutral-900/80 hover:bg-neutral-800 rounded-xl border border-white/10 text-[11px] font-mono text-neutral-300 transition-all cursor-pointer"
+                title={activeChapter.title}
+                className="no-hover-lift inline-flex items-center gap-1 h-7 px-2.5 bg-neutral-900/85 hover:bg-neutral-800 rounded-lg border border-white/10 text-[11px] font-mono text-neutral-300 transition-colors cursor-pointer whitespace-nowrap max-w-[165px]"
               >
-                <span className="font-bold text-[#3B82F6] capitalize">
+                <span className="font-bold text-[#60A5FA] truncate">
                   {activeChapter.title}
                 </span>
-                <ChevronRight className="h-3 w-3 shrink-0" />
+                <ChevronRight
+                  className={`h-3 w-3 shrink-0 text-neutral-400 transition-transform duration-150 ${
+                    showChaptersMenu ?"-rotate-90 text-[#60A5FA]" :""
+                  }`}
+                />
               </button>
             </div>
           )}
         </div>
 
         {/* RIGHT COMMANDS */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-0.5 @[520px]:gap-1.5 shrink-0">
           <button
+            type="button"
             onClick={() => {
               setIsLooping(!isLooping);
               if (addNotification)
@@ -373,17 +435,18 @@ export const VideoPreviewBottomControls: React.FC<
                     :"Loop Playback Enabled","info"
                 );
             }}
-            className={`h-8 w-8 rounded-xl flex items-center justify-center transition-all cursor-pointer border ${
+            className={`no-hover-lift h-7 w-7 @[520px]:h-8 @[520px]:w-8 rounded-lg @[520px]:rounded-xl flex items-center justify-center transition-colors cursor-pointer border shrink-0 ${
               isLooping
                 ?"bg-[#2A2A2A] border-[#3B82F6]/50 text-[#60A5FA]"
                 :"hover:bg-neutral-800/80 text-neutral-400 hover:text-white border-transparent"
             }`}
             title="Loop Playback (L)"
           >
-            <RotateCcw className="h-4 w-4" />
+            <RotateCcw className="h-3.5 w-3.5 @[520px]:h-4 @[520px]:w-4" />
           </button>
 
           <button
+            type="button"
             onClick={() => {
               setShowSubtitles(!showSubtitles);
               if (addNotification)
@@ -391,43 +454,46 @@ export const VideoPreviewBottomControls: React.FC<
                   showSubtitles ?"Subtitles Disabled" :"Subtitles Enabled","info"
                 );
             }}
-            className={`h-8 w-8 rounded-xl flex items-center justify-center transition-all cursor-pointer border ${
+            className={`no-hover-lift h-7 w-7 @[520px]:h-8 @[520px]:w-8 rounded-lg @[520px]:rounded-xl flex items-center justify-center transition-colors cursor-pointer border shrink-0 ${
               showSubtitles
                 ?"bg-[#2A2A2A] border-[#3B82F6]/50 text-[#60A5FA]"
                 :"hover:bg-neutral-800/80 text-neutral-400 hover:text-white border-transparent"
             }`}
             title="Toggle Subtitles"
           >
-            <Subtitles className="h-4 w-4" />
+            <Subtitles className="h-3.5 w-3.5 @[520px]:h-4 @[520px]:w-4" />
           </button>
 
           <button
+            type="button"
             onClick={togglePictureInPicture}
-            className="h-8 w-8 rounded-xl hover:bg-neutral-800/80 border border-transparent hover:border-white/10 text-neutral-400 hover:text-white flex items-center justify-center transition-all cursor-pointer"
+            className="no-hover-lift h-7 w-7 @[520px]:h-8 @[520px]:w-8 rounded-lg @[520px]:rounded-xl hover:bg-neutral-800/80 border border-transparent hover:border-white/10 text-neutral-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
             title="Picture-in-Picture Mode (P)"
           >
-            <Tv className="h-4 w-4" />
+            <Tv className="h-3.5 w-3.5 @[520px]:h-4 @[520px]:w-4" />
           </button>
 
           <button
+            type="button"
             onClick={() => {
               setShowSettings(!showSettings);
               setShowChaptersMenu(false);
             }}
-            className={`h-8 w-8 rounded-xl flex items-center justify-center transition-all cursor-pointer border ${
+            className={`no-hover-lift h-7 w-7 @[520px]:h-8 @[520px]:w-8 rounded-lg @[520px]:rounded-xl flex items-center justify-center transition-colors cursor-pointer border shrink-0 ${
               showSettings
                 ?"bg-[#2A2A2A] border-[#3B82F6]/50 text-[#60A5FA]"
                 :"hover:bg-neutral-800/80 text-neutral-400 hover:text-white border-transparent"
             }`}
             title="Playback Settings"
           >
-            <Settings className="h-4 w-4" />
+            <Settings className="h-3.5 w-3.5 @[520px]:h-4 @[520px]:w-4" />
           </button>
 
-          {variant !=="floating" && (
+          {variant !=="floating" && variant !=="embedded" && (
             <button
+              type="button"
               onClick={() => setIsTheaterMode(!isTheaterMode)}
-              className={`h-8 w-8 rounded-xl flex items-center justify-center transition-all cursor-pointer border ${
+              className={`no-hover-lift h-8 w-8 rounded-xl flex items-center justify-center transition-colors cursor-pointer border shrink-0 ${
                 isTheaterMode
                   ?"bg-[#2A2A2A] border-[#3B82F6]/50 text-[#60A5FA]"
                   :"hover:bg-neutral-800/80 text-neutral-400 hover:text-white border-transparent"
@@ -439,14 +505,15 @@ export const VideoPreviewBottomControls: React.FC<
           )}
 
           <button
+            type="button"
             onClick={toggleFullscreen}
-            className="h-8 w-8 rounded-xl hover:bg-neutral-800/80 border border-transparent hover:border-white/10 text-neutral-400 hover:text-white flex items-center justify-center transition-all cursor-pointer"
+            className="no-hover-lift h-7 w-7 @[520px]:h-8 @[520px]:w-8 rounded-lg @[520px]:rounded-xl hover:bg-neutral-800/80 border border-transparent hover:border-white/10 text-neutral-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
             title="Toggle Fullscreen (F)"
           >
             {isFullscreen ? (
-              <Minimize2 className="h-4 w-4" />
+              <Minimize2 className="h-3.5 w-3.5 @[520px]:h-4 @[520px]:w-4" />
             ) : (
-              <Maximize2 className="h-4 w-4" />
+              <Maximize2 className="h-3.5 w-3.5 @[520px]:h-4 @[520px]:w-4" />
             )}
           </button>
         </div>
