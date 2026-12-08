@@ -68,7 +68,7 @@ export default function DashboardInsightsSidebar({
   };
 
   return (
-    <aside className="space-y-4 text-left">
+    <aside className="min-w-0 space-y-4 text-left">
       {/* 1. Studio Breakdown & Milestones */}
       <div className="rounded-2xl border border-[#2F2F2F] bg-[#161616] p-4 space-y-3.5 shadow-sm">
         <div className="flex items-center justify-between gap-2 border-b border-[#262626] pb-2.5">

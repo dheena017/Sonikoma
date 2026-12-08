@@ -43,9 +43,9 @@ export default function DashboardPage() {
   } = useDashboardPage();
 
   return (
-    <div className="w-full flex-1 flex flex-col text-[#E5E5E5] animate-fade-in relative z-10">
+    <div className="w-full max-w-full min-w-0 flex-1 flex flex-col text-[#E5E5E5] animate-fade-in relative z-10">
       {/* ── MAIN COVER WRAPPER CARD ── */}
-      <div className="flex-1 rounded-[24px] sm:rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-5 sm:p-7 lg:p-8 shadow-2xl space-y-6 relative overflow-hidden text-left">
+      <div className="w-full max-w-full min-w-0 flex-1 rounded-[24px] sm:rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-5 sm:p-7 lg:p-8 shadow-2xl space-y-6 relative overflow-hidden text-left">
         {/* 1. Header with CTAs */}
         <div className="relative z-10">
           <DashboardHeader
@@ -64,9 +64,9 @@ export default function DashboardPage() {
         </div>
 
         {/* 3. Main 2-Column Workspace Grid */}
-        <div className="relative z-10 grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+        <div className="relative z-10 grid min-w-0 grid-cols-1 gap-6 items-start xl:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
           {/* Primary Workspace Column (Series + Quick Launchers + Pipeline Guide) */}
-          <div className="xl:col-span-2 space-y-6 min-w-0">
+          <div className="xl:col-span-1 space-y-6 min-w-0">
             <DashboardProjectSection
               themeMode={themeMode}
               loading={loading}

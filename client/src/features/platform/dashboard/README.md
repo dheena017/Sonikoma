@@ -8,7 +8,7 @@ The **Platform Dashboard** provides high-level workspace analytics, project rece
   - `DashboardHeader.tsx`: Search bar, greeting, and project creation actions.
   - `DashboardStats.tsx`: High-level metrics (projects count, completed, processing, total panels).
   - `DashboardProjectSection.tsx`: Project workspace with tabs for Standard Projects and AI Series, search filter, and project management actions.
-  - `DashboardOnboardingGuide.tsx`: Getting started checklist for new creators without projects.
+  - `DashboardOnboardingGuide.tsx`: Getting started checklist and local sample chapter walkthrough for new creators.
   - `index.ts`: Barrel export for all components.
 - **`hooks/`**:
   - `useDashboardPage.ts`: Reactive state, caching, project fetching, search filtering, and action handlers.

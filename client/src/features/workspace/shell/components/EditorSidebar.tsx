@@ -258,7 +258,7 @@ const EditorSidebar = ({
     <CollapsibleSidebarFrame
       isOpen={isOpen}
       onClose={() => setIsCollapsed(true)}
-      desktopBreakpoint="md"
+      desktopBreakpoint="lg"
       groups={navGroups}
       footer={footer}
     />

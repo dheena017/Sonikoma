@@ -242,7 +242,7 @@ const LayoutEditorPage: React.FC<LayoutEditorPageProps> = ({
               if (container) container.scrollTo({ top: 0, behavior: "smooth" });
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className={`flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-[10px] font-bold font-sans tracking-wide leading-none transition-all cursor-pointer min-w-[56px] ${
+            className={`flex min-h-11 flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-[10px] font-bold font-sans tracking-wide leading-none transition-all cursor-pointer min-w-[56px] ${
               !activeUrlTab && currentSection === "monitor"
                 ? "text-[#3B82F6] bg-[#3B82F6]/15 border border-[#3B82F6]/30 shadow-xs"
                 : "text-neutral-400 hover:text-white"
@@ -263,7 +263,7 @@ const LayoutEditorPage: React.FC<LayoutEditorPageProps> = ({
               if (container) container.scrollTo({ top: 0, behavior: "smooth" });
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className={`flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-[10px] font-bold font-sans tracking-wide leading-none transition-all cursor-pointer min-w-[56px] ${
+            className={`flex min-h-11 flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-[10px] font-bold font-sans tracking-wide leading-none transition-all cursor-pointer min-w-[56px] ${
               !activeUrlTab &&
               (currentSection === "assets" || currentSection === "raw-images")
                 ? "text-[#3B82F6] bg-[#3B82F6]/15 border border-[#3B82F6]/30 shadow-xs"
@@ -285,7 +285,7 @@ const LayoutEditorPage: React.FC<LayoutEditorPageProps> = ({
               if (container) container.scrollTo({ top: 0, behavior: "smooth" });
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className={`flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-[10px] font-bold font-sans tracking-wide leading-none transition-all cursor-pointer min-w-[56px] ${
+            className={`flex min-h-11 flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-[10px] font-bold font-sans tracking-wide leading-none transition-all cursor-pointer min-w-[56px] ${
               !activeUrlTab &&
               (currentSection === "storyboard" ||
                 currentSection === "timeline")
@@ -307,7 +307,7 @@ const LayoutEditorPage: React.FC<LayoutEditorPageProps> = ({
               if (container) container.scrollTo({ top: 0, behavior: "smooth" });
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className={`flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-[10px] font-bold font-sans tracking-wide leading-none transition-all cursor-pointer min-w-[56px] ${
+            className={`flex min-h-11 flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-[10px] font-bold font-sans tracking-wide leading-none transition-all cursor-pointer min-w-[56px] ${
               activeUrlTab === "translation"
                 ? "text-[#3B82F6] bg-[#3B82F6]/15 border border-[#3B82F6]/30 shadow-xs"
                 : "text-neutral-400 hover:text-white"

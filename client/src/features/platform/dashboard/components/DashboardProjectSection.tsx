@@ -194,7 +194,7 @@ export default function DashboardProjectSection({
    * 3. Main Return
    * ───────────────────────────────────────────────────────────── */
   return (
-    <div>
+    <div className="min-w-0">
       {/* Tab Switcher & Section Title */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div className="flex flex-wrap items-center gap-2.5">
