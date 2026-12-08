@@ -1085,6 +1085,20 @@ const StoryboardTimeline = React.memo(
       enableNarrativeAudio,
     });
 
+    const storeEpisodeGroups = useProjectStore(
+      (s) =>
+        s.activeProjectData?.episodeGroups ??
+        s.activeProjectData?.project?.audio_settings?.episode_groups
+    );
+    const episodeGroups = React.useMemo<EpisodeGroupRecord[]>(() => {
+      if (storeEpisodeGroups && storeEpisodeGroups.length > 0) {
+        return storeEpisodeGroups;
+      }
+      return (
+        ((window as any).__scrapeEpisodeGroups as EpisodeGroupRecord[]) || []
+      );
+    }, [storeEpisodeGroups, panels.length]);
+
     if (panels.length === 0) {
       const activeScraped =
         useProjectStore.getState().activeProjectData?.scrapedImages || [];
@@ -1138,20 +1152,6 @@ const StoryboardTimeline = React.memo(
         </div>
       );
     }
-
-    const storeEpisodeGroups = useProjectStore(
-      (s) =>
-        s.activeProjectData?.episodeGroups ??
-        s.activeProjectData?.project?.audio_settings?.episode_groups
-    );
-    const episodeGroups = React.useMemo<EpisodeGroupRecord[]>(() => {
-      if (storeEpisodeGroups && storeEpisodeGroups.length > 0) {
-        return storeEpisodeGroups;
-      }
-      return (
-        ((window as any).__scrapeEpisodeGroups as EpisodeGroupRecord[]) || []
-      );
-    }, [storeEpisodeGroups, panels.length]);
 
     const selectedCount = selectedPanelIds.size;
 
