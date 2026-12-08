@@ -29,6 +29,7 @@ interface UseBatchImageActionsProps {
   minPanelAreaPct: number;
   overlapMergeThreshold: number;
   autoSplitTallStrips: boolean;
+  smartSlice?: boolean;
   useLocalCV: boolean;
   selectedModel: string;
   cropPaddingPx: number;
@@ -82,6 +83,7 @@ export function useBatchImageActions({
   minPanelAreaPct,
   overlapMergeThreshold,
   autoSplitTallStrips,
+  smartSlice = true,
   useLocalCV,
   selectedModel,
   cropPaddingPx,
@@ -366,7 +368,7 @@ export function useBatchImageActions({
                       aspectRatioLock && aspectRatioLock !== "free"
                         ? aspectRatioLock
                         : "free",
-                    auto_trim: true,
+                    auto_trim: smartSlice,
                     snap_to_frame: true,
                     merge_speech_bubbles: true,
                     filter_gutter_sfx: true,
@@ -455,7 +457,7 @@ export function useBatchImageActions({
                         aspectRatioLock && aspectRatioLock !== "free"
                           ? (aspectRatioLock as any)
                           : "free",
-                      auto_trim: true,
+                      auto_trim: smartSlice,
                       padding_px: cropPaddingPx,
                       output_format: "webp",
                       quality: 90,
@@ -488,6 +490,8 @@ export function useBatchImageActions({
                 }px)`,
                 ...prev,
               ]);
+            } else if (!smartSlice && !autoSplitTallStrips) {
+              croppedUrls = [url];
             } else {
               // ── Route 3B: Tall Webtoon Strip Multi-Panel Batch Slicer ─────
               console.info(`[Auto Cropper] Analyzing tall strip: ${url}`);
@@ -706,6 +710,7 @@ export function useBatchImageActions({
     cropCloseKernelSize,
     cropMinHeightPx,
     autoSplitTallStrips,
+    smartSlice,
     cropGuidance,
     cropFocusMode,
     cropPaddingPx,

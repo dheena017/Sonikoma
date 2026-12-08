@@ -305,16 +305,20 @@ export const ScraperInputToolbar: React.FC<ScraperInputToolbarProps> = ({
     };
   }, [recentProjects, fetchWithInterceptor]);
 
+  const lastSeparatedUrlRef = React.useRef<string>(targetUrl.trim());
+
   // Debounced URL separation via backend /api/v1/scraper/separate-url
   React.useEffect(() => {
     const trimmed = targetUrl.trim();
     if (!trimmed) {
+      lastSeparatedUrlRef.current = "";
       setSeparatedData(null);
       onSeparatedDataChange?.(null);
       setIsSeparating(false);
       return;
     }
 
+    const urlChanged = trimmed !== lastSeparatedUrlRef.current;
     let isMounted = true;
     const timer = setTimeout(async () => {
       try {
@@ -326,18 +330,21 @@ export const ScraperInputToolbar: React.FC<ScraperInputToolbarProps> = ({
           setSeparatedData(result);
           onSeparatedDataChange?.(result);
 
-          const meta = extractUrlMeta(trimmed, result);
-          if (meta.seriesTitle && setSeriesTitle) {
-            setSeriesTitle(meta.seriesTitle);
-          }
-          if (meta.genre && setScrapedGenre) {
-            setScrapedGenre(meta.genre);
-          }
-          if (meta.chapterNum && setChapterNumber) {
-            setChapterNumber(meta.chapterNum);
-          }
-          if (meta.chapterTitle && setChapterTitle) {
-            setChapterTitle(meta.chapterTitle);
+          if (urlChanged) {
+            lastSeparatedUrlRef.current = trimmed;
+            const meta = extractUrlMeta(trimmed, result);
+            if (meta.seriesTitle && setSeriesTitle) {
+              setSeriesTitle(meta.seriesTitle);
+            }
+            if (meta.genre && setScrapedGenre) {
+              setScrapedGenre(meta.genre);
+            }
+            if (meta.chapterNum && setChapterNumber) {
+              setChapterNumber(meta.chapterNum);
+            }
+            if (meta.chapterTitle && setChapterTitle) {
+              setChapterTitle(meta.chapterTitle);
+            }
           }
         }
       } catch (err) {

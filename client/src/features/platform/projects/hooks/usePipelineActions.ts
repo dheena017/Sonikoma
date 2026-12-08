@@ -84,6 +84,7 @@ export function usePipelineActions({
     setVideoUrl,
     isScraping,
     narrationStyle,
+    smartSlice,
     accumulatedTokens,
     setAccumulatedTokens,
   } = state;
@@ -142,6 +143,7 @@ export function usePipelineActions({
     minPanelAreaPct,
     overlapMergeThreshold,
     autoSplitTallStrips,
+    smartSlice,
     useLocalCV,
     selectedModel,
     cropPaddingPx,

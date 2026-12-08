@@ -572,7 +572,7 @@ async def detect_panels_batch_service(body: Dict[str, Any]) -> Dict[str, Any]:
 
 async def crop_long_panels_service(body: Dict[str, Any]) -> Dict[str, Any]:
     t0 = time.perf_counter()
-    raw_bytes, _ = await _load_source_bytes(url=body.get("url"))
+    raw_bytes, _ = await _load_source_bytes(url=body.get("url"), image_base64=body.get("image_base64"))
     img = _open_rgb_or_rgba(raw_bytes)
     img_w, img_h = img.size
     bleed = max(0, int(body.get("bleed_guard_px") or 0))
@@ -620,7 +620,7 @@ async def crop_long_panels_service(body: Dict[str, Any]) -> Dict[str, Any]:
 
 async def crop_small_panels_service(body: Dict[str, Any]) -> Dict[str, Any]:
     t0 = time.perf_counter()
-    raw_bytes, _ = await _load_source_bytes(url=body.get("url"))
+    raw_bytes, _ = await _load_source_bytes(url=body.get("url"), image_base64=body.get("image_base64"))
     encoded, ext, mime, applied, auto_trimmed = _transform_and_trim(
         raw_bytes,
         rotate=float(body.get("rotate") or 0),

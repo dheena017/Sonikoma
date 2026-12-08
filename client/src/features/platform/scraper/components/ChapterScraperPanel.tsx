@@ -285,6 +285,7 @@ const UrlInputPanel = React.memo((props: UrlInputPanelProps) => {
                 type="button"
                 onClick={() => setSmartSlice?.(!smartSlice)}
                 aria-pressed={smartSlice}
+                title="Trim white/solid vertical margins and gutters between webtoon frames"
                 className={`inline-flex items-center justify-center gap-1.5 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer ${
                   smartSlice
                     ? "border-[#3B82F6] bg-[#3B82F6] hover:bg-[#2563EB] text-white"
@@ -302,6 +303,7 @@ const UrlInputPanel = React.memo((props: UrlInputPanelProps) => {
                 type="button"
                 onClick={() => setAutoSplitTallStrips?.(!autoSplitTallStrips)}
                 aria-pressed={autoSplitTallStrips}
+                title="Automatically detect and split tall webtoon strips into individual panels"
                 className={`inline-flex items-center justify-center gap-1.5 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer ${
                   autoSplitTallStrips
                     ? "border-[#3B82F6] bg-[#3B82F6] hover:bg-[#2563EB] text-white"

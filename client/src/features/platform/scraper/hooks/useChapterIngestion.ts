@@ -354,9 +354,19 @@ export function useAppLogic() {
           state.setScrapedImages(finalImages);
           state.setSelectedScraped([]);
 
-          // Series metadata
+          const isSameAsInputUrl = activeUrl === (targetUrl || "").trim();
+          const scrapedTitle = data.series?.title?.trim() || "";
+          const scrapedGenres =
+            data.series?.genres && data.series.genres.length > 0
+              ? data.series.genres.join(", ")
+              : "";
+
+          // Preserve user-edited Parameters when importing the active input URL
           const title =
-            data.series?.title || state.seriesTitle || "Untitled Comic";
+            (isSameAsInputUrl && state.seriesTitle?.trim()) ||
+            scrapedTitle ||
+            state.seriesTitle ||
+            "Untitled Comic";
           const author = data.series?.author || state.seriesAuthor || "";
           const cover =
             data.series?.cover_image ||
@@ -367,15 +377,20 @@ export function useAppLogic() {
           const synopsis =
             data.series?.description || state.seriesSynopsis || "";
           const genre =
-            (data.series?.genres && data.series.genres.length > 0
-              ? data.series.genres.join(", ")
-              : state.scrapedGenre) || "";
+            (isSameAsInputUrl && state.scrapedGenre?.trim()) ||
+            scrapedGenres ||
+            state.scrapedGenre ||
+            "";
 
           const { chNum, chTitle } = extractChapterMetadata(
             activeUrl,
             data.chapter,
             title
           );
+          const resolvedChNum =
+            (isSameAsInputUrl && state.chapterNumber?.trim()) || chNum || "";
+          const resolvedChTitle =
+            chTitle || (isSameAsInputUrl ? state.chapterTitle?.trim() || "" : "");
 
           syncGlobalEpisodeGroups([]);
           state.setProjectId(targetProjectId);
@@ -384,8 +399,8 @@ export function useAppLogic() {
           if (cover) state.setSeriesCoverImage(cover);
           if (synopsis) state.setSeriesSynopsis(synopsis);
           if (genre) state.setScrapedGenre(genre);
-          if (chNum) state.setChapterNumber(chNum);
-          if (chTitle) state.setChapterTitle(chTitle);
+          if (resolvedChNum) state.setChapterNumber(resolvedChNum);
+          if (resolvedChTitle) state.setChapterTitle(resolvedChTitle);
 
           // Do NOT automatically populate panels into storyboard — let the user select/add panels manually
           state.setPanels([]);
@@ -399,12 +414,22 @@ export function useAppLogic() {
               cover_image: cover,
               synopsis,
               genre,
-              chapterNumber: chNum || state.chapterNumber || "",
-              chapterTitle: chTitle || state.chapterTitle || "",
+              chapterNumber: resolvedChNum || state.chapterNumber || "",
+              chapterTitle: resolvedChTitle || state.chapterTitle || "",
               audio_settings: {
+                narrationStyle: state.narrationStyle,
+                smartSlice: state.smartSlice,
                 scraped_images: finalImages,
                 imported_assets_count: finalImages.length,
                 episode_groups: [],
+              },
+              video_settings: {
+                narrationStyle: state.narrationStyle,
+                smartSlice: state.smartSlice,
+              },
+              autocrop_settings: {
+                autoSplitTallStrips: state.autoSplitTallStrips,
+                sensitivity: state.cropSensitivity,
               },
             },
             panels: [],
@@ -619,9 +644,19 @@ export function useAppLogic() {
           chapterNumber: batchChapterNumber,
           chapterTitle: batchChapterTitle,
           audio_settings: {
+            narrationStyle: state.narrationStyle,
+            smartSlice: state.smartSlice,
             scraped_images: allImages,
             imported_assets_count: allImages.length,
             episode_groups: episodeGroups,
+          },
+          video_settings: {
+            narrationStyle: state.narrationStyle,
+            smartSlice: state.smartSlice,
+          },
+          autocrop_settings: {
+            autoSplitTallStrips: state.autoSplitTallStrips,
+            sensitivity: state.cropSensitivity,
           },
         },
         panels: [],

@@ -90,9 +90,10 @@ async def generate_dynamic_panels(
         return []
 
     # Map narration style to a length hint for the AI skill
-    if narration_style == "short":
+    style_norm = (narration_style or "long").strip().lower()
+    if style_norm in ("short", "concise", "crisp"):
         narrative_length_hint = "An engaging, punchy recap narration (35 to 55 words)."
-    elif narration_style == "medium":
+    elif style_norm in ("medium", "balanced"):
         narrative_length_hint = "A balanced, vivid story narration (65 to 95 words)."
     else:
         narrative_length_hint = "A rich, deeply atmospheric, and dramatic YouTube manga/manhwa recap storytelling narration (85 to 150 words, immersive and detailed)."

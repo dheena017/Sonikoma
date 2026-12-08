@@ -407,12 +407,14 @@ export default function WorkspacePageViews(props: WorkspacePageViewsProps) {
             bubbleDilation={bubbleDilation}
             bubbleInpaintRadius={bubbleInpaintRadius}
             cropSensitivity={cropSensitivity}
+            setCropSensitivity={setCropSensitivity}
             cropBackgroundMode={cropBackgroundMode}
             aspectRatioLock={aspectRatioLock}
             minPanelAreaPct={minPanelAreaPct}
             overlapMergeThreshold={overlapMergeThreshold}
             useLocalCV={useLocalCV}
             autoSplitTallStrips={autoSplitTallStrips}
+            setAutoSplitTallStrips={setAutoSplitTallStrips}
             cropModel={cropModel}
             cropMinHeightPx={cropMinHeightPx}
             cropCannyLow={cropCannyLow}

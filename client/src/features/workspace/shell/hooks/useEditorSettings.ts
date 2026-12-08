@@ -380,6 +380,8 @@ export function useAppEditorSettings() {
       if (vs.backgroundStyle) setBackgroundStyle(vs.backgroundStyle as any);
       if (vs.subtitlesStyle) setSubtitlesStyle(vs.subtitlesStyle as any);
       if (vs.activeTheme) setActiveTheme(vs.activeTheme);
+      if (typeof vs.narrationStyle === "string") setNarrationStyle(vs.narrationStyle);
+      if (typeof vs.smartSlice === "boolean") setSmartSlice(vs.smartSlice);
     }
 
     const as = activeProject?.audio_settings;
@@ -404,6 +406,8 @@ export function useAppEditorSettings() {
       if (typeof as.speechPitch === "number") setSpeechPitch(as.speechPitch);
       if (typeof as.audioDucking === "boolean")
         setAudioDucking(as.audioDucking);
+      if (typeof as.narrationStyle === "string" && !vs?.narrationStyle)
+        setNarrationStyle(as.narrationStyle);
       if (typeof as.enableDialogueAudio === "boolean") {
         _setEnableDialogueAudio(as.enableDialogueAudio);
         if (typeof as.enableNarrativeAudio !== "boolean") {

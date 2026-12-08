@@ -29,7 +29,10 @@ import ProjectConfirmModal from "@/features/platform/projects/components/Project
 import type { Project } from "@/features/platform/projects/types";
 import { useProjectStore } from "@/features/platform/projects/store/useProjectStore";
 import { validateChapterUrl } from "@/shared/utils";
+import { processWithConcurrency } from "@/shared/utils/batchUtils";
 import { FavoritesManager } from "@/features/platform/scraper/chapter-scraper/utils/FavoritesManager";
+import { formatEpisodeString } from "@/features/platform/scraper/hooks/useChapterIngestion";
+import { sliceComicImageUrl } from "@/features/workspace/auto-crop/utils/sliceComicImage";
 
 export interface ScraperPageProps {
   [key: string]: any;
@@ -605,9 +608,33 @@ const ScraperPageInner = (props: ScraperPageProps) => {
       });
     };
 
-    const imageUrls = await Promise.all(
+    const rawImageUrls = await Promise.all(
       fileArray.map((file) => readFileAsDataUrl(file))
     );
+
+    const fetchClient =
+      props.fetchWithInterceptor || (window.fetch.bind(window) as typeof fetch);
+
+    let processedImages = rawImageUrls;
+    if (smartSlice || autoSplitTallStrips) {
+      const slicedBuckets: string[][] = new Array(rawImageUrls.length);
+      await processWithConcurrency(
+        rawImageUrls.map((url, idx) => ({ url, idx })),
+        3,
+        async ({ url, idx }) => {
+          slicedBuckets[idx] = await sliceComicImageUrl(fetchClient, url, {
+            smartSlice: Boolean(smartSlice),
+            autoSplitTallStrips: Boolean(autoSplitTallStrips),
+            cropSensitivity: cropSensitivity ?? 50,
+            cropBackgroundMode: props.cropBackgroundMode || "auto",
+          });
+        }
+      );
+      const flattened = slicedBuckets.flat().filter(Boolean);
+      if (flattened.length > 0) {
+        processedImages = flattened;
+      }
+    }
 
     const currentStore = useProjectStore.getState();
     const existingProjectData = currentStore.activeProjectData as {
@@ -616,31 +643,76 @@ const ScraperPageInner = (props: ScraperPageProps) => {
         title: string;
         url: string;
         created_at?: string;
+        [key: string]: any;
       };
       panels?: any[];
       scrapedImages?: string[];
     } | null;
 
-    const pid =
-      existingProjectData?.project?.project_id || `proj_upload_${Date.now()}`;
-    const fallbackProject = {
+    const reuseUploadProject = existingProjectData?.project?.url === "local_upload";
+    const pid = reuseUploadProject
+      ? existingProjectData!.project!.project_id
+      : `proj_upload_${Date.now()}`;
+
+    const resolvedTitle = seriesTitle.trim() || "Custom Image Project";
+    const resolvedGenre = scrapedGenre.trim() || "general";
+    const resolvedChNum = chapterNumber.trim();
+    const resolvedChTitle = chapterTitle.trim();
+    const resolvedEpisode =
+      formatEpisodeString(resolvedChNum, resolvedChTitle) || "Uploaded Images";
+
+    const uploadProject = {
+      ...(reuseUploadProject ? existingProjectData?.project : {}),
       project_id: pid,
-      title: seriesTitle.trim() || "Custom Image Project",
+      title: resolvedTitle,
+      genre: resolvedGenre,
+      chapterNumber: resolvedChNum,
+      chapterTitle: resolvedChTitle,
+      episode: resolvedEpisode,
       url: "local_upload",
-      created_at: new Date().toISOString(),
+      cover_image:
+        reuseUploadProject && existingProjectData?.project?.cover_image
+          ? existingProjectData.project.cover_image
+          : processedImages[0] || "",
+      created_at:
+        reuseUploadProject && existingProjectData?.project?.created_at
+          ? existingProjectData.project.created_at
+          : new Date().toISOString(),
     };
 
-    const existingScraped = existingProjectData?.scrapedImages || [];
-    const updatedScraped = [...existingScraped, ...imageUrls];
+    const existingScraped = reuseUploadProject
+      ? existingProjectData?.scrapedImages || []
+      : [];
+    const updatedScraped = [...existingScraped, ...processedImages];
 
     currentStore.setActiveProject({
-      project: existingProjectData?.project ?? fallbackProject,
-      panels: existingProjectData?.panels || [],
+      project: {
+        ...uploadProject,
+        audio_settings: {
+          narrationStyle,
+          smartSlice: Boolean(smartSlice),
+          scraped_images: updatedScraped,
+          imported_assets_count: updatedScraped.length,
+        },
+        video_settings: {
+          narrationStyle,
+          smartSlice: Boolean(smartSlice),
+        },
+        autocrop_settings: {
+          autoSplitTallStrips: Boolean(autoSplitTallStrips),
+          sensitivity: cropSensitivity ?? 50,
+        },
+      },
+      panels: reuseUploadProject ? existingProjectData?.panels || [] : [],
       scrapedImages: updatedScraped,
+      episodeGroups: [],
     });
 
+    void currentStore.saveActiveProject(fetchClient as any);
+
+    const panelWord = processedImages.length === 1 ? "panel" : "panels";
     addNotification(
-      `Successfully imported ${fileArray.length} image(s) to Imported Assets!`,
+      `Imported ${fileArray.length} image(s) (${processedImages.length} ${panelWord}) to Imported Assets!`,
       "success"
     );
 
