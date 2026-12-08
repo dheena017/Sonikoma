@@ -1,8 +1,7 @@
 import React, { useEffect } from "react";
-import { Film, Layout, Layers, Zap } from "lucide-react";
+import { Film, Layout, Layers, Languages } from "lucide-react";
 import EditorSidebar from "@/features/workspace/shell/components/EditorSidebar";
 import EditorPageHeader from "@/features/workspace/shell/components/EditorPageHeader";
-import { type EditorLayoutMode } from "@/features/workspace/shell/components/EditorLayoutSwitcher";
 import { useImageEditorStore } from "@/features/workspace/shell/hooks/useEditorState";
 
 interface LayoutEditorPageProps {
@@ -41,8 +40,6 @@ interface LayoutEditorPageProps {
   fetchWithInterceptor?: any;
   locationSearch?: string;
   user?: any;
-  editorLayoutMode?: EditorLayoutMode;
-  onChangeEditorLayoutMode?: (mode: EditorLayoutMode) => void;
   lockDesktopScroll?: boolean;
 }
 
@@ -82,11 +79,59 @@ const LayoutEditorPage: React.FC<LayoutEditorPageProps> = ({
   fetchWithInterceptor,
   locationSearch,
   user,
-  editorLayoutMode,
-  onChangeEditorLayoutMode,
   lockDesktopScroll = false,
 }) => {
   const isSidebarOpen = !isSidebarCollapsed && !isFocusMode;
+
+  const [liveSearch, setLiveSearch] = React.useState(() =>
+    typeof window !== "undefined" ? window.location.search : locationSearch || ""
+  );
+
+  useEffect(() => {
+    if (typeof locationSearch === "string") {
+      setLiveSearch(locationSearch);
+    }
+  }, [locationSearch]);
+
+  useEffect(() => {
+    const syncSearch = () => setLiveSearch(window.location.search);
+    window.addEventListener("popstate", syncSearch);
+    window.addEventListener("locationchange", syncSearch);
+    return () => {
+      window.removeEventListener("popstate", syncSearch);
+      window.removeEventListener("locationchange", syncSearch);
+    };
+  }, []);
+
+  const activeUrlTab = React.useMemo(
+    () => new URLSearchParams(liveSearch || "").get("tab") || "",
+    [liveSearch]
+  );
+
+  const navigateUrlTab = React.useCallback(
+    (nextTab: string | null) => {
+      if (typeof window === "undefined") return;
+      const params = new URLSearchParams(window.location.search);
+      if (nextTab) {
+        params.set("tab", nextTab);
+      } else {
+        params.delete("tab");
+        params.delete("idx");
+      }
+      const searchStr = params.toString();
+      const nextUrl = `${window.location.pathname}${
+        searchStr ? "?" + searchStr : ""
+      }`;
+      if (navigateTo) {
+        navigateTo(nextUrl);
+      } else {
+        window.history.pushState({}, "", nextUrl);
+        window.dispatchEvent(new Event("popstate"));
+      }
+      window.dispatchEvent(new Event("locationchange"));
+    },
+    [navigateTo]
+  );
 
   // Ensure background page remains scrollable
   useEffect(() => {
@@ -142,8 +187,6 @@ const LayoutEditorPage: React.FC<LayoutEditorPageProps> = ({
           fetchWithInterceptor={fetchWithInterceptor}
           navigateTo={navigateTo}
           user={user}
-          editorLayoutMode={editorLayoutMode}
-          onChangeEditorLayoutMode={onChangeEditorLayoutMode}
         />
       )}
 
@@ -184,10 +227,11 @@ const LayoutEditorPage: React.FC<LayoutEditorPageProps> = ({
 
       {/* ── Mobile Viewport Bottom Section Navigation Bar (< 1024px) ────────── */}
       {!isFocusMode && (
-        <div className="flex lg:hidden items-center justify-around bg-[#0B0C0E] border-t border-white/10 pt-2 pb-[max(1.1rem,env(safe-area-inset-bottom))] px-3 shrink-0 z-40 select-none shadow-2xl backdrop-blur-xl">
+        <div className="flex lg:hidden items-center justify-around bg-[#0B0C0E] border-t border-white/10 pt-2 pb-[max(1.1rem,env(safe-area-inset-bottom))] px-2 shrink-0 z-40 select-none shadow-2xl backdrop-blur-xl">
           <button
             type="button"
             onClick={() => {
+              navigateUrlTab(null);
               useImageEditorStore
                 .getState()
                 .setPlayerSettings({ isPlayerOpen: true });
@@ -198,8 +242,8 @@ const LayoutEditorPage: React.FC<LayoutEditorPageProps> = ({
               if (container) container.scrollTo({ top: 0, behavior: "smooth" });
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className={`flex flex-col items-center justify-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-bold font-sans tracking-wide leading-none transition-all cursor-pointer min-w-[60px] ${
-              currentSection === "monitor"
+            className={`flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-[10px] font-bold font-sans tracking-wide leading-none transition-all cursor-pointer min-w-[56px] ${
+              !activeUrlTab && currentSection === "monitor"
                 ? "text-[#3B82F6] bg-[#3B82F6]/15 border border-[#3B82F6]/30 shadow-xs"
                 : "text-neutral-400 hover:text-white"
             }`}
@@ -211,6 +255,7 @@ const LayoutEditorPage: React.FC<LayoutEditorPageProps> = ({
           <button
             type="button"
             onClick={() => {
+              navigateUrlTab(null);
               setCurrentSection("assets");
               const container = document.getElementById(
                 "main-scroll-container"
@@ -218,8 +263,9 @@ const LayoutEditorPage: React.FC<LayoutEditorPageProps> = ({
               if (container) container.scrollTo({ top: 0, behavior: "smooth" });
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className={`flex flex-col items-center justify-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-bold font-sans tracking-wide leading-none transition-all cursor-pointer min-w-[60px] ${
-              currentSection === "assets" || currentSection === "raw-images"
+            className={`flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-[10px] font-bold font-sans tracking-wide leading-none transition-all cursor-pointer min-w-[56px] ${
+              !activeUrlTab &&
+              (currentSection === "assets" || currentSection === "raw-images")
                 ? "text-[#3B82F6] bg-[#3B82F6]/15 border border-[#3B82F6]/30 shadow-xs"
                 : "text-neutral-400 hover:text-white"
             }`}
@@ -231,6 +277,7 @@ const LayoutEditorPage: React.FC<LayoutEditorPageProps> = ({
           <button
             type="button"
             onClick={() => {
+              navigateUrlTab(null);
               setCurrentSection("storyboard");
               const container = document.getElementById(
                 "main-scroll-container"
@@ -238,14 +285,36 @@ const LayoutEditorPage: React.FC<LayoutEditorPageProps> = ({
               if (container) container.scrollTo({ top: 0, behavior: "smooth" });
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className={`flex flex-col items-center justify-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-bold font-sans tracking-wide leading-none transition-all cursor-pointer min-w-[60px] ${
-              currentSection === "storyboard" || currentSection === "timeline"
+            className={`flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-[10px] font-bold font-sans tracking-wide leading-none transition-all cursor-pointer min-w-[56px] ${
+              !activeUrlTab &&
+              (currentSection === "storyboard" ||
+                currentSection === "timeline")
                 ? "text-[#3B82F6] bg-[#3B82F6]/15 border border-[#3B82F6]/30 shadow-xs"
                 : "text-neutral-400 hover:text-white"
             }`}
           >
             <Layers className="w-4 h-4 shrink-0" />
             <span className="leading-none mt-0.5">Storyboard</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              navigateUrlTab("translation");
+              const container = document.getElementById(
+                "main-scroll-container"
+              );
+              if (container) container.scrollTo({ top: 0, behavior: "smooth" });
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className={`flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-[10px] font-bold font-sans tracking-wide leading-none transition-all cursor-pointer min-w-[56px] ${
+              activeUrlTab === "translation"
+                ? "text-[#3B82F6] bg-[#3B82F6]/15 border border-[#3B82F6]/30 shadow-xs"
+                : "text-neutral-400 hover:text-white"
+            }`}
+          >
+            <Languages className="w-4 h-4 shrink-0" />
+            <span className="leading-none mt-0.5">Translate</span>
           </button>
         </div>
       )}

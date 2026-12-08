@@ -55,154 +55,68 @@ const TIER_CONFIG: Record<
   {
     title: string;
     subtitle: string;
-    color: string;
-    bgAccent: string;
-    borderAccent: string;
+    dotColor: string;
+    labelClass: string;
+    cardClass: string;
+    iconBgClass: string;
+    accentColor: string;
     icon: React.ElementType;
-    badgeBg: string;
   }
 > = {
   primary: {
     title: "Tier 1 · Primary",
     subtitle: "Active Default Engine",
-    color: "#3B82F6", // Electric Blue
-    bgAccent: "rgba(59, 130, 246, 0.08)",
-    borderAccent: "rgba(59, 130, 246, 0.35)",
+    dotColor: "#3B82F6",
+    labelClass: "text-[#60A5FA]",
+    cardClass: "bg-[#151923] border-[#3B82F6]/35 hover:border-[#3B82F6]/60",
+    iconBgClass: "bg-[#3B82F6]/15 text-[#60A5FA]",
+    accentColor: "#3B82F6",
     icon: Zap,
-    badgeBg: "rgba(59, 130, 246, 0.18)",
   },
   fallback: {
     title: "Tier 2 · Fallback",
     subtitle: "High-Speed Backup",
-    color: "#10B981", // Emerald
-    bgAccent: "rgba(16, 185, 129, 0.08)",
-    borderAccent: "rgba(16, 185, 129, 0.35)",
+    dotColor: "#93C5FD",
+    labelClass: "text-neutral-200",
+    cardClass: "bg-[#161616] border-[#262626] hover:border-[#3A3A3A]",
+    iconBgClass: "bg-[#1E1E1E] text-[#3B82F6]",
+    accentColor: "#3B82F6",
     icon: ShieldCheck,
-    badgeBg: "rgba(16, 185, 129, 0.18)",
   },
   tertiary: {
     title: "Tier 3 · Emergency",
     subtitle: "Failover Redundancy",
-    color: "#F59E0B", // Amber
-    bgAccent: "rgba(245, 158, 11, 0.08)",
-    borderAccent: "rgba(245, 158, 11, 0.35)",
+    dotColor: "#6B7280",
+    labelClass: "text-neutral-400",
+    cardClass: "bg-[#141414] border-[#242424] hover:border-[#353535]",
+    iconBgClass: "bg-[#1E1E1E] text-neutral-400",
+    accentColor: "#60A5FA",
     icon: Layers,
-    badgeBg: "rgba(245, 158, 11, 0.18)",
   },
 };
 
 const PROVIDER_THEMES: Record<
   string,
-  { name: string; bg: string; text: string; border: string }
+  { name: string }
 > = {
-  anthropic: {
-    name: "ANTHROPIC",
-    bg: "rgba(217, 119, 6, 0.15)",
-    text: "#fbbf24",
-    border: "rgba(217, 119, 6, 0.35)",
-  },
-  openai: {
-    name: "OPENAI",
-    bg: "rgba(16, 185, 129, 0.15)",
-    text: "#34d399",
-    border: "rgba(16, 185, 129, 0.35)",
-  },
-  gemini: {
-    name: "GOOGLE GEMINI",
-    bg: "rgba(99, 102, 241, 0.15)",
-    text: "#818cf8",
-    border: "rgba(99, 102, 241, 0.35)",
-  },
-  google: {
-    name: "GOOGLE",
-    bg: "rgba(99, 102, 241, 0.15)",
-    text: "#818cf8",
-    border: "rgba(99, 102, 241, 0.35)",
-  },
-  elevenlabs: {
-    name: "ELEVENLABS",
-    bg: "rgba(236, 72, 153, 0.15)",
-    text: "#f472b6",
-    border: "rgba(236, 72, 153, 0.35)",
-  },
-  deepl: {
-    name: "DEEPL",
-    bg: "rgba(14, 165, 233, 0.15)",
-    text: "#38bdf8",
-    border: "rgba(14, 165, 233, 0.35)",
-  },
-  huggingface: {
-    name: "HUGGINGFACE / FLUX",
-    bg: "rgba(245, 158, 11, 0.15)",
-    text: "#fbbf24",
-    border: "rgba(245, 158, 11, 0.35)",
-  },
-  deepseek: {
-    name: "DEEPSEEK",
-    bg: "rgba(59, 130, 246, 0.15)",
-    text: "#60a5fa",
-    border: "rgba(59, 130, 246, 0.35)",
-  },
-  stablediffusion: {
-    name: "STABLE DIFFUSION",
-    bg: "rgba(59, 130, 246, 0.15)",
-    text: "#60a5fa",
-    border: "rgba(59, 130, 246, 0.35)",
-  },
-  edgetts: {
-    name: "EDGE TTS",
-    bg: "rgba(75, 85, 99, 0.25)",
-    text: "#9ca3af",
-    border: "rgba(75, 85, 99, 0.4)",
-  },
-  groq: {
-    name: "GROQ CLOUD",
-    bg: "rgba(249, 115, 22, 0.15)",
-    text: "#fb923c",
-    border: "rgba(249, 115, 22, 0.35)",
-  },
-  whisper: {
-    name: "WHISPER AI",
-    bg: "rgba(16, 185, 129, 0.15)",
-    text: "#34d399",
-    border: "rgba(16, 185, 129, 0.35)",
-  },
-  flux: {
-    name: "FLUX / HF",
-    bg: "rgba(245, 158, 11, 0.15)",
-    text: "#fbbf24",
-    border: "rgba(245, 158, 11, 0.35)",
-  },
-  replicate: {
-    name: "REPLICATE",
-    bg: "rgba(168, 85, 247, 0.15)",
-    text: "#c084fc",
-    border: "rgba(168, 85, 247, 0.35)",
-  },
-  pollinations: {
-    name: "POLLINATIONS AI",
-    bg: "rgba(168, 85, 247, 0.15)",
-    text: "#c084fc",
-    border: "rgba(168, 85, 247, 0.35)",
-  },
-  video_kinetic: {
-    name: "KINETIC & VIDEO",
-    bg: "rgba(245, 158, 11, 0.15)",
-    text: "#fbbf24",
-    border: "rgba(245, 158, 11, 0.35)",
-  },
-  voice_cloning: {
-    name: "VOICE DUBBING",
-    bg: "rgba(16, 185, 129, 0.15)",
-    text: "#34d399",
-    border: "rgba(16, 185, 129, 0.35)",
-  },
-  enhancer: {
-    name: "4K ENHANCER",
-    bg: "rgba(6, 182, 212, 0.15)",
-    text: "#22d3ee",
-    border: "rgba(6, 182, 212, 0.35)",
-  },
+  anthropic: { name: "ANTHROPIC" },
+  openai: { name: "OPENAI" },
+  gemini: { name: "GOOGLE GEMINI" },
+  google: { name: "GOOGLE" },
+  elevenlabs: { name: "ELEVENLABS" },
+  deepl: { name: "DEEPL" },
+  huggingface: { name: "HUGGINGFACE / FLUX" },
+  deepseek: { name: "DEEPSEEK" },
+  stablediffusion: { name: "STABLE DIFFUSION" },
+  edgetts: { name: "EDGE TTS" },
+  groq: { name: "GROQ CLOUD" },
+  whisper: { name: "WHISPER AI" },
+  flux: { name: "FLUX / HF" },
+  replicate: { name: "REPLICATE" },
+  pollinations: { name: "POLLINATIONS AI" },
+  video_kinetic: { name: "KINETIC & VIDEO" },
+  voice_cloning: { name: "VOICE DUBBING" },
+  enhancer: { name: "4K ENHANCER" },
 };
 
 export const isProviderKeyConfiguredInEnv = (providerKey: string = "") =>
@@ -224,22 +138,10 @@ export const isModelFree = (m?: DynamicModelOption | any) => {
 };
 
 export const renderTagBadge = (tag: string) => {
-  const tagColors: Record<string, { bg: string; text: string; border: string }> = {
-    "Text-to-Image": { bg: "rgba(168, 85, 247, 0.15)", text: "#c084fc", border: "rgba(168, 85, 247, 0.35)" },
-    "Image-to-Text": { bg: "rgba(6, 182, 212, 0.15)", text: "#22d3ee", border: "rgba(6, 182, 212, 0.35)" },
-    "Text-to-Text": { bg: "rgba(59, 130, 246, 0.15)", text: "#60a5fa", border: "rgba(59, 130, 246, 0.35)" },
-    "Text-to-Video": { bg: "rgba(245, 158, 11, 0.15)", text: "#fbbf24", border: "rgba(245, 158, 11, 0.35)" },
-    "Image-to-Video": { bg: "rgba(249, 115, 22, 0.15)", text: "#fb923c", border: "rgba(249, 115, 22, 0.35)" },
-    "Text-to-Speech": { bg: "rgba(236, 72, 153, 0.15)", text: "#f472b6", border: "rgba(236, 72, 153, 0.35)" },
-    "Speech-to-Text": { bg: "rgba(16, 185, 129, 0.15)", text: "#34d399", border: "rgba(16, 185, 129, 0.35)" },
-    "Translation": { bg: "rgba(14, 165, 233, 0.15)", text: "#38bdf8", border: "rgba(14, 165, 233, 0.35)" },
-  };
-  const color = tagColors[tag] || { bg: "rgba(255, 255, 255, 0.08)", text: "#e5e7eb", border: "rgba(255, 255, 255, 0.15)" };
   return (
     <span
       key={tag}
-      className="px-1.5 py-0.5 rounded text-[8.5px] font-mono font-bold uppercase tracking-wider shrink-0"
-      style={{ backgroundColor: color.bg, color: color.text, border: `1px solid ${color.border}` }}
+      className="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold tracking-wide shrink-0 bg-[#192130] text-[#93C5FD] border border-[#3B82F6]/30"
     >
       {tag}
     </span>
@@ -313,10 +215,7 @@ export default function TierModelCard({
       ? providerKey !== "none"
         ? providerKey.toUpperCase()
         : "AI ENGINE"
-      : "NO MODEL",
-    bg: "rgba(99, 102, 241, 0.15)",
-    text: "#818cf8",
-    border: "rgba(99, 102, 241, 0.35)",
+      : "UNASSIGNED",
   };
   const isKeyConfigured = hasModel
     ? !envLoaded || isProviderConfiguredInEnv(providerKey, configuredProviders)
@@ -422,114 +321,78 @@ export default function TierModelCard({
   return (
     <div
       ref={dropdownRef}
-      className={`relative flex flex-col rounded-2xl border transition-all duration-200 overflow-visible ${
-        isOpen ? "z-40" : "z-10"
+      className={`relative flex flex-col rounded-xl border transition-all duration-150 overflow-visible ${
+        isOpen
+          ? "z-40 bg-[#192130] border-[#3B82F6] ring-1 ring-[#3B82F6]/30"
+          : cfg.cardClass + " z-10"
       }`}
-      style={{
-        backgroundColor: "#141414",
-        borderColor: isOpen ? cfg.color : cfg.borderAccent,
-        boxShadow: isOpen
-          ? `0 0 20px ${cfg.color}33, 0 0 0 1px ${cfg.color}`
-          : "none",
-      }}
     >
-      {/* ── CARD HEADER (TIER BADGE & ROLE) ── */}
-      <div
-        className="flex items-center justify-between px-3.5 py-2.5 border-b gap-2"
-        style={{
-          backgroundColor: cfg.bgAccent,
-          borderColor: "#2F2F2F",
-        }}
+      {/* Clean Single-Row Card Trigger (no triple nested borders or rainbow accents) */}
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => setIsOpen((prev) => !prev)}
+        className="w-full text-left p-3.5 rounded-xl transition-colors cursor-pointer group flex flex-col gap-2.5 disabled:opacity-50"
       >
-        <div className="flex items-center gap-2 min-w-0">
-          <span
-            className="flex items-center justify-center w-5 h-5 rounded-lg text-xs shrink-0"
-            style={{ backgroundColor: cfg.badgeBg, color: cfg.color }}
-          >
-            <TierIcon className="w-3.5 h-3.5" />
-          </span>
-          <span
-            className="text-[11px] font-bold font-mono tracking-wider uppercase truncate leading-none"
-            style={{ color: cfg.color }}
-          >
-            {cfg.title}
-          </span>
-        </div>
-        <span className="text-[10px] text-[#9CA3AF] font-sans truncate font-medium">
-          {hasModel
-            ? selectedModel?.category || "Specialized Engine"
-            : "Unassigned"}
-        </span>
-      </div>
-
-      {/* ── CARD BODY (SELECT-TYPE TRIGGER & TELEMETRY) ── */}
-      <div className="p-3.5 flex-1 flex flex-col justify-between space-y-3">
-        {/* ── SELECT TYPE TRIGGER BOX ── */}
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => setIsOpen((prev) => !prev)}
-          className={`w-full text-left p-2.5 rounded-xl border transition-all duration-150 cursor-pointer shadow-inner group ${
-            !hasModel
-              ? "bg-amber-950/20 border-amber-500/30 hover:border-amber-500/50"
-              : !isKeyConfigured
-              ? "bg-amber-950/20 border-amber-500/30 hover:border-amber-500/50"
-              : "bg-neutral-950/70 hover:bg-neutral-900 border-[#2F2F2F]"
-          }`}
-          style={{
-            borderColor: isOpen ? cfg.color : undefined,
-            boxShadow: isOpen ? `0 0 14px ${cfg.color}33` : "none",
-          }}
-        >
-          <div className="flex items-center justify-between gap-2 mb-1">
-            {/* 1. PROVIDER BADGE & MODALITY BADGES */}
-            {hasModel ? (
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span
-                  className="text-[8.5px] font-black font-mono tracking-wider px-1.5 py-0.5 rounded border uppercase shrink-0"
-                  style={{
-                    backgroundColor: provTheme.bg,
-                    color: provTheme.text,
-                    borderColor: provTheme.border,
-                  }}
-                >
-                  {provTheme.name}
-                </span>
-                {selectedModel?.tags?.[0] && renderTagBadge(selectedModel.tags[0])}
-                {!isKeyConfigured && (
-                  <span className="text-[8px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300">
-                    SET IN .ENV
-                  </span>
-                )}
-              </div>
-            ) : (
-              <span className="text-[8.5px] font-black font-mono tracking-wider px-1.5 py-0.5 rounded border bg-amber-500/15 border-amber-500/30 text-amber-400 uppercase shrink-0">
-                EMPTY · NO MODEL
-              </span>
-            )}
-
-            {/* Dropdown Chevron indicator */}
-            <ChevronDown
-              className="w-3.5 h-3.5 transition-transform duration-200 shrink-0 text-neutral-400 group-hover:text-white"
-              style={{
-                color: isOpen ? cfg.color : undefined,
-                transform: isOpen ? "rotate(180deg)" : "none",
-              }}
-            />
+        {/* Top Row: Tier label + Status / Speed */}
+        <div className="flex items-center justify-between gap-2 w-full">
+          <div className="flex items-center gap-2 min-w-0">
+            <span
+              className={`flex items-center justify-center w-5 h-5 rounded-md shrink-0 ${cfg.iconBgClass}`}
+            >
+              <TierIcon className="w-3 h-3" />
+            </span>
+            <span
+              className={`text-[10.5px] font-mono font-bold tracking-wider uppercase truncate ${cfg.labelClass}`}
+            >
+              {cfg.title}
+            </span>
           </div>
 
-          {/* 2. SELECTED MODEL NAME */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span
+              className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md border ${
+                !hasModel
+                  ? "bg-amber-500/10 border-amber-500/30 text-amber-400"
+                  : !isKeyConfigured
+                  ? "bg-amber-500/10 border-amber-500/30 text-amber-400"
+                  : "bg-[#121212] border-[#262626] text-neutral-400"
+              }`}
+            >
+              {!hasModel
+                ? "Unassigned"
+                : !isKeyConfigured
+                ? "Set in .env"
+                : provTheme.name}
+            </span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                isOpen
+                  ? "rotate-180 text-[#3B82F6]"
+                  : "text-neutral-500 group-hover:text-neutral-200"
+              }`}
+            />
+          </div>
+        </div>
+
+        {/* Bottom Row: Selected Model Title + Meta */}
+        <div className="flex items-center justify-between gap-2 w-full min-w-0">
           <div
-            className={`text-xs sm:text-sm font-bold truncate tracking-tight ${
-              hasModel ? "text-white" : "text-neutral-400 italic"
+            className={`text-xs sm:text-[13px] font-semibold truncate ${
+              hasModel ? "text-white" : "text-neutral-500 italic"
             }`}
           >
             {hasModel
               ? selectedModel?.name || modelId
-              : "No Model Selected (Click to choose)"}
+              : "Click to assign engine"}
           </div>
-        </button>
-      </div>
+          {hasModel && selectedModel?.speed_rating && (
+            <span className="text-[10px] font-mono text-neutral-500 shrink-0 hidden sm:inline">
+              {selectedModel.speed_rating.split("(")[0].trim()}
+            </span>
+          )}
+        </div>
+      </button>
 
       {/* ── SLIDE-OVER SIDE PANEL VIA PORTAL ── */}
       {isOpen &&
@@ -538,58 +401,45 @@ export default function TierModelCard({
           <div className="fixed inset-0 z-[9999] flex justify-end">
             {/* Backdrop Overlay */}
             <div
-              className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity duration-200 animate-in fade-in"
+              className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity duration-200 animate-in fade-in"
               onClick={() => setIsOpen(false)}
             />
 
             {/* Slide-out Drawer Panel */}
-            <div
-              className="relative w-full sm:w-[500px] md:w-[560px] max-w-full h-full bg-[#121212] border-l border-white/10 shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-200 text-white"
-              style={{
-                boxShadow: `-10px 0 50px rgba(0, 0, 0, 0.85), 0 0 30px ${cfg.color}15`,
-              }}
-            >
+            <div className="relative w-full sm:w-[500px] md:w-[560px] max-w-full h-full bg-[#121212] border-l border-[#262626] shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-200 text-white">
               {/* ── UNIFIED DRAWER HEADER ── */}
-              <div
-                className="p-4 sm:p-5 border-b space-y-3.5 shrink-0"
-                style={{
-                  backgroundColor: cfg.bgAccent,
-                  borderColor: `${cfg.color}33`,
-                }}
-              >
+              <div className="p-4 sm:p-5 border-b border-[#262626] bg-[#161616] space-y-3.5 shrink-0">
                 {/* Top Row: Icon, Title, Modality Tag & Close Button */}
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className="flex items-center justify-center w-8 h-8 rounded-xl shrink-0"
-                      style={{ backgroundColor: cfg.badgeBg, color: cfg.color }}
+                      className={`flex items-center justify-center w-8 h-8 rounded-xl shrink-0 border border-[#2F2F2F] ${cfg.iconBgClass}`}
                     >
                       <TierIcon className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3
-                          className="text-sm font-bold font-mono tracking-wider uppercase truncate"
-                          style={{ color: cfg.color }}
-                        >
+                        <h3 className="text-sm font-bold font-mono tracking-wider uppercase truncate text-white">
                           {cfg.title}
                         </h3>
                         {requiredTag && (
-                          <span className="flex items-center gap-1 text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#3B82F6]/15 border border-[#3B82F6]/35 text-[#93C5FD] shrink-0">
-                            <Sparkles className="w-2.5 h-2.5 text-[#60A5FA]" />
+                          <span className="flex items-center gap-1 text-[9.5px] font-mono font-semibold px-2 py-0.5 rounded-md bg-[#192130] border border-[#3B82F6]/30 text-[#93C5FD] shrink-0">
+                            <Sparkles className="w-2.5 h-2.5 text-[#3B82F6]" />
                             {requiredTag}
                           </span>
                         )}
                       </div>
                       <p className="text-xs text-neutral-400 truncate mt-0.5">
-                        {cfg.subtitle} · {hasModel ? (selectedModel?.name || modelId) : "No Model Assigned"}
+                        {cfg.subtitle} ·{" "}
+                        {hasModel
+                          ? selectedModel?.name || modelId
+                          : "No Model Assigned"}
                       </p>
                     </div>
                   </div>
 
                   {/* Right side: Provider Filter Dropdown + Close Button */}
                   <div className="flex items-center gap-2 shrink-0">
-                    {/* Provider Dropdown (via codebase CyberSelect) */}
                     <div className="w-40 sm:w-48 shrink-0">
                       <CyberSelect
                         value={providerFilter}
@@ -604,7 +454,7 @@ export default function TierModelCard({
                     <button
                       type="button"
                       onClick={() => setIsOpen(false)}
-                      className="p-1.5 rounded-xl text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+                      className="p-1.5 rounded-xl text-neutral-400 hover:text-white hover:bg-[#262626] transition-colors cursor-pointer shrink-0"
                       title="Close side panel (Esc)"
                     >
                       <X className="w-5 h-5" />
@@ -613,17 +463,8 @@ export default function TierModelCard({
                 </div>
 
                 {/* Search Input */}
-                <div
-                  className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-neutral-900 border transition-all duration-200"
-                  style={{
-                    borderColor: search ? cfg.color : "#2F2F2F",
-                    boxShadow: search ? `0 0 14px ${cfg.color}22` : "none",
-                  }}
-                >
-                  <Search
-                    className="w-4 h-4 transition-colors shrink-0"
-                    style={{ color: search ? cfg.color : "#737373" }}
-                  />
+                <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#0D0D0D] border border-[#262626] focus-within:border-[#3B82F6] transition-all duration-150">
+                  <Search className="w-4 h-4 text-neutral-500 shrink-0" />
                   <input
                     autoFocus
                     type="text"
@@ -636,13 +477,13 @@ export default function TierModelCard({
                     <button
                       type="button"
                       onClick={() => setSearch("")}
-                      className="p-1 rounded-md text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                      className="p-1 rounded-md text-neutral-400 hover:text-white hover:bg-[#262626] transition-colors cursor-pointer"
                       title="Clear search"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   ) : (
-                    <span className="text-[10px] font-mono text-neutral-500 px-1.5 py-0.5 rounded bg-white/5 border border-white/5 select-none">
+                    <span className="text-[10px] font-mono text-neutral-500 px-1.5 py-0.5 rounded bg-[#161616] border border-[#262626] select-none">
                       ESC
                     </span>
                   )}
@@ -651,10 +492,10 @@ export default function TierModelCard({
 
               {/* Scrollable Model List */}
               <div
-                className="flex-1 overflow-y-auto p-4 space-y-3"
+                className="flex-1 overflow-y-auto p-4 space-y-2.5"
                 style={{
                   scrollbarWidth: "thin",
-                  scrollbarColor: `${cfg.color}44 transparent`,
+                  scrollbarColor: "#3B82F644 transparent",
                 }}
               >
                 {/* Option 1: None / Keep Empty */}
@@ -665,19 +506,19 @@ export default function TierModelCard({
                     setIsOpen(false);
                     setSearch("");
                   }}
-                  className={`w-full flex items-center justify-between gap-3 p-3.5 rounded-xl text-left transition-all duration-150 cursor-pointer border ${
+                  className={`w-full flex items-center justify-between gap-3 p-3 rounded-xl text-left transition-all duration-150 cursor-pointer border ${
                     !hasModel
-                      ? "bg-amber-500/10 border-amber-500/40 text-amber-300"
-                      : "bg-white/[0.02] border-white/5 text-neutral-400 hover:bg-white/5 hover:text-white"
+                      ? "bg-[#192130] border-[#3B82F6] text-white"
+                      : "bg-[#161616] border-[#242424] text-neutral-400 hover:bg-[#1E1E1E] hover:border-[#2F2F2F] hover:text-white"
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-[#1E1E1E] border border-[#2F2F2F] flex items-center justify-center text-neutral-400 shrink-0">
                       <X className="w-4 h-4" />
                     </div>
                     <div>
-                      <div className="text-xs font-mono font-bold text-amber-400">
-                        None / Keep Empty (No Model)
+                      <div className="text-xs font-semibold text-neutral-200">
+                        None / Keep Empty
                       </div>
                       <div className="text-[10px] text-neutral-500">
                         Disable this tier or leave slot unassigned
@@ -685,7 +526,7 @@ export default function TierModelCard({
                     </div>
                   </div>
                   {!hasModel && (
-                    <span className="flex items-center justify-center w-5 h-5 rounded-full bg-amber-500 text-black shrink-0">
+                    <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#3B82F6] text-white shrink-0">
                       <Check className="w-3.5 h-3.5 stroke-[3]" />
                     </span>
                   )}
@@ -705,7 +546,8 @@ export default function TierModelCard({
                     const hasKey =
                       !envLoaded ||
                       isProviderConfiguredInEnv(mProvider, configuredProviders);
-                    const pTheme = PROVIDER_THEMES[mProvider] || PROVIDER_THEMES.gemini;
+                    const pTheme =
+                      PROVIDER_THEMES[mProvider] || PROVIDER_THEMES.gemini;
 
                     return (
                       <button
@@ -718,43 +560,23 @@ export default function TierModelCard({
                         }}
                         className={`w-full flex items-start justify-between gap-3 p-3.5 rounded-xl text-left transition-all duration-150 cursor-pointer border ${
                           isSelected
-                            ? "border-transparent"
-                            : "bg-white/[0.02] border-white/5 hover:bg-white/[0.06] hover:border-white/10"
+                            ? "bg-[#192130] border-[#3B82F6]"
+                            : "bg-[#161616] border-[#242424] hover:bg-[#1E1E1E] hover:border-[#2F2F2F]"
                         }`}
-                        style={{
-                          backgroundColor: isSelected
-                            ? `${cfg.color}15`
-                            : undefined,
-                          borderColor: isSelected ? `${cfg.color}55` : undefined,
-                          boxShadow: isSelected
-                            ? `0 0 12px ${cfg.color}20`
-                            : undefined,
-                        }}
                       >
                         <div className="min-w-0 flex-1 space-y-1.5">
                           {/* Name + Provider + Tags */}
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span
-                              className="text-xs font-bold"
-                              style={{
-                                color: isSelected ? "#ffffff" : "#f3f4f6",
-                              }}
-                            >
+                            <span className="text-xs font-semibold text-white">
                               {m.name}
                             </span>
-                            <span
-                              className="text-[8.5px] font-mono font-bold px-1.5 py-0.5 rounded border uppercase shrink-0"
-                              style={{
-                                backgroundColor: pTheme.bg,
-                                color: pTheme.text,
-                                borderColor: pTheme.border,
-                              }}
-                            >
+                            <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded border uppercase shrink-0 bg-[#1E1E1E] border-[#2F2F2F] text-neutral-300">
                               {pTheme.name}
                             </span>
-                            {m.tags && m.tags.map((t: string) => renderTagBadge(t))}
+                            {m.tags &&
+                              m.tags.map((t: string) => renderTagBadge(t))}
                             {!hasKey && (
-                              <span className="text-[8px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-400 shrink-0">
+                              <span className="text-[8.5px] font-mono font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-400 shrink-0">
                                 Set in .env
                               </span>
                             )}
@@ -777,13 +599,7 @@ export default function TierModelCard({
                         </div>
 
                         {isSelected && (
-                          <span
-                            className="flex items-center justify-center w-5 h-5 rounded-full shrink-0 shadow-md mt-0.5"
-                            style={{
-                              backgroundColor: cfg.color,
-                              color: "#000000",
-                            }}
-                          >
+                          <span className="flex items-center justify-center w-5 h-5 rounded-full shrink-0 bg-[#3B82F6] text-white mt-0.5">
                             <Check className="w-3.5 h-3.5 stroke-[3]" />
                           </span>
                         )}
@@ -794,14 +610,18 @@ export default function TierModelCard({
               </div>
 
               {/* Drawer Bottom Footer */}
-              <div className="px-5 py-3 border-t border-white/10 bg-[#161616] flex items-center justify-between text-xs text-neutral-400 shrink-0">
+              <div className="px-5 py-3 border-t border-[#262626] bg-[#161616] flex items-center justify-between text-xs text-neutral-400 shrink-0">
                 <div className="font-mono text-[11px]">
-                  Showing <span className="text-white font-bold">{filteredModels.length}</span> models
+                  Showing{" "}
+                  <span className="text-white font-bold">
+                    {filteredModels.length}
+                  </span>{" "}
+                  models
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="px-4 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium text-xs transition-colors cursor-pointer"
+                  className="px-4 py-1.5 rounded-lg bg-[#1E1E1E] hover:bg-[#262626] border border-[#2F2F2F] text-white font-medium text-xs transition-colors cursor-pointer"
                 >
                   Close
                 </button>

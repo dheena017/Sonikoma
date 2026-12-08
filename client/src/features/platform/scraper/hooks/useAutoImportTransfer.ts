@@ -17,7 +17,10 @@ interface UseAutoImportTransferProps {
   setVoiceActor: (actor: string) => void;
   setMusicTheme: (theme: string) => void;
   setAspectRatio: (ratio: "auto" | "9:16" | "16:9") => void;
-  scrapeBatchEpisodes?: (episodes: any[], projectId: string) => void;
+  scrapeBatchEpisodes?: (
+    episodes: any[],
+    projectId: string
+  ) => Promise<boolean> | void;
   scrapeImages: (url: string, projectId: string) => Promise<unknown>;
 }
 
@@ -52,22 +55,15 @@ export function useAutoImportTransfer({
     let projId = params.get("id") || params.get("project_id");
     const isTransfer = params.get("transfer") === "1";
 
-    // Consume stored auto-import values immediately so they never re-trigger on subsequent renders
-    if (storedAutoImportUrl) {
-      localStorage.removeItem("auto_import_url");
-    }
-    if (importBatchRaw) {
-      localStorage.removeItem("auto_import_batch");
-    }
-
     const isTempOrImport =
       Boolean(projId && projId.startsWith("temp_")) ||
       Boolean(importUrl) ||
+      Boolean(importBatchRaw) ||
       isTransfer;
     if (!isTempOrImport && (!isAuthenticated || authLoading || isInitializing))
       return;
 
-    if (!projId && importUrl) {
+    if (!projId && (importUrl || importBatchRaw)) {
       projId = `temp_${Date.now()}_${Math.random()
         .toString(36)
         .substring(2, 7)}`;
@@ -97,14 +93,20 @@ export function useAutoImportTransfer({
       }
     };
 
-    // If already hydrated by useProjectStore, sync local state and stop
+    // If already hydrated with assets or panels by useProjectStore, sync local state and stop
     const currentActive = useProjectStore.getState().activeProjectData;
-    if (currentActive?.project?.project_id === projId) {
+    const hasLoadedAssets =
+      currentActive?.project?.project_id === projId &&
+      ((currentActive.panels?.length ?? 0) > 0 ||
+        (currentActive.scrapedImages?.length ?? 0) > 0);
+    if (hasLoadedAssets) {
       setPanels((currentActive.panels as any) || []);
       setScrapedImages(currentActive.scrapedImages || []);
       if (currentActive.panels && currentActive.panels.length > 0) {
         notifyStoryboardLoaded(projId, currentActive.panels.length);
       }
+      localStorage.removeItem("auto_import_url");
+      localStorage.removeItem("auto_import_batch");
       return;
     }
 
@@ -113,6 +115,14 @@ export function useAutoImportTransfer({
       return;
     }
     inFlightTransfersRef.current.add(projId);
+
+    // Consume stored auto-import values only after claiming in-flight ownership for projId
+    if (storedAutoImportUrl) {
+      localStorage.removeItem("auto_import_url");
+    }
+    if (importBatchRaw) {
+      localStorage.removeItem("auto_import_batch");
+    }
 
     // Check if complete storyboard panels, images, and texts were transferred from extension
     const checkAndLoadTransfer = async () => {
@@ -225,8 +235,11 @@ export function useAutoImportTransfer({
       return false;
     };
 
-    checkAndLoadTransfer().then((loaded) => {
-      if (loaded) return;
+    checkAndLoadTransfer().then(async (loaded) => {
+      if (loaded) {
+        inFlightTransfersRef.current.delete(projId);
+        return;
+      }
 
       if (importBatchRaw) {
         try {
@@ -236,8 +249,10 @@ export function useAutoImportTransfer({
               `[Auto Scrape] Triggering batch import for ${episodesList.length} episodes on project: ${projId}`
             );
             if (scrapeBatchEpisodes) {
-              scrapeBatchEpisodes(episodesList, projId);
+              setProjectId(projId);
+              await Promise.resolve(scrapeBatchEpisodes(episodesList, projId));
             }
+            inFlightTransfersRef.current.delete(projId);
             return;
           }
         } catch (e) {
@@ -250,10 +265,17 @@ export function useAutoImportTransfer({
           `[Auto Scrape] Triggering import for URL: ${importUrl} on project: ${projId}`
         );
         setTargetUrl(importUrl);
-        scrapeImages(importUrl, projId).catch((err) => {
+        try {
+          await scrapeImages(importUrl, projId);
+        } catch (err) {
           console.error("[Auto Scrape] Failed to scrape images:", err);
-        });
+        } finally {
+          inFlightTransfersRef.current.delete(projId);
+        }
+        return;
       }
+
+      inFlightTransfersRef.current.delete(projId);
     });
   }, [isAuthenticated, authLoading, isInitializing, currentPath]);
 }

@@ -312,14 +312,14 @@ export const WORKSPACE_SEARCH_CATALOG: WorkspaceSearchEntry[] = [
   },
   {
     title: "Translation Studio",
-    subtitle: "Translate comic dialogue & speech bubbles across languages",
+    subtitle: "Translate comic dialogue & speech bubbles inside the Editor",
     description:
-      "Batch-translate comic dialogue, OCR bubbles, and speaker scripts while preserving character voice and pacing.",
-    route: "/creative-suite/translation",
+      "Batch-translate comic dialogue, narration, and scene descriptions directly inside the Workspace Editor while syncing per panel.",
+    route: "/scraper/editor?tab=translation",
     icon: Languages,
-    badge: "Creative",
-    section: "Creative Suite",
-    capabilities: ["Multi-Language", "Bubble Sync", "Batch Script"],
+    badge: "Editor Tool",
+    section: "Workspace Editor",
+    capabilities: ["Multi-Language", "Panel Sync", "Batch Script"],
   },
   {
     title: "Multi-Platform Publisher",
@@ -333,11 +333,11 @@ export const WORKSPACE_SEARCH_CATALOG: WorkspaceSearchEntry[] = [
     capabilities: ["Channel Auth", "Publish Queue", "Metadata"],
   },
   {
-    title: "Audio & Voice Settings",
-    subtitle: "TTS narrator voices, speech pacing & BGM mix levels",
+    title: "Studio Settings & Audio",
+    subtitle: "Render output, TTS voices, BGM mix & AI crop tuning",
     description:
-      "Tune default narrator voices, dialogue speed, ambient soundscapes, SFX punch, and ducking envelopes for exports.",
-    route: "/scraper/editor?tab=audio-settings",
+      "Unified studio configuration for aspect ratios, voice casting, BGM ducking, panel segmentation, and presets.",
+    route: "/scraper/editor?tab=settings&section=audio",
     icon: Volume2,
     badge: "Audio",
     section: "Production",

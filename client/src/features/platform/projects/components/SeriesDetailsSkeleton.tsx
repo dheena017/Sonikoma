@@ -26,7 +26,7 @@ export function SeriesDetailsSkeleton() {
             <Skeleton className="h-6 w-36 rounded-xl" />
             <Skeleton className="h-8 w-28 rounded-xl" />
           </div>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,195px),1fr))] gap-3">
             <ProjectCardSkeleton count={8} />
           </div>
         </div>

@@ -67,7 +67,7 @@ const CreativeSuiteLayout: React.FC<CreativeSuiteLayoutProps> = ({
           Creative Tools Workspace
         </h1>
         <p className="text-xs text-neutral-400 mt-0.5">
-          Access AI-assisted video editing, neural voice acting, translations,
+          Access AI-assisted video editing, autonomous scene agents,
           and publisher tools
         </p>
       </div>

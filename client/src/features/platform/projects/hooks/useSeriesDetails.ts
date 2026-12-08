@@ -6,6 +6,32 @@ import { notify } from "@/features/platform/notifications";
 
 const cachedSeriesMap = new Map<string, Series>();
 
+const decodeSlug = (raw: string): string => {
+  if (!raw) return "";
+  try {
+    return decodeURIComponent(raw).trim();
+  } catch {
+    return raw.trim();
+  }
+};
+
+const normalizeBaseSlug = (value?: string | null): string =>
+  (value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/-\d+$/, "")
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+const extractSeriesSlugFromPath = (): string => {
+  const path = window.location.pathname;
+  const raw =
+    path.split("/projects/")[1]?.split("/")[0] ||
+    path.split("/series/")[1]?.split("/")[0] ||
+    "";
+  return decodeSlug(raw);
+};
+
 interface UseSeriesDetailsOptions {
   navigateTo: (path: string) => void;
   fetchWithInterceptor: typeof fetch;
@@ -15,10 +41,22 @@ export function useSeriesDetails({
   navigateTo,
   fetchWithInterceptor,
 }: UseSeriesDetailsOptions) {
-  const seriesSlug =
-    window.location.pathname.split("/projects/")[1]?.split("/")[0] ||
-    window.location.pathname.split("/series/")[1]?.split("/")[0] ||
-    "";
+  const [seriesSlug, setSeriesSlug] = useState<string>(() =>
+    extractSeriesSlugFromPath()
+  );
+
+  useEffect(() => {
+    const syncSlugFromUrl = () => {
+      const next = extractSeriesSlugFromPath();
+      setSeriesSlug((prev) => (prev === next ? prev : next));
+    };
+    window.addEventListener("popstate", syncSlugFromUrl);
+    window.addEventListener("locationchange", syncSlugFromUrl);
+    return () => {
+      window.removeEventListener("popstate", syncSlugFromUrl);
+      window.removeEventListener("locationchange", syncSlugFromUrl);
+    };
+  }, []);
 
   const initialSeries = seriesSlug
     ? cachedSeriesMap.get(seriesSlug) || null
@@ -113,45 +151,82 @@ export function useSeriesDetails({
         return;
       }
       try {
+        setError(null);
         if (!cachedSeriesMap.has(seriesSlug)) {
           setLoading(true);
         }
+
+        let seriesRecord: any = null;
         const seriesRes = await fetchWithInterceptor(
           `/api/v1/projects/series/${encodeURIComponent(seriesSlug)}`
         );
-        if (!seriesRes.ok) {
-          throw new Error(
-            seriesRes.status === 404
-              ? "Series not found."
-              : "Failed to load series"
+        if (seriesRes.ok) {
+          const seriesData = await seriesRes.json();
+          seriesRecord = seriesData.series || null;
+        } else if (seriesRes.status !== 404) {
+          throw new Error("Failed to load series");
+        }
+
+        let foundSeries: Series | null = null;
+        if (seriesRecord?.id) {
+          const projectsRes = await fetchWithInterceptor(
+            `/api/v1/projects?series_id=${encodeURIComponent(
+              seriesRecord.id
+            )}&limit=200`
           );
+          if (!projectsRes.ok) {
+            throw new Error("Failed to load series chapters");
+          }
+          const projectsData = await projectsRes.json();
+          const allProjects: Project[] = projectsData.projects || [];
+          const groupedSeries = groupProjectsIntoSeries(allProjects).find(
+            (candidate) => candidate.id === seriesRecord.id
+          );
+          foundSeries = groupedSeries || {
+            id: seriesRecord.id,
+            slug: seriesRecord.slug || seriesSlug,
+            title: seriesRecord.title || "Untitled Series",
+            cover: seriesRecord.cover_image,
+            chapters: [],
+            chapterCount: 0,
+            genre: seriesRecord.genre,
+            author: seriesRecord.author,
+            synopsis: seriesRecord.synopsis,
+          };
+        } else {
+          // Fallback resolution when slug has suffix mismatch (e.g. "nevermore" vs "nevermore-1") or chapter ID
+          const allProjectsRes = await fetchWithInterceptor(
+            `/api/v1/projects?limit=200`
+          );
+          if (!allProjectsRes.ok) {
+            throw new Error("Series not found.");
+          }
+          const allProjectsData = await allProjectsRes.json();
+          const allProjects: Project[] = allProjectsData.projects || [];
+          const grouped = groupProjectsIntoSeries(allProjects);
+          const targetLower = seriesSlug.toLowerCase();
+          const targetBase = normalizeBaseSlug(seriesSlug);
+
+          foundSeries =
+            grouped.find(
+              (c) =>
+                c.id === seriesSlug ||
+                c.slug === seriesSlug ||
+                c.slug.toLowerCase() === targetLower
+            ) ||
+            grouped.find(
+              (c) =>
+                normalizeBaseSlug(c.slug) === targetBase ||
+                normalizeBaseSlug(c.title) === targetBase ||
+                c.chapters.some(
+                  (ch) =>
+                    ch.project_id === seriesSlug ||
+                    ch.series_id === seriesSlug ||
+                    ch.chapter_slug === seriesSlug
+                )
+            ) ||
+            null;
         }
-        const seriesData = await seriesRes.json();
-        const seriesRecord = seriesData.series;
-        const projectsRes = await fetchWithInterceptor(
-          `/api/v1/projects?series_id=${encodeURIComponent(
-            seriesRecord.id
-          )}&limit=200`
-        );
-        if (!projectsRes.ok) {
-          throw new Error("Failed to load series chapters");
-        }
-        const projectsData = await projectsRes.json();
-        const allProjects: Project[] = projectsData.projects || [];
-        const groupedSeries = groupProjectsIntoSeries(allProjects).find(
-          (candidate) => candidate.id === seriesRecord.id
-        );
-        const foundSeries: Series = groupedSeries || {
-          id: seriesRecord.id,
-          slug: seriesRecord.slug || seriesSlug,
-          title: seriesRecord.title || "Untitled Series",
-          cover: seriesRecord.cover_image,
-          chapters: [],
-          chapterCount: 0,
-          genre: seriesRecord.genre,
-          author: seriesRecord.author,
-          synopsis: seriesRecord.synopsis,
-        };
 
         if (foundSeries) {
           cachedSeriesMap.set(seriesSlug, foundSeries);

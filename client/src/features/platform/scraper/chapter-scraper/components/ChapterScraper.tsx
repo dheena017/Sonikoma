@@ -238,6 +238,7 @@ export const ChapterScraper: React.FC<ChapterScraperProps> = ({
   );
   const [isLoading, setIsLoading] = useState(false);
   const scrapeInFlightRef = useRef(false);
+  const lastAutoScrapedUrlRef = useRef<string>("");
   const [error, setError] = useState<string | null>(null);
 
   // Pagination
@@ -368,7 +369,9 @@ export const ChapterScraper: React.FC<ChapterScraperProps> = ({
       searchParams.get("target") ||
       initialSeriesName;
     if (queryUrl && validateSeriesUrl(queryUrl).valid) {
-      setUrlInput(queryUrl);
+      const trimmedQuery = queryUrl.trim();
+      setUrlInput(trimmedQuery);
+      lastAutoScrapedUrlRef.current = trimmedQuery;
       const queryTitle =
         searchParams.get("title") || searchParams.get("series");
       if (queryTitle) {
@@ -378,12 +381,43 @@ export const ChapterScraper: React.FC<ChapterScraperProps> = ({
           genre:"",
           cover_image:"",
           description:"",
-          url: queryUrl,
+          url: trimmedQuery,
         });
       }
-      triggerScrape(queryUrl, undefined, false);
+      triggerScrape(trimmedQuery, undefined, false);
     }
   }, []);
+
+  // Sync and auto-fetch whenever initialSeriesName prop updates (e.g. inline embed inside ScraperPage)
+  useEffect(() => {
+    const incoming = (initialSeriesName || "").trim();
+    if (!incoming) return;
+    if (!validateSeriesUrl(incoming).valid) return;
+    if (incoming === lastAutoScrapedUrlRef.current) return;
+
+    setUrlInput(incoming);
+    setError(null);
+    lastAutoScrapedUrlRef.current = incoming;
+    triggerScrape(incoming, undefined, false);
+  }, [initialSeriesName]);
+
+  // Auto-fetch chapters shortly after user enters/pastes a valid series URL in the standalone input
+  useEffect(() => {
+    if (!isStandalone && !isUrlBarOpen) return;
+    const trimmed = urlInput.trim();
+    if (!trimmed) return;
+    if (!validateSeriesUrl(trimmed).valid) return;
+    if (trimmed === lastAutoScrapedUrlRef.current) return;
+
+    const timer = setTimeout(() => {
+      if (scrapeInFlightRef.current) return;
+      if (trimmed === lastAutoScrapedUrlRef.current) return;
+      lastAutoScrapedUrlRef.current = trimmed;
+      triggerScrape(trimmed, undefined, false);
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, [urlInput, isStandalone, isUrlBarOpen]);
 
   const scrapeChaptersAPI = async (data: {
     url?: string;
@@ -476,6 +510,10 @@ export const ChapterScraper: React.FC<ChapterScraperProps> = ({
         addNotification(check.error ||"Invalid series URL","error");
         return;
       }
+    }
+
+    if (activeUrl && activeUrl.trim()) {
+      lastAutoScrapedUrlRef.current = activeUrl.trim();
     }
 
     scrapeInFlightRef.current = true;
@@ -703,8 +741,9 @@ export const ChapterScraper: React.FC<ChapterScraperProps> = ({
     const temporaryProjectId = createTempProjectId(
       seriesMetadata?.seriesSlug || seriesMetadata?.title || titleNoInput
     );
+    localStorage.removeItem("auto_import_url");
     localStorage.setItem("auto_import_batch", JSON.stringify(selected));
-    localStorage.setItem("auto_import_url", selected[0]?.url ||"");
+    (window as any).__scrapeEpisodeGroups = [];
 
     const targetPath =`/scraper/editor?id=${temporaryProjectId}`;
 
@@ -741,38 +780,16 @@ export const ChapterScraper: React.FC<ChapterScraperProps> = ({
   };
 
   return (
-    <div className="w-full flex-1 flex flex-col text-neutral-100 animate-fade-in relative z-10 selection:bg-[#2A2A2A] space-y-8">
-      {/* ── TOP PERSISTENT NAV: New Chapter button (when series is loaded) ── */}
-      {seriesMetadata && (
-        <div className="flex items-center justify-between">
-          <button
-            type="button"
-            onClick={() => {
-              const nav = (window as any).navigateTo;
-              if (typeof nav ==="function") {
-                nav("/scraper");
-              } else {
-                window.history.pushState({},"","/scraper");
-                window.dispatchEvent(new Event("popstate"));
-              }
-            }}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-neutral-900/80 border border-neutral-700/60 hover:border-neutral-700 text-neutral-300 hover:text-white text-xs font-bold font-mono transition-all cursor-pointer group active:scale-95 backdrop-blur-sm"
-          >
-            <Plus className="w-3.5 h-3.5 text-[#3B82F6] group-hover:rotate-90 transition-transform duration-200" />
-            New Chapter
-          </button>
-        </div>
-      )}
-
-      {/* ── COLLAPSIBLE SEARCH & URL INPUT TOOLBAR (WHEN NO SERIES OR TOGGLED) ── */}
-      {(isUrlBarOpen || !seriesMetadata) && (
+    <div className="w-full flex-1 flex flex-col text-neutral-100 animate-fade-in relative z-10 selection:bg-[#2A2A2A] space-y-6">
+      {/* ── SEARCH & URL INPUT TOOLBAR (ONLY SHOWN STANDALONE OR WHEN TOGGLED) ── */}
+      {(isUrlBarOpen || (isStandalone && !seriesMetadata)) && (
         <form
           aria-label="Chapter scraper input"
           onSubmit={(e) => {
             e.preventDefault();
             triggerScrape();
           }}
-          className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3 p-4 sm:p-5 bg-neutral-900/80 border border-[#3B82F6]/20 rounded-3xl backdrop-blur-xl shadow-2xl animate-in fade-in duration-200"
+          className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3 p-4 sm:p-5 bg-[#141414] border border-[#2F2F2F] rounded-2xl shadow-lg animate-in fade-in duration-200"
         >
           <div className="relative">
             <Search
@@ -784,13 +801,13 @@ export const ChapterScraper: React.FC<ChapterScraperProps> = ({
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               placeholder="Paste a series URL or Webtoons list URL (e.g. .../list?title_no=958)"
-              className={`w-full rounded-2xl border ${
+              className={`w-full rounded-xl border ${
                 urlInput.trim() && !validateSeriesUrl(urlInput).valid
-                  ?"border-amber-500/50 focus:border-amber-500"
+                  ? "border-amber-500/50 focus:border-amber-500"
                   : urlInput.trim() && validateSeriesUrl(urlInput).valid
-                  ?"border-emerald-500/40 focus:border-emerald-500/60"
-                  :"border-neutral-800 focus:border-neutral-600"
-              } bg-neutral-955/90 py-3 pl-10 pr-4 text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-700 font-mono transition-all`}
+                  ? "border-[#3B82F6]/65 focus:border-[#3B82F6]"
+                  : "border-[#262626] focus:border-[#3B82F6]"
+              } bg-[#121212] py-3 pl-10 pr-4 text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:ring-1 focus:ring-[#3B82F6]/30 font-mono transition-all`}
             />
           </div>
 
@@ -801,14 +818,14 @@ export const ChapterScraper: React.FC<ChapterScraperProps> = ({
               !urlInput.trim() ||
               !validateSeriesUrl(urlInput).valid
             }
-            className="flex items-center justify-center gap-2 rounded-2xl bg-[#3B82F6] hover:bg-[#2563EB] px-6 py-3 text-sm font-extrabold text-white transition-all shadow-lg shadow-black/50 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer active:scale-95 border border-[#60A5FA]/30 whitespace-nowrap"
+            className="flex items-center justify-center gap-2 rounded-xl bg-[#3B82F6] hover:bg-[#2563EB] px-6 py-3 text-sm font-bold text-white transition-all shadow-md shadow-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer active:scale-95 border border-blue-400/40 whitespace-nowrap"
           >
             {isLoading ? (
               <Loader className="h-4 w-4 animate-spin" />
             ) : (
-              <Zap className="h-4 w-4 text-amber-300" />
+              <Zap className="h-4 w-4 text-white" />
             )}
-            <span>{isLoading ?"Crawling..." :"Fetch Chapters"}</span>
+            <span>{isLoading ? "Crawling..." : "Fetch Chapters"}</span>
           </button>
         </form>
       )}
@@ -865,225 +882,256 @@ export const ChapterScraper: React.FC<ChapterScraperProps> = ({
         />
       )}
 
-      {/* ── 1. AMBIENT GLASSMORPHIC HERO BANNER (MATCHING SERIES DETAILS PAGE) ── */}
-      {!isLoading && !isErrorSeries && seriesMetadata && (
-        <div className="relative rounded-3xl overflow-hidden border border-transparent bg-neutral-900/80 backdrop-blur-2xl shadow-2xl p-6 md:p-8">
-          {/* Cover Background Blur Glow */}
-          {seriesMetadata.cover_image && (
-            <div
-              className="absolute inset-0 bg-cover bg-center opacity-25 blur-3xl scale-125 pointer-events-none"
-              style={{
-                backgroundImage:`url(${getProxiedImageUrl(
-                  seriesMetadata.cover_image,
-                  seriesMetadata.url
-                )})`,
-              }}
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-r from-neutral-950 via-neutral-950/90 to-transparent pointer-events-none" />
-
-          <div className="relative z-10 flex flex-col lg:flex-row gap-8 items-start">
-            {/* Cover Poster */}
-            <div className="w-48 h-64 md:w-56 md:h-76 shrink-0 rounded-2xl overflow-hidden border border-transparent bg-neutral-950 shadow-2xl relative group">
-              {seriesMetadata.cover_image ? (
-                <img
-                  src={getProxiedImageUrl(
+      {/* ── 1. UNIFIED OBSIDIAN & BLUE HERO + INTEGRATED SERIES OVERVIEW ── */}
+      {!isLoading && !isErrorSeries && seriesMetadata && (() => {
+        const importedPct =
+          chapters.length > 0
+            ? Math.round((readChaptersCount / chapters.length) * 100)
+            : 0;
+        return (
+          <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#101010] shadow-xl p-5 sm:p-6">
+            {/* Subtle Desaturated Cover Ambient Glow */}
+            {seriesMetadata.cover_image && (
+              <div
+                className="absolute inset-0 bg-cover bg-center opacity-10 saturate-50 blur-3xl scale-125 pointer-events-none"
+                style={{
+                  backgroundImage:`url(${getProxiedImageUrl(
                     seriesMetadata.cover_image,
                     seriesMetadata.url
+                  )})`,
+                }}
+              />
+            )}
+            <div className="absolute -top-24 -left-24 w-72 h-72 bg-[#3B82F6]/8 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#121212] via-[#121212]/90 to-[#101010]/85 pointer-events-none" />
+
+            <div className="relative z-10 grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-6 items-start">
+              {/* Left: Poster + Title + Description + Primary Actions */}
+              <div className="flex flex-col sm:flex-row gap-5 items-start min-w-0">
+                <div className="w-32 sm:w-40 aspect-[2/3] shrink-0 rounded-2xl overflow-hidden border border-[#2F2F2F] bg-[#0A0A0A] shadow-2xl relative group">
+                  {seriesMetadata.cover_image ? (
+                    <img
+                      src={getProxiedImageUrl(
+                        seriesMetadata.cover_image,
+                        seriesMetadata.url
+                      )}
+                      alt={seriesMetadata.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center gap-3 bg-[#121212]">
+                      <FolderOpen className="w-10 h-10 text-[#60A5FA]/50" />
+                      <span className="text-[10px] text-neutral-500 font-bold uppercase tracking-[0.2em]">
+                        No Cover
+                      </span>
+                    </div>
                   )}
-                  alt={seriesMetadata.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#2A2A2A] via-neutral-900 to-neutral-955">
-                  <FolderOpen className="w-12 h-12 text-[#3B82F6]/50" />
-                  <span className="text-[10px] text-neutral-500 font-bold uppercase tracking-[0.2em]">
-                    No Cover
+                  <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/80 backdrop-blur-md border border-white/10 text-[9px] font-extrabold font-mono text-[#93C5FD] uppercase tracking-wider">
+                    {seriesMetadata.platform
+                      ? seriesMetadata.platform.toUpperCase()
+                      :"WEBTOON"}
+                  </div>
+                </div>
+
+                <div className="flex flex-col justify-between gap-3.5 flex-1 min-w-0">
+                  <div className="space-y-2 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-2.5 py-0.5 rounded-lg bg-[#1E1E1E] border border-[#2F2F2F] text-neutral-200 text-xs font-bold font-mono">
+                        {seriesMetadata.genre ||"Comic"}
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-lg bg-[#1E1E1E] border border-[#2F2F2F] text-neutral-300 text-xs font-mono">
+                        By {seriesMetadata.author ||"Unknown Author"}
+                      </span>
+                    </div>
+
+                    <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white line-clamp-2 font-sans">
+                      {seriesMetadata.title}
+                    </h1>
+
+                    {seriesMetadata.description && (
+                      <p className="text-neutral-300 text-xs sm:text-sm leading-relaxed max-w-2xl line-clamp-3 font-sans">
+                        {seriesMetadata.description}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Quick Actions Row (Image 3 Primary + Image 2 Secondary Buttons) */}
+                  <div className="flex flex-wrap gap-2 pt-3 border-t border-[#262626]">
+                    <button
+                      type="button"
+                      onClick={() => triggerScrape(undefined, undefined, true)}
+                      className="flex items-center gap-1.5 bg-[#3B82F6] hover:bg-[#2563EB] text-white px-4 py-2 rounded-xl font-bold text-xs shadow-md shadow-blue-500/20 transition-all cursor-pointer active:scale-95 border border-[#3B82F6]"
+                    >
+                      <RotateCw className="h-3.5 w-3.5 text-white" />
+                      <span>Refresh Chapters</span>
+                    </button>
+
+                    {chapters.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => handleChapterClick(chapters[0])}
+                        disabled={Boolean(importingChapterUrl)}
+                        className="flex items-center gap-1.5 bg-[#1E1E1E] hover:bg-[#2A2A2A] border border-[#2F2F2F] hover:border-neutral-600 text-white px-3.5 py-2 rounded-xl font-bold text-xs transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                      >
+                        <ImageIcon className="h-3.5 w-3.5 text-[#3B82F6]" />
+                        <span>Import Latest</span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={handleExportJSON}
+                      className="flex items-center gap-1.5 bg-[#1E1E1E] hover:bg-[#2A2A2A] border border-[#2F2F2F] hover:border-neutral-600 text-white px-3.5 py-2 rounded-xl font-bold text-xs transition-all cursor-pointer active:scale-95"
+                    >
+                      <Film className="h-3.5 w-3.5 text-[#3B82F6]" />
+                      <span>Export JSON</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (chapters.length > 0) {
+                          setPreviewChapter(chapters[0]);
+                        }
+                      }}
+                      className="flex items-center gap-1.5 bg-[#1E1E1E] hover:bg-[#2A2A2A] border border-[#2F2F2F] hover:border-neutral-600 text-white px-3.5 py-2 rounded-xl font-bold text-xs transition-all cursor-pointer active:scale-95"
+                    >
+                      <BookOpen className="h-3.5 w-3.5 text-[#3B82F6]" />
+                      <span>Read Preview</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nav = (window as any).navigateTo;
+                        if (typeof nav ==="function")
+                          nav("/creative-suite");
+                      }}
+                      className="flex items-center gap-1.5 bg-[#1E1E1E] hover:bg-[#2A2A2A] border border-[#2F2F2F] hover:border-neutral-600 text-white px-3.5 py-2 rounded-xl font-bold text-xs transition-all cursor-pointer active:scale-95"
+                    >
+                      <Volume2 className="h-3.5 w-3.5 text-[#3B82F6]" />
+                      <span>Audio Studio</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right: Integrated Series Overview Card (Replaces sparse full-width KPI bar) */}
+              <div className="w-full xl:w-[320px] shrink-0 rounded-2xl border border-[#262626] bg-[#121212]/90 p-4 space-y-3 shadow-inner">
+                <div className="flex items-center justify-between gap-2 border-b border-[#222222] pb-2.5">
+                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-neutral-300">
+                    Series Overview
                   </span>
-                </div>
-              )}
-              <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/80 backdrop-blur-md border border-transparent text-[9px] font-extrabold font-mono text-[#60A5FA] uppercase tracking-wider">
-                {seriesMetadata.platform
-                  ? seriesMetadata.platform.toUpperCase()
-                  :"WEBTOON"}
-              </div>
-            </div>
-
-            {/* Series Meta Info & Actions */}
-            <div className="flex flex-col gap-4 flex-1 min-w-0">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#3B82F6]/10 border border-[#3B82F6]/20 text-[#3B82F6] text-xs font-bold font-mono">
-                    {seriesMetadata.genre ||"Comic"}
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-neutral-800 border border-transparent text-neutral-300 text-xs font-mono">
-                    By {seriesMetadata.author ||"Unknown Author"}
-                  </span>
+                  <button
+                    type="button"
+                    onClick={handleFavoriteToggle}
+                    aria-pressed={isFavorite}
+                    className={`inline-flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold transition-colors cursor-pointer select-none ${
+                      isFavorite
+                        ? "border-neutral-500 bg-[#2A2A2A] text-white"
+                        : "border-[#2F2F2F] bg-[#1E1E1E] text-white hover:bg-[#2A2A2A] hover:border-neutral-600"
+                    }`}
+                  >
+                    <Star
+                      className={`w-3 h-3 ${
+                        isFavorite ? "fill-[#3B82F6] text-[#3B82F6]" : "text-[#3B82F6]"
+                      }`}
+                    />
+                    <span>{isFavorite ? "Saved" : "Save Series"}</span>
+                  </button>
                 </div>
 
-                <h1 className="text-3xl md:text-5xl font-black tracking-tight text-white line-clamp-2 font-sans">
-                  {seriesMetadata.title}
-                </h1>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="rounded-xl border border-[#262626] bg-[#161616] p-2.5">
+                    <div className="flex items-center gap-1.5 text-[10px] font-mono text-neutral-400">
+                      <Layers className="w-3 h-3 text-[#60A5FA]" />
+                      <span>Chapters</span>
+                    </div>
+                    <p className="mt-0.5 text-base font-black font-mono text-white">
+                      {chapters.length}
+                    </p>
+                  </div>
 
-                {seriesMetadata.description && (
-                  <p className="text-neutral-300 text-sm md:text-base leading-relaxed max-w-3xl line-clamp-3 font-sans opacity-90">
-                    {seriesMetadata.description}
-                  </p>
-                )}
-              </div>
+                  <div className="rounded-xl border border-[#262626] bg-[#161616] p-2.5">
+                    <div className="flex items-center gap-1.5 text-[10px] font-mono text-neutral-400">
+                      <Zap className="w-3 h-3 text-[#60A5FA]" />
+                      <span>Est. Panels</span>
+                    </div>
+                    <p className="mt-0.5 text-base font-black font-mono text-[#93C5FD]">
+                      ~{totalPanels}
+                    </p>
+                  </div>
 
-              {/* Metadata Chips Row */}
-              <div className="flex flex-wrap gap-3 items-center pt-2">
-                <div className="flex items-center gap-2 bg-neutral-955/80 border border-transparent px-3.5 py-1.5 rounded-xl text-xs font-bold font-mono text-neutral-200">
-                  <Layers className="w-3.5 h-3.5 text-[#3B82F6]" />
-                  <span>{chapters.length} Chapters</span>
+                  <div className="rounded-xl border border-[#262626] bg-[#161616] p-2.5">
+                    <div className="flex items-center gap-1.5 text-[10px] font-mono text-neutral-400">
+                      <Clock className="w-3 h-3 text-[#60A5FA]" />
+                      <span>Reel Time</span>
+                    </div>
+                    <p className="mt-0.5 text-base font-black font-mono text-white">
+                      ~{estimatedRuntimeMinutes}m
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-[#262626] bg-[#161616] p-2.5">
+                    <div className="flex items-center gap-1.5 text-[10px] font-mono text-neutral-400">
+                      <Star className="w-3 h-3 text-[#60A5FA]" />
+                      <span>Avg Rating</span>
+                    </div>
+                    <p className="mt-0.5 text-base font-black font-mono text-white">
+                      {avgRating}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2 bg-neutral-955/80 border border-transparent px-3.5 py-1.5 rounded-xl text-xs font-bold font-mono text-neutral-200">
-                  <Zap className="w-3.5 h-3.5 text-amber-400" />
-                  <span>{totalPanels} Sliced Panels</span>
+                <div className="space-y-1.5 pt-0.5">
+                  <div className="flex justify-between items-center text-[11px] font-mono">
+                    <span className="text-neutral-400">
+                      {readChaptersCount} Read · {unreadChaptersCount} Unread
+                    </span>
+                    <span className="font-bold text-[#93C5FD]">{importedPct}%</span>
+                  </div>
+                  <div className="w-full bg-[#161616] border border-[#262626] rounded-full h-1.5 overflow-hidden">
+                    <div
+                      className="bg-gradient-to-r from-[#3B82F6] to-[#60A5FA] h-full rounded-full transition-all duration-300"
+                      style={{ width: `${Math.max(4, importedPct)}%` }}
+                    />
+                  </div>
                 </div>
-
-                <div className="flex items-center gap-2 bg-neutral-955/80 border border-transparent px-3.5 py-1.5 rounded-xl text-xs font-bold font-mono text-neutral-200">
-                  <Clock className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>~{estimatedRuntimeMinutes} Min Video</span>
-                </div>
-
-                <div className="flex items-center gap-2 text-neutral-400 text-xs font-mono ml-auto">
-                  <span>Updated: {new Date().toLocaleDateString("en-GB")}</span>
-                </div>
-              </div>
-
-              {/* Hero Quick Action Buttons */}
-              <div className="flex flex-wrap gap-3 pt-3 border-t border-neutral-850/50">
-                <button
-                  type="button"
-                  onClick={() => triggerScrape(undefined, undefined, true)}
-                  className="flex items-center gap-2 bg-[#3B82F6] hover:bg-[#2563EB] text-white px-5 py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-black/50 transition-all hover:-translate-y-0.5 cursor-pointer active:scale-95 border border-[#60A5FA]/30"
-                >
-                  <Plus className="h-4 w-4" />
-                  <span>Fetch New Chapters</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleExportJSON}
-                  className="flex items-center gap-2 bg-neutral-955 border border-transparent hover:border-neutral-700 text-neutral-200 hover:text-white px-4 py-2.5 rounded-xl font-bold text-xs transition-all cursor-pointer active:scale-95"
-                >
-                  <Film className="h-4 w-4 text-[#3B82F6]" />
-                  <span>Export Full Series</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (chapters.length > 0) {
-                      setPreviewChapter(chapters[0]);
-                    }
-                  }}
-                  className="flex items-center gap-2 bg-neutral-955 border border-transparent hover:border-neutral-700 text-neutral-200 hover:text-white px-4 py-2.5 rounded-xl font-bold text-xs transition-all cursor-pointer active:scale-95"
-                >
-                  <BookOpen className="h-4 w-4 text-emerald-400" />
-                  <span>Read Series</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    const nav = (window as any).navigateTo;
-                    if (typeof nav ==="function")
-                      nav("/creative-suite");
-                  }}
-                  className="flex items-center gap-2 bg-neutral-955 border border-transparent hover:border-neutral-700 text-neutral-200 hover:text-white px-4 py-2.5 rounded-xl font-bold text-xs transition-all cursor-pointer active:scale-95"
-                >
-                  <Volume2 className="h-4 w-4 text-amber-400" />
-                  <span>Audio Studio</span>
-                </button>
               </div>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* ── 2. DEEP SERIES ANALYTICS DASHBOARD (4 GLASS CARDS) ── */}
-      {seriesMetadata && chapters.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-5 rounded-2xl bg-neutral-900/70 border border-transparent flex items-center gap-4 shadow-lg">
-            <div className="p-3 rounded-xl bg-[#3B82F6]/10 text-[#3B82F6] border border-[#3B82F6]/20 shrink-0">
-              <Layers className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="text-2xl font-black text-white font-sans">
-                {chapters.length}
-              </div>
-              <div className="text-xs text-neutral-400 font-mono">
-                Total Chapters ({readChaptersCount} Ready ·{""}
-                {unreadChaptersCount} Draft)
-              </div>
-            </div>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-neutral-900/70 border border-transparent flex items-center gap-4 shadow-lg">
-            <div className="p-3 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 shrink-0">
-              <Zap className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="text-2xl font-black text-white font-sans">
-                {totalPanels}
-              </div>
-              <div className="text-xs text-neutral-400 font-mono">
-                Comic Panels Extracted
-              </div>
-            </div>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-neutral-900/70 border border-transparent flex items-center gap-4 shadow-lg">
-            <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
-              <Clock className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="text-2xl font-black text-white font-sans">
-                ~{estimatedRuntimeMinutes}m
-              </div>
-              <div className="text-xs text-neutral-400 font-mono">
-                Estimated Reel Duration
-              </div>
-            </div>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-neutral-900/70 border border-transparent flex items-center gap-4 shadow-lg">
-            <div className="p-3 rounded-xl bg-indigo-500/10 text-indigo-400 border border-transparent shrink-0">
-              <CheckCircle2 className="w-6 h-6" />
-            </div>
-            <div className="w-full">
-              <div className="flex justify-between items-center text-xs font-mono text-neutral-300 mb-1">
-                <span>Health Score</span>
-                <span className="font-bold text-indigo-400">100%</span>
-              </div>
-              <div className="w-full bg-neutral-800 rounded-full h-1.5 overflow-hidden">
-                <div className="bg-gradient-to-r from-indigo-500 to-blue-500 h-full w-full rounded-full" />
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* ── 3. CHAPTERS SECTION HEADER & FILTER CONTROLS ── */}
       {chapters.length > 0 && (
         <div className="space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <h2 className="text-2xl font-black text-white tracking-tight">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-[#262626] pb-4">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
                 Chapters
               </h2>
-              <span className="px-3 py-1 rounded-full bg-[#0e2238] border border-[#1d4ed8]/35 text-[#38bdf8] text-xs font-bold font-mono">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#1E1E1E] border border-[#2F2F2F] text-neutral-200 text-xs font-bold font-mono">
                 {filteredChapters.length} of {chapters.length}
               </span>
+              {(searchQuery.trim() || readStatusFilter !== "all" || bookmarksOnly) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setReadStatusFilter("all");
+                    setBookmarksOnly(false);
+                  }}
+                  className="text-[11px] font-mono text-neutral-400 hover:text-white underline cursor-pointer ml-1"
+                >
+                  Reset Filters
+                </button>
+              )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               {/* Search Chapter */}
-              <div className="relative min-w-[220px]">
+              <div className="relative flex-1 min-w-[200px] sm:flex-initial sm:w-56">
                 <Search
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400"
                   size={14}
@@ -1093,73 +1141,87 @@ export const ChapterScraper: React.FC<ChapterScraperProps> = ({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search chapter..."
-                  className="w-full rounded-xl border border-[#1e2332] bg-[#0c0e14] hover:border-neutral-600 py-2 pl-9 pr-3 text-xs text-white placeholder:text-neutral-500 focus:border-[#2563eb] focus:outline-none font-mono shadow-inner transition-colors"
+                  className="w-full h-9 rounded-xl border border-[#262626] bg-[#121212] hover:border-[#3A3A3A] pl-9 pr-8 text-xs text-white placeholder:text-neutral-500 focus:border-[#3B82F6] focus:outline-none font-mono transition-colors"
                 />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear chapter search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white cursor-pointer"
+                  >
+                    <X size={13} />
+                  </button>
+                )}
               </div>
 
               {/* Status Filter Tabs */}
-              <div className="flex items-center bg-[#0c0e14] border border-[#1e2332] rounded-xl p-1 text-xs font-mono shadow-inner gap-1">
-                <button
-                  type="button"
-                  onClick={() => setReadStatusFilter("all")}
-                  className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
-                    readStatusFilter ==="all"
-                      ?"bg-[#2563eb] text-white shadow-md"
-                      :"text-neutral-400 hover:text-white hover:bg-white/5"
-                  }`}
-                >
-                  ALL
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setReadStatusFilter("unread")}
-                  className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
-                    readStatusFilter ==="unread"
-                      ?"bg-[#2563eb] text-white shadow-md"
-                      :"text-neutral-400 hover:text-white hover:bg-white/5"
-                  }`}
-                >
-                  DRAFT
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setReadStatusFilter("read")}
-                  className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
-                    readStatusFilter ==="read"
-                      ?"bg-[#2563eb] text-white shadow-md"
-                      :"text-neutral-400 hover:text-white hover:bg-white/5"
-                  }`}
-                >
-                  READY
-                </button>
+              <div className="flex items-center h-9 bg-[#121212] border border-[#262626] rounded-xl p-1 text-xs font-mono gap-1">
+                {[
+                  { id: "all", label: "ALL" },
+                  { id: "unread", label: "UNREAD" },
+                  { id: "read", label: "READ" },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setReadStatusFilter(tab.id as any)}
+                    className={`h-full px-2.5 rounded-lg font-bold transition-all cursor-pointer ${
+                      readStatusFilter === tab.id
+                        ? "bg-[#3B82F6] text-white shadow-sm shadow-blue-500/20"
+                        : "text-neutral-400 hover:text-white hover:bg-white/5"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
               </div>
+
+              {/* Bookmarks Only Toggle (Image 2 Secondary / Image 3 Active) */}
+              <button
+                type="button"
+                onClick={() => setBookmarksOnly((prev) => !prev)}
+                aria-pressed={bookmarksOnly}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-mono font-bold transition-colors cursor-pointer ${
+                  bookmarksOnly
+                    ? "border-[#3B82F6] bg-[#3B82F6] hover:bg-[#2563EB] text-white"
+                    : "border-[#2F2F2F] bg-[#1E1E1E] text-white hover:bg-[#2A2A2A] hover:border-neutral-600"
+                }`}
+                title="Show bookmarked chapters only"
+              >
+                <Bookmark
+                  size={13}
+                  className={bookmarksOnly ? "fill-white text-white" : "text-[#3B82F6]"}
+                />
+                <span>Saved</span>
+              </button>
 
               {/* Sort Order Dropdown */}
               <div className="relative">
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as any)}
-                  className="px-3.5 py-2 bg-[#0c0e14] border border-[#1e2332] hover:border-neutral-600 text-neutral-200 hover:text-white rounded-xl text-xs font-mono font-bold focus:outline-none focus:border-[#2563eb] cursor-pointer appearance-none pr-8 shadow-inner transition-colors"
+                  className="h-9 px-3 bg-[#1E1E1E] border border-[#2F2F2F] hover:bg-[#2A2A2A] hover:border-neutral-600 text-white rounded-xl text-xs font-mono font-bold focus:outline-none focus:border-[#3B82F6] cursor-pointer appearance-none pr-8 transition-colors"
                 >
                   <option value="latest">Newest First</option>
                   <option value="oldest">Oldest First</option>
                   <option value="rating">Top Rated</option>
                   <option value="likes">Most Likes</option>
                 </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-neutral-400">
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-[#3B82F6]">
                   <ChevronRight className="w-3.5 h-3.5 rotate-90" />
                 </div>
               </div>
 
               {/* View Mode Toggle */}
-              <div className="flex items-center bg-[#0c0e14] border border-[#1e2332] rounded-xl p-1 gap-1 shadow-inner">
+              <div className="flex items-center h-9 bg-[#121212] border border-[#262626] rounded-xl p-1 gap-1">
                 <button
                   type="button"
                   onClick={() => setViewMode("grid")}
-                  className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                  className={`h-full px-2 rounded-lg transition-all cursor-pointer ${
                     viewMode ==="grid"
-                      ?"bg-[#2563eb] text-white shadow-md"
-                      :"text-neutral-400 hover:text-white hover:bg-white/5"
+                      ?"bg-[#3B82F6] text-white shadow-sm"
+                      :"text-neutral-400 hover:text-white hover:bg-[#1E1E1E]"
                   }`}
                   title="Grid View"
                 >
@@ -1168,10 +1230,10 @@ export const ChapterScraper: React.FC<ChapterScraperProps> = ({
                 <button
                   type="button"
                   onClick={() => setViewMode("list")}
-                  className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                  className={`h-full px-2 rounded-lg transition-all cursor-pointer ${
                     viewMode ==="list"
-                      ?"bg-[#2563eb] text-white shadow-md"
-                      :"text-neutral-400 hover:text-white hover:bg-white/5"
+                      ?"bg-[#3B82F6] text-white shadow-sm"
+                      :"text-neutral-400 hover:text-white hover:bg-[#1E1E1E]"
                   }`}
                   title="List View"
                 >
@@ -1186,34 +1248,34 @@ export const ChapterScraper: React.FC<ChapterScraperProps> = ({
                   setIsMultiSelectMode(!isMultiSelectMode);
                   setSelectedUrls([]);
                 }}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-mono font-bold border transition-all cursor-pointer shadow-inner ${
+                className={`flex h-9 items-center gap-1.5 px-3 rounded-xl text-xs font-mono font-bold border transition-all cursor-pointer ${
                   isMultiSelectMode
-                    ?"bg-[#2563eb] border-blue-400 text-white shadow-md"
-                    :"bg-[#0c0e14] border-[#1e2332] hover:border-neutral-600 text-neutral-300 hover:text-white hover:bg-white/5"
+                    ?"bg-[#3B82F6] border-[#3B82F6] text-white shadow-sm"
+                    :"bg-[#1E1E1E] border-[#2F2F2F] hover:bg-[#2A2A2A] hover:border-neutral-600 text-white"
                 }`}
               >
-                <SlidersHorizontal size={13} />
+                <SlidersHorizontal size={13} className={isMultiSelectMode ? "text-white" : "text-[#3B82F6]"} />
                 <span>Multi-Select</span>
               </button>
             </div>
           </div>
 
-          {/* Multi-Select Floating Action Bar */}
+          {/* Multi-Select Action Bar */}
           {isMultiSelectMode && (
-            <div className="p-4 bg-[#0c0e14] border border-[#2563eb]/40 rounded-2xl flex flex-wrap gap-4 items-center justify-between animate-in slide-in-from-bottom-2 duration-300 shadow-xl backdrop-blur-xl">
+            <div className="p-3.5 bg-[#121212] border border-[#3B82F6]/40 rounded-2xl flex flex-wrap gap-3 items-center justify-between shadow-lg">
               <div className="flex items-center gap-3 text-xs font-mono">
                 <button
                   type="button"
                   onClick={selectAllChapters}
-                  className="text-[#38bdf8] hover:text-white font-bold underline cursor-pointer"
+                  className="text-[#93C5FD] hover:text-white font-bold underline cursor-pointer"
                 >
                   {selectedUrls.length === filteredChapters.length
                     ?"Deselect All"
                     :"Select All"}
                 </button>
                 <span className="text-neutral-400">
-                  Selected{""}
-                  <strong className="text-white">{selectedUrls.length}</strong>{""}
+                  Selected{" "}
+                  <strong className="text-white">{selectedUrls.length}</strong>{" "}
                   of {filteredChapters.length} chapters
                 </span>
               </div>
@@ -1223,7 +1285,7 @@ export const ChapterScraper: React.FC<ChapterScraperProps> = ({
                   type="button"
                   disabled={selectedUrls.length === 0}
                   onClick={handleBatchScrape}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-[#2563eb] hover:bg-[#1d4ed8] disabled:opacity-50 text-white rounded-xl text-xs font-mono font-bold transition-all cursor-pointer shadow-md"
+                  className="flex items-center gap-1.5 px-4 py-2 bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-50 text-white rounded-xl text-xs font-mono font-bold transition-all cursor-pointer shadow-md"
                 >
                   <Zap size={13} />
                   <span>Import Batch ({selectedUrls.length})</span>
@@ -1255,211 +1317,196 @@ export const ChapterScraper: React.FC<ChapterScraperProps> = ({
                   isRead={readUrls.includes(chapter.url)}
                   isMultiSelectMode={isMultiSelectMode}
                   isSelected={selectedUrls.includes(chapter.url)}
+                  isImporting={importingChapterUrl === chapter.url}
                   onToggleSelect={handleToggleSelect}
                 />
               ))}
             </div>
           ) : (
-            /* ── 5. CHAPTERS PAGE / TABLE VIEW ── */
-            <div className="rounded-2xl overflow-hidden border border-[#181a24] bg-[#090b10] shadow-2xl">
-              {/* Table header */}
-              <div className="grid grid-cols-[4.5rem_5.5rem_1fr_8.5rem_8rem_16rem] items-center px-4 py-3.5 bg-[#0e1017] border-b border-[#181a24] sticky top-0 z-10 text-[11px] font-mono font-bold tracking-widest text-neutral-400 uppercase select-none">
-                <span className="text-center">{isMultiSelectMode ?"Select" :"#"}</span>
-                <span className="text-center">Cover</span>
-                <span className="pl-3">Chapter Title</span>
-                <span className="text-center">Release Date</span>
-                <span className="text-center">Popularity</span>
-                <span className="text-right pr-3">Actions</span>
-              </div>
+            /* ── 5. BALANCED COMPACT CHAPTER LIST ROWS (2-Col on 2XL+, Single Col on Standard) ── */
+            <div className="grid grid-cols-1 2xl:grid-cols-2 gap-2.5">
+              {pagedChapters.map((chapter, idx) => {
+                const rawNum = (chapter.number ||"").trim();
+                const cleanNum = rawNum.replace(/^(?:episode|ep|chapter|ch)[\s._-]*/i,"").trim() || String(idx + 1);
+                const rawTitle = (chapter.title ||"")
+                  .replace(/^(?:episode|ep|chapter|ch)[\s._-]*\d+\s*[-:\u2013\u2014]?\s*/i,"")
+                  .replace(/^[-:\u2013\u2014\s]+|[-:\u2013\u2014\s]+$/g,"")
+                  .trim();
+                const titleIsSameAsNum = !rawTitle ||
+                  rawTitle.toLowerCase() === cleanNum.toLowerCase() ||
+                  rawTitle.toLowerCase() ===`chapter ${cleanNum}`.toLowerCase();
+                const isChapterRead = readUrls.includes(chapter.url);
+                const isChapterBookmarked = bookmarkedUrls.includes(chapter.url);
+                const isChapterSelected = selectedUrls.includes(chapter.url);
+                const displayTitle = !titleIsSameAsNum && rawTitle ? rawTitle :`Chapter ${cleanNum}`;
+                const formattedLikes = formatLikesCount(chapter.likes);
 
-              {/* Rows */}
-              <div className="divide-y divide-[#141620]">
-                {pagedChapters.map((chapter, idx) => {
-                  const rawNum = (chapter.number ||"").trim();
-                  const cleanNum = rawNum.replace(/^(?:episode|ep|chapter|ch)[\s._-]*/i,"").trim() || String(idx + 1);
-                  const rawTitle = (chapter.title ||"")
-                    .replace(/^(?:episode|ep|chapter|ch)[\s._-]*\d+\s*[-:\u2013\u2014]?\s*/i,"")
-                    .replace(/^[-:\u2013\u2014\s]+|[-:\u2013\u2014\s]+$/g,"")
-                    .trim();
-                  const titleIsSameAsNum = !rawTitle ||
-                    rawTitle.toLowerCase() === cleanNum.toLowerCase() ||
-                    rawTitle.toLowerCase() ===`chapter ${cleanNum}`.toLowerCase();
-                  const isChapterRead = readUrls.includes(chapter.url);
-                  const isChapterBookmarked = bookmarkedUrls.includes(chapter.url);
-                  const isChapterSelected = selectedUrls.includes(chapter.url);
-                  const displayTitle = !titleIsSameAsNum && rawTitle ? rawTitle :`Chapter ${cleanNum}`;
-                  const formattedLikes = formatLikesCount(chapter.likes);
-
-                  return (
-                    <div
-                      key={chapter.url}
-                      onClick={() => !importingChapterUrl && handleChapterClick(chapter)}
-                      className={`grid grid-cols-[4.5rem_5.5rem_1fr_8.5rem_8rem_16rem] items-center px-4 py-3 cursor-pointer transition-colors duration-150 group relative border-b border-[#141620] last:border-b-0 ${
-                        importingChapterUrl === chapter.url
-                          ?"bg-[#2563eb]/20 border-l-2 border-l-[#2563eb]"
-                          : isChapterSelected
-                          ?"bg-[#2563eb]/10 border-l-2 border-l-[#2563eb]"
-                          :"bg-[#090b10] hover:bg-[#0f121b]"
-                      }`}
-                    >
-                      {/* Multiselect / Episode Badge */}
+                return (
+                  <div
+                    key={chapter.url}
+                    onClick={() => {
+                      if (isMultiSelectMode) {
+                        handleToggleSelect(chapter.url);
+                        return;
+                      }
+                      if (!importingChapterUrl) handleChapterClick(chapter);
+                    }}
+                    className={`flex items-center justify-between gap-3 rounded-2xl border p-3 cursor-pointer transition-all duration-150 group ${
+                      importingChapterUrl === chapter.url
+                        ?"bg-[#3B82F6]/20 border-[#3B82F6]"
+                        : isChapterSelected
+                        ?"bg-[#1A202C] border-[#3B82F6]/70"
+                        :"bg-[#141414] border-[#262626] hover:border-[#3B82F6]/45 hover:bg-[#1A1D24]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       {isMultiSelectMode ? (
-                        <div className="flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-center pl-1 shrink-0" onClick={(e) => e.stopPropagation()}>
                           <input
                             type="checkbox"
                             checked={isChapterSelected}
                             onChange={() => handleToggleSelect(chapter.url)}
-                            className="w-4 h-4 rounded accent-[#2563eb] cursor-pointer"
+                            className="w-4 h-4 rounded accent-[#3B82F6] cursor-pointer"
                           />
                         </div>
                       ) : (
-                        <div className="flex items-center justify-center">
-                          <span className={`px-2.5 py-1 rounded-lg border font-mono text-[11px] font-bold transition-colors ${
-                            isChapterRead
-                              ?"bg-[#10121a] border-neutral-800 text-neutral-500"
-                              :"bg-[#13151f] border-[#1e2230] text-neutral-300 group-hover:border-[#2563eb]/50 group-hover:text-white"
-                          }`}>
-                            #{cleanNum.padStart(2,"0")}
-                          </span>
-                        </div>
+                        <span className={`px-2 py-1 rounded-lg border font-mono text-[11px] font-bold shrink-0 transition-colors ${
+                          isChapterRead
+                            ?"bg-[#121212] border-[#262626] text-neutral-500"
+                            :"bg-[#181818] border-[#262626] text-neutral-300 group-hover:border-[#3B82F6]/50 group-hover:text-white"
+                        }`}>
+                          #{cleanNum.padStart(2,"0")}
+                        </span>
                       )}
 
-                      {/* Thumbnail Preview */}
-                      <div className="flex items-center justify-center">
-                        <div className="w-14 h-10 rounded-lg overflow-hidden bg-[#13151f] border border-[#1e2230] group-hover:border-[#2563eb]/50 shadow-sm transition-all duration-200 group-hover:scale-105 shrink-0 relative">
-                          <img
-                            src={getProxiedImageUrl(chapter.cover_image || seriesMetadata?.cover_image, chapter.url)}
-                            alt=""
-                            className="w-full h-full object-cover"
-                            onError={(e) => { (e.target as HTMLImageElement).style.display ="none"; }}
-                          />
-                        </div>
+                      <div className="w-14 h-10 rounded-lg overflow-hidden bg-[#101010] border border-[#262626] group-hover:border-[#3B82F6]/50 transition-all shrink-0">
+                        <img
+                          src={getProxiedImageUrl(chapter.cover_image || seriesMetadata?.cover_image, chapter.url)}
+                          alt=""
+                          className="w-full h-full object-cover"
+                          onError={(e) => { (e.target as HTMLImageElement).style.display ="none"; }}
+                        />
                       </div>
 
-                      {/* Title & Status */}
-                      <div className="pl-3 min-w-0 space-y-1">
-                        <div className="flex items-center gap-2">
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-center gap-1.5 min-w-0">
                           <p className={`text-sm font-bold truncate transition-colors ${
                             isChapterRead
-                              ?"text-neutral-500"
-                              :"text-white group-hover:text-[#60A5FA]"
+                              ?"text-neutral-400"
+                              :"text-white group-hover:text-[#93C5FD]"
                           }`}>
                             {displayTitle}
                           </p>
                           {isChapterBookmarked && (
-                            <BookmarkCheck size={13} className="text-amber-400 fill-current shrink-0" />
+                            <BookmarkCheck size={13} className="text-[#60A5FA] fill-[#3B82F6] shrink-0" />
                           )}
                         </div>
-                        <div className="flex items-center gap-2 text-[10px] font-mono">
+
+                        <div className="flex flex-wrap items-center gap-2 text-[10.5px] font-mono">
                           {isChapterRead ? (
-                            <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold uppercase">
+                            <span className="px-1.5 py-0.5 rounded bg-[#3B82F6]/15 text-[#93C5FD] border border-[#3B82F6]/35 font-bold uppercase text-[9.5px]">
                               ✓ Read
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded-md bg-[#0e2238] text-[#38bdf8] border border-[#1d4ed8]/35 font-semibold">
+                            <span className="px-1.5 py-0.5 rounded bg-[#181818] text-neutral-300 border border-[#2F2F2F] font-semibold text-[9.5px]">
                               Available
                             </span>
                           )}
-                          <span className="text-neutral-600">•</span>
-                          <span className="text-neutral-400 text-[11px]">Webtoon Strip</span>
+                          {chapter.date && (
+                            <span className="inline-flex items-center gap-1 text-neutral-400">
+                              <Calendar size={11} className="text-[#60A5FA]/70" />
+                              {chapter.date}
+                            </span>
+                          )}
+                          {chapter.rating ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#3B82F6]/12 border border-[#3B82F6]/30 text-[#93C5FD] font-bold">
+                              <Star size={10} className="fill-[#60A5FA] text-[#60A5FA]" />
+                              {Number(chapter.rating).toFixed(1)}
+                            </span>
+                          ) : formattedLikes ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#181818] border border-[#2F2F2F] text-[#93C5FD] font-semibold">
+                              <ThumbsUp size={10} className="text-[#60A5FA]" />
+                              {formattedLikes}
+                            </span>
+                          ) : null}
                         </div>
                       </div>
-
-                      {/* Date */}
-                      <div className="flex items-center justify-center gap-1.5 text-xs font-mono text-neutral-400">
-                        <Calendar size={12} className="text-neutral-500 shrink-0" />
-                        <span>{chapter.date ||"—"}</span>
-                      </div>
-
-                      {/* Rating / Popularity */}
-                      <div className="flex items-center justify-center">
-                        {chapter.rating ? (
-                          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-400 text-xs font-mono font-bold">
-                            <Star size={11} className="fill-amber-400 text-amber-400 shrink-0" />
-                            <span>{Number(chapter.rating).toFixed(1)}</span>
-                          </div>
-                        ) : formattedLikes ? (
-                          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2b1016] border border-[#be123c]/25 text-[#fb7185] text-xs font-mono font-semibold">
-                            <ThumbsUp size={11} className="text-[#fb7185] shrink-0" />
-                            <span>{formattedLikes}</span>
-                          </div>
-                        ) : (
-                          <span className="text-neutral-600 text-xs font-mono">—</span>
-                        )}
-                      </div>
-
-                      {/* Action Buttons */}
-                      <div className="flex items-center justify-end gap-1.5 pr-2">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setPreviewChapter(chapter);
-                          }}
-                          className="p-2 rounded-xl bg-[#13151f] hover:bg-[#1c1f2e] text-neutral-400 hover:text-white border border-[#1e2230] transition-all cursor-pointer"
-                          title="Preview in Reader"
-                        >
-                          <Eye size={13} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleBookmarkToggle(chapter.url);
-                          }}
-                          className="p-2 rounded-xl bg-[#13151f] hover:bg-[#1c1f2e] text-neutral-400 hover:text-amber-400 border border-[#1e2230] transition-all cursor-pointer"
-                          title={isChapterBookmarked ?"Remove Bookmark" :"Bookmark Chapter"}
-                        >
-                          <Bookmark size={13} className={isChapterBookmarked ?"text-amber-400 fill-current" :""} />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={importingChapterUrl === chapter.url || Boolean(importingChapterUrl)}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleChapterClick(chapter);
-                          }}
-                          className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#3B82F6] hover:bg-[#2563EB] text-white font-mono font-bold text-xs transition-all shadow-md shadow-blue-500/25 cursor-pointer active:scale-95 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
-                          title="Import Chapter Images"
-                        >
-                          {importingChapterUrl === chapter.url ? (
-                            <>
-                              <Loader2 size={12} className="animate-spin text-white shrink-0" />
-                              <span>Extracting…</span>
-                            </>
-                          ) : (
-                            <>
-                              <ImageIcon size={12} className="shrink-0" />
-                              <span>Import Chapter Images</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
                     </div>
-                  );
-                })}
-              </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPreviewChapter(chapter);
+                        }}
+                        className="p-2 rounded-xl bg-[#1E1E1E] hover:bg-[#2A2A2A] text-white border border-[#2F2F2F] hover:border-neutral-600 transition-all cursor-pointer"
+                        title="Preview in Reader"
+                      >
+                        <Eye size={13} className="text-[#3B82F6]" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleBookmarkToggle(chapter.url);
+                        }}
+                        className={`p-2 rounded-xl border transition-all cursor-pointer ${
+                          isChapterBookmarked
+                            ? "bg-[#2A2A2A] border-neutral-500 text-white"
+                            : "bg-[#1E1E1E] hover:bg-[#2A2A2A] text-white border-[#2F2F2F] hover:border-neutral-600"
+                        }`}
+                        title={isChapterBookmarked ?"Remove Bookmark" :"Bookmark Chapter"}
+                      >
+                        <Bookmark size={13} className={isChapterBookmarked ?"text-[#3B82F6] fill-[#3B82F6]" :"text-[#3B82F6]"} />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={importingChapterUrl === chapter.url || Boolean(importingChapterUrl)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleChapterClick(chapter);
+                        }}
+                        className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#3B82F6] hover:bg-[#2563EB] text-white font-mono font-bold text-xs transition-all shadow-md shadow-blue-500/20 cursor-pointer active:scale-95 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+                        title="Import Chapter Images"
+                      >
+                        {importingChapterUrl === chapter.url ? (
+                          <>
+                            <Loader2 size={12} className="animate-spin text-white shrink-0" />
+                            <span>Extracting…</span>
+                          </>
+                        ) : (
+                          <>
+                            <ImageIcon size={12} className="shrink-0" />
+                            <span className="hidden sm:inline">Import</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
 
           {/* ── PAGINATION BAR ── */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between pt-4 px-1">
-              <span className="text-[11px] text-neutral-600 font-mono">
+            <div className="flex items-center justify-between pt-3 px-1">
+              <span className="text-[11px] text-neutral-400 font-mono">
                 {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filteredChapters.length)} of {filteredChapters.length} chapters
               </span>
               <div className="flex items-center gap-1">
                 <button
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={safePage === 1}
-                  className="px-2.5 py-1 rounded-lg text-[11px] font-bold font-mono border border-[#2A2A36] bg-[#111116] text-neutral-400 hover:text-white hover:bg-[#1E1E2A] disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg text-[11px] font-bold font-mono border border-[#262626] bg-[#141414] text-neutral-300 hover:text-white hover:border-[#3B82F6]/45 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
                 >
                   ‹ Prev
                 </button>
                 {safePage > 3 && (
                   <>
-                    <button onClick={() => setCurrentPage(1)} className="px-2.5 py-1 rounded-lg text-[11px] font-mono border border-[#2A2A36] bg-[#111116] text-neutral-400 hover:text-white hover:bg-[#1E1E2A] transition-all cursor-pointer">1</button>
-                    {safePage > 4 && <span className="text-neutral-700 px-1 text-xs">…</span>}
+                    <button onClick={() => setCurrentPage(1)} className="px-2.5 py-1 rounded-lg text-[11px] font-mono border border-[#262626] bg-[#141414] text-neutral-300 hover:text-white hover:border-[#3B82F6]/45 transition-all cursor-pointer">1</button>
+                    {safePage > 4 && <span className="text-neutral-600 px-1 text-xs">…</span>}
                   </>
                 )}
                 {pageNumbers.map((p) => (
@@ -1468,8 +1515,8 @@ export const ChapterScraper: React.FC<ChapterScraperProps> = ({
                     onClick={() => setCurrentPage(p)}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-bold font-mono border transition-all cursor-pointer ${
                       p === safePage
-                        ?"bg-[#3B82F6] border-[#3B82F6] text-white shadow-md"
-                        :"border-[#2A2A36] bg-[#111116] text-neutral-400 hover:text-white hover:bg-[#1E1E2A]"
+                        ?"bg-[#3B82F6] border-[#3B82F6] text-white shadow-sm"
+                        :"border-[#262626] bg-[#141414] text-neutral-300 hover:text-white hover:border-[#3B82F6]/45"
                     }`}
                   >
                     {p}
@@ -1477,14 +1524,14 @@ export const ChapterScraper: React.FC<ChapterScraperProps> = ({
                 ))}
                 {safePage < totalPages - 2 && (
                   <>
-                    {safePage < totalPages - 3 && <span className="text-neutral-700 px-1 text-xs">…</span>}
-                    <button onClick={() => setCurrentPage(totalPages)} className="px-2.5 py-1 rounded-lg text-[11px] font-mono border border-[#2A2A36] bg-[#111116] text-neutral-400 hover:text-white hover:bg-[#1E1E2A] transition-all cursor-pointer">{totalPages}</button>
+                    {safePage < totalPages - 3 && <span className="text-neutral-600 px-1 text-xs">…</span>}
+                    <button onClick={() => setCurrentPage(totalPages)} className="px-2.5 py-1 rounded-lg text-[11px] font-mono border border-[#262626] bg-[#141414] text-neutral-300 hover:text-white hover:border-[#3B82F6]/45 transition-all cursor-pointer">{totalPages}</button>
                   </>
                 )}
                 <button
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={safePage === totalPages}
-                  className="px-2.5 py-1 rounded-lg text-[11px] font-bold font-mono border border-[#2A2A36] bg-[#111116] text-neutral-400 hover:text-white hover:bg-[#1E1E2A] disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg text-[11px] font-bold font-mono border border-[#262626] bg-[#141414] text-neutral-300 hover:text-white hover:border-[#3B82F6]/45 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
                 >
                   Next ›
                 </button>
@@ -1497,85 +1544,34 @@ export const ChapterScraper: React.FC<ChapterScraperProps> = ({
         </div>
       )}
 
-      {/* ── EMPTY / ONBOARDING STATE (WHEN NO SERIES LOADED) ── */}
-      {!seriesMetadata && chapters.length === 0 && !isLoading && (
-        <div className="p-12 text-center bg-neutral-900/40 border border-transparent rounded-3xl backdrop-blur-xl space-y-6 shadow-2xl">
-          <div className="w-16 h-16 rounded-3xl bg-[#3B82F6]/10 border border-[#3B82F6]/25 flex items-center justify-center mx-auto text-[#3B82F6] shadow-xl shadow-black/50">
-            <Zap className="h-8 w-8 text-[#3B82F6]" />
+      {/* Quick saved series pills on standalone page when empty (no onboarding clutter or Go to Scraper bounce) */}
+      {isStandalone &&
+        !seriesMetadata &&
+        chapters.length === 0 &&
+        !isLoading &&
+        suggestions.length > 0 && (
+          <div className="rounded-2xl border border-[#262626] bg-[#121212] p-4 flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-neutral-400 mr-1">
+              Recent Series:
+            </span>
+            {suggestions.map((fav) => (
+              <button
+                key={fav.url || fav.title_no}
+                type="button"
+                onClick={() => {
+                  if (!fav.url) return;
+                  setUrlInput(fav.url);
+                  lastAutoScrapedUrlRef.current = fav.url;
+                  triggerScrape(fav.url, fav.title_no, false);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#3B82F6]/30 bg-[#3B82F6]/10 px-3 py-1.5 text-xs font-semibold text-[#93C5FD] hover:bg-[#3B82F6]/20 hover:text-white transition-colors cursor-pointer"
+              >
+                <Bookmark className="w-3 h-3 text-[#60A5FA]" />
+                <span>{fav.title || fav.url}</span>
+              </button>
+            ))}
           </div>
-
-          <div className="max-w-md mx-auto space-y-2">
-            <h3 className="text-xl font-bold text-white font-sans">
-              Ready to Scrape Comic Chapters
-            </h3>
-            <p className="text-xs text-neutral-400 leading-relaxed font-mono">
-              Paste any comic or manga series URL in the input bar above to
-              automatically fetch chapters, panel images, and ratings.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-left max-w-3xl mx-auto pt-4">
-            <div className="bg-neutral-955 border border-transparent rounded-2xl p-4 space-y-2">
-              <div className="flex items-center gap-2 text-[#3B82F6] font-bold text-xs font-mono">
-                <span className="w-5 h-5 rounded-full bg-[#3B82F6]/20 flex items-center justify-center text-[10px]">
-                  1
-                </span>
-                Paste Comic URL
-              </div>
-              <p className="text-[11px] text-neutral-500 font-mono">
-                Copy the URL from any supported comic site (Webtoons, Toonily,
-                FlameComics, etc.).
-              </p>
-            </div>
-
-            <div className="bg-neutral-955 border border-transparent rounded-2xl p-4 space-y-2">
-              <div className="flex items-center gap-2 text-[#3B82F6] font-bold text-xs font-mono">
-                <span className="w-5 h-5 rounded-full bg-[#3B82F6]/20 flex items-center justify-center text-[10px]">
-                  2
-                </span>
-                Preview &amp; Filter
-              </div>
-              <p className="text-[11px] text-neutral-500 font-mono">
-                Filter chapters by rating, date, or read panels full screen in
-                reader mode.
-              </p>
-            </div>
-
-            <div className="bg-neutral-955 border border-transparent rounded-2xl p-4 space-y-2">
-              <div className="flex items-center gap-2 text-[#3B82F6] font-bold text-xs font-mono">
-                <span className="w-5 h-5 rounded-full bg-[#3B82F6]/20 flex items-center justify-center text-[10px]">
-                  3
-                </span>
-                Import to Editor
-              </div>
-              <p className="text-[11px] text-neutral-500 font-mono">
-                Directly import chapter panels into the timeline video
-                workspace.
-              </p>
-            </div>
-          </div>
-
-          {/* New Chapter CTA button */}
-          <div className="flex justify-center pt-2">
-            <button
-              type="button"
-              onClick={() => {
-                const nav = (window as any).navigateTo;
-                if (typeof nav ==="function") {
-                  nav("/scraper");
-                } else {
-                  window.history.pushState({},"","/scraper");
-                  window.dispatchEvent(new Event("popstate"));
-                }
-              }}
-              className="flex items-center gap-2.5 px-6 py-3 rounded-2xl bg-[#3B82F6] hover:bg-[#2563EB] text-white font-extrabold text-sm shadow-lg shadow-black/50 transition-all hover:-translate-y-0.5 cursor-pointer active:scale-95 border border-[#60A5FA]/30"
-            >
-              <Plus className="w-4 h-4" />
-              Go to Scraper
-            </button>
-          </div>
-        </div>
-      )}
+        )}
 
       {/* ── QUICK PREVIEW LIGHTBOX READER MODAL ── */}
       {previewChapter &&

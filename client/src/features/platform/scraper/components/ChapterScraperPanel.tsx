@@ -1,11 +1,19 @@
 import React from "react";
-import { Sparkles, Book, UploadCloud } from "lucide-react";
+import {
+  Sparkles,
+  SlidersHorizontal,
+  RotateCcw,
+  Scissors,
+  Layers,
+  ChevronDown,
+} from "lucide-react";
 import { NotificationType } from "@/features/platform/notifications";
 import { ScraperInputToolbar } from "./panel/ScraperInputToolbar";
 import { LocalImageUploadZone } from "./panel/LocalImageUploadZone";
-import { AIGeneratedSeries } from "@/features/intelligence/series/components/AIGeneratedSeries";
+import { ChapterScraper } from "@/features/platform/scraper/chapter-scraper/components/ChapterScraper";
+import type { Chapter } from "@/features/platform/scraper/chapter-scraper/types/ChapterTypes";
 import type { SeparateUrlResult } from "@/features/platform/scraper/api/scraper";
-import { Tooltip } from "@/shared/ui/common/TooltipPortal";
+import { validateChapterUrl } from "@/shared/utils";
 
 export interface UrlInputPanelProps {
   targetUrl: string;
@@ -46,16 +54,19 @@ export interface UrlInputPanelProps {
   actionSlot?: React.ReactNode;
   onOpenChapterScraper?: (url: string) => void;
   onOpenEpisodeScraper?: (url: string) => void;
+  onSelectChapter?: (chapter: Chapter) => void | Promise<void>;
+  onSelectMultipleChapters?: (chapters: Chapter[]) => void | Promise<void>;
+  onSeriesBrowserUrlChange?: (seriesUrl: string | null) => void;
+  scrapeImages?: (url: string, projectId: string) => Promise<boolean>;
   fetchWithInterceptor?: typeof fetch;
   onUploadImages?: (files: FileList | File[]) => void;
+  recentProjects?: any[];
 }
 
 const UrlInputPanel = React.memo((props: UrlInputPanelProps) => {
   const {
     targetUrl,
     setTargetUrl,
-    selectedModel,
-    setSelectedModel,
     isProcessing,
     isScraping = false,
     handleScrape,
@@ -66,191 +77,305 @@ const UrlInputPanel = React.memo((props: UrlInputPanelProps) => {
     setSeriesTitle,
     chapterNumber = "",
     setChapterNumber,
-    chapterTitle = "",
     setChapterTitle,
     scrapedGenre = "",
     setScrapedGenre,
-    seriesAuthor = "",
-    setSeriesAuthor,
-    seriesCoverImage = "",
-    setSeriesCoverImage,
-    seriesSynopsis = "",
-    setSeriesSynopsis,
     smartSlice = true,
     setSmartSlice,
     resetWorkspace,
-    cropSensitivity = 50,
-    setCropSensitivity,
     autoSplitTallStrips = true,
     setAutoSplitTallStrips,
     actionSlot,
-    onOpenChapterScraper,
-    onOpenEpisodeScraper,
+    onSelectChapter,
+    onSelectMultipleChapters,
+    onSeriesBrowserUrlChange,
+    scrapeImages,
+    fetchWithInterceptor,
     onUploadImages,
   } = props;
 
-  const [inputMode, setInputMode] = React.useState<"url" | "upload" | "ai_series">("url");
   const [selectedFiles, setSelectedFiles] = React.useState<File[]>([]);
   const [separatedData, setSeparatedData] =
     React.useState<SeparateUrlResult | null>(null);
+  const [manualInlineSeriesUrl, setManualInlineSeriesUrl] = React.useState<
+    string | null
+  >(null);
+  const [showParameters, setShowParameters] = React.useState<boolean>(false);
+
+  React.useEffect(() => {
+    setManualInlineSeriesUrl(null);
+  }, [targetUrl]);
+
+  const isCatalogUrl = React.useMemo(() => {
+    const trimmed = targetUrl.trim();
+    if (!trimmed) return false;
+    const validation = validateChapterUrl(trimmed);
+    return Boolean(
+      validation.isList ||
+        (trimmed.includes("/list?") && trimmed.includes("title_no=")) ||
+        (separatedData?.success &&
+          separatedData.is_chapter_url === false &&
+          Boolean(separatedData.series_url))
+    );
+  }, [targetUrl, separatedData]);
+
+  const activeInlineSeriesUrl = React.useMemo(() => {
+    if (isCatalogUrl) {
+      return (separatedData?.series_url || targetUrl).trim() || null;
+    }
+    return manualInlineSeriesUrl;
+  }, [isCatalogUrl, separatedData, targetUrl, manualInlineSeriesUrl]);
+
+  React.useEffect(() => {
+    onSeriesBrowserUrlChange?.(activeInlineSeriesUrl);
+  }, [activeInlineSeriesUrl, onSeriesBrowserUrlChange]);
+
+  const hasCustomInput = Boolean(
+    targetUrl.trim() ||
+      seriesTitle.trim() ||
+      chapterNumber.trim() ||
+      scrapedGenre.trim() ||
+      selectedFiles.length > 0
+  );
+
+  const handleResetAll = () => {
+    setTargetUrl("");
+    setSeparatedData(null);
+    setManualInlineSeriesUrl(null);
+    setSelectedFiles([]);
+    setSeriesTitle?.("");
+    setChapterNumber?.("");
+    setChapterTitle?.("");
+    setScrapedGenre?.("");
+    resetWorkspace?.();
+  };
+
+  const defaultFetch =
+    fetchWithInterceptor || (window.fetch.bind(window) as typeof fetch);
 
   return (
     <div
       id="dynamic_input_box"
-      className="relative z-20 rounded-2xl border border-[#2F2F2F] bg-[#141414]/90 p-4 sm:p-7 shadow-md space-y-6 min-w-0 w-full overflow-visible"
+      className="relative z-20 rounded-2xl border border-[#2F2F2F] bg-[#141414] p-4 sm:p-5 lg:p-6 shadow-lg space-y-4 min-w-0 w-full overflow-visible"
     >
-      {/* 1. Header Section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="w-fit flex items-center gap-2 px-3 py-1 rounded-full bg-[#1E1E1E] border border-[#2F2F2F] text-[#60A5FA] shadow-sm">
-            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#3B82F6]" />
-            <span className="text-[10px] font-black tracking-[0.2em] uppercase font-mono">
-              {inputMode === "ai_series" ? "Autonomous Series Studio" : "Project Constructor"}
-            </span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-[1.1]">
-            {inputMode === "ai_series" ? "Generate AI Multi-Chapter Series" : "Initialize New Video Pipeline"}
+      {/* 1. Single Unified Scraper Header + Controls */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#262626] pb-4">
+        <div className="space-y-1 min-w-0">
+          <span className="w-fit inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1E1E1E] border border-[#2F2F2F] text-neutral-200 text-[10px] font-black tracking-[0.16em] uppercase font-mono">
+            <Sparkles className="h-3 w-3 shrink-0 text-[#3B82F6]" />
+            Project Constructor
+          </span>
+          <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-tight">
+            Initialize New Video Pipeline
           </h2>
           <p className="text-xs sm:text-sm text-neutral-400 font-medium">
-            {inputMode === "ai_series"
-              ? "Architect original Korean Manhwa, Japanese Manga, or Cinematic Anime series with 2D diffusion artwork and Edge-TTS voice dubbing."
-              : "Define your project parameters and Manhwa, Manga, or Webcomic source link to begin."}
+            Import panels from any Manhwa, Manga, or Webtoon URL, or drop local chapter images directly.
           </p>
         </div>
-      </div>
 
-      {/* 2. Input Mode Selector & Tab Header */}
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2F2F2F] pb-4">
-          <div className="flex flex-wrap items-center w-full sm:w-fit p-1 rounded-2xl bg-[#121212] border border-[#2F2F2F] gap-1.5 shadow-inner">
-            <Tooltip
-              text="Import panels via online webtoon, manga, or comic reader URL"
-              placement="bottom"
+        {/* Right Header Controls: Parameters + Reset (Image 2 Secondary Style) */}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowParameters((prev) => !prev)}
+            aria-expanded={showParameters}
+            className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3.5 text-xs font-bold transition-all cursor-pointer select-none ${
+              showParameters
+                ? "border-neutral-500 bg-[#2A2A2A] text-white"
+                : "border-[#2F2F2F] bg-[#1E1E1E] text-white hover:bg-[#2A2A2A] hover:border-neutral-600"
+            }`}
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[#3B82F6]" />
+            <span>Parameters</span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 text-neutral-400 transition-transform duration-200 ${
+                showParameters ? "rotate-180 text-white" : ""
+              }`}
+            />
+          </button>
+
+          {hasCustomInput && (
+            <button
+              type="button"
+              onClick={handleResetAll}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#2F2F2F] bg-[#1E1E1E] hover:bg-[#2A2A2A] hover:border-neutral-600 px-3.5 text-xs font-bold text-white transition-colors cursor-pointer"
+              title="Reset pipeline inputs"
             >
-              <button
-                type="button"
-                onClick={() => setInputMode("url")}
-                className={`min-w-0 px-3 sm:px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-center leading-tight cursor-pointer ${
-                  inputMode === "url"
-                    ? "bg-neutral-800 text-white border border-neutral-700 font-bold shadow-sm"
-                    : "text-neutral-400 hover:text-white hover:bg-[#1E1E1E] hover:border-neutral-700 border border-[#2F2F2F]"
-                }`}
-                aria-label="Scrape Comic / Manhwa URL"
-              >
-                <Book
-                  className={`w-4 h-4 ${
-                    inputMode === "url" ? "text-white" : "text-neutral-400"
-                  }`}
-                />
-                <span className="min-w-0">Scrape Comic / Manhwa URL</span>
-              </button>
-            </Tooltip>
-
-            <Tooltip
-              text="Upload raw PNG/JPG image files from your computer"
-              placement="bottom"
-            >
-              <button
-                type="button"
-                onClick={() => setInputMode("upload")}
-                className={`min-w-0 px-3 sm:px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-center leading-tight cursor-pointer ${
-                  inputMode === "upload"
-                    ? "bg-neutral-800 text-white border border-neutral-700 font-bold shadow-sm"
-                    : "text-neutral-400 hover:text-white hover:bg-[#1E1E1E] hover:border-neutral-700 border border-[#2F2F2F]"
-                }`}
-                aria-label="Upload Local Images"
-              >
-                <UploadCloud
-                  className={`w-4 h-4 ${
-                    inputMode === "upload" ? "text-white" : "text-neutral-400"
-                  }`}
-                />
-                <span className="min-w-0">Upload Local Images</span>
-                {selectedFiles.length > 0 && (
-                  <span className="px-2 py-0.5 text-[9px] font-black bg-white/20 text-white rounded-full font-mono">
-                    {selectedFiles.length}
-                  </span>
-                )}
-              </button>
-            </Tooltip>
-
-            {/* TAB 3: Generate AI Series */}
-            <Tooltip
-              text="Architect original multi-chapter series with AI story architecture, 2D art, and voice dubbing"
-              placement="bottom"
-            >
-              <button
-                type="button"
-                onClick={() => setInputMode("ai_series")}
-                className={`min-w-0 px-3 sm:px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-center leading-tight cursor-pointer ${
-                  inputMode === "ai_series"
-                    ? "bg-neutral-800 text-white border border-neutral-700 font-bold shadow-sm"
-                    : "text-neutral-400 hover:text-white hover:bg-[#1E1E1E] hover:border-neutral-700 border border-[#2F2F2F]"
-                }`}
-                aria-label="Generate AI Series"
-              >
-                <Sparkles
-                  className={`w-4 h-4 ${
-                    inputMode === "ai_series" ? "text-white" : "text-neutral-400"
-                  }`}
-                />
-                <span className="min-w-0">Generate AI Series</span>
-              </button>
-            </Tooltip>
-          </div>
-
-          {/* Platform Badge Aligned in Tab Header Row */}
-          {inputMode === "url" && separatedData && separatedData.success && (
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#1E1E1E] border border-[#2F2F2F] text-xs shadow-md animate-fade-in">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#3B82F6] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#3B82F6]"></span>
-              </span>
-              <span className="font-bold text-[#60A5FA] tracking-wider text-[11px] uppercase font-mono">
-                {separatedData.platform && separatedData.platform !== "unknown"
-                  ? separatedData.platform.toUpperCase()
-                  : separatedData.domain}
-              </span>
-              <span className="text-neutral-500 font-bold">•</span>
-              <span className="text-white font-medium text-[11px]">
-                {separatedData.is_chapter_url
-                  ? separatedData.chapter_number
-                    ? `Chapter ${separatedData.chapter_number}`
-                    : "Chapter Viewer"
-                  : "Series Catalog"}
-              </span>
-            </div>
+              <RotateCcw className="w-3.5 h-3.5 text-[#3B82F6]" />
+              <span>Reset</span>
+            </button>
           )}
         </div>
-
-        {inputMode === "ai_series" ? (
-          <AIGeneratedSeries addNotification={addNotification} />
-        ) : inputMode === "upload" ? (
-          <LocalImageUploadZone
-            selectedFiles={selectedFiles}
-            setSelectedFiles={setSelectedFiles}
-            onUploadImages={onUploadImages}
-            addNotification={addNotification}
-          />
-        ) : (
-          <ScraperInputToolbar
-            targetUrl={targetUrl}
-            setTargetUrl={setTargetUrl}
-            isScraping={isScraping}
-            isProcessing={isProcessing}
-            handleScrape={handleScrape}
-            onOpenChapterScraper={onOpenChapterScraper || onOpenEpisodeScraper}
-            onOpenEpisodeScraper={onOpenChapterScraper || onOpenEpisodeScraper}
-            actionSlot={actionSlot}
-            setSeriesTitle={setSeriesTitle}
-            setScrapedGenre={setScrapedGenre}
-            setChapterNumber={setChapterNumber}
-            setChapterTitle={setChapterTitle}
-            fetchWithInterceptor={props.fetchWithInterceptor}
-            onSeparatedDataChange={setSeparatedData}
-          />
-        )}
       </div>
+
+      {/* Expandable 5-Field Project & Slicing Parameters Panel */}
+      {showParameters && (
+        <div className="rounded-2xl border border-[#262626] bg-[#121212] p-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[1.6fr_0.8fr_1.2fr_1.6fr_1.5fr] gap-3 animate-fade-in">
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400">
+              Series Title
+            </label>
+            <input
+              type="text"
+              value={seriesTitle}
+              onChange={(e) => setSeriesTitle?.(e.target.value)}
+              placeholder="Auto-detected from URL"
+              className="h-9 w-full rounded-xl border border-[#262626] bg-[#161616] px-3 text-xs text-white placeholder:text-neutral-500 outline-none focus:border-[#3B82F6]"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400">
+              Chapter #
+            </label>
+            <input
+              type="text"
+              value={chapterNumber}
+              onChange={(e) => setChapterNumber?.(e.target.value)}
+              placeholder="e.g. 1"
+              className="h-9 w-full rounded-xl border border-[#262626] bg-[#161616] px-3 text-xs font-mono text-white placeholder:text-neutral-500 outline-none focus:border-[#3B82F6]"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400">
+              Genre
+            </label>
+            <input
+              type="text"
+              value={scrapedGenre}
+              onChange={(e) => setScrapedGenre?.(e.target.value)}
+              placeholder="e.g. Romance"
+              className="h-9 w-full rounded-xl border border-[#262626] bg-[#161616] px-3 text-xs text-white placeholder:text-neutral-500 outline-none focus:border-[#3B82F6]"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400">
+              Narration Style
+            </label>
+            <div className="grid grid-cols-3 h-9 rounded-xl border border-[#262626] bg-[#161616] p-0.5 text-[11px]">
+              {[
+                { id: "short", label: "Crisp" },
+                { id: "balanced", label: "Balanced" },
+                { id: "long", label: "Detailed" },
+              ].map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setNarrationStyle?.(opt.id)}
+                  className={`rounded-lg font-semibold transition-colors cursor-pointer ${
+                    narrationStyle === opt.id
+                      ? "bg-[#3B82F6] text-white"
+                      : "text-neutral-400 hover:text-white"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-1.5 sm:col-span-2 xl:col-span-1">
+            <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400">
+              Panel Slicing
+            </label>
+            <div className="grid grid-cols-2 gap-2 h-9">
+              <button
+                type="button"
+                onClick={() => setSmartSlice?.(!smartSlice)}
+                aria-pressed={smartSlice}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer ${
+                  smartSlice
+                    ? "border-[#3B82F6] bg-[#3B82F6] hover:bg-[#2563EB] text-white"
+                    : "border-[#2F2F2F] bg-[#1E1E1E] text-neutral-300 hover:text-white hover:bg-[#2A2A2A]"
+                }`}
+              >
+                <Scissors
+                  className={`w-3 h-3 ${
+                    smartSlice ? "text-white" : "text-[#3B82F6]"
+                  }`}
+                />
+                <span>Smart Slice</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setAutoSplitTallStrips?.(!autoSplitTallStrips)}
+                aria-pressed={autoSplitTallStrips}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer ${
+                  autoSplitTallStrips
+                    ? "border-[#3B82F6] bg-[#3B82F6] hover:bg-[#2563EB] text-white"
+                    : "border-[#2F2F2F] bg-[#1E1E1E] text-neutral-300 hover:text-white hover:bg-[#2A2A2A]"
+                }`}
+              >
+                <Layers
+                  className={`w-3 h-3 ${
+                    autoSplitTallStrips ? "text-white" : "text-[#3B82F6]"
+                  }`}
+                />
+                <span>Auto Split</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 2. Balanced Asymmetric Studio Grid: Generous URL Input (Left) + Compact Upload Card (Right) */}
+      <div className="grid grid-cols-1 xl:grid-cols-[1fr_280px] gap-4 items-stretch">
+        <ScraperInputToolbar
+          targetUrl={targetUrl}
+          setTargetUrl={setTargetUrl}
+          isScraping={isScraping}
+          isProcessing={isProcessing}
+          handleScrape={handleScrape}
+          actionSlot={actionSlot}
+          setSeriesTitle={setSeriesTitle}
+          setScrapedGenre={setScrapedGenre}
+          setChapterNumber={setChapterNumber}
+          setChapterTitle={setChapterTitle}
+          fetchWithInterceptor={defaultFetch}
+          recentProjects={props.recentProjects}
+          onSeparatedDataChange={setSeparatedData}
+          resetWorkspace={resetWorkspace}
+          showInlineSeries={Boolean(manualInlineSeriesUrl)}
+          onToggleInlineSeries={(seriesUrl) =>
+            setManualInlineSeriesUrl((prev) => (prev ? null : seriesUrl))
+          }
+        />
+
+        <LocalImageUploadZone
+          variant="cardOnly"
+          selectedFiles={selectedFiles}
+          setSelectedFiles={setSelectedFiles}
+          onUploadImages={onUploadImages}
+          addNotification={addNotification}
+        />
+      </div>
+
+      {/* 3. Full-Width Ordered Pages Queue Tray (Shown cleanly when local images are selected) */}
+      <LocalImageUploadZone
+        variant="queueOnly"
+        selectedFiles={selectedFiles}
+        setSelectedFiles={setSelectedFiles}
+        onUploadImages={onUploadImages}
+        addNotification={addNotification}
+      />
+
+      {/* Fallback inline render if parent did not opt into top-level placement */}
+      {!onSeriesBrowserUrlChange && activeInlineSeriesUrl && (
+        <div className="pt-4 border-t border-[#262626]">
+          <ChapterScraper
+            key={activeInlineSeriesUrl}
+            isStandalone={false}
+            initialSeriesName={activeInlineSeriesUrl}
+            addNotification={addNotification}
+            fetchWithInterceptor={defaultFetch}
+            scrapeImages={scrapeImages}
+            onChapterSelect={onSelectChapter}
+            onMultipleChaptersSelect={onSelectMultipleChapters}
+          />
+        </div>
+      )}
     </div>
   );
 });

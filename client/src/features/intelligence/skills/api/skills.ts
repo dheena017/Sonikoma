@@ -239,7 +239,8 @@ export const getVoices = async (
 
 export const generateAudio = async (
   fetchWithInterceptor: FetchClient,
-  data: any
+  data: any,
+  options?: RequestInit
 ): Promise<ApiResponse<any>> => {
   const endpoint = "/api/v1/audio/synthesize-panel-audio";
   const startedAt = performance.now();
@@ -248,6 +249,7 @@ export const generateAudio = async (
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
+      ...options,
     });
     logAudioEndpoint("POST", endpoint, data, response, startedAt);
     return response;
@@ -256,6 +258,8 @@ export const generateAudio = async (
     throw error;
   }
 };
+
+export const generateTts = generateAudio;
 
 export const batchGenerateAudio = async (
   fetchWithInterceptor: FetchClient,

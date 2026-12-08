@@ -1,5 +1,5 @@
 import React, { useCallback } from "react";
-import { Film, Activity, Sparkles, Folder } from "lucide-react";
+import { Film, Activity, Sparkles, Folder, Search, ArrowRight, X } from "lucide-react";
 import ProjectCard from "@/features/platform/projects/components/ProjectCard";
 import { ProjectCardSkeleton } from "@/shared/ui/loading";
 import type { Project, AISeriesProject } from "../types";
@@ -13,6 +13,7 @@ interface DashboardProjectSectionProps {
   projects: Project[];
   hasProjects: boolean;
   searchQuery: string;
+  setSearchQuery: (q: string) => void;
   activeTab: "normal" | "ai";
   setActiveTab: (tab: "normal" | "ai") => void;
   aiSeriesList: AISeriesProject[];
@@ -38,6 +39,7 @@ export default function DashboardProjectSection({
   projects,
   hasProjects,
   searchQuery,
+  setSearchQuery,
   activeTab,
   setActiveTab,
   filteredAiSeries,
@@ -70,7 +72,7 @@ export default function DashboardProjectSection({
   const renderAiSeriesContent = () => {
     if (loadingAiSeries) {
       return (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,195px),1fr))] gap-3">
           <ProjectCardSkeleton count={4} />
         </div>
       );
@@ -78,21 +80,21 @@ export default function DashboardProjectSection({
 
     if (filteredAiSeries.length === 0) {
       return (
-        <div className="border border-white/5 bg-[#0b0b0e]/50 rounded-3xl p-12 text-center flex flex-col items-center justify-center">
-          <div className="w-16 h-16 rounded-3xl bg-neutral-900 border border-white/5 flex items-center justify-center text-amber-400 mb-4">
-            <Sparkles className="h-8 w-8" />
+        <div className="border border-[#262626] bg-[#101010] rounded-2xl p-10 text-center flex flex-col items-center justify-center">
+          <div className="w-14 h-14 rounded-2xl bg-[#181818] border border-[#2F2F2F] flex items-center justify-center text-[#3B82F6] mb-3">
+            <Sparkles className="h-7 w-7" />
           </div>
-          <h3 className="text-lg font-bold text-white mb-2">No AI series yet</h3>
-          <p className="text-sm text-neutral-400 max-w-sm mb-6 font-mono">
+          <h3 className="text-base font-bold text-white mb-1.5">No AI series yet</h3>
+          <p className="text-xs text-neutral-400 max-w-sm mb-5 font-mono">
             {searchQuery
               ? `No AI series match "${searchQuery}".`
               : "You haven't generated any AI series yet. Launch the AI Studio to construct one!"}
           </p>
           <button
-            onClick={() => navigateToDashboardPath("/scraper")}
-            className="px-6 py-2.5 bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded-xl font-bold text-sm transition-all cursor-pointer shadow-lg inline-flex items-center gap-2"
+            onClick={() => navigateToDashboardPath("/creative-suite/ai-series")}
+            className="px-5 py-2 bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded-xl font-bold text-xs transition-all cursor-pointer shadow-lg inline-flex items-center gap-2"
           >
-            <Sparkles className="w-4 h-4 text-amber-300" />
+            <Sparkles className="w-4 h-4 text-white" />
             <span>Construct AI Series</span>
           </button>
         </div>
@@ -100,7 +102,7 @@ export default function DashboardProjectSection({
     }
 
     return (
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,195px),1fr))] gap-3">
         {filteredAiSeries.slice(0, 8).map((series) => (
           <AISeriesGridCard
             key={series.series_id}
@@ -118,7 +120,7 @@ export default function DashboardProjectSection({
   const renderProjectsContent = () => {
     if (loading) {
       return (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,195px),1fr))] gap-3">
           <ProjectCardSkeleton count={4} />
         </div>
       );
@@ -167,7 +169,7 @@ export default function DashboardProjectSection({
     }
 
     return (
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,195px),1fr))] gap-3">
         {projects.slice(0, 8).map((project) => (
           <ProjectCard
             key={project.project_id}
@@ -194,22 +196,22 @@ export default function DashboardProjectSection({
   return (
     <div>
       {/* Tab Switcher & Section Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-        <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-xl font-bold flex items-center gap-2">
-            <Film className="h-5 w-5 text-neutral-400" />
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h2 className="text-base sm:text-lg font-bold flex items-center gap-2 text-[#E5E5E5]">
+            <Film className="h-4 w-4 text-[#60A5FA]" />
             Recent Series
           </h2>
 
           {/* 2 Tabs: Normal Projects & AI Series */}
-          <div className="flex items-center p-1 rounded-xl bg-neutral-900/80 border border-neutral-800 gap-1 ml-0 sm:ml-2">
+          <div className="flex items-center p-0.5 rounded-xl bg-[#101010] border border-[#262626] gap-1">
             <button
               type="button"
               onClick={() => setActiveTab("normal")}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 activeTab === "normal"
-                  ? "bg-[#3B82F6] text-white"
-                  : "text-neutral-400 hover:text-white hover:bg-neutral-800/60"
+                  ? "bg-[#3B82F6] text-white shadow-sm"
+                  : "text-neutral-400 hover:text-white hover:bg-[#1A1A1A]"
               }`}
             >
               <Folder className="w-3.5 h-3.5" />
@@ -219,7 +221,7 @@ export default function DashboardProjectSection({
                   className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${
                     activeTab === "normal"
                       ? "bg-white/20 text-white"
-                      : "bg-neutral-800 text-neutral-400"
+                      : "bg-[#1A1A1A] text-[#60A5FA] border border-[#262626]"
                   }`}
                 >
                   {projects.length}
@@ -232,18 +234,18 @@ export default function DashboardProjectSection({
               onClick={() => setActiveTab("ai")}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 activeTab === "ai"
-                  ? "bg-[#3B82F6] text-white"
-                  : "text-neutral-400 hover:text-white hover:bg-neutral-800/60"
+                  ? "bg-[#3B82F6] text-white shadow-sm"
+                  : "text-neutral-400 hover:text-white hover:bg-[#1A1A1A]"
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+              <Sparkles className="w-3.5 h-3.5 text-[#60A5FA]" />
               <span>AI Series Projects</span>
               {!loadingAiSeries && (
                 <span
                   className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${
                     activeTab === "ai"
                       ? "bg-white/20 text-white"
-                      : "bg-neutral-800 text-neutral-400"
+                      : "bg-[#1A1A1A] text-[#60A5FA] border border-[#262626]"
                   }`}
                 >
                   {filteredAiSeries.length}
@@ -251,6 +253,43 @@ export default function DashboardProjectSection({
               )}
             </button>
           </div>
+        </div>
+
+        {/* Inline Filter Search + View All */}
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="relative flex-1 sm:w-48">
+            <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Filter series..."
+              className="w-full h-8 pl-8 pr-7 rounded-xl bg-[#111111] border border-[#262626] focus:border-[#3B82F6]/60 text-xs text-white placeholder:text-neutral-500 focus:outline-none font-sans"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white cursor-pointer"
+                aria-label="Clear filter"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              navigateToDashboardPath(
+                activeTab === "ai" ? "/creative-suite/ai-series" : "/projects"
+              )
+            }
+            className="h-8 px-2.5 rounded-xl bg-[#161616] hover:bg-[#1E1E1E] border border-[#262626] hover:border-[#3B82F6]/45 text-[11px] font-mono font-bold text-[#93C5FD] hover:text-white flex items-center gap-1 transition-all cursor-pointer shrink-0"
+          >
+            <span>View All</span>
+            <ArrowRight className="w-3 h-3" />
+          </button>
         </div>
       </div>
 

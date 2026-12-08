@@ -14,4 +14,6 @@ export * from "@/features/intelligence/core/api/ai";
 export * from "@/features/intelligence/series/api/aiSeries";
 export * from "@/features/intelligence/skills/api/skills";
 export * from "@/features/creative/youtube/api/export";
+export * from "@/features/workspace/auto-crop/api/image";
 export * from "@/features/workspace/auto-crop/api/crop";
+export * from "@/features/workspace/auto-crop/api/panels";

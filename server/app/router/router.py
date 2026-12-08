@@ -21,7 +21,7 @@ from features.auth.router import auth_router
 from features.platform.projects.router import project_router
 from features.platform.scraper import scraper_router
 from features.platform.scraper.proxy import proxy_router
-from features.workspace.router import storyboard_router
+from features.workspace.router import storyboard_router, images_router, panels_detect_router
 from features.ai.router import ai_router
 from features.audio.router import audio_router
 from features.platform.jobs import jobs_router
@@ -41,6 +41,8 @@ api_router.include_router(project_router,        prefix="/api/v1/projects", tags
 api_router.include_router(scraper_router,        prefix="/api/v1/scraper", tags=["03. Webtoon Scraping"])
 api_router.include_router(proxy_router,          prefix="/api/v1/proxy", tags=["03. Webtoon Scraping"])
 api_router.include_router(storyboard_router,     prefix="/api/v1/storyboard", tags=["06. Storyboard AI"])
+api_router.include_router(images_router,         prefix="/api/v1/images")
+api_router.include_router(panels_detect_router,  prefix="/api/v1/panels/detect")
 api_router.include_router(ai_router,             prefix="/api/v1/ai")
 api_router.include_router(providers_router,      prefix="/api/v1/providers", tags=["07. AI Providers & Models"])
 api_router.include_router(audio_router,          prefix="/api/v1/audio", tags=["09. Audio Synthesis"])

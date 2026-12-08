@@ -16,9 +16,6 @@ import {
   Tag,
   ExternalLink,
   BookOpen,
-  FolderSync,
-  Loader2,
-  AlertCircle,
 } from "lucide-react";
 import {
   getUserAvatarUrl,
@@ -31,10 +28,6 @@ import { useProjectStore } from "@/features/platform/projects/store/useProjectSt
 import { GlobalSearchBar } from "@/features/platform/shell/components/GlobalSearchBar";
 import { Tooltip } from "@/shared/ui/common/TooltipPortal";
 import { SonikomaLogo } from "@/shared/ui/branding";
-import {
-  EditorLayoutSwitcher,
-  type EditorLayoutMode,
-} from "@/features/workspace/shell/components/EditorLayoutSwitcher";
 
 interface EditorPageHeaderProps {
   title: string;
@@ -68,8 +61,6 @@ interface EditorPageHeaderProps {
   navigateTo?: (path: string) => void;
   user?: any;
   addNotification?: (message: string, type?: string) => void;
-  editorLayoutMode?: EditorLayoutMode;
-  onChangeEditorLayoutMode?: (mode: EditorLayoutMode) => void;
 }
 
 const EditorPageHeader: React.FC<EditorPageHeaderProps> = ({
@@ -103,16 +94,8 @@ const EditorPageHeader: React.FC<EditorPageHeaderProps> = ({
   navigateTo,
   user,
   addNotification,
-  editorLayoutMode,
-  onChangeEditorLayoutMode,
 }) => {
-  const {
-    activeProjectId,
-    activeProjectData,
-    projectState,
-    missingProjectInfo,
-    setDrawerOpen,
-  } = useProjectStore();
+  const { activeProjectData } = useProjectStore();
 
   const [showNotifications, setShowNotifications] = useState(false);
   const notificationsRef = useRef<HTMLDivElement | null>(null);
@@ -215,16 +198,18 @@ const EditorPageHeader: React.FC<EditorPageHeaderProps> = ({
           </button>
         )}
 
-        {/* Back to App / Logo Button */}
-        <Tooltip text="Back to Dashboard" placement="bottom">
-          <button
-            onClick={onBackToApp}
-            className="flex items-center gap-1.5 p-1 -ml-1 rounded-xl hover:bg-[#1E1E1E] border border-transparent hover:border-[#2F2F2F] transition-all cursor-pointer group focus-visible:outline-none shrink-0"
-            aria-label="Back to Dashboard"
-          >
-            <SonikomaLogo iconOnly size="sm" />
-          </button>
-        </Tooltip>
+        {/* Back to Dashboard Logo (matches MainHeader routing & alignment) */}
+        <button
+          type="button"
+          onClick={() =>
+            navigateTo ? navigateTo("/dashboard") : onBackToApp?.()
+          }
+          title="Back to Dashboard"
+          aria-label="Back to Dashboard"
+          className="inline-flex items-center shrink-0 border-0 bg-transparent p-0 cursor-pointer group hover:opacity-90 transition-all duration-200 focus-visible:outline-none"
+        >
+          <SonikomaLogo size="sm" />
+        </button>
 
         <div className="h-7 w-px bg-[#2F2F2F] hidden sm:block shrink-0 mx-0.5" />
 
@@ -234,16 +219,23 @@ const EditorPageHeader: React.FC<EditorPageHeaderProps> = ({
           <div className="flex items-center gap-1.5 sm:gap-2 flex-nowrap min-w-0">
             {resolvedSeriesTitle ? (
               <div className="flex items-center gap-1.5 min-w-0 shrink truncate">
-                <button
-                  type="button"
-                  onClick={() => setDrawerOpen(true)}
-                  className="text-[11px] font-semibold text-neutral-400 hover:text-white transition-colors truncate focus-visible:outline-none cursor-pointer"
-                  title={`Series: ${resolvedSeriesTitle} (Click to switch project)`}
-                >
-                  <span className="truncate max-w-[180px] xs:max-w-[240px] sm:max-w-none inline-block">
+                {onBackToApp ? (
+                  <button
+                    type="button"
+                    onClick={onBackToApp}
+                    className="text-[11px] font-semibold text-neutral-400 hover:text-[#60A5FA] transition-colors truncate max-w-[180px] xs:max-w-[240px] sm:max-w-none inline-block cursor-pointer border-0 bg-transparent p-0"
+                    title={`Open Series: ${resolvedSeriesTitle}`}
+                  >
+                    {resolvedSeriesTitle}
+                  </button>
+                ) : (
+                  <span
+                    className="text-[11px] font-semibold text-neutral-400 truncate max-w-[180px] xs:max-w-[240px] sm:max-w-none inline-block"
+                    title={`Series: ${resolvedSeriesTitle}`}
+                  >
                     {resolvedSeriesTitle}
                   </span>
-                </button>
+                )}
                 <span className="text-neutral-600 text-xs shrink-0 select-none">
                   /
                 </span>
@@ -308,16 +300,9 @@ const EditorPageHeader: React.FC<EditorPageHeaderProps> = ({
         </div>
       </div>
 
-      {/* Right Section - Search, Layout Switcher, Save, Notifications, Project Switcher & Profile */}
+      {/* Right Section - Search, Save, Notifications, Project Switcher & Profile */}
       <div className="flex items-center gap-1 sm:gap-2 shrink-0 flex-nowrap">
         <GlobalSearchBar compact onSelectRoute={navigateTo} />
-
-        {editorLayoutMode && onChangeEditorLayoutMode && (
-          <EditorLayoutSwitcher
-            value={editorLayoutMode}
-            onChange={onChangeEditorLayoutMode}
-          />
-        )}
 
         {/* Save Button */}
         <Tooltip
@@ -388,43 +373,6 @@ const EditorPageHeader: React.FC<EditorPageHeaderProps> = ({
             />
           )}
         </div>
-
-        {/* Active Project Selector Button */}
-        <Tooltip
-          text={
-            projectState === "missing"
-              ? `Project Unavailable: ${
-                  missingProjectInfo?.missingId || activeProjectId
-                }`
-              : projectState === "loading"
-              ? "Loading project workspace..."
-              : projectState === "active"
-              ? `Switch Project (${activeProjectData?.project?.title || "Active"})`
-              : "Select Active Project"
-          }
-          placement="bottom"
-        >
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(true)}
-            aria-label="Switch Project"
-            className={`h-9 w-9 rounded-xl border flex items-center justify-center transition-all shadow-sm cursor-pointer active:scale-95 shrink-0 ${
-              projectState === "active"
-                ? "bg-[#3B82F6]/10 border-[#3B82F6]/35 text-[#60A5FA] hover:bg-[#3B82F6]/20"
-                : projectState === "missing"
-                ? "text-rose-400 border-rose-500/40 bg-rose-500/10"
-                : "bg-[#141414] border-[#2F2F2F] hover:bg-[#2A2A2A] hover:border-neutral-500 text-neutral-300 hover:text-white"
-            }`}
-          >
-            {projectState === "missing" ? (
-              <AlertCircle className="h-4 w-4 text-rose-400 shrink-0" />
-            ) : projectState === "loading" ? (
-              <Loader2 className="h-4 w-4 text-[#60A5FA] animate-spin shrink-0" />
-            ) : (
-              <FolderSync className="h-4 w-4 shrink-0" />
-            )}
-          </button>
-        </Tooltip>
 
         {/* User Profile Pill at Far Right End */}
         <Tooltip text="View Profile & Settings" placement="bottom">

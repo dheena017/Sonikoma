@@ -5,6 +5,11 @@ import { GeneratedPanel } from "@/shared/types";
 import { NotificationType } from "@/features/platform/notifications";
 import * as api from "@/shared/api";
 import { useProjectStore } from "@/features/platform/projects/store/useProjectStore";
+import {
+  findEpisodeGroupForImageUrl,
+  getActiveEpisodeGroups,
+  getActiveScrapedImages,
+} from "@/features/workspace/storyboard/utils/panelGrouping";
 
 interface UseAutoAnalysisProps {
   panels: GeneratedPanel[];
@@ -414,21 +419,8 @@ export function useAutoAnalysis({
           ? Math.max(...panels.map((p) => Number(p.id) || 0), 0) + 1
           : 1;
 
-      const episodeGroups: Array<{
-        episodeLabel: string;
-        startIndex: number;
-        count: number;
-      }> =
-        ((window as any).__scrapeEpisodeGroups as Array<{
-          episodeLabel: string;
-          startIndex: number;
-          count: number;
-        }>) || [];
-      const scrapedList: string[] =
-        currentScrapedList ||
-        (window as any).__scrapedImagesList ||
-        scrapedImages ||
-        [];
+      const episodeGroups = getActiveEpisodeGroups();
+      const scrapedList = getActiveScrapedImages(currentScrapedList || scrapedImages);
 
       const newPanelsToAdd = imgUrls.map((imgUrl, loopIdx) => {
         // Resolve original_url from the scrape origins map so the DB can recover
@@ -437,19 +429,12 @@ export function useAutoAnalysis({
           (window as any).__scrapeImageOrigins || {};
         const originalUrl = origins[imgUrl] || null;
 
-        // Find which episode group this image belongs to
-        let targetEpLabel: string | undefined = undefined;
-        if (episodeGroups.length > 0 && scrapedList.length > 0) {
-          const imgIdx = scrapedList.indexOf(imgUrl);
-          if (imgIdx !== -1) {
-            const matchedGrp = episodeGroups.find(
-              (g) => imgIdx >= g.startIndex && imgIdx < g.startIndex + g.count
-            );
-            if (matchedGrp) {
-              targetEpLabel = matchedGrp.episodeLabel;
-            }
-          }
-        }
+        const matchedGrp = findEpisodeGroupForImageUrl(
+          imgUrl,
+          episodeGroups,
+          scrapedList
+        );
+        const targetEpLabel = matchedGrp?.episodeLabel;
 
         return {
           id: baseId + loopIdx,

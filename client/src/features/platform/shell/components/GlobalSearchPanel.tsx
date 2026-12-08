@@ -424,7 +424,7 @@ export const GlobalSearchPanel: React.FC<GlobalSearchPanelProps> = ({
             icon: Volume2,
             onClick: () => {
               useProjectStore.getState().setActiveProjectId(id);
-              navigateTo("/scraper/editor?tab=audio-settings");
+              navigateTo("/scraper/editor?tab=settings&section=audio");
             },
           },
         ],
@@ -591,7 +591,7 @@ export const GlobalSearchPanel: React.FC<GlobalSearchPanelProps> = ({
             id: "qa-series-translate",
             label: "Translate Series",
             icon: Languages,
-            onClick: () => navigateTo("/creative-suite/translation"),
+            onClick: () => navigateTo("/scraper/editor?tab=translation"),
           },
         ],
         onSelect: () => navigateTo(studioUrl),
@@ -638,7 +638,7 @@ export const GlobalSearchPanel: React.FC<GlobalSearchPanelProps> = ({
         timestampMs: 0,
         richnessCount: idx + 1,
         previewKind: "panels",
-        previewSubtitle: `${activeProjectData?.project?.title || "Active Project"} • Beat #${idx + 1}`,
+        previewSubtitle: `${activeProjectData?.project?.title || "Storyboard"} • Beat #${idx + 1}`,
         previewDescription:
           text || visualDesc || "Visual beat with no dialogue text yet.",
         previewMetrics: [
@@ -671,7 +671,7 @@ export const GlobalSearchPanel: React.FC<GlobalSearchPanelProps> = ({
             icon: Volume2,
             onClick: () => {
               useProjectStore.getState().setSelectedPanelIndex(idx);
-              navigateTo("/scraper/editor?tab=audio-settings");
+              navigateTo("/scraper/editor?tab=settings&section=audio");
             },
           },
         ],
@@ -935,7 +935,6 @@ export const GlobalSearchPanel: React.FC<GlobalSearchPanelProps> = ({
     ];
 
   const highlightedItem = visibleItems[selectedIndex] || null;
-  const activeProjectTitle = activeProjectData?.project?.title;
 
   let flatCursor = 0;
 
@@ -1387,16 +1386,8 @@ export const GlobalSearchPanel: React.FC<GlobalSearchPanelProps> = ({
               className="inline-flex items-center gap-1.5 text-[11px] text-neutral-300 hover:text-white truncate cursor-pointer transition-colors"
               title="Browse your projects"
             >
-              <span
-                className={`w-2 h-2 rounded-full shrink-0 ${
-                  activeProjectId ? "bg-[#10B981]" : "bg-neutral-600"
-                }`}
-              />
-              <span className="truncate max-w-[210px]">
-                {activeProjectTitle
-                  ? `Working in: ${activeProjectTitle}`
-                  : "No active project"}
-              </span>
+              <span className="w-2 h-2 rounded-full shrink-0 bg-[#3B82F6]" />
+              <span className="truncate max-w-[210px]">Browse Projects</span>
             </button>
 
             <span className="hidden sm:inline-block text-neutral-700">•</span>

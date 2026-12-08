@@ -6,6 +6,7 @@ import {
   getSortedEpisodeGroups,
   HorizontalScrollContainer,
 } from "@/features/workspace/imported-assets/components/ImportedAssetsDeck";
+import { groupPanelsByEpisode } from "@/features/workspace/storyboard/utils/panelGrouping";
 
 type ChapterGroupRecord = {
   episodeLabel: string;
@@ -17,6 +18,7 @@ interface StoryboardChapterGroupProps {
   episodeGroups: ChapterGroupRecord[];
   selectedTimelineEp: number | "all";
   panels: GeneratedPanel[];
+  allPanels?: GeneratedPanel[];
   currentPanelIndex: number;
   activePreviewTab: "video" | "timeline";
   setCurrentPanelIndex: (idx: number) => void;
@@ -57,6 +59,7 @@ export const StoryboardChapterGroup = ({
   episodeGroups,
   selectedTimelineEp,
   panels,
+  allPanels,
   currentPanelIndex,
   activePreviewTab,
   setCurrentPanelIndex,
@@ -191,53 +194,68 @@ export const StoryboardChapterGroup = ({
           gIdx: originalIdx,
         }));
 
+  const basePanelsList = allPanels ?? panels;
+  const groupedBuckets = React.useMemo(
+    () => groupPanelsByEpisode(panels, episodeGroups),
+    [panels, episodeGroups]
+  );
+
+  const resolveGlobalIndex = (panel: GeneratedPanel, fallbackIdx: number) => {
+    const exactIdx = basePanelsList.indexOf(panel);
+    if (exactIdx !== -1) return exactIdx;
+    const idIdx = basePanelsList.findIndex((p) => p.id === panel.id);
+    return idIdx !== -1 ? idIdx : fallbackIdx;
+  };
+
   return (
     <div
-      className={`flex-1 w-full min-w-0 flex flex-col gap-3 min-h-0 ${
-        visibleGroups.length > 1 ? "overflow-y-auto custom-scrollbar" : ""
+      className={`flex-1 w-full min-w-0 flex flex-col gap-2.5 min-h-0 ${
+        visibleGroups.length > 1 || storyboardViewLayout === "grid"
+          ? "lg:overflow-y-auto lg:pr-1 custom-scrollbar"
+          : ""
       }`}
     >
       {visibleGroups.map(({ grp, gIdx }) => {
-        const grpPanels = panels.filter((panel, globalIdx) => {
-          if (panel.episode_label) {
-            return panel.episode_label === grp.episodeLabel;
-          }
-          return (
-            globalIdx >= grp.startIndex &&
-            globalIdx < grp.startIndex + grp.count
-          );
-        });
+        const grpPanels = groupedBuckets.get(gIdx) || [];
 
         return (
           <div
             key={`timeline-ep-${gIdx}`}
-            className={`bg-[#141414] border border-[#2F2F2F] rounded-xl p-2 space-y-2 shadow-xl ${
+            className={`bg-[#141414] border border-[#2F2F2F] rounded-xl p-2 space-y-2 shadow-xl flex flex-col ${
               visibleGroups.length === 1 && storyboardViewLayout === "scroll"
-                ? "flex-1 min-h-0 flex flex-col"
-                : ""
+                ? "flex-1 min-h-0"
+                : "shrink-0"
             }`}
           >
-            <div className="flex items-center justify-between border-b border-[#2F2F2F] pb-2">
+            <div className="flex items-center justify-between border-b border-[#2F2F2F] pb-2 shrink-0">
               <div className="flex items-center gap-2">
-                <div className="px-3 py-1 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-400 font-mono text-xs font-bold flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
+                <div className="px-2.5 py-1 rounded-xl bg-[#3B82F6]/10 border border-[#3B82F6]/30 text-[#60A5FA] font-mono text-xs font-bold flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#3B82F6]" />
                   {formatDisplayEpisodeLabel(grp.episodeLabel)}
                 </div>
-                <span className="text-[10px] font-mono font-bold bg-neutral-900 text-neutral-400 px-2.5 py-1 rounded-lg border border-neutral-800">
-                  {grpPanels.length} PANELS
+                <span className="text-[10px] font-mono font-bold bg-[#1A1A1A] text-neutral-300 px-2 py-0.5 rounded-lg border border-[#2F2F2F]">
+                  {grpPanels.length} {grpPanels.length === 1 ? "PANEL" : "PANELS"}
                 </span>
               </div>
               {isAnalyzingAll && (
-                <div className="px-3 py-1 bg-amber-500/10 border border-amber-500/30 rounded-lg text-amber-500 text-[10px] font-bold font-mono tracking-wide animate-pulse">
+                <div className="px-2.5 py-1 bg-amber-500/10 border border-amber-500/30 rounded-lg text-amber-400 text-[10px] font-bold font-mono tracking-wide animate-pulse">
                   ANALYZING ALL...
                 </div>
               )}
             </div>
 
-            {storyboardViewLayout === "scroll" ? (
-              <HorizontalScrollContainer>
+            {grpPanels.length === 0 ? (
+              <div className="px-3 py-2.5 rounded-xl border border-dashed border-[#2F2F2F] bg-[#0E0E0E]/60 text-[11px] font-mono text-neutral-500 text-center">
+                No panels added from this chapter yet — select frames in Imported Assets.
+              </div>
+            ) : storyboardViewLayout === "scroll" ? (
+              <HorizontalScrollContainer
+                className={
+                  visibleGroups.length > 1 ? "h-[400px] sm:h-[415px] shrink-0" : ""
+                }
+              >
                 {grpPanels.map((panel, localIdx) => {
-                  const globalIdx = grp.startIndex + localIdx;
+                  const globalIdx = resolveGlobalIndex(panel, localIdx);
                   return (
                     <StoryboardCard
                       key={`${panel.id}-${globalIdx}`}
@@ -282,7 +300,7 @@ export const StoryboardChapterGroup = ({
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-[repeat(auto-fill,minmax(256px,1fr))] gap-3 w-full rounded-xl border border-[#2F2F2F]/80 bg-[#0E0E0E]/60 p-2.5 sm:p-3 shadow-lg">
                 {grpPanels.map((panel, localIdx) => {
-                  const globalIdx = grp.startIndex + localIdx;
+                  const globalIdx = resolveGlobalIndex(panel, localIdx);
                   return (
                     <StoryboardCard
                       key={`${panel.id}-${globalIdx}`}

@@ -20,6 +20,7 @@ import {
   Download,
 } from "lucide-react";
 import UrlInputPanel from "@/features/platform/scraper/components/UrlInputPanel";
+import { ChapterScraper } from "@/features/platform/scraper/chapter-scraper/components/ChapterScraper";
 import WorkspaceResumeCard from "@/features/platform/scraper/components/WorkspaceResumeCard";
 import WorkspaceStatsBar from "@/features/platform/scraper/components/WorkspaceStatsBar";
 import RecentProjectsSection from "@/features/platform/scraper/components/RecentProjectsSection";
@@ -28,6 +29,7 @@ import ProjectConfirmModal from "@/features/platform/projects/components/Project
 import type { Project } from "@/features/platform/projects/types";
 import { useProjectStore } from "@/features/platform/projects/store/useProjectStore";
 import { validateChapterUrl } from "@/shared/utils";
+import { FavoritesManager } from "@/features/platform/scraper/chapter-scraper/utils/FavoritesManager";
 
 export interface ScraperPageProps {
   [key: string]: any;
@@ -43,6 +45,10 @@ export interface ScraperPageProps {
   isScraping: boolean;
   scrapeImages: (
     customUrl?: string,
+    overrideProjectId?: string
+  ) => Promise<boolean | void>;
+  scrapeBatchEpisodes?: (
+    episodes: any[],
     overrideProjectId?: string
   ) => Promise<boolean | void>;
   seriesTitle: string;
@@ -166,6 +172,8 @@ const ScraperPageInner = (props: ScraperPageProps) => {
   const [activeGuideTab, setActiveGuideTab] = useState<string>("general");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [showAll, setShowAll] = useState<boolean>(false);
+  const [inlineSeriesBrowserUrl, setInlineSeriesBrowserUrl] = useState<string | null>(null);
+  const [aiSeriesCount, setAiSeriesCount] = useState<number>(0);
   const [statsLoading, setStatsLoading] = useState<boolean>(false);
   const [stats, setStats] = useState<{
     totalProjects: number;
@@ -362,9 +370,10 @@ const ScraperPageInner = (props: ScraperPageProps) => {
               acc + (p.panels_count || p.imported_assets_count || 0),
             0
           );
-          const completed = sorted.filter(
-            (p: any) => (p.status || "").toLowerCase() === "completed"
-          ).length;
+          const completed = sorted.filter((p: any) => {
+            const st = (p.status || "ready").toLowerCase();
+            return st === "completed" || st === "ready";
+          }).length;
           setStats({
             totalProjects: sorted.length,
             totalPanels,
@@ -420,6 +429,8 @@ const ScraperPageInner = (props: ScraperPageProps) => {
       }
       return;
     }
+
+    FavoritesManager.addEnteredUrl(trimmed);
 
     const temporaryProjectId = `temp_${Date.now()}_${Math.random()
       .toString(36)
@@ -477,6 +488,8 @@ const ScraperPageInner = (props: ScraperPageProps) => {
       localStorage.removeItem("active_episode_views");
     }
 
+    FavoritesManager.addEnteredUrl(episode.url);
+
     const temporaryProjectId = `temp_${Date.now()}_${Math.random()
       .toString(36)
       .substring(2, 10)}`;
@@ -504,6 +517,43 @@ const ScraperPageInner = (props: ScraperPageProps) => {
         window.history.pushState({}, "", targetPath);
         window.dispatchEvent(new Event("popstate"));
       }
+    }
+  };
+
+  const handleMultipleChaptersSelect = async (chapters: any[]) => {
+    const validChapters = (chapters || []).filter((c) => c?.url);
+    if (validChapters.length === 0) return;
+
+    const first = validChapters[0];
+    setTargetUrl(first.url);
+    const numMatch = first.number?.match(/\d+/);
+    const firstNum = numMatch ? numMatch[0] : first.number || "";
+    setChapterNumber(
+      validChapters.length > 1 ? `${validChapters.length}ch` : firstNum
+    );
+    setChapterTitle(
+      validChapters.length > 1
+        ? `${validChapters.length} Chapters`
+        : first.title || ""
+    );
+
+    localStorage.removeItem("active_episode_rating");
+    localStorage.removeItem("active_episode_likes");
+    localStorage.removeItem("active_episode_views");
+    localStorage.removeItem("auto_import_url");
+    localStorage.setItem("auto_import_batch", JSON.stringify(validChapters));
+    (window as any).__scrapeEpisodeGroups = [];
+
+    const temporaryProjectId = `temp_${Date.now()}_${Math.random()
+      .toString(36)
+      .substring(2, 10)}`;
+    const nav = navigateTo || (window as any).navigateTo;
+    const targetPath = `/scraper/editor?id=${temporaryProjectId}`;
+    if (typeof nav === "function") {
+      nav(targetPath);
+    } else {
+      window.history.pushState({}, "", targetPath);
+      window.dispatchEvent(new Event("popstate"));
     }
   };
 
@@ -611,7 +661,7 @@ const ScraperPageInner = (props: ScraperPageProps) => {
       className="w-full min-w-0 flex-1 flex flex-col animate-fade-in relative z-10 text-left text-[#E5E5E5]"
     >
       {/* ── MAIN COVER WRAPPER CARD MATCHING PROJECTS & DASHBOARD ── */}
-      <div className="w-full flex-1 rounded-[24px] sm:rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-5 sm:p-7 lg:p-8 shadow-2xl space-y-8 relative overflow-hidden text-left">
+      <div className="w-full flex-1 rounded-[24px] sm:rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-5 sm:p-7 lg:p-8 shadow-2xl space-y-6 relative overflow-x-clip text-left">
         {matchingProject && (
           <WorkspaceResumeCard
             matchingProject={matchingProject as any}
@@ -658,73 +708,79 @@ const ScraperPageInner = (props: ScraperPageProps) => {
             autoSplitTallStrips={autoSplitTallStrips}
             setAutoSplitTallStrips={setAutoSplitTallStrips}
             onUploadImages={handleUploadLocalImages}
-            onOpenChapterScraper={(url) => {
-              const nav = props.navigateTo || (window as any).navigateTo;
-              const isValidWebUrl =
-                url &&
-                (url.startsWith("http://") || url.startsWith("https://"));
-              const targetPath = isValidWebUrl
-                ? `/chapter-scraper?url=${encodeURIComponent(url)}`
-                : "/chapter-scraper";
-              if (typeof nav === "function") {
-                nav(targetPath);
-              } else {
-                window.history.pushState({}, "", targetPath);
-                window.dispatchEvent(new Event("popstate"));
-              }
-            }}
-            onOpenEpisodeScraper={(url) => {
-              const nav = props.navigateTo || (window as any).navigateTo;
-              const isValidWebUrl =
-                url &&
-                (url.startsWith("http://") || url.startsWith("https://"));
-              const targetPath = isValidWebUrl
-                ? `/chapter-scraper?url=${encodeURIComponent(url)}`
-                : "/chapter-scraper";
-              if (typeof nav === "function") {
-                nav(targetPath);
-              } else {
-                window.history.pushState({}, "", targetPath);
-                window.dispatchEvent(new Event("popstate"));
-              }
-            }}
+            fetchWithInterceptor={props.fetchWithInterceptor}
+            recentProjects={recentProjects}
+            onSeriesBrowserUrlChange={setInlineSeriesBrowserUrl}
+            scrapeImages={
+              scrapeImages
+                ? async (u, pid) => Boolean(await scrapeImages(u, pid))
+                : undefined
+            }
+            onSelectChapter={handleEpisodeSelect}
+            onSelectMultipleChapters={handleMultipleChaptersSelect}
           />
         </div>
 
-        <WorkspaceStatsBar
-          statsLoading={statsLoading}
-          stats={stats}
-          projectId={projectId}
-        />
+        {/* Inline Auto-Loaded Series Browser (peer level, zero double box nesting) */}
+        {inlineSeriesBrowserUrl && (
+          <ChapterScraper
+            key={inlineSeriesBrowserUrl}
+            isStandalone={false}
+            initialSeriesName={inlineSeriesBrowserUrl}
+            addNotification={addNotification}
+            fetchWithInterceptor={
+              props.fetchWithInterceptor || (window.fetch.bind(window) as typeof fetch)
+            }
+            scrapeImages={
+              scrapeImages
+                ? async (u, pid) => Boolean(await scrapeImages(u, pid))
+                : undefined
+            }
+            onChapterSelect={handleEpisodeSelect}
+            onMultipleChaptersSelect={handleMultipleChaptersSelect}
+          />
+        )}
 
-        {/* ── RECENT PROJECTS ── */}
-        <RecentProjectsSection
-          recentProjects={recentProjects}
-          loadingProjects={loadingProjects}
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
-          showAll={showAll}
-          setShowAll={setShowAll}
-          filteredProjects={filteredProjects}
-          displayedProjects={displayedProjects}
-          fetchProjects={fetchProjects}
-          navigateTo={navigateTo}
-          handleOpenProject={handleOpenProject}
-          handleRenameProject={handleRenameProject}
-          handleDeleteProject={handleDeleteProject}
-          handleExportProject={handleExportProject}
-          handleCopyLink={handleCopyLink}
-          openMenuId={openMenuId}
-          handleToggleMenu={handleToggleMenu}
-          renamingProjectId={renamingProjectId}
-          onSaveRename={handleSaveRename}
-        />
+        {!inlineSeriesBrowserUrl && (
+          <WorkspaceStatsBar
+            statsLoading={statsLoading}
+            stats={stats}
+            projectId={projectId}
+            aiSeriesCount={aiSeriesCount}
+          />
+        )}
 
-        {/* 4. CREATOR TIPS & GUIDE */}
-        <CreatorGuideSection
-          activeGuideTab={activeGuideTab}
-          setActiveGuideTab={setActiveGuideTab}
-        />
+        {/* ── RECENT PROJECTS + CREATOR WORKFLOW GUIDE (BALANCED 2-COLUMN WORKSPACE) ── */}
+        <div className="grid grid-cols-1 xl:grid-cols-[1.65fr_1fr] gap-6 items-start">
+          <RecentProjectsSection
+            recentProjects={recentProjects}
+            loadingProjects={loadingProjects}
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            showAll={showAll}
+            setShowAll={setShowAll}
+            filteredProjects={filteredProjects}
+            displayedProjects={displayedProjects}
+            fetchProjects={fetchProjects}
+            navigateTo={navigateTo}
+            handleOpenProject={handleOpenProject}
+            handleRenameProject={handleRenameProject}
+            handleDeleteProject={handleDeleteProject}
+            handleExportProject={handleExportProject}
+            handleCopyLink={handleCopyLink}
+            openMenuId={openMenuId}
+            handleToggleMenu={handleToggleMenu}
+            renamingProjectId={renamingProjectId}
+            onSaveRename={handleSaveRename}
+            onAiSeriesCountChange={setAiSeriesCount}
+          />
+
+          <CreatorGuideSection
+            activeGuideTab={activeGuideTab}
+            setActiveGuideTab={setActiveGuideTab}
+            navigateTo={navigateTo}
+          />
+        </div>
       </div>
     </section>
   );

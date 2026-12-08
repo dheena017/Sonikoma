@@ -1,5 +1,6 @@
 import type {
   ActiveProjectData,
+  EpisodeGroupRecord,
   PanelItem,
   ProjectMetadata,
   ProjectSettingsPayload,
@@ -38,6 +39,36 @@ export function calculateAssetCounts(
   return { panelsCount, importedCount };
 }
 
+export function extractEpisodeGroups(
+  raw: any,
+  json?: any
+): EpisodeGroupRecord[] {
+  const candidate =
+    json?.episode_groups ??
+    json?.episodeGroups ??
+    raw?.episode_groups ??
+    raw?.episodeGroups ??
+    raw?.audio_settings?.episode_groups ??
+    [];
+  if (!Array.isArray(candidate)) return [];
+  return candidate.filter(
+    (g: any): g is EpisodeGroupRecord =>
+      Boolean(
+        g &&
+          typeof g.episodeLabel === "string" &&
+          typeof g.startIndex === "number" &&
+          typeof g.count === "number"
+      )
+  );
+}
+
+export function syncGlobalEpisodeGroups(
+  groups?: EpisodeGroupRecord[] | null
+): void {
+  if (typeof window === "undefined") return;
+  (window as any).__scrapeEpisodeGroups = Array.isArray(groups) ? groups : [];
+}
+
 export function normalizeProjectData(
   data: ActiveProjectData | null
 ): ActiveProjectData | null {
@@ -48,9 +79,13 @@ export function normalizeProjectData(
     data.panels,
     data.scrapedImages
   );
+  const episodeGroups = Array.isArray(data.episodeGroups)
+    ? data.episodeGroups
+    : extractEpisodeGroups(data.project);
 
   return {
     ...data,
+    episodeGroups,
     project: {
       ...data.project,
       panels_count: panelsCount,
@@ -134,15 +169,24 @@ export function applyLocalSettings(
       ...currentData.project,
       video_settings:
         settings.video_settings !== undefined
-          ? settings.video_settings
+          ? {
+              ...(currentData.project.video_settings || {}),
+              ...settings.video_settings,
+            }
           : currentData.project.video_settings,
       audio_settings:
         settings.audio_settings !== undefined
-          ? settings.audio_settings
+          ? {
+              ...(currentData.project.audio_settings || {}),
+              ...settings.audio_settings,
+            }
           : currentData.project.audio_settings,
       autocrop_settings:
         settings.autocrop_settings !== undefined
-          ? settings.autocrop_settings
+          ? {
+              ...(currentData.project.autocrop_settings || {}),
+              ...settings.autocrop_settings,
+            }
           : currentData.project.autocrop_settings,
     },
   };
@@ -160,6 +204,7 @@ export function parseHydratedProjectJson(
   const panelsRaw: PanelItem[] = json.panels ?? raw.panels ?? [];
   const scrapedImagesRaw: string[] =
     json.scraped_images ?? json.scrapedImages ?? [];
+  const episodeGroupsRaw: EpisodeGroupRecord[] = extractEpisodeGroups(raw, json);
 
   const { panelsCount, importedCount } = calculateAssetCounts(
     raw,
@@ -200,6 +245,7 @@ export function parseHydratedProjectJson(
     project: projectMeta,
     panels: panelsRaw,
     scrapedImages: scrapedImagesRaw,
+    episodeGroups: episodeGroupsRaw,
   };
 }
 

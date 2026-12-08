@@ -24,6 +24,20 @@ import {
   Gauge,
   ExternalLink,
   Info,
+  BookOpen,
+  Smartphone,
+  PenTool,
+  Film,
+  ScanSearch,
+  Globe,
+  Palette,
+  Mic,
+  Languages,
+  Users,
+  TrendingUp,
+  Volume2,
+  Scissors,
+  Image as ImageIcon,
 } from "lucide-react";
 import TierModelCard, {
   DynamicModelOption,
@@ -333,6 +347,38 @@ const CATEGORY_COLORS: Record<
     text: "#d8b4fe",
     dot: "#a855f7",
   },
+};
+
+const TASK_ICON_MAP: Record<string, React.ElementType> = {
+  storyboard_narrative: BookOpen,
+  manhwa_diffusion: Smartphone,
+  comic_diffusion: PenTool,
+  anime_video: Film,
+  panel_analysis: ScanSearch,
+  scraper_blueprint: Globe,
+  prompt_enhancement: Sparkles,
+  image_diffusion: Palette,
+  speech_synthesis: Mic,
+  translate: Languages,
+  character_persona: Users,
+  seo_optimization: TrendingUp,
+  sfx_audio: Volume2,
+  smart_crop: Scissors,
+  copyright_scrubber: ShieldCheck,
+  thumbnail_generation: ImageIcon,
+};
+
+const getAuthHeaders = (): Record<string, string> => {
+  try {
+    const token =
+      localStorage.getItem("sonikoma_token") ||
+      sessionStorage.getItem("sonikoma_token");
+    return token
+      ? { "Content-Type": "application/json", Authorization: `Bearer ${token}` }
+      : { "Content-Type": "application/json" };
+  } catch {
+    return { "Content-Type": "application/json" };
+  }
 };
 
 export const inferModelProviderInfo = (modelId: string = "") => {
@@ -662,6 +708,7 @@ export default function AIRoutingPage({ addNotification }: AIRoutingPageProps) {
               context_window: m.context_window,
               max_output_tokens: m.max_output_tokens,
               capabilities: m.capabilities || [],
+              tags: m.tags || [],
               status: m.status || "HEALTHY",
               recommended_for: m.recommended_for || [],
             }));
@@ -792,7 +839,7 @@ export default function AIRoutingPage({ addNotification }: AIRoutingPageProps) {
     try {
       const res = await fetch("/api/v1/ai/routing", {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(),
         body: JSON.stringify({ routing: routes }),
       });
       if (res.ok) {
@@ -808,7 +855,7 @@ export default function AIRoutingPage({ addNotification }: AIRoutingPageProps) {
         // Fallback POST
         await fetch("/api/v1/ai/models/routing", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: getAuthHeaders(),
           body: JSON.stringify({ routing: routes }),
         });
         setOriginalRoutes(routes);
@@ -968,209 +1015,258 @@ export default function AIRoutingPage({ addNotification }: AIRoutingPageProps) {
     });
   }, [routes, categories]);
 
-  // Filter routes based on Category and Search
-  const filteredRoutes = routes.filter((r) => {
-    const matchesCategory =
-      selectedCategory === "All" || r.category === selectedCategory;
-    const matchesSearch =
-      searchQuery === "" ||
-      r.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      r.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      r.task.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
+  // Filter routes based on Category, Task, Tag, or Assigned Models
+  const filteredRoutes = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return routes.filter((r) => {
+      const matchesCategory =
+        selectedCategory === "All" || r.category === selectedCategory;
+      if (!matchesCategory) return false;
+      if (!q) return true;
+
+      const assignedIds = [r.primary_model, r.fallback_model, r.tertiary_model].filter(
+        Boolean
+      );
+      const assignedMatches = assignedIds.some((id) => {
+        const model = availableModels.find((m) => m.id === id);
+        const prov = inferModelProviderInfo(id);
+        return (
+          id.toLowerCase().includes(q) ||
+          (model?.name || "").toLowerCase().includes(q) ||
+          (model?.provider_name || prov.provider_name).toLowerCase().includes(q)
+        );
+      });
+
+      return (
+        r.name.toLowerCase().includes(q) ||
+        r.description.toLowerCase().includes(q) ||
+        r.task.toLowerCase().includes(q) ||
+        r.category.toLowerCase().includes(q) ||
+        r.required_tag.toLowerCase().includes(q) ||
+        assignedMatches
+      );
+    });
+  }, [routes, selectedCategory, searchQuery, availableModels]);
 
   if (isLoading) {
     return <RouteLoadingFallback status="Loading AI models..." />;
   }
 
   return (
-    <div className="flex-1 w-full flex flex-col animate-in fade-in duration-200 text-left text-[#E5E5E5]">
-      {/* ── MAIN COVER WRAPPER CARD ── */}
-      <div className="flex-1 rounded-[24px] sm:rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-5 sm:p-7 lg:p-8 shadow-2xl space-y-8 relative overflow-hidden">
-        {/* ── UNIFIED SINGLE HERO HEADER ────────────────────────────────────── */}
-        <div className="space-y-6 pb-6 border-b border-[#2F2F2F] relative z-40">
-          {/* 1. Header Top: Title & Action CTAs */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-2xl sm:text-3xl font-black text-[#E5E5E5] tracking-tight">
-                  AI Smart Model{" "}
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#3B82F6] to-[#60A5FA]">
-                    Routing
-                  </span>
-                </h1>
+    <div className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col animate-in fade-in duration-200 text-left text-[#E5E5E5] space-y-6">
+      {/* ── UNIFIED HERO HEADER CARD ── */}
+      <div className="bg-[#121212] border border-[#262626] rounded-2xl p-5 sm:p-6 space-y-5 relative z-30">
+        {/* Top Row: Title & Action CTAs */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-[#222222]">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <div className="w-9 h-9 rounded-lg bg-[#1E1E1E] border border-[#2F2F2F] flex items-center justify-center shrink-0">
+                <Cpu className="w-4 h-4 text-[#3B82F6]" />
               </div>
-              <p className="text-neutral-400 text-xs sm:text-sm max-w-3xl leading-relaxed">
-                Configure specialized 3-tier cascade engines (Primary, High-Speed Fallback, and Emergency Failover) across all comic generation pipelines.
-              </p>
+              <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                AI Smart Model{" "}
+                <span className="text-[#3B82F6]">Routing</span>
+              </h1>
             </div>
-
-            {/* Action CTAs: Details + Reset Defaults + Save */}
-            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={() => setShowTelemetryModal(true)}
-                className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold font-mono text-[#E5E5E5] bg-[#1E1E1E] border border-[#2F2F2F] hover:bg-[#2A2A2A] hover:border-neutral-600 transition-all cursor-pointer shadow-sm"
-                title="View multi-tier cascade health and live telemetry metrics"
-              >
-                <Info className="w-3.5 h-3.5 text-[#3B82F6]" />
-                <span className="hidden sm:inline">Details</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleResetDefaults}
-                className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold font-mono text-[#E5E5E5] bg-[#1E1E1E] border border-[#2F2F2F] hover:bg-[#2A2A2A] transition-all cursor-pointer shadow-sm"
-                title={`Reset all ${CAPABILITY_DEFINITIONS.length} task routes to default specialized configurations`}
-              >
-                <RotateCcw className="w-3.5 h-3.5 text-[#9CA3AF]" />
-                <span>Reset Defaults</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={isSaving}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white transition-all duration-200 cursor-pointer disabled:opacity-40 shadow-md ${
-                  saved
-                    ? "bg-[#10B981] border border-[#10B981]/30"
-                    : hasUnsavedChanges
-                    ? "bg-[#3B82F6] hover:bg-[#2563EB] border border-[#3B82F6]/30"
-                    : "bg-[#3B82F6]/80 hover:bg-[#3B82F6] border border-[#3B82F6]/30"
-                }`}
-              >
-                {saved ? (
-                  <>
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>Saved!</span>
-                  </>
-                ) : isSaving ? (
-                  <>
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>Saving…</span>
-                  </>
-                ) : (
-                  <>
-                    <Save className="w-4 h-4" />
-                    <span>
-                      {hasUnsavedChanges ? "Save Changes *" : "Save Rules"}
-                    </span>
-                  </>
-                )}
-              </button>
-            </div>
+            <p className="text-neutral-400 text-xs sm:text-sm max-w-3xl leading-relaxed">
+              Configure 3-tier fallback engines across script synthesis, vision extraction, diffusion artwork, translation, and voice pipelines.
+            </p>
           </div>
 
-          {/* 2. Header Controls: Merged Category Dropdown & Search Bar in One Line */}
-          <div className="flex items-center gap-2.5 pt-3 border-t border-[#2F2F2F]/60 w-full relative z-30">
-            {/* Category Dropdown (via codebase CyberSelect) */}
-            <div className="w-48 sm:w-60 shrink-0">
-              <CyberSelect
-                value={selectedCategory}
-                onChange={(val) => setSelectedCategory(val)}
-                options={categoryOptions}
-                variant="blue"
-                size="md"
-                ariaLabel="Filter pipelines by category"
-              />
-            </div>
+          {/* Action CTAs: Details + Reset Defaults + Save */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setShowTelemetryModal(true)}
+              className="h-9 flex items-center gap-1.5 px-3.5 rounded-xl text-xs font-semibold text-neutral-200 bg-[#1E1E1E] border border-[#2F2F2F] hover:bg-[#262626] hover:text-white transition-colors cursor-pointer"
+              title="View multi-tier cascade health and telemetry"
+            >
+              <Info className="w-3.5 h-3.5 text-[#3B82F6]" />
+              <span>Details</span>
+            </button>
 
-            {/* Search input */}
-            <div className="h-10 flex-1 min-w-0 flex items-center gap-2 px-3.5 rounded-xl border border-[#2A2A2A] bg-[#141414] focus-within:border-[#3B82F6] hover:border-neutral-700 transition-colors shadow-sm">
-              <Search className="w-3.5 h-3.5 text-[#6B7280] shrink-0" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search pipelines by task, tag, or assigned model..."
-                className="bg-transparent text-xs text-[#E5E5E5] placeholder-[#6B7280] outline-none w-full font-sans"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="text-[10px] text-[#9CA3AF] hover:text-white p-0.5 rounded cursor-pointer transition-colors"
-                  title="Clear search"
-                >
-                  <X className="w-3 h-3" />
-                </button>
+            <button
+              type="button"
+              onClick={handleResetDefaults}
+              className="h-9 flex items-center gap-1.5 px-3.5 rounded-xl text-xs font-semibold text-neutral-200 bg-[#1E1E1E] border border-[#2F2F2F] hover:bg-[#262626] hover:text-white transition-colors cursor-pointer"
+              title={`Reset all ${CAPABILITY_DEFINITIONS.length} task routes to default configurations`}
+            >
+              <RotateCcw className="w-3.5 h-3.5 text-[#3B82F6]" />
+              <span>Reset Defaults</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={isSaving}
+              className={`h-9 flex items-center gap-2 px-4 rounded-xl text-xs font-semibold text-white transition-colors cursor-pointer disabled:opacity-50 border ${
+                saved
+                  ? "bg-emerald-600 border-emerald-500"
+                  : "bg-[#3B82F6] hover:bg-[#2563EB] border-[#3B82F6]"
+              }`}
+            >
+              {saved ? (
+                <>
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Saved</span>
+                </>
+              ) : isSaving ? (
+                <>
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  <span>Saving…</span>
+                </>
+              ) : (
+                <>
+                  <Save className="w-3.5 h-3.5" />
+                  <span>
+                    {hasUnsavedChanges ? "Save Changes *" : "Save Rules"}
+                  </span>
+                </>
               )}
-            </div>
+            </button>
           </div>
         </div>
 
-        <div className="space-y-6">
-        {/* ── 4. PIPELINE TASK CARDS WITH 3-TIER CASCADE FLOW ───────────────── */}
+        {/* Bottom Row: Category Dropdown, Search Bar & Visible Pipeline Count */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full relative z-30">
+          <div className="w-full sm:w-60 shrink-0">
+            <CyberSelect
+              value={selectedCategory}
+              onChange={(val) => setSelectedCategory(val)}
+              options={categoryOptions}
+              variant="blue"
+              size="md"
+              ariaLabel="Filter pipelines by category"
+            />
+          </div>
+
+          <div className="h-10 flex-1 min-w-0 flex items-center gap-2 px-3.5 rounded-xl border border-[#262626] bg-[#0D0D0D] focus-within:border-[#3B82F6] hover:border-[#353535] transition-colors">
+            <Search className="w-3.5 h-3.5 text-neutral-500 shrink-0" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search pipelines by task, tag, or assigned model..."
+              className="bg-transparent text-xs text-white placeholder-neutral-500 outline-none w-full font-sans"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="text-neutral-400 hover:text-white p-0.5 rounded cursor-pointer transition-colors"
+                title="Clear search"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          <div className="h-10 px-3.5 rounded-xl bg-[#161616] border border-[#242424] inline-flex items-center justify-center text-[11px] font-mono text-neutral-400 shrink-0">
+            <span>
+              <span className="text-white font-semibold">
+                {filteredRoutes.length}
+              </span>{" "}
+              / {routes.length} pipelines
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* ── PIPELINE TASK CARDS WITH 3-TIER CASCADE FLOW ───────────────── */}
+      {filteredRoutes.length === 0 ? (
+        <div className="bg-[#121212] border border-[#262626] rounded-2xl p-10 text-center space-y-3">
+          <Search className="w-8 h-8 mx-auto text-neutral-600" />
+          <div className="space-y-1">
+            <h3 className="text-sm font-semibold text-white">
+              No matching routing pipelines
+            </h3>
+            <p className="text-xs text-neutral-400">
+              Try another keyword or clear your active category filter.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedCategory("All");
+              setSearchQuery("");
+            }}
+            className="h-9 px-4 rounded-xl bg-[#1E1E1E] hover:bg-[#262626] border border-[#2F2F2F] text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5 text-[#3B82F6]" />
+            <span>Reset Filters</span>
+          </button>
+        </div>
+      ) : (
         <div className="space-y-4">
           {filteredRoutes.map((route) => {
             const tierModels = getTierModelsForTask(route);
-            const catColor =
-              CATEGORY_COLORS[route.category] ||
-              CATEGORY_COLORS["Creative Narration"];
+            const TaskIcon = TASK_ICON_MAP[route.task] || Sparkles;
+            const isCustomized =
+              route.primary_model !== route.default_primary ||
+              route.fallback_model !== route.default_fallback ||
+              route.tertiary_model !== route.default_tertiary;
 
             return (
               <div
                 key={route.task}
-                className="rounded-2xl border border-[#2F2F2F] bg-[#141414] p-4 sm:p-5 transition-all duration-200 relative overflow-visible hover:border-neutral-700 shadow-lg"
+                className="rounded-2xl border border-[#262626] bg-[#121212] p-4 sm:p-5 transition-colors hover:border-[#353535] relative"
               >
                 {/* Task Header */}
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-[#222222]">
                   <div className="flex items-start gap-3 min-w-0">
-                    {/* Emoji Badge */}
-                    <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-xl border"
-                      style={{
-                        backgroundColor: catColor.bg,
-                        borderColor: catColor.border,
-                      }}
-                    >
-                      {route.emoji}
+                    <div className="w-10 h-10 rounded-xl bg-[#1E1E1E] border border-[#2F2F2F] flex items-center justify-center shrink-0">
+                      <TaskIcon className="w-4 h-4 text-[#3B82F6]" />
                     </div>
 
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="text-sm sm:text-base font-bold text-[#E5E5E5] leading-tight">
+                        <h3 className="text-sm sm:text-base font-bold text-white leading-tight">
                           {route.name}
                         </h3>
-                        <span
-                          className="text-[10px] font-bold font-mono px-2 py-0.5 rounded-full border shrink-0"
-                          style={{
-                            backgroundColor: catColor.bg,
-                            borderColor: catColor.border,
-                            color: catColor.text,
-                          }}
-                        >
+                        <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#1E1E1E] border border-[#2F2F2F] text-neutral-300 shrink-0">
                           {route.category}
                         </span>
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#192130] border border-[#3B82F6]/30 text-[#93C5FD] shrink-0">
+                          {route.required_tag}
+                        </span>
                       </div>
-                      <p className="text-xs text-[#9CA3AF] leading-relaxed">
+                      <p className="text-xs text-neutral-400 leading-relaxed">
                         {route.description}
                       </p>
                     </div>
                   </div>
 
-                  {/* Header Action Badges: 3 Tier count, slug, and Simulator Button */}
+                  {/* Header Actions: Engine Count + Reset + Test Cascade */}
                   <div className="flex items-center gap-2 shrink-0 self-end sm:self-start">
-                    <span className="text-[10px] font-mono px-2.5 py-1 rounded-lg border border-[#2F2F2F] bg-[#121212] text-[#9CA3AF]">
+                    <span className="h-8 px-2.5 rounded-xl border border-[#262626] bg-[#161616] text-[11px] font-mono text-neutral-400 inline-flex items-center">
                       {tierModels.length} Engines
                     </span>
+
+                    {isCustomized && (
+                      <button
+                        type="button"
+                        onClick={() => handleResetSingleTask(route.task)}
+                        title="Reset this pipeline to defaults"
+                        className="h-8 w-8 rounded-xl bg-[#1E1E1E] hover:bg-[#262626] border border-[#2F2F2F] text-neutral-300 hover:text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5 text-[#3B82F6]" />
+                      </button>
+                    )}
 
                     <button
                       type="button"
                       onClick={() => handleStartSimulation(route)}
-                      className="btn-secondary flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold text-[#3B82F6] hover:text-white border-[#3B82F6]/30 hover:bg-[#3B82F6]/10 cursor-pointer"
+                      className="h-8 px-3 rounded-xl bg-[#1E1E1E] hover:bg-[#262626] border border-[#2F2F2F] hover:border-[#3F3F3F] text-xs font-semibold text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                       title="Simulate / dry-run this routing cascade"
                     >
-                      <Play className="w-3 h-3 fill-current" />
+                      <Play className="w-3 h-3 text-[#3B82F6] fill-[#3B82F6]" />
                       <span>Test</span>
                     </button>
                   </div>
                 </div>
 
                 {/* ── 3-TIER CASCADE MODELS GRID ─────────────────────────────── */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t border-[#2F2F2F]">
-                  {/* TIER 1: PRIMARY */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-4">
                   <TierModelCard
                     tierType="primary"
                     modelId={route.primary_model}
@@ -1181,7 +1277,6 @@ export default function AIRoutingPage({ addNotification }: AIRoutingPageProps) {
                     }
                   />
 
-                  {/* TIER 2: FALLBACK */}
                   <TierModelCard
                     tierType="fallback"
                     modelId={route.fallback_model}
@@ -1192,7 +1287,6 @@ export default function AIRoutingPage({ addNotification }: AIRoutingPageProps) {
                     }
                   />
 
-                  {/* TIER 3: EMERGENCY */}
                   <TierModelCard
                     tierType="tertiary"
                     modelId={route.tertiary_model}
@@ -1207,36 +1301,35 @@ export default function AIRoutingPage({ addNotification }: AIRoutingPageProps) {
             );
           })}
         </div>
-      </div>
+      )}
 
-        {/* ── 5. CASCADE DRY-RUN SIMULATOR MODAL ─────────────────────────────── */}
-        <CascadeSimulatorModal
-          isOpen={simModalOpen}
-          onClose={() => setSimModalOpen(false)}
-          task={simTask}
-          availableModels={availableModels}
-          simRunning={simRunning}
-          simResult={simResult}
-          onExecuteSimulation={handleExecuteSimulation}
-        />
+      {/* ── CASCADE DRY-RUN SIMULATOR MODAL ─────────────────────────────── */}
+      <CascadeSimulatorModal
+        isOpen={simModalOpen}
+        onClose={() => setSimModalOpen(false)}
+        task={simTask}
+        availableModels={availableModels}
+        simRunning={simRunning}
+        simResult={simResult}
+        onExecuteSimulation={handleExecuteSimulation}
+      />
 
-        {/* ── TELEMETRY & SYSTEM DETAILS MODAL ───────────────────────── */}
-        <PipelineTelemetryModal
-          isOpen={showTelemetryModal}
-          onClose={() => setShowTelemetryModal(false)}
-          routesCount={routes.length}
-          totalRoutes={11}
-          engineCount={
-            new Set(
-              routes.flatMap((r) => [
-                r.primary_model,
-                r.fallback_model,
-                r.tertiary_model,
-              ])
-            ).size || 12
-          }
-        />
-      </div>
+      {/* ── TELEMETRY & SYSTEM DETAILS MODAL ───────────────────────── */}
+      <PipelineTelemetryModal
+        isOpen={showTelemetryModal}
+        onClose={() => setShowTelemetryModal(false)}
+        routesCount={routes.length}
+        totalRoutes={routes.length || CAPABILITY_DEFINITIONS.length}
+        engineCount={
+          new Set(
+            routes.flatMap((r) => [
+              r.primary_model,
+              r.fallback_model,
+              r.tertiary_model,
+            ])
+          ).size || 12
+        }
+      />
     </div>
   );
 }

@@ -269,9 +269,9 @@ class ProjectService:
                 f"cannot update under job '{incoming_job_id}'."
             )
 
-        merged_audio = dict(getattr(body, "audio_settings", None) or {}) if isinstance(getattr(body, "audio_settings", None), dict) else {}
-        if not merged_audio and isinstance(project.get("audio_settings"), dict):
-            merged_audio = dict(project["audio_settings"])
+        existing_audio = project.get("audio_settings") if isinstance(project.get("audio_settings"), dict) else {}
+        incoming_audio = getattr(body, "audio_settings", None) if isinstance(getattr(body, "audio_settings", None), dict) else {}
+        merged_audio = {**existing_audio, **incoming_audio}
         if getattr(body, "scraped_images", None):
             merged_audio["scraped_images"] = body.scraped_images
 
@@ -362,7 +362,7 @@ class ProjectService:
 
         self.repo.update_project_full(project_id, updates, db_panels)
         updated_project = self.repo.get_project(project_id)
-        logger.info(f"[Project Service] Successfully saved project '{project_id}' with {len(db_panels)} panel(s)")
+        logger.info(f"[Project Service] Successfully saved project '{project_id}' with {len(db_panels or [])} panel(s)")
         return {
             "success": True,
             "series_slug": updated_project.get("series_slug") if updated_project else None,
@@ -383,12 +383,49 @@ class ProjectService:
         }
 
     def get_series_details(self, series_id_or_slug: str, current_user_id: str) -> Optional[Dict[str, Any]]:
+        import re
         from database.engine import get_db_connection
+
+        identifier = (series_id_or_slug or "").strip()
+        if not identifier:
+            return None
+
         conn = get_db_connection()
-        row = conn.execute("SELECT * FROM platform_series WHERE id = ?", (series_id_or_slug,)).fetchone()
-        if not row:
-            row = conn.execute("SELECT * FROM platform_series WHERE slug = ?", (series_id_or_slug,)).fetchone()
-        conn.close()
+        try:
+            row = conn.execute("SELECT * FROM platform_series WHERE id = ?", (identifier,)).fetchone()
+            if not row:
+                row = conn.execute("SELECT * FROM platform_series WHERE slug = ?", (identifier,)).fetchone()
+
+            if not row:
+                norm_slug = identifier.lower()
+                base_slug = re.sub(r"-\d+$", "", norm_slug)
+                row = conn.execute(
+                    """
+                    SELECT * FROM platform_series
+                    WHERE user_id = ?
+                      AND (
+                        LOWER(slug) = ?
+                        OR LOWER(slug) LIKE ?
+                        OR LOWER(REPLACE(TRIM(title), ' ', '-')) = ?
+                      )
+                    ORDER BY created_at DESC
+                    LIMIT 1
+                    """,
+                    (current_user_id, norm_slug, f"{base_slug}-%", base_slug),
+                ).fetchone()
+
+            if not row:
+                row = conn.execute(
+                    """
+                    SELECT s.* FROM workspace_chapters c
+                    JOIN platform_series s ON c.series_id = s.id
+                    WHERE (c.id = ? OR c.slug = ?) AND s.user_id = ?
+                    LIMIT 1
+                    """,
+                    (identifier, identifier, current_user_id),
+                ).fetchone()
+        finally:
+            conn.close()
 
         if not row:
             return None

@@ -14,7 +14,11 @@ export const ChapterRatingDisplay: React.FC<ChapterRatingDisplayProps> = ({
   views,
   compact = false,
 }) => {
-  if (!rating && !likes && !views) {
+  const cleanLikes = likes
+    ? String(likes).replace(/^like[s:\s]*/i, "").trim()
+    : "";
+
+  if (!rating && !cleanLikes && !views) {
     return null;
   }
 
@@ -73,22 +77,22 @@ export const ChapterRatingDisplay: React.FC<ChapterRatingDisplayProps> = ({
 
   if (compact) {
     return (
-      <div className="flex items-center gap-3 text-sm text-gray-300">
+      <div className="flex items-center gap-2 text-[10px] font-mono text-neutral-400">
         {rating !== undefined && rating !== null && Number.isFinite(rating) && (
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 text-amber-400">
             {renderStars(rating)}
-            <span className="ml-1">{rating.toFixed(1)}</span>
+            <span>{rating.toFixed(1)}</span>
           </div>
         )}
-        {likes && (
-          <div className="flex items-center gap-1 text-blue-400">
-            <ThumbsUp size={14} />
-            <span>{likes}</span>
+        {cleanLikes && (
+          <div className="flex items-center gap-1 text-[#60A5FA]">
+            <ThumbsUp size={11} className="shrink-0" />
+            <span>{cleanLikes}</span>
           </div>
         )}
         {views && (
-          <div className="flex items-center gap-1 text-green-400">
-            <Eye size={14} />
+          <div className="flex items-center gap-1 text-emerald-400">
+            <Eye size={11} className="shrink-0" />
             <span>{views.toLocaleString()}</span>
           </div>
         )}
@@ -107,11 +111,11 @@ export const ChapterRatingDisplay: React.FC<ChapterRatingDisplayProps> = ({
           </div>
         </div>
       )}
-      {likes && (
+      {cleanLikes && (
         <div className="flex items-center gap-2">
           <ThumbsUp size={16} className="text-blue-400" />
           <span className="text-gray-400">Likes:</span>
-          <span className="font-medium">{likes}</span>
+          <span className="font-medium">{cleanLikes}</span>
         </div>
       )}
       {views && (

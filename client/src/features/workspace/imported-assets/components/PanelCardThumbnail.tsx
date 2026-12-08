@@ -115,7 +115,7 @@ export function PanelCardThumbnail({
       className={`relative ${
         viewLayout === "grid"
           ? "h-48 sm:h-52"
-          : "flex-1 min-h-[205px] sm:min-h-[225px]"
+          : "flex-1 min-h-[185px] sm:min-h-[205px]"
       } rounded-xl overflow-hidden bg-[#0A0A0A] flex items-center justify-center border border-[#2F2F2F] shadow-inner group-hover:border-neutral-600 transition-all duration-300 ease-out select-none`}
     >
       {/* Decorative background glow overlay */}

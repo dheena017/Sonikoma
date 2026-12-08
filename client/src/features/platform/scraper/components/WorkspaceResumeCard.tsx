@@ -59,7 +59,7 @@ const WorkspaceResumeCard: React.FC<WorkspaceResumeCardProps> = ({
 
   return (
     <>
-      <div className="group bg-gradient-to-br from-[#2A2A2A] to-indigo-900/40 border border-[#3B82F6]/30 rounded-[32px] p-6 backdrop-blur-xl flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl transition-all hover:border-neutral-700">
+      <div className="group bg-[#161616] border border-[#2F2F2F] hover:border-neutral-600 rounded-[28px] p-6 flex flex-col md:flex-row items-center justify-between gap-8 shadow-xl transition-all">
         <div className="flex flex-col md:flex-row items-center gap-6 w-full">
           <div className="relative h-28 w-48 rounded-2xl overflow-hidden border border-white/10 bg-black/40 shadow-inner shrink-0">
             {matchingProject.cover_image ? (
@@ -117,7 +117,7 @@ const WorkspaceResumeCard: React.FC<WorkspaceResumeCardProps> = ({
               );
             }
           }}
-          className="w-full md:w-auto px-5 py-3 bg-white text-[#3B82F6] font-black rounded-2xl text-xs uppercase tracking-[0.14em] hover:bg-[#2A2A2A] hover:text-white flex items-center justify-center gap-2.5 shadow-xl cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+          className="w-full md:w-auto px-5 py-3 bg-[#3B82F6] hover:bg-[#2563EB] border border-[#3B82F6] text-white font-black rounded-2xl text-xs uppercase tracking-[0.14em] flex items-center justify-center gap-2.5 shadow-md shadow-blue-500/20 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
         >
           Launch Workspace <ArrowRight className="h-4 w-4" />
         </button>

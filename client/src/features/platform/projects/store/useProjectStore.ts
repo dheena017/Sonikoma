@@ -29,6 +29,7 @@ import {
 } from "./projectStoreStorage";
 import {
   calculateAssetCounts,
+  extractEpisodeGroups,
   normalizeProjectData,
   readStoredProjectStoreState,
   readPersistedProjectSnapshot,
@@ -39,7 +40,25 @@ import {
   reorderPanelArray,
   pushHistorySnapshot,
   computeSpeechDuration,
+  syncGlobalEpisodeGroups,
 } from "./projectStoreHelpers";
+import {
+  updateVideoSettings as apiUpdateVideoSettings,
+  updateAudioSettings as apiUpdateAudioSettings,
+  updateAutoCropSettings as apiUpdateAutoCropSettings,
+} from "../api/projects";
+
+const resolveSettingsFetcher = (fetchClient?: any) => {
+  if (fetchClient) return fetchClient;
+  return (url: RequestInfo | URL, init?: RequestInit) => {
+    const token = getStoredAuthToken();
+    const headers = new Headers(init?.headers as HeadersInit | undefined);
+    if (token && !headers.has("Authorization")) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+    return window.fetch(url, { ...init, headers });
+  };
+};
 
 // Re-export all modular interfaces, storage keys & helpers for 100% backward compatibility
 export * from "./projectStoreTypes";
@@ -79,7 +98,6 @@ export const useProjectStore = create<ProjectStoreState>()(
       projectState: "idle",
       missingProjectInfo: null,
       storyMemory: null,
-      isDrawerOpen: false,
       isDirty: false,
       isHydrating: false,
       isSaving: false,
@@ -138,6 +156,7 @@ export const useProjectStore = create<ProjectStoreState>()(
             normalized.project.job_id ?? null
           );
           writeProjectSnapshot(normalized);
+          syncGlobalEpisodeGroups(normalized.episodeGroups);
           set({
             activeProjectData: normalized,
             activeProjectId: normalized.project.project_id ?? null,
@@ -149,6 +168,7 @@ export const useProjectStore = create<ProjectStoreState>()(
         } else {
           setActiveProjectSession(null, null);
           writeProjectSnapshot(null);
+          syncGlobalEpisodeGroups([]);
           set({
             activeProjectData: null,
             activeProjectId: null,
@@ -236,6 +256,7 @@ export const useProjectStore = create<ProjectStoreState>()(
               favProjectId,
               restoredFromPersist.project.job_id ?? null
             );
+            syncGlobalEpisodeGroups(restoredFromPersist.episodeGroups);
             set({
               activeProjectId: favProjectId,
               activeProjectData: restoredFromPersist,
@@ -246,9 +267,11 @@ export const useProjectStore = create<ProjectStoreState>()(
             return;
           }
           if (currentData) {
+            syncGlobalEpisodeGroups(currentData.episodeGroups);
             set({ projectState: "active", isHydrating: false });
             return;
           }
+          syncGlobalEpisodeGroups([]);
           set({
             activeProjectData: null,
             projectState: "idle",
@@ -275,6 +298,7 @@ export const useProjectStore = create<ProjectStoreState>()(
                 (currentData.scrapedImages &&
                   currentData.scrapedImages.length > 0))
             ) {
+              syncGlobalEpisodeGroups(currentData.episodeGroups);
               set({
                 activeProjectId: idToHydrate,
                 projectState: "active",
@@ -335,6 +359,7 @@ export const useProjectStore = create<ProjectStoreState>()(
                     transferData.series_title ||
                     "Imported Comic";
 
+                  const episodeGroups = extractEpisodeGroups(transferData);
                   const newActiveData: ActiveProjectData = {
                     project: {
                       project_id: idToHydrate,
@@ -345,8 +370,10 @@ export const useProjectStore = create<ProjectStoreState>()(
                     },
                     panels: transferredPanels,
                     scrapedImages: transferredImages,
+                    episodeGroups,
                   };
 
+                  syncGlobalEpisodeGroups(episodeGroups);
                   set({
                     activeProjectId: idToHydrate,
                     activeProjectData: newActiveData,
@@ -408,6 +435,7 @@ export const useProjectStore = create<ProjectStoreState>()(
                           .map((p) => p.image_url)
                           .filter(Boolean);
 
+                  const episodeGroups = extractEpisodeGroups(parsed);
                   const newActiveData: ActiveProjectData = {
                     project: {
                       project_id: idToHydrate,
@@ -419,8 +447,10 @@ export const useProjectStore = create<ProjectStoreState>()(
                     },
                     panels: transferredPanels,
                     scrapedImages: transferredImages,
+                    episodeGroups,
                   };
 
+                  syncGlobalEpisodeGroups(episodeGroups);
                   set({
                     activeProjectId: idToHydrate,
                     activeProjectData: newActiveData,
@@ -444,6 +474,7 @@ export const useProjectStore = create<ProjectStoreState>()(
               if (storeData?.project) {
                 // Exact match — always use it
                 if (storeData.project.project_id === idToHydrate) {
+                  syncGlobalEpisodeGroups(storeData.episodeGroups);
                   set({
                     activeProjectId: idToHydrate,
                     activeProjectData: storeData,
@@ -478,8 +509,24 @@ export const useProjectStore = create<ProjectStoreState>()(
                   );
                 }
               }
+              const latestBeforeServerApply = get().activeProjectData;
+              if (
+                latestBeforeServerApply?.project?.project_id === idToHydrate &&
+                ((latestBeforeServerApply.scrapedImages?.length ?? 0) > 0 ||
+                  (latestBeforeServerApply.panels?.length ?? 0) > 0)
+              ) {
+                syncGlobalEpisodeGroups(latestBeforeServerApply.episodeGroups);
+                set({
+                  activeProjectId: idToHydrate,
+                  projectState: "active",
+                  missingProjectInfo: null,
+                  isHydrating: false,
+                });
+                return;
+              }
               if (serverProject) {
                 const snapshot = pushHistorySnapshot([], -1, serverProject);
+                syncGlobalEpisodeGroups(serverProject.episodeGroups);
                 set({
                   activeProjectId: serverProject.project.project_id,
                   activeProjectData: serverProject,
@@ -497,6 +544,23 @@ export const useProjectStore = create<ProjectStoreState>()(
               );
             }
 
+            // Guard against overwriting an active batch/chapter scrape that started mid-hydration
+            const latestBeforeDraft = get().activeProjectData;
+            if (
+              latestBeforeDraft?.project?.project_id === idToHydrate &&
+              ((latestBeforeDraft.scrapedImages?.length ?? 0) > 0 ||
+                (latestBeforeDraft.panels?.length ?? 0) > 0)
+            ) {
+              syncGlobalEpisodeGroups(latestBeforeDraft.episodeGroups);
+              set({
+                activeProjectId: idToHydrate,
+                projectState: "active",
+                missingProjectInfo: null,
+                isHydrating: false,
+              });
+              return;
+            }
+
             // 5. Initialize fresh local draft — no stored or server data found for this temp project
             const draftData: ActiveProjectData = {
               project: {
@@ -506,7 +570,9 @@ export const useProjectStore = create<ProjectStoreState>()(
               },
               panels: [],
               scrapedImages: [],
+              episodeGroups: [],
             };
+            syncGlobalEpisodeGroups([]);
             set({
               activeProjectId: idToHydrate,
               activeProjectData: draftData,
@@ -553,7 +619,7 @@ export const useProjectStore = create<ProjectStoreState>()(
               return;
             }
 
-            // Preserve in-memory scrapedImages if server response doesn't have them
+            // Preserve in-memory scrapedImages & episodeGroups if server response doesn't have them
             if (
               (!parsed.scrapedImages || parsed.scrapedImages.length === 0) &&
               currentData?.project?.project_id === idToHydrate &&
@@ -561,8 +627,16 @@ export const useProjectStore = create<ProjectStoreState>()(
             ) {
               parsed.scrapedImages = currentData.scrapedImages;
             }
+            if (
+              (!parsed.episodeGroups || parsed.episodeGroups.length === 0) &&
+              currentData?.project?.project_id === idToHydrate &&
+              currentData?.episodeGroups?.length
+            ) {
+              parsed.episodeGroups = currentData.episodeGroups;
+            }
 
             const snapshot = pushHistorySnapshot([], -1, parsed);
+            syncGlobalEpisodeGroups(parsed.episodeGroups);
 
             set({
               activeProjectId: parsed.project.project_id,
@@ -614,6 +688,11 @@ export const useProjectStore = create<ProjectStoreState>()(
             activeProjectData.scrapedImages.length > 0
               ? activeProjectData.scrapedImages
               : currentAudioSettings.scraped_images || [];
+          const episodeGroups =
+            activeProjectData.episodeGroups &&
+            activeProjectData.episodeGroups.length > 0
+              ? activeProjectData.episodeGroups
+              : currentAudioSettings.episode_groups || [];
 
           const panelsCount =
             activeProjectData.panels && activeProjectData.panels.length > 0
@@ -665,6 +744,7 @@ export const useProjectStore = create<ProjectStoreState>()(
                   ...currentAudioSettings,
                   scraped_images: scrapedImgs,
                   imported_assets_count: importedCount,
+                  episode_groups: episodeGroups,
                 },
                 video_settings: activeProjectData.project.video_settings,
                 autocrop_settings: activeProjectData.project.autocrop_settings,
@@ -1143,42 +1223,93 @@ export const useProjectStore = create<ProjectStoreState>()(
       },
 
       // ── Update Video Settings ─────────────────────────────────────────────
-      updateVideoSettings: async (videoSettings) => {
+      updateVideoSettings: async (videoSettings, fetchClient) => {
         const { activeProjectId, activeProjectData } = get();
         if (!activeProjectId) return false;
+        const nextData = applyLocalSettings(activeProjectData, {
+          video_settings: videoSettings,
+        });
         set({
-          activeProjectData: applyLocalSettings(activeProjectData, {
-            video_settings: videoSettings,
-          }),
+          activeProjectData: nextData,
           isDirty: true,
         });
-        return true;
+        writeProjectSnapshot(nextData);
+
+        if (isTempProject(activeProjectId)) return true;
+        try {
+          const res = await apiUpdateVideoSettings(
+            resolveSettingsFetcher(fetchClient),
+            activeProjectId,
+            nextData?.project?.video_settings ?? videoSettings
+          );
+          if (res?.success === false) {
+            return false;
+          }
+          return true;
+        } catch (err) {
+          console.warn("[useProjectStore] Failed to persist video settings:", err);
+          return false;
+        }
       },
 
       // ── Update Audio Settings ─────────────────────────────────────────────
-      updateAudioSettings: async (audioSettings) => {
+      updateAudioSettings: async (audioSettings, fetchClient) => {
         const { activeProjectId, activeProjectData } = get();
         if (!activeProjectId) return false;
+        const nextData = applyLocalSettings(activeProjectData, {
+          audio_settings: audioSettings,
+        });
         set({
-          activeProjectData: applyLocalSettings(activeProjectData, {
-            audio_settings: audioSettings,
-          }),
+          activeProjectData: nextData,
           isDirty: true,
         });
-        return true;
+        writeProjectSnapshot(nextData);
+
+        if (isTempProject(activeProjectId)) return true;
+        try {
+          const res = await apiUpdateAudioSettings(
+            resolveSettingsFetcher(fetchClient),
+            activeProjectId,
+            nextData?.project?.audio_settings ?? audioSettings
+          );
+          if (res?.success === false) {
+            return false;
+          }
+          return true;
+        } catch (err) {
+          console.warn("[useProjectStore] Failed to persist audio settings:", err);
+          return false;
+        }
       },
 
       // ── Update AutoCrop Settings ──────────────────────────────────────────
-      updateAutoCropSettings: async (autoCropSettings) => {
+      updateAutoCropSettings: async (autoCropSettings, fetchClient) => {
         const { activeProjectId, activeProjectData } = get();
         if (!activeProjectId) return false;
+        const nextData = applyLocalSettings(activeProjectData, {
+          autocrop_settings: autoCropSettings,
+        });
         set({
-          activeProjectData: applyLocalSettings(activeProjectData, {
-            autocrop_settings: autoCropSettings,
-          }),
+          activeProjectData: nextData,
           isDirty: true,
         });
-        return true;
+        writeProjectSnapshot(nextData);
+
+        if (isTempProject(activeProjectId)) return true;
+        try {
+          const res = await apiUpdateAutoCropSettings(
+            resolveSettingsFetcher(fetchClient),
+            activeProjectId,
+            nextData?.project?.autocrop_settings ?? autoCropSettings
+          );
+          if (res?.success === false) {
+            return false;
+          }
+          return true;
+        } catch (err) {
+          console.warn("[useProjectStore] Failed to persist autocrop settings:", err);
+          return false;
+        }
       },
 
       // ── Story Memory Actions ──────────────────────────────────────────────
@@ -1216,6 +1347,7 @@ export const useProjectStore = create<ProjectStoreState>()(
         clearStoredProjectSession();
         setActiveProjectSession(null, null);
         writeProjectSnapshot(null);
+        syncGlobalEpisodeGroups([]);
         set({
           activeProjectId: null,
           activeProjectData: null,
@@ -1236,7 +1368,6 @@ export const useProjectStore = create<ProjectStoreState>()(
       },
 
       // ── UI States ─────────────────────────────────────────────────────────
-      setDrawerOpen: (open) => set({ isDrawerOpen: open }),
       setIsDirty: (dirty) => set({ isDirty: dirty }),
       setIsEpisodeCollapsed: (v) => set({ isEpisodeCollapsed: v }),
     }),
@@ -1251,7 +1382,7 @@ export const useProjectStore = create<ProjectStoreState>()(
               ...state.activeProjectData,
               scrapedImages: (
                 state.activeProjectData.scrapedImages ?? []
-              ).slice(0, 200),
+              ).slice(0, 1200),
             }
           : null,
         selectedPanelIndex: state.selectedPanelIndex,
@@ -1286,6 +1417,7 @@ export const useProjectStore = create<ProjectStoreState>()(
             state.activeProjectData.project.job_id ?? null
           );
           writeProjectSnapshot(state.activeProjectData);
+          syncGlobalEpisodeGroups(state.activeProjectData.episodeGroups);
         }
       },
     }

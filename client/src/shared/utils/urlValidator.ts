@@ -104,8 +104,7 @@ export function validateChapterUrl(urlStr: string): UrlValidationResult {
         platform: "Webtoons",
         isWebtoons: true,
         isList: true,
-        error:
-          "This is a series episode list page. Click 'Import Chapter Scraper' below to choose an episode, or enter a specific episode viewer URL.",
+        error: "Series episode list detected — chapters load inline below.",
       };
     }
 
@@ -162,8 +161,8 @@ export function validateChapterUrl(urlStr: string): UrlValidationResult {
         return {
           valid: false,
           platform: "MangaDex",
-          error:
-            "This is a MangaDex series title page. Please click into a specific chapter reader URL (e.g. https://mangadex.org/chapter/{uuid}).",
+          isList: true,
+          error: "MangaDex series page detected — loading chapters inline.",
         };
       }
       return {
@@ -185,8 +184,8 @@ export function validateChapterUrl(urlStr: string): UrlValidationResult {
         return {
           valid: false,
           platform: "Tapas",
-          error:
-            "This is a Tapas series overview page. Please enter a direct episode reader URL (e.g. https://tapas.io/episode/{id}).",
+          isList: true,
+          error: "Tapas series page detected — loading episodes inline.",
         };
       }
       return {
@@ -209,8 +208,8 @@ export function validateChapterUrl(urlStr: string): UrlValidationResult {
         return {
           valid: false,
           platform: "Bato.to",
-          error:
-            "This is a Bato.to series catalog page. Please enter a direct chapter reader URL (e.g. https://bato.to/chapter/{id}).",
+          isList: true,
+          error: "Bato.to series catalog detected — loading chapters inline.",
         };
       }
       return {
@@ -248,8 +247,8 @@ export function validateChapterUrl(urlStr: string): UrlValidationResult {
     if (!hasChapterIndicator) {
       return {
         valid: false,
-        error:
-          `This appears to be a series catalog page on ${hostname}. Please enter a direct chapter reader URL (e.g. ...-chapter-1).`,
+        isList: true,
+        error: `Series catalog on ${hostname} detected — loading chapters inline.`,
       };
     }
 
@@ -265,8 +264,8 @@ export function validateChapterUrl(urlStr: string): UrlValidationResult {
     if (!hasChapterIndicator) {
       return {
         valid: false,
-        error:
-          `This is a manga series page on ${hostname}. Please enter a specific chapter reader URL (e.g. .../chapter-1/).`,
+        isList: true,
+        error: `Series page on ${hostname} detected — loading chapters inline.`,
       };
     }
 
@@ -293,8 +292,8 @@ export function validateChapterUrl(urlStr: string): UrlValidationResult {
     if (SERIES_KEYWORDS.has(lastSeg) || SERIES_KEYWORDS.has(penultimateSeg)) {
       return {
         valid: false,
-        error:
-          `This appears to be a series catalog page on ${hostname}. Please enter a direct chapter reader URL (e.g. .../chapter-1).`,
+        isList: true,
+        error: `Series catalog on ${hostname} detected — loading chapters inline.`,
       };
     }
 

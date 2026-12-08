@@ -43,6 +43,7 @@ export interface CyberSelectProps {
   size?: "sm" | "md" | "lg";
   variant?: CyberSelectVariant;
   searchable?: boolean;
+  minDropdownWidth?: number;
   ariaLabel?: string;
   placement?: "bottom" | "top" | "auto";
 }
@@ -136,6 +137,7 @@ export const CyberSelect: React.FC<CyberSelectProps> = ({
   size = "md",
   variant = "red",
   searchable = false,
+  minDropdownWidth,
   ariaLabel,
   placement = "auto",
 }) => {
@@ -165,35 +167,46 @@ export const CyberSelect: React.FC<CyberSelectProps> = ({
 
     setOpenUpward(shouldOpenUpward);
 
+    const minDesired =
+      minDropdownWidth ?? (searchable || options.length > 7 ? 240 : 190);
+    const resolvedWidth = Math.min(
+      Math.max(rect.width, minDesired),
+      Math.max(180, window.innerWidth - 16)
+    );
+    const clampedLeft = Math.max(
+      8,
+      Math.min(rect.left, window.innerWidth - resolvedWidth - 8)
+    );
+
     if (shouldOpenUpward) {
       setDropdownPosition({
         bottom: window.innerHeight - rect.top + 6,
-        left: Math.max(8, rect.left),
-        width: rect.width,
+        left: clampedLeft,
+        width: resolvedWidth,
         maxHeight: Math.max(140, Math.min(spaceAbove - 16, 320)),
       });
     } else {
       setDropdownPosition({
         top: rect.bottom + 6,
-        left: Math.max(8, rect.left),
-        width: rect.width,
+        left: clampedLeft,
+        width: resolvedWidth,
         maxHeight: Math.max(140, Math.min(spaceBelow - 16, 320)),
       });
     }
-  }, [placement]);
+  }, [placement, minDropdownWidth, searchable, options.length]);
 
   useEffect(() => {
-    if (isOpen) {
-      updatePosition();
-      window.addEventListener("scroll", updatePosition, true);
-      window.addEventListener("resize", updatePosition);
-      return () => {
-        window.removeEventListener("scroll", updatePosition, true);
-        window.removeEventListener("resize", updatePosition);
-      };
-    } else {
+    if (!isOpen) {
       setDropdownPosition(null);
+      return;
     }
+    updatePosition();
+    window.addEventListener("scroll", updatePosition, true);
+    window.addEventListener("resize", updatePosition);
+    return () => {
+      window.removeEventListener("scroll", updatePosition, true);
+      window.removeEventListener("resize", updatePosition);
+    };
   }, [isOpen, updatePosition]);
 
   const currentTheme = VARIANT_STYLES[variant] || VARIANT_STYLES.red;
@@ -367,7 +380,9 @@ export const CyberSelect: React.FC<CyberSelectProps> = ({
             setSearchQuery("");
           }
         }}
-        className={`w-full flex items-center justify-between gap-3 text-left transition-all duration-200 cursor-pointer select-none font-mono ${
+        className={`w-full flex items-center justify-between ${
+          size === "sm" ? "gap-1.5" : "gap-2.5"
+        } text-left transition-all duration-200 cursor-pointer select-none font-mono ${
           sizeClasses[size]
         } ${
           disabled
@@ -444,8 +459,10 @@ export const CyberSelect: React.FC<CyberSelectProps> = ({
             <div
               style={{
                 maxHeight: Math.max(140, dropdownPosition.maxHeight - (searchable || options.length > 7 ? 50 : 16)),
+                scrollbarWidth: "thin",
+                scrollbarColor: "#333333 transparent",
               }}
-              className="overflow-y-auto custom-scrollbar space-y-0.5 py-0.5"
+              className="overflow-y-auto space-y-0.5 py-0.5 pr-0.5 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#333333] hover:[&::-webkit-scrollbar-thumb]:bg-[#4B5563]"
             >
               {filteredOptions.length === 0 ? (
                 <div className="py-3 px-3 text-center text-xs text-neutral-500">

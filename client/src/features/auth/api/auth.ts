@@ -94,6 +94,7 @@ export const updateProfile = async (
   fetchWithInterceptor: FetchClient,
   data: UpdateProfilePayload
 ): Promise<ApiResponse<any>> => {
+  lastCurrentUserCache = null;
   return apiRequest(fetchWithInterceptor, "/api/v1/auth/profile", {
     method: "PUT",
     headers: {
@@ -233,7 +234,28 @@ export const getAuditLogs = async (
 export const deleteAccount = async (
   fetchWithInterceptor: FetchClient
 ): Promise<ApiResponse<any>> => {
+  lastCurrentUserCache = null;
   return apiRequest(fetchWithInterceptor, "/api/v1/auth/me", {
     method: "DELETE",
   });
+};
+
+export const uploadAvatar = async (
+  fetchWithInterceptor: FetchClient,
+  file: File
+): Promise<ApiResponse<{ avatar_url?: string }>> => {
+  lastCurrentUserCache = null;
+  const formData = new FormData();
+  formData.append("file", file);
+  const res = await fetchWithInterceptor("/api/v1/auth/avatar/upload", {
+    method: "POST",
+    body: formData,
+  });
+  return res.json();
+};
+
+export const getCreatorAnalytics = async (
+  fetchWithInterceptor: FetchClient
+): Promise<ApiResponse<{ analytics?: any }>> => {
+  return apiRequest(fetchWithInterceptor, "/api/v1/auth/analytics");
 };

@@ -1,9 +1,8 @@
-import React, { useMemo, useCallback } from "react";
+import React, { useMemo } from "react";
 import { useProjectStore } from "@/features/platform/projects/store/useProjectStore";
 import {
   Sparkles,
   Film,
-  Globe,
   Music,
   BarChart3,
   Youtube,
@@ -12,7 +11,6 @@ import {
 } from "lucide-react";
 import CreativeSuiteDashboardStats from "@/features/creative/suite/components/CreativeSuiteDashboardStats";
 import CreativeSuiteDashboardTools from "@/features/creative/suite/components/CreativeSuiteDashboardTools";
-import CreativeSuiteDashboardActiveProject from "@/features/creative/suite/components/CreativeSuiteDashboardActiveProject";
 import CreativeSuiteDashboardActivityLog from "@/features/creative/suite/components/CreativeSuiteDashboardActivityLog";
 import { WORKFLOW_LOGOS } from "@/shared/constants/workflowLogos";
 
@@ -31,14 +29,8 @@ interface CreativeSuiteDashboardPageProps {
 const CreativeSuiteDashboardPage: React.FC<CreativeSuiteDashboardPageProps> = ({
   navigateTo,
   panels = [],
-  setPanels,
-  addNotification = () => {},
 }) => {
   const activeProjectData = useProjectStore((state) => state.activeProjectData);
-  const clearActiveProject = useProjectStore(
-    (state) => state.clearActiveProject
-  );
-  const activeProject = activeProjectData?.project || null;
   const activePanels = useMemo(() => {
     if (activeProjectData?.panels && activeProjectData.panels.length > 0) {
       return activeProjectData.panels;
@@ -48,31 +40,6 @@ const CreativeSuiteDashboardPage: React.FC<CreativeSuiteDashboardPageProps> = ({
     }
     return [];
   }, [activeProjectData?.panels, panels]);
-
-  const exitActiveProject = useCallback(() => {
-    if (typeof window !== "undefined") {
-      const confirmed = window.confirm(
-        "Exit the active project? This will clear the current Creative Suite session and return you to Projects."
-      );
-      if (!confirmed) {
-        return;
-      }
-    }
-
-    clearActiveProject();
-    if (typeof window !== "undefined") {
-      localStorage.removeItem("active_project_id");
-      localStorage.removeItem("active_series_slug");
-      localStorage.removeItem("active_chapter_slug");
-    }
-
-    if (typeof setPanels === "function") {
-      setPanels([]);
-    }
-
-    addNotification?.("Exited the active project.", "success");
-    navigateTo("/projects");
-  }, [addNotification, clearActiveProject, navigateTo, setPanels]);
 
   // Stats calculations
   const totalPanelsCount = activePanels.length;
@@ -148,16 +115,6 @@ const CreativeSuiteDashboardPage: React.FC<CreativeSuiteDashboardPageProps> = ({
       logo: WORKFLOW_LOGOS.thumbnails,
     },
     {
-      id: "translation",
-      label: "Translation",
-      desc: "Multi-language dialogue and narrative translator per panel frame.",
-      icon: Globe,
-      path: "/creative-suite/translation",
-      requiresPanels: true,
-      badge: "Visual",
-      logo: WORKFLOW_LOGOS.translation,
-    },
-    {
       id: "youtube",
       label: "YouTube Publisher",
       desc: "Push completed video exports to YouTube Shorts or channel feed.",
@@ -206,8 +163,8 @@ const CreativeSuiteDashboardPage: React.FC<CreativeSuiteDashboardPageProps> = ({
               </span>
             </h1>
             <p className="text-[#9CA3AF] text-xs sm:text-sm font-sans leading-relaxed max-w-xl">
-              Fine-tune visual boundaries, compose orchestral backings, cast AI
-              narrators, and translate speech dialogues.
+              Orchestrate autonomous webtoon agents, generate AI series trailers,
+              craft thumbnails, and publish directly to your channels.
             </p>
           </div>
         </div>
@@ -231,13 +188,6 @@ const CreativeSuiteDashboardPage: React.FC<CreativeSuiteDashboardPageProps> = ({
           </div>
 
           <div className="space-y-6">
-            <CreativeSuiteDashboardActiveProject
-              activeProject={activeProject}
-              panels={activePanels}
-              activePanelsCount={activePanels.length}
-              exitActiveProject={exitActiveProject}
-              navigateTo={navigateTo}
-            />
             <CreativeSuiteDashboardActivityLog activities={recentActivities} />
           </div>
         </div>

@@ -2,7 +2,7 @@ export { default as MainLayout } from "./MainLayout";
 export * from "./MainLayout";
 export { default as MainHeader } from "./MainHeader";
 export * from "./MainHeader";
-export { default as MainSidebar, ActiveProjectSidebarWidget } from "./MainSidebar";
+export { default as MainSidebar } from "./MainSidebar";
 export * from "./MainSidebar";
 export { default as GlobalSearchBar } from "./GlobalSearchBar";
 export * from "./GlobalSearchBar";

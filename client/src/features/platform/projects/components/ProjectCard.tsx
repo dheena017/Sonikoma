@@ -98,26 +98,26 @@ export default function ProjectCard({
   return (
     <div
       onClick={() => onOpenProject(project)}
-      className={`group relative overflow-hidden rounded-2xl border border-neutral-800 bg-[#161616] hover:border-neutral-700 hover:bg-[#1a1a1a] cursor-pointer flex flex-col h-full shadow-sm ${
+      className={`group relative overflow-hidden rounded-xl border border-neutral-800 bg-[#161616] hover:border-neutral-700 hover:bg-[#1a1a1a] cursor-pointer flex flex-col h-full shadow-sm ${
         isSelected ? "border-blue-500/60 bg-[#1c1c1c]" : ""
       }`}
     >
       {/* Selection checkbox */}
       {showSelection && onToggleSelect && (
         <div
-          className="absolute top-3 left-3 z-10 cursor-pointer"
+          className="absolute top-2 left-2 z-10 cursor-pointer"
           onClick={(e) => onToggleSelect(e, project.project_id)}
         >
           {isSelected ? (
-            <CheckSquare className="w-5 h-5 text-[#3B82F6] drop-shadow-md" />
+            <CheckSquare className="w-4 h-4 text-[#3B82F6] drop-shadow-md" />
           ) : (
-            <Square className="w-5 h-5 text-white/40 opacity-0 group-hover:opacity-100 hover:text-white drop-shadow-md" />
+            <Square className="w-4 h-4 text-white/40 opacity-0 group-hover:opacity-100 hover:text-white drop-shadow-md" />
           )}
         </div>
       )}
 
       {/* ─── Thumbnail ─────────────────────────────────── */}
-      <div className="relative aspect-[16/9] w-full bg-neutral-900 overflow-hidden flex-shrink-0 rounded-t-2xl">
+      <div className="relative h-24 w-full bg-neutral-900 overflow-hidden flex-shrink-0 rounded-t-xl">
         {imgSrc && !imageError ? (
           <>
             <img
@@ -139,26 +139,23 @@ export default function ProjectCard({
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
           </>
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 bg-neutral-900 p-4">
-            <div className="w-10 h-10 rounded-xl bg-neutral-800 border border-neutral-700 flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-blue-400" />
+          <div className="w-full h-full flex flex-col items-center justify-center gap-1 bg-neutral-900 p-2.5">
+            <div className="w-8 h-8 rounded-lg bg-neutral-800 border border-neutral-700 flex items-center justify-center">
+              <Sparkles className="w-4 h-4 text-blue-400" />
             </div>
-            <span className="text-[11px] text-neutral-300 font-semibold font-mono tracking-wider text-center line-clamp-1">
+            <span className="text-[10px] text-neutral-300 font-semibold font-mono tracking-wider text-center line-clamp-1">
               {formatEpisodeLabel(project.episode, project.chapter_slug) ||
                 project.title ||
                 "CHAPTER PROJECT"}
-            </span>
-            <span className="text-[9px] text-neutral-500 font-mono">
-              Ready for Creative Studio
             </span>
           </div>
         )}
 
         {/* Top badges row */}
-        <div className="absolute top-2 right-2 z-10 flex items-center gap-1">
+        <div className="absolute top-1.5 right-1.5 z-10 flex items-center gap-1">
           {/* Status badge */}
           <div
-            className={`px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-md border backdrop-blur-sm ${statusColor}`}
+            className={`px-1.5 py-0.5 text-[8.5px] font-bold uppercase tracking-wider rounded-md border backdrop-blur-sm ${statusColor}`}
           >
             {project.status || "Draft"}
           </div>
@@ -175,7 +172,7 @@ export default function ProjectCard({
               }}
               aria-label="Project actions & options"
               title="Project actions & options"
-              className="w-6 h-6 rounded-lg bg-black/60 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-white/10 flex items-center justify-center cursor-pointer"
+              className="w-5 h-5 rounded-md bg-black/60 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-white/10 flex items-center justify-center cursor-pointer"
             >
               <MoreVertical className="w-3 h-3" />
             </button>
@@ -183,9 +180,9 @@ export default function ProjectCard({
         </div>
 
         {/* Bottom thumbnail badges */}
-        <div className="absolute bottom-1.5 inset-x-2 z-10 flex items-center justify-between pointer-events-none">
+        <div className="absolute bottom-1.5 inset-x-1.5 z-10 flex items-center justify-between pointer-events-none">
           {formatEpisodeLabel(project.episode, project.chapter_slug) ? (
-            <div className="px-1.5 py-0.5 bg-black/80 backdrop-blur-sm border border-neutral-800 rounded-md text-[9px] font-bold text-white tracking-wider flex items-center gap-1 font-mono">
+            <div className="px-1.5 py-0.5 bg-black/80 backdrop-blur-sm border border-neutral-800 rounded text-[8.5px] font-bold text-white tracking-wider flex items-center gap-1 font-mono">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
               <span>
                 {formatEpisodeLabel(project.episode, project.chapter_slug)}
@@ -195,7 +192,7 @@ export default function ProjectCard({
             <div />
           )}
 
-          <div className="px-1.5 py-0.5 bg-black/80 backdrop-blur-sm border border-neutral-800 rounded-md text-[9px] font-medium text-neutral-400 tracking-wider flex items-center gap-1 font-mono">
+          <div className="px-1.5 py-0.5 bg-black/80 backdrop-blur-sm border border-neutral-800 rounded text-[8.5px] font-medium text-neutral-400 tracking-wider flex items-center gap-1 font-mono">
             <Clock className="w-2.5 h-2.5 text-neutral-500" />
             <span>{timeAgo(project.created_at)}</span>
           </div>
@@ -328,11 +325,11 @@ export default function ProjectCard({
       </FloatingMenuPortal>
 
       {/* ─── Card Body ─────────────────────────────────── */}
-      <div className="p-3 flex flex-col flex-1 gap-1.5 relative z-10">
+      <div className="p-2.5 flex flex-col flex-1 gap-1 relative z-10">
         {/* Source label */}
-        <div className="flex items-center gap-1.5">
-          <SourceIcon className="h-3 w-3 text-neutral-500 shrink-0" />
-          <span className="text-[9.5px] text-neutral-500 font-mono tracking-wider uppercase truncate">
+        <div className="flex items-center gap-1">
+          <SourceIcon className="h-2.5 w-2.5 text-neutral-500 shrink-0" />
+          <span className="text-[9px] text-neutral-500 font-mono tracking-wider uppercase truncate">
             {getSourceName(project.url)}
           </span>
         </div>
@@ -348,12 +345,12 @@ export default function ProjectCard({
                 onSaveRename?.(project.project_id, e.currentTarget.value);
             }}
             autoFocus
-            className="text-sm font-bold text-white bg-neutral-800 border border-neutral-700 rounded-md px-2 py-1 w-full"
+            className="text-xs font-bold text-white bg-neutral-800 border border-neutral-700 rounded-md px-2 py-0.5 w-full"
             onClick={(e) => e.stopPropagation()}
           />
         ) : (
           <h3
-            className="text-sm font-bold text-neutral-100 leading-snug line-clamp-1 group-hover:text-blue-400"
+            className="text-[13px] font-bold text-neutral-100 leading-snug line-clamp-1 group-hover:text-blue-400"
             title={titleText}
           >
             {titleText}
@@ -361,33 +358,33 @@ export default function ProjectCard({
         )}
 
         {/* Genre + Author row */}
-        <div className="flex items-center gap-1.5 min-w-0 text-xs">
+        <div className="flex items-center gap-1.5 min-w-0 text-[10px]">
           {project.genre && (
-            <span className="text-[10px] bg-neutral-800/90 text-blue-400 border border-blue-500/25 px-1.5 py-0.5 rounded-md font-semibold shrink-0">
+            <span className="text-[9.5px] bg-neutral-800/90 text-blue-400 border border-blue-500/25 px-1.5 py-0.5 rounded font-semibold shrink-0">
               {project.genre}
             </span>
           )}
           {project.author && (
-            <span className="text-[11px] text-neutral-400 font-medium truncate min-w-0">
+            <span className="text-[10px] text-neutral-400 font-medium truncate min-w-0">
               {project.author}
             </span>
           )}
         </div>
 
         {/* ─── Footer ───────────────────────────────────── */}
-        <div className="pt-2 mt-auto flex items-center justify-between gap-2 border-t border-neutral-800/80">
+        <div className="pt-1.5 mt-auto flex items-center justify-between gap-1.5 border-t border-neutral-800/80">
           {/* Storyboard Panels & Imported Assets Counts */}
-          <div className="flex items-center gap-2 text-[11px] font-mono min-w-0">
+          <div className="flex items-center gap-2 text-[10px] font-mono min-w-0">
             {/* Storyboard Count */}
             <div
               className="flex items-center gap-1 text-neutral-400 whitespace-nowrap"
               title={`${project.panels_count ?? 0} Storyboard Panels`}
             >
-              <Film className="h-3 w-3 shrink-0 text-blue-400" />
+              <Film className="h-2.5 w-2.5 shrink-0 text-blue-400" />
               <span className="font-semibold text-neutral-200">
                 {project.panels_count ?? 0}
               </span>
-              <span className="text-[10px] text-neutral-500">panels</span>
+              <span className="text-[9.5px] text-neutral-500">panels</span>
             </div>
 
             {/* Imported Assets Count */}
@@ -395,11 +392,11 @@ export default function ProjectCard({
               className="flex items-center gap-1 text-neutral-400 whitespace-nowrap"
               title={`${project.imported_assets_count ?? 0} Imported Assets`}
             >
-              <Layers className="h-3 w-3 shrink-0 text-neutral-400" />
+              <Layers className="h-2.5 w-2.5 shrink-0 text-neutral-400" />
               <span className="font-semibold text-neutral-200">
                 {project.imported_assets_count ?? 0}
               </span>
-              <span className="text-[10px] text-neutral-500">assets</span>
+              <span className="text-[9.5px] text-neutral-500">assets</span>
             </div>
           </div>
 
@@ -410,10 +407,10 @@ export default function ProjectCard({
               e.stopPropagation();
               onOpenProject(project);
             }}
-            className="inline-flex items-center justify-center gap-1 h-6.5 px-2.5 rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] text-[11px] font-semibold text-white shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1 h-6 px-2 rounded-md bg-[#3B82F6] hover:bg-[#2563EB] text-[10px] font-semibold text-white shrink-0 cursor-pointer"
           >
             <span>Resume</span>
-            <ArrowRight className="w-3 h-3 text-white" />
+            <ArrowRight className="w-2.5 h-2.5 text-white" />
           </button>
         </div>
       </div>

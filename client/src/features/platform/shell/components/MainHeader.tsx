@@ -17,10 +17,7 @@ import {
   Cloud,
   Zap,
   Cpu,
-  FolderOpen,
-  FolderSync,
   CheckCircle2,
-  AlertCircle,
 } from "lucide-react";
 import { GeneratedPanel } from "@/shared/types";
 import NotificationDropdown from "@/features/platform/notifications/components/NotificationDropdown";
@@ -33,7 +30,6 @@ import {
 import { getProjects } from "@/features/platform/projects/api/projects";
 import { AIModelSelector } from "@/features/intelligence/core";
 import { Tooltip } from "@/shared/ui/common/TooltipPortal";
-import { useProjectStore } from "@/features/platform/projects/store/useProjectStore";
 import { SonikomaLogo } from "@/shared/ui/branding";
 import GlobalSearchBar from "./GlobalSearchBar";
 
@@ -120,14 +116,6 @@ const HeaderInner = ({
 }: HeaderProps) => {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showStats, setShowStats] = useState(false);
-  const {
-    activeProjectId,
-    activeProjectData,
-    projectState,
-    missingProjectInfo,
-    setDrawerOpen,
-    clearActiveProject,
-  } = useProjectStore();
 
   const notificationsRef = useRef<HTMLDivElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
@@ -473,62 +461,6 @@ const HeaderInner = ({
               }
             />
           )}
-        </div>
-
-        {/* Active Project Selector Button */}
-        <div className="relative">
-          <Tooltip
-            text={
-              projectState === "missing"
-                ? `Project Unavailable: ${
-                    missingProjectInfo?.missingId || activeProjectId
-                  }`
-                : projectState === "loading"
-                ? "Loading project workspace..."
-                : projectState === "active"
-                ? `Active Project: ${
-                    activeProjectData?.project?.title || "Active"
-                  }`
-                : "Select Active Project"
-            }
-            placement="bottom"
-          >
-            <button
-              onClick={() => setDrawerOpen(true)}
-              className={`h-9 flex items-center gap-2 px-2.5 lg:px-3 rounded-xl border transition-all shadow-sm cursor-pointer active:scale-95 shrink-0 relative group ${
-                projectState === "active"
-                  ? "bg-[#3B82F6]/10 border-[#3B82F6]/35 text-white hover:bg-[#3B82F6]/20"
-                  : projectState === "missing"
-                  ? "text-rose-400 border-rose-500/40 bg-rose-500/10"
-                  : "bg-[#141414] border-[#2F2F2F] hover:bg-[#2A2A2A] hover:border-neutral-500 text-neutral-300 hover:text-white"
-              }`}
-              aria-label="Select Project"
-            >
-              {projectState === "missing" ? (
-                <AlertCircle className="h-4 w-4 text-rose-400 shrink-0" />
-              ) : projectState === "loading" ? (
-                <Loader2 className="h-4 w-4 text-[#60A5FA] animate-spin shrink-0" />
-              ) : (
-                <FolderSync
-                  className={`h-4 w-4 shrink-0 transition-colors ${
-                    projectState === "active"
-                      ? "text-[#60A5FA]"
-                      : "text-neutral-300 group-hover:text-white"
-                  }`}
-                />
-              )}
-
-              <span className="hidden lg:inline max-w-[120px] truncate text-xs font-semibold">
-                {projectState === "missing"
-                  ? "Missing Project"
-                  : projectState === "loading"
-                  ? "Loading..."
-                  : projectState === "active"
-                  ? activeProjectData?.project?.title || "Active Project"
-                  : "Select Project"}
-              </span>
-            </button>
-          </Tooltip>
         </div>
 
         {/* User Profile Pill at Far Right End */}

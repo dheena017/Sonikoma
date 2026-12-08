@@ -9,28 +9,51 @@ import {
   Clock,
   Layers,
   BookOpen,
+  Play,
+  Languages,
+  ExternalLink,
+  CheckCircle2,
+  Film,
+  LayoutGrid,
 } from "lucide-react";
 import type { Series } from "@/features/platform/projects/types";
 
 interface SeriesDetailsHeaderProps {
   series: Series;
   isFavorite: boolean;
+  totalPanels?: number;
+  estimatedRuntimeMinutes?: number;
+  readyChaptersCount?: number;
   onToggleFavorite: () => void;
   onOpenEditModal: () => void;
   onNavigateBack: () => void;
   onNewChapter: () => void;
   onNavigateAudioStudio: () => void;
+  onOpenLatestChapter?: () => void;
+  onTranslateLatest?: () => void;
 }
 
 export default function SeriesDetailsHeader({
   series,
   isFavorite,
+  totalPanels = 0,
+  estimatedRuntimeMinutes = 0,
+  readyChaptersCount = 0,
   onToggleFavorite,
   onOpenEditModal,
   onNavigateBack,
   onNewChapter,
   onNavigateAudioStudio,
+  onOpenLatestChapter,
+  onTranslateLatest,
 }: SeriesDetailsHeaderProps) {
+  const latestUrl = series.latestChapter?.url;
+  const hasSafeExternalUrl =
+    typeof latestUrl === "string" && /^https?:\/\//i.test(latestUrl);
+  const readinessPct =
+    series.chapterCount > 0
+      ? Math.round((readyChaptersCount / series.chapterCount) * 100)
+      : 0;
   return (
     <div className="relative overflow-hidden rounded-2xl border border-[#262626] bg-gradient-to-b from-[#181818] via-[#141414] to-[#101010] p-5 sm:p-6 lg:p-7 shadow-xl">
       {/* Decorative ambient background glow */}
@@ -108,13 +131,13 @@ export default function SeriesDetailsHeader({
                 aria-pressed={isFavorite}
                 className={`flex min-h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-all cursor-pointer select-none active:scale-95 shadow-sm ${
                   isFavorite
-                    ? "bg-amber-500/10 border-amber-500/30 text-amber-400"
-                    : "bg-[#141414] border-[#2F2F2F] text-neutral-300 hover:text-white hover:bg-[#2A2A2A] hover:border-neutral-500"
+                    ? "bg-[#3B82F6]/15 border-[#3B82F6]/45 text-[#93C5FD]"
+                    : "bg-[#141414] border-[#2F2F2F] text-neutral-300 hover:text-white hover:bg-[#1E1E1E] hover:border-[#3B82F6]/40"
                 }`}
               >
                 <Star
                   className={`w-3.5 h-3.5 ${
-                    isFavorite ? "fill-amber-400 text-amber-400" : ""
+                    isFavorite ? "fill-[#3B82F6] text-[#3B82F6]" : ""
                   }`}
                 />
                 <span>{isFavorite ? "Favorited" : "Favorite"}</span>
@@ -124,41 +147,96 @@ export default function SeriesDetailsHeader({
               <button
                 type="button"
                 onClick={onOpenEditModal}
-                className="flex min-h-9 items-center gap-1.5 rounded-xl border border-[#2F2F2F] bg-[#141414] px-3.5 text-xs font-bold text-white transition-all hover:bg-[#2A2A2A] hover:border-neutral-500 cursor-pointer select-none active:scale-95 shadow-sm"
+                className="flex min-h-9 items-center gap-1.5 rounded-xl border border-[#2F2F2F] bg-[#141414] px-3.5 text-xs font-bold text-white transition-all hover:bg-[#1E1E1E] hover:border-[#3B82F6]/40 cursor-pointer select-none active:scale-95 shadow-sm"
               >
-                <Edit3 className="w-3.5 h-3.5 text-blue-400" />
+                <Edit3 className="w-3.5 h-3.5 text-[#60A5FA]" />
                 <span>Edit Info</span>
               </button>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-neutral-400">
-            <Clock className="w-3.5 h-3.5 text-neutral-500" />
-            <span>
-              Updated{" "}
-              {series.latestUpdatedAt
-                ? new Date(series.latestUpdatedAt).toLocaleDateString()
-                : "recently"}
+          <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-400">
+            <span className="inline-flex items-center gap-1.5 text-neutral-400 mr-1">
+              <Clock className="w-3.5 h-3.5 text-neutral-500" />
+              <span>
+                Updated{" "}
+                {series.latestUpdatedAt
+                  ? new Date(series.latestUpdatedAt).toLocaleDateString()
+                  : "recently"}
+              </span>
+            </span>
+
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#262626] bg-[#121212] px-2.5 py-1 font-mono text-[11px] font-semibold text-neutral-200">
+              <LayoutGrid className="w-3 h-3 text-[#60A5FA]" />
+              <span>{totalPanels.toLocaleString()} Panels</span>
+            </span>
+
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#262626] bg-[#121212] px-2.5 py-1 font-mono text-[11px] font-semibold text-neutral-200">
+              <Film className="w-3 h-3 text-[#60A5FA]" />
+              <span>~{estimatedRuntimeMinutes}m Runtime</span>
+            </span>
+
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#3B82F6]/25 bg-[#3B82F6]/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#93C5FD]">
+              <CheckCircle2 className="w-3 h-3 text-[#60A5FA]" />
+              <span>
+                {readyChaptersCount}/{series.chapterCount} Ready ({readinessPct}%)
+              </span>
             </span>
           </div>
 
           {/* Quick Actions Row */}
-          <div className="flex flex-wrap items-center gap-3 border-t border-[#262626] pt-4.5">
+          <div className="flex flex-wrap items-center gap-2.5 border-t border-[#262626] pt-4">
             <button
+              type="button"
               onClick={onNewChapter}
-              className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#3B82F6] hover:bg-[#2563EB] px-5 text-sm font-bold text-white transition-all shadow-md shadow-blue-500/20 hover:shadow-blue-500/35 cursor-pointer active:scale-95"
+              className="flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#3B82F6] hover:bg-[#2563EB] px-4.5 text-xs sm:text-sm font-bold text-white transition-all shadow-md shadow-blue-500/20 hover:shadow-blue-500/35 cursor-pointer active:scale-95"
             >
               <Plus className="h-4 w-4" />
               <span>New chapter</span>
             </button>
 
+            {onOpenLatestChapter && series.latestChapter && (
+              <button
+                type="button"
+                onClick={onOpenLatestChapter}
+                className="flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#3B82F6]/35 bg-[#3B82F6]/12 px-4 text-xs sm:text-sm font-bold text-[#93C5FD] transition-all hover:bg-[#3B82F6]/20 hover:border-[#3B82F6]/60 hover:text-white cursor-pointer active:scale-95"
+              >
+                <Play className="h-3.5 w-3.5 text-[#60A5FA]" />
+                <span>Open Latest</span>
+              </button>
+            )}
+
+            {onTranslateLatest && series.latestChapter && (
+              <button
+                type="button"
+                onClick={onTranslateLatest}
+                className="flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#2F2F2F] bg-[#141414] px-4 text-xs sm:text-sm font-bold text-neutral-200 transition-all hover:bg-[#1E1E1E] hover:border-[#3B82F6]/40 hover:text-white cursor-pointer active:scale-95"
+              >
+                <Languages className="h-4 w-4 text-[#60A5FA]" />
+                <span>Translate Latest</span>
+              </button>
+            )}
+
             <button
+              type="button"
               onClick={onNavigateAudioStudio}
-              className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#2F2F2F] bg-[#141414] px-4.5 text-sm font-bold text-white transition-all hover:bg-[#2A2A2A] hover:border-neutral-500 cursor-pointer active:scale-95 shadow-sm"
+              className="flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#2F2F2F] bg-[#141414] px-4 text-xs sm:text-sm font-bold text-white transition-all hover:bg-[#1E1E1E] hover:border-[#3B82F6]/40 cursor-pointer active:scale-95 shadow-sm"
             >
               <Volume2 className="h-4 w-4 text-[#3B82F6]" />
               <span>Audio Studio</span>
             </button>
+
+            {hasSafeExternalUrl && (
+              <a
+                href={latestUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-[#2F2F2F] bg-[#121212] px-3.5 text-xs font-semibold text-neutral-300 transition-all hover:bg-[#1E1E1E] hover:border-[#3B82F6]/40 hover:text-white active:scale-95 sm:ml-auto"
+              >
+                <ExternalLink className="h-3.5 w-3.5 text-[#60A5FA]" />
+                <span>Source URL</span>
+              </a>
+            )}
           </div>
         </div>
       </div>

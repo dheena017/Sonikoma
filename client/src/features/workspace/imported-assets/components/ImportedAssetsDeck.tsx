@@ -27,6 +27,8 @@ import { saveAs } from "file-saver";
 import * as api from "@/shared/api";
 import { buildZipBlobFromUrls } from "@/features/platform/scraper/hooks/useLiveScraperZip";
 import { useProjectStore } from "@/features/platform/projects/store/useProjectStore";
+import type { EpisodeGroupRecord } from "@/features/platform/projects/store/projectStoreTypes";
+import { cleanEpisodeDisplayLabel } from "@/features/workspace/storyboard/utils/panelGrouping";
 import { ImportedAssetsDeckProps } from "./types";
 import PanelCard from "./PanelCard";
 import ImportedAssetsDeckEmptyState from "./ImportedAssetsDeckEmptyState";
@@ -42,23 +44,7 @@ import { ExtractionSkeletonCard } from "@/features/workspace/shell/components/Ex
 import { ImportImagesOverlay } from "@/features/workspace/imported-assets/components/ImportImagesOverlay";
 
 export function formatDisplayEpisodeLabel(label: string): string {
-  if (!label) return "Episode";
-  const trimmed = label.trim();
-  const duplicateMatch = trimmed.match(
-    /^(Episode\s*\d+|Chapter\s*\d+|Ep\.\s*\d+)\s*[-:]\s*\1(.*)$/i
-  );
-  if (duplicateMatch) {
-    const main = duplicateMatch[1];
-    const rest = duplicateMatch[2]?.replace(/^[-:\s]+/, "").trim();
-    return rest ? `${main}: ${rest}` : main;
-  }
-  const trailingTruncateMatch = trimmed.match(
-    /^(Episode\s*\d+|Chapter\s*\d+|Ep\.\s*\d+)\s*[-:]\s*E(?:\.\.\.|\s*)$/i
-  );
-  if (trailingTruncateMatch) {
-    return trailingTruncateMatch[1];
-  }
-  return trimmed;
+  return cleanEpisodeDisplayLabel(label);
 }
 
 export function getSortedEpisodeGroups<T extends { episodeLabel: string }>(
@@ -212,7 +198,11 @@ export const HorizontalScrollContainer: React.FC<{
   };
 
   return (
-    <div className="w-full max-w-full min-w-0 flex-1 min-h-0 relative isolate flex items-stretch justify-center group/hscroll overflow-hidden rounded-xl border border-[#2F2F2F]/80 bg-[#0E0E0E]/70 p-1 shadow-inner text-left">
+    <div
+      className={`w-full max-w-full min-w-0 relative isolate flex items-stretch justify-center group/hscroll overflow-hidden rounded-xl border border-[#2F2F2F]/80 bg-[#0E0E0E]/70 p-1 shadow-inner text-left ${
+        className || "flex-1 min-h-0"
+      }`}
+    >
       {/* Left Edge Gradient Mask - Desktop only */}
       <div
         className={`hidden sm:block absolute left-0 inset-y-0 w-10 bg-gradient-to-r from-[#0E0E0E] via-[#0E0E0E]/70 to-transparent pointer-events-none z-30 transition-opacity duration-300 ${
@@ -230,7 +220,7 @@ export const HorizontalScrollContainer: React.FC<{
         aria-label="Scroll Left"
         title="Scroll Left"
         disabled={!canScrollLeft}
-        className={`hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 z-40 w-9 h-9 rounded-full bg-[#1E1E1E]/95 hover:bg-[#3B82F6] border border-[#2F2F2F] hover:border-[#60A5FA] text-neutral-300 hover:text-white shadow-xl items-center justify-center transition-all duration-200 cursor-pointer backdrop-blur-md ${
+        className={`no-hover-lift hidden md:flex !absolute left-2 top-1/2 -translate-y-1/2 z-40 w-9 h-9 rounded-full bg-[#1E1E1E]/95 hover:bg-[#3B82F6] border border-[#2F2F2F] hover:border-[#60A5FA] text-neutral-300 hover:text-white shadow-xl items-center justify-center transition-all duration-200 cursor-pointer backdrop-blur-md ${
           canScrollLeft
             ? "opacity-95 hover:opacity-100 hover:scale-105 active:scale-95 pointer-events-auto"
             : "opacity-0 scale-75 pointer-events-none"
@@ -244,7 +234,7 @@ export const HorizontalScrollContainer: React.FC<{
         ref={scrollRef}
         onMouseDown={handleMouseDown}
         onClickCapture={handleClickCapture}
-        className={`w-full min-w-0 flex-1 min-h-0 flex items-stretch gap-2.5 sm:gap-3 overflow-x-auto py-0.5 px-0.5 horizontal-scroll-hidden select-none overscroll-x-contain touch-pan-x snap-x snap-mandatory sm:snap-none [transform:translateZ(0)] ${className}`}
+        className="w-full min-w-0 flex-1 min-h-0 flex items-stretch gap-2.5 sm:gap-3 overflow-x-auto py-0.5 px-0.5 horizontal-scroll-hidden select-none overscroll-x-contain touch-pan-x snap-x snap-mandatory sm:snap-none [transform:translateZ(0)]"
       >
         {children}
       </div>
@@ -266,7 +256,7 @@ export const HorizontalScrollContainer: React.FC<{
         aria-label="Scroll Right"
         title="Scroll Right"
         disabled={!canScrollRight}
-        className={`hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 z-40 w-9 h-9 rounded-full bg-[#1E1E1E]/95 hover:bg-[#3B82F6] border border-[#2F2F2F] hover:border-[#60A5FA] text-neutral-300 hover:text-white shadow-xl items-center justify-center transition-all duration-200 cursor-pointer backdrop-blur-md ${
+        className={`no-hover-lift hidden md:flex !absolute right-2 top-1/2 -translate-y-1/2 z-40 w-9 h-9 rounded-full bg-[#1E1E1E]/95 hover:bg-[#3B82F6] border border-[#2F2F2F] hover:border-[#60A5FA] text-neutral-300 hover:text-white shadow-xl items-center justify-center transition-all duration-200 cursor-pointer backdrop-blur-md ${
           canScrollRight
             ? "opacity-95 hover:opacity-100 hover:scale-105 active:scale-95 pointer-events-auto"
             : "opacity-0 scale-75 pointer-events-none"
@@ -377,6 +367,29 @@ const ImportedAssetsDeck = React.memo(
     const activePanels = useProjectStore(
       (s) => s.activeProjectData?.panels
     );
+    const storeEpisodeGroups = useProjectStore(
+      (s) =>
+        s.activeProjectData?.episodeGroups ??
+        s.activeProjectData?.project?.audio_settings?.episode_groups
+    );
+    const episodeGroups = React.useMemo<EpisodeGroupRecord[]>(() => {
+      if (storeEpisodeGroups && storeEpisodeGroups.length > 0) {
+        return storeEpisodeGroups;
+      }
+      return (
+        ((window as any).__scrapeEpisodeGroups as EpisodeGroupRecord[]) || []
+      );
+    }, [storeEpisodeGroups, scrapedImages]);
+
+    useEffect(() => {
+      if (
+        selectedEpisodeIdx !== "all" &&
+        !episodeGroups[selectedEpisodeIdx]
+      ) {
+        setSelectedEpisodeIdx("all");
+      }
+    }, [episodeGroups, selectedEpisodeIdx]);
+
     const activePanelsList = activePanels || EMPTY_PANELS_LIST;
     const activeFetch = fetchWithInterceptor || fetch;
 
@@ -687,13 +700,6 @@ const ImportedAssetsDeck = React.memo(
       setLastSelectedIndex(null);
     };
 
-    const episodeGroups =
-      ((window as any).__scrapeEpisodeGroups as Array<{
-        episodeLabel: string;
-        startIndex: number;
-        count: number;
-      }>) || [];
-
     // Get currently active deck images (scoped to selected episode or all)
     const currentActiveImages = React.useMemo(() => {
       if (selectedEpisodeIdx === "all" || selectedEpisodeIdx === null) {
@@ -932,15 +938,7 @@ const ImportedAssetsDeck = React.memo(
             isBatchMerging={isBatchMerging}
             isEpisodeCollapsed={isEpisodeCollapsed}
             setIsEpisodeCollapsed={setIsEpisodeCollapsed}
-            hasMultipleEpisodes={(() => {
-              const headerEpisodeGroups =
-                ((window as any).__scrapeEpisodeGroups as Array<{
-                  episodeLabel: string;
-                  startIndex: number;
-                  count: number;
-                }>) || [];
-              return headerEpisodeGroups.length > 1;
-            })()}
+            hasMultipleEpisodes={episodeGroups.length > 0}
             searchQuery={assetSearchQuery}
             setSearchQuery={setAssetSearchQuery}
             filterStatus={assetFilterStatus}
@@ -958,20 +956,15 @@ const ImportedAssetsDeck = React.memo(
           ) : (
             <div
               className={`flex-1 min-h-0 flex flex-col gap-2.5 ${
-                viewLayout === "grid"
+                episodeGroups.length > 0
+                  ? "overflow-y-auto lg:overflow-hidden custom-scrollbar"
+                  : viewLayout === "grid"
                   ? "overflow-y-auto custom-scrollbar"
                   : "overflow-hidden"
               }`}
             >
               {/* Grid list of extracted cards */}
               {(() => {
-                const episodeGroups =
-                  ((window as any).__scrapeEpisodeGroups as Array<{
-                    episodeLabel: string;
-                    startIndex: number;
-                    count: number;
-                  }>) || [];
-
                 if (episodeGroups.length > 0) {
                   const rawSortedGroups = getSortedEpisodeGroups(episodeGroups);
                   const sortedGroups = episodeSortAscending
@@ -1027,7 +1020,9 @@ const ImportedAssetsDeck = React.memo(
                       {/* IN-PANEL RIGHT MAIN AREA: EPISODE IMAGES */}
                       <div
                         className={`flex-1 w-full min-w-0 flex flex-col gap-2.5 min-h-0 ${
-                          visibleGroups.length > 1 ? "overflow-y-auto custom-scrollbar" : ""
+                          visibleGroups.length > 1 || viewLayout === "grid"
+                            ? "lg:overflow-y-auto lg:pr-1 custom-scrollbar"
+                            : ""
                         }`}
                       >
                         {visibleGroups.map(({ grp, gIdx }) => {
@@ -1035,14 +1030,67 @@ const ImportedAssetsDeck = React.memo(
                             grp.startIndex,
                             grp.startIndex + grp.count
                           );
+                          const grpSelectedCount = grpImages.filter((img) =>
+                            selectedScraped.includes(img)
+                          ).length;
+                          const allSelectedInGrp =
+                            grpImages.length > 0 &&
+                            grpSelectedCount === grpImages.length;
+
                           return (
                             <div
                               key={`ep-section-${gIdx}`}
                               id={`ep-section-${gIdx}`}
-                              className={`bg-[#141414] border border-[#2F2F2F] rounded-xl p-2 space-y-2 shadow-xl scroll-mt-24 ${
-                                visibleGroups.length === 1 ? "flex-1 min-h-0 flex flex-col" : ""
+                              className={`bg-[#141414] border border-[#2F2F2F] rounded-xl p-2 space-y-2 shadow-xl scroll-mt-24 flex flex-col ${
+                                visibleGroups.length === 1 ? "flex-1 min-h-0" : "shrink-0"
                               }`}
                             >
+                              {episodeGroups.length > 1 && (
+                                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2F2F2F] pb-2 px-1">
+                                  <div className="flex items-center gap-2 min-w-0">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setSelectedEpisodeIdx((prev) =>
+                                          prev === gIdx ? "all" : gIdx
+                                        )
+                                      }
+                                      className="px-2.5 py-1 rounded-xl bg-[#3B82F6]/10 border border-[#3B82F6]/30 hover:bg-[#3B82F6]/20 text-[#60A5FA] font-mono text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer truncate max-w-full"
+                                      title={
+                                        selectedEpisodeIdx === gIdx
+                                          ? "Show all imported chapters"
+                                          : "Focus this chapter"
+                                      }
+                                    >
+                                      <span className="w-2 h-2 rounded-full bg-[#3B82F6] shrink-0" />
+                                      <span className="truncate">
+                                        {formatDisplayEpisodeLabel(grp.episodeLabel)}
+                                      </span>
+                                    </button>
+                                    <span className="text-[10px] font-mono font-bold bg-[#1A1A1A] text-neutral-300 px-2 py-0.5 rounded-lg border border-[#2F2F2F] shrink-0">
+                                      {grpImages.length} ASSETS
+                                    </span>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (allSelectedInGrp) {
+                                        setSelectedScraped((prev) =>
+                                          prev.filter((img) => !grpImages.includes(img))
+                                        );
+                                      } else {
+                                        setSelectedScraped((prev) =>
+                                          Array.from(new Set([...prev, ...grpImages]))
+                                        );
+                                      }
+                                    }}
+                                    className="px-2.5 py-1 rounded-lg bg-[#1A1A1A] hover:bg-[#3B82F6] border border-[#2F2F2F] hover:border-[#3B82F6] text-[10px] font-mono font-bold text-neutral-300 hover:text-white transition-all cursor-pointer shrink-0"
+                                  >
+                                    {allSelectedInGrp ? "Deselect Chapter" : "Select Chapter"}
+                                  </button>
+                                </div>
+                              )}
+
                               {/* Episode Horizontal / Grid Cards */}
                               {(() => {
                                 const processedGrp = filterAndSortImages(
@@ -1060,7 +1108,13 @@ const ImportedAssetsDeck = React.memo(
                                 }
 
                                 return viewLayout === "scroll" ? (
-                                  <HorizontalScrollContainer>
+                                  <HorizontalScrollContainer
+                                    className={
+                                      visibleGroups.length > 1
+                                        ? "h-[370px] sm:h-[385px] shrink-0"
+                                        : ""
+                                    }
+                                  >
                                     {processedGrp.map(
                                       ({ imgUrl, localIdx, globalIdx }) => {
                                         const isSelected =

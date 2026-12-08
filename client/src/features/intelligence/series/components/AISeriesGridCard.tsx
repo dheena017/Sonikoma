@@ -91,10 +91,10 @@ export const AISeriesGridCard: React.FC<AISeriesGridCardProps> = ({
   return (
     <div
       onClick={handleCardClick}
-      className="group relative flex flex-col rounded-2xl border border-[#2F2F2F] bg-[#141414] hover:bg-[#1E1E1E] hover:border-[#3B82F6]/60 transition-all duration-300 cursor-pointer shadow-lg hover:shadow-2xl overflow-hidden text-left"
+      className="group relative flex flex-col rounded-xl border border-[#2F2F2F] bg-[#141414] hover:bg-[#1E1E1E] hover:border-[#3B82F6]/60 transition-all duration-300 cursor-pointer shadow-lg hover:shadow-2xl overflow-hidden text-left"
     >
       {/* ─── Top Thumbnail Banner ─── */}
-      <div className="relative aspect-[16/9] w-full overflow-hidden bg-gradient-to-br from-[#181818] via-[#141414] to-[#0A0A0A]">
+      <div className="relative h-24 w-full overflow-hidden bg-gradient-to-br from-[#181818] via-[#141414] to-[#0A0A0A]">
         {series.cover_image_url && !coverError ? (
           <>
             {coverLoading && (
@@ -201,37 +201,37 @@ export const AISeriesGridCard: React.FC<AISeriesGridCardProps> = ({
       </div>
 
       {/* ─── Card Body ─── */}
-      <div className="p-3 flex flex-col flex-1 justify-between gap-2">
-        <div className="space-y-1.5">
+      <div className="p-2.5 flex flex-col flex-1 justify-between gap-1.5">
+        <div className="space-y-1">
           {/* Title */}
           <h3
-            className="text-sm font-bold text-white group-hover:text-[#60A5FA] transition-colors line-clamp-1"
+            className="text-[13px] font-bold text-white group-hover:text-[#60A5FA] transition-colors line-clamp-1"
             title={series.title}
           >
             {series.title}
           </h3>
 
           {/* Genre & Art Style Badges */}
-          <div className="flex items-center gap-1.5 flex-wrap text-[11px]">
-            <span className="text-[10px] font-bold bg-[#3B82F6]/15 text-[#60A5FA] border border-[#3B82F6]/30 px-1.5 py-0.5 rounded-md">
+          <div className="flex items-center gap-1.5 flex-wrap text-[10px]">
+            <span className="text-[9.5px] font-bold bg-[#3B82F6]/15 text-[#60A5FA] border border-[#3B82F6]/30 px-1.5 py-0.5 rounded">
               {series.genre ||"Action Fantasy"}
             </span>
-            <span className="text-[10px] font-mono text-neutral-400 capitalize">
+            <span className="text-[9.5px] font-mono text-neutral-400 capitalize">
               {series.art_style?.replace(/_/g,"") ||"2D Cel"}
             </span>
           </div>
 
           {/* Logline */}
           {series.logline && (
-            <p className="text-[11px] text-neutral-400 line-clamp-2 leading-relaxed">
+            <p className="text-[10.5px] text-neutral-400 line-clamp-1 leading-relaxed">
               {series.logline}
             </p>
           )}
         </div>
 
         {/* ─── Footer Action ─── */}
-        <div className="pt-2 border-t border-[#282834] flex items-center justify-between gap-2 mt-auto">
-          <div className="flex items-center gap-1 text-[10.5px] font-mono text-neutral-400 min-w-0 truncate">
+        <div className="pt-1.5 border-t border-[#282834] flex items-center justify-between gap-1.5 mt-auto">
+          <div className="flex items-center gap-1 text-[10px] font-mono text-neutral-400 min-w-0 truncate">
             <span className="text-neutral-500">Pacing:</span>
             <span className="font-semibold text-neutral-300 capitalize truncate">
               {series.pacing ||"balanced"}
@@ -244,10 +244,10 @@ export const AISeriesGridCard: React.FC<AISeriesGridCardProps> = ({
               e.stopPropagation();
               handleCardClick();
             }}
-            className="inline-flex items-center gap-1 h-6.5 px-2.5 rounded-lg border border-blue-400/40 bg-[#3B82F6] hover:bg-[#2563EB] text-[11px] font-bold text-white transition-all cursor-pointer shadow-md active:scale-95 shrink-0"
+            className="inline-flex items-center gap-1 h-6 px-2 rounded-md border border-blue-400/40 bg-[#3B82F6] hover:bg-[#2563EB] text-[10px] font-bold text-white transition-all cursor-pointer shadow-md active:scale-95 shrink-0"
           >
             <span>Launch Studio</span>
-            <ArrowRight className="w-3 h-3 text-white group-hover:translate-x-0.5 transition-transform" />
+            <ArrowRight className="w-2.5 h-2.5 text-white group-hover:translate-x-0.5 transition-transform" />
           </button>
         </div>
       </div>

@@ -29,6 +29,148 @@ import {
 } from "@/shared/utils/audio";
 import { getProxiedImageUrl } from "@/shared/utils/imageProxy";
 
+interface LiveStudioAudioSettings {
+  voiceActor: string;
+  musicTheme: string;
+  volume: number;
+  isMuted: boolean;
+  narrationVolume: number;
+  bgmVolume: number;
+  sfxVolume: number;
+  sfxEnabled: boolean;
+  speechRate: number;
+  speechPitch: number;
+  audioDucking: boolean;
+  enableDialogueAudio: boolean;
+  enableNarrativeAudio: boolean;
+}
+
+interface LiveStudioVideoSettings {
+  backgroundStyle: string;
+  subtitlesStyle: string;
+  audioReactiveShake: boolean;
+  shakeIntensity: string;
+}
+
+const parseNum = (val: unknown, fallback: number): number => {
+  if (typeof val === "number" && Number.isFinite(val)) return val;
+  if (typeof val === "string" && val.trim() !== "") {
+    const parsed = parseFloat(val);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return fallback;
+};
+
+const readLiveAudioSettings = (): LiveStudioAudioSettings => {
+  let p: Record<string, any> = {};
+  try {
+    const raw = localStorage.getItem("global_audio_settings");
+    if (raw) p = JSON.parse(raw) || {};
+  } catch {}
+
+  const voiceActor =
+    p.voiceActor ||
+    p.narratorVoice ||
+    localStorage.getItem("ai_comic_voice") ||
+    localStorage.getItem("ai_comic_voice_actor") ||
+    localStorage.getItem("ai_comic_narrator_voice") ||
+    "en-US-ChristopherNeural";
+
+  const musicTheme =
+    p.musicTheme !== undefined
+      ? String(p.musicTheme)
+      : localStorage.getItem("ai_comic_music") ??
+        localStorage.getItem("ai_comic_music_theme") ??
+        "";
+
+  const enableDialogueAudio =
+    p.enableDialogueAudio !== undefined
+      ? Boolean(p.enableDialogueAudio)
+      : localStorage.getItem("ai_comic_enable_dialogue_audio") === "true" &&
+        localStorage.getItem("ai_comic_enable_narrative_audio") === "false";
+
+  const enableNarrativeAudio =
+    p.enableNarrativeAudio !== undefined
+      ? Boolean(p.enableNarrativeAudio)
+      : !enableDialogueAudio;
+
+  return {
+    voiceActor,
+    musicTheme,
+    volume: parseNum(
+      p.volume ?? p.masterVolume ?? localStorage.getItem("ai_comic_volume"),
+      80
+    ),
+    isMuted:
+      p.isMuted !== undefined
+        ? Boolean(p.isMuted)
+        : localStorage.getItem("ai_comic_muted") === "true",
+    narrationVolume: parseNum(
+      p.narrationVolume ?? localStorage.getItem("ai_comic_narration_volume"),
+      90
+    ),
+    bgmVolume: parseNum(
+      p.bgmVolume ?? localStorage.getItem("ai_comic_bgm_volume"),
+      50
+    ),
+    sfxVolume: parseNum(
+      p.sfxVolume ?? localStorage.getItem("ai_comic_sfx_volume"),
+      85
+    ),
+    sfxEnabled:
+      p.sfxEnabled !== undefined
+        ? Boolean(p.sfxEnabled)
+        : localStorage.getItem("ai_comic_sfx_enabled") !== "false",
+    speechRate: parseNum(
+      p.speechRate ?? localStorage.getItem("ai_comic_speech_rate"),
+      1.0
+    ),
+    speechPitch: parseNum(
+      p.speechPitch ?? localStorage.getItem("ai_comic_speech_pitch"),
+      0
+    ),
+    audioDucking:
+      p.audioDucking !== undefined
+        ? Boolean(p.audioDucking)
+        : localStorage.getItem("ai_comic_audio_ducking") !== "false",
+    enableDialogueAudio,
+    enableNarrativeAudio,
+  };
+};
+
+const readLiveVideoSettings = (): LiveStudioVideoSettings => {
+  let p: Record<string, any> = {};
+  try {
+    const raw = localStorage.getItem("global_video_settings");
+    if (raw) p = JSON.parse(raw) || {};
+  } catch {}
+
+  return {
+    backgroundStyle:
+      p.backgroundStyle ||
+      localStorage.getItem("ai_video_bg_style") ||
+      "black",
+    subtitlesStyle:
+      p.subtitlesStyle ||
+      localStorage.getItem("ai_video_subtitles_style") ||
+      "burn-in",
+    audioReactiveShake:
+      p.audioReactiveShake !== undefined
+        ? Boolean(p.audioReactiveShake)
+        : localStorage.getItem("ai_video_shake") !== "false",
+    shakeIntensity: String(
+      p.shakeIntensity ??
+        localStorage.getItem("ai_video_shake_intensity") ??
+        "medium"
+    ),
+  };
+};
+
+const mapSpeechPitchToWebSpeech = (pitchHz: number): number => {
+  const safe = Number.isFinite(pitchHz) ? pitchHz : 0;
+  return Math.max(0.5, Math.min(2.0, 1 + safe / 25));
+};
+
 interface PlayerPageProps {
   panels: GeneratedPanel[];
   videoUrl: string | null;
@@ -114,19 +256,30 @@ export default function VideoPreviewCinemaPlayer({
   // States
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
+  const [savedAudioSettings, setSavedAudioSettings] =
+    useState<LiveStudioAudioSettings>(() => readLiveAudioSettings());
+  const [studioVideoSettings, setStudioVideoSettings] =
+    useState<LiveStudioVideoSettings>(() => readLiveVideoSettings());
+
   const [videoHasError, setVideoHasError] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
-  const [volume, setVolume] = useState(0.8);
+  const [isMuted, setIsMuted] = useState(() => readLiveAudioSettings().isMuted);
+  const [volume, setVolume] = useState(() =>
+    Math.max(0, Math.min(1, readLiveAudioSettings().volume / 100))
+  );
   const [isTheaterMode, setIsTheaterMode] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showChaptersMenu, setShowChaptersMenu] = useState(false);
-  const [showSubtitles, setShowSubtitles] = useState(false);
+  const [showSubtitles, setShowSubtitles] = useState(
+    () => readLiveVideoSettings().subtitlesStyle !== "none"
+  );
 
   // Expanded configurations
   const [playbackSpeed, setPlaybackSpeed] = useState(1.0);
   const [videoQuality, setVideoQuality] = useState("1080p");
-  const [subtitlesStyle, setSubtitlesStyle] = useState("classic");
+  const [subtitlesStyle, setSubtitlesStyle] = useState(() =>
+    readLiveVideoSettings().subtitlesStyle === "soft" ? "soft" : "classic"
+  );
   const [isLooping, setIsLooping] = useState(false);
   const [subtitleSize, setSubtitleSize] = useState<
     "small" | "normal" | "large"
@@ -161,58 +314,30 @@ export default function VideoPreviewCinemaPlayer({
   const activeAudioRef = useRef<HTMLAudioElement | null>(null);
   const lastSpokenPanelIdRef = useRef<string | number | null>(null);
 
-  // Audio & Settings Initialization
-  const savedAudioSettings = useMemo(() => {
-    try {
-      const raw = localStorage.getItem("global_audio_settings");
-      if (raw) {
-        const p = JSON.parse(raw);
-        return {
-          voiceActor:
-            p.voiceActor ||
-            localStorage.getItem("ai_comic_voice") ||
-            localStorage.getItem("ai_comic_voice_actor") ||
-            localStorage.getItem("ai_comic_narrator_voice") ||
-            "en-US-ChristopherNeural",
-          speechRate:
-            p.speechRate !== undefined
-              ? p.speechRate
-              : parseFloat(
-                localStorage.getItem("ai_comic_speech_rate") || "1.0"
-              ) || 1.0,
-          speechPitch:
-            p.speechPitch !== undefined
-              ? p.speechPitch
-              : parseFloat(
-                localStorage.getItem("ai_comic_speech_pitch") || "1.0"
-              ) || 1.0,
-          bgmVolume: p.bgmVolume !== undefined ? p.bgmVolume : 50,
-          audioDucking: p.audioDucking !== undefined ? p.audioDucking : true,
-          musicTheme:
-            p.musicTheme || localStorage.getItem("ai_comic_music_theme") || "",
-        };
+  // Live Audio & Video Studio Settings Subscription
+  useEffect(() => {
+    const syncStudioSettings = () => {
+      const nextAudio = readLiveAudioSettings();
+      const nextVideo = readLiveVideoSettings();
+      setSavedAudioSettings(nextAudio);
+      setStudioVideoSettings(nextVideo);
+      setVolume(Math.max(0, Math.min(1, nextAudio.volume / 100)));
+      setIsMuted(nextAudio.isMuted);
+      if (nextVideo.subtitlesStyle === "none") {
+        setShowSubtitles(false);
+      } else {
+        setShowSubtitles(true);
+        setSubtitlesStyle(
+          nextVideo.subtitlesStyle === "soft" ? "soft" : "classic"
+        );
       }
-    } catch (e) {
-      console.warn(
-        "[AdaptationPlayer] Error loading audio settings profile:",
-        e
-      );
-    }
-    return {
-      voiceActor:
-        localStorage.getItem("ai_comic_voice") ||
-        localStorage.getItem("ai_comic_voice_actor") ||
-        localStorage.getItem("ai_comic_narrator_voice") ||
-        "en-US-ChristopherNeural",
-      speechRate:
-        parseFloat(localStorage.getItem("ai_comic_speech_rate") || "1.0") ||
-        1.0,
-      speechPitch:
-        parseFloat(localStorage.getItem("ai_comic_speech_pitch") || "1.0") ||
-        1.0,
-      bgmVolume: 50,
-      audioDucking: true,
-      musicTheme: "Cinematic Tension",
+    };
+
+    window.addEventListener("studio-settings-updated", syncStudioSettings);
+    window.addEventListener("storage", syncStudioSettings);
+    return () => {
+      window.removeEventListener("studio-settings-updated", syncStudioSettings);
+      window.removeEventListener("storage", syncStudioSettings);
     };
   }, []);
 
@@ -281,10 +406,16 @@ export default function VideoPreviewCinemaPlayer({
 
         const voices = await getSpeechVoices();
         const utt = new SpeechSynthesisUtterance(text);
-        const activeVol = Math.max(0.5, volume);
+        const activeVol = Math.max(
+          0,
+          Math.min(1, volume * ((savedAudioSettings.narrationVolume ?? 100) / 100))
+        );
         utt.volume = activeVol;
-        utt.rate = savedAudioSettings.speechRate * playbackSpeed;
-        utt.pitch = savedAudioSettings.speechPitch;
+        utt.rate = Math.max(
+          0.25,
+          Math.min(3.0, (savedAudioSettings.speechRate || 1.0) * playbackSpeed)
+        );
+        utt.pitch = mapSpeechPitchToWebSpeech(savedAudioSettings.speechPitch);
 
         if (voices.length > 0) {
           const targetVoiceName = savedAudioSettings.voiceActor.toLowerCase();
@@ -605,12 +736,28 @@ export default function VideoPreviewCinemaPlayer({
       activeAudioRef.current = null;
     }
 
-    const audioUrl =
-      activePanelNow.audio_url || activePanelNow.speech_audio_url;
+    const preferDialogue = Boolean(
+      savedAudioSettings.enableDialogueAudio &&
+        !savedAudioSettings.enableNarrativeAudio
+    );
+    const audioUrl = preferDialogue
+      ? activePanelNow.speech_audio_url ||
+        activePanelNow.audio_url ||
+        activePanelNow.narrative_audio_url
+      : activePanelNow.narrative_audio_url ||
+        activePanelNow.audio_url ||
+        activePanelNow.speech_audio_url;
+    const fallbackSpeechText = preferDialogue
+      ? activePanelNow.speech_text || activePanelNow.narrative
+      : activePanelNow.narrative || activePanelNow.speech_text;
+
     if (audioUrl && !isMuted) {
       try {
         const audio = new Audio(audioUrl);
-        const activeVol = Math.max(0.5, volume);
+        const activeVol = Math.max(
+          0,
+          Math.min(1, volume * ((savedAudioSettings.narrationVolume ?? 100) / 100))
+        );
         audio.volume = activeVol;
         activeAudioRef.current = audio;
 
@@ -624,23 +771,28 @@ export default function VideoPreviewCinemaPlayer({
             "[AdaptationPlayer] Audio file blocked/failed, falling back to speech synthesis:",
             err
           );
-          const speech = activePanelNow.speech_text || activePanelNow.narrative;
-          if (speech) speakPanelSpeech(speech);
+          if (fallbackSpeechText) speakPanelSpeech(fallbackSpeechText);
         });
       } catch (err) {
         console.error("[AdaptationPlayer] Audio creation exception:", err);
-        const speech = activePanelNow.speech_text || activePanelNow.narrative;
-        if (speech) speakPanelSpeech(speech);
+        if (fallbackSpeechText) speakPanelSpeech(fallbackSpeechText);
       }
-    } else {
-      const speech = activePanelNow.speech_text || activePanelNow.narrative;
-      if (speech && !isMuted) {
-        speakPanelSpeech(speech);
-      }
+    } else if (fallbackSpeechText && !isMuted) {
+      speakPanelSpeech(fallbackSpeechText);
     }
 
-    if (activePanelNow.sfx && !isMuted) {
-      playComicSoundEffect(activePanelNow.sfx, Math.max(0.5, volume));
+    if (
+      activePanelNow.sfx &&
+      !isMuted &&
+      savedAudioSettings.sfxEnabled !== false
+    ) {
+      playComicSoundEffect(
+        activePanelNow.sfx,
+        Math.max(
+          0,
+          Math.min(1, volume * ((savedAudioSettings.sfxVolume ?? 85) / 100))
+        )
+      );
     }
   }, [
     isPlaying,
@@ -1013,6 +1165,31 @@ export default function VideoPreviewCinemaPlayer({
     }
   };
 
+  const hasActiveCanvasMedia =
+    (mode === "video" && Boolean(videoUrl) && !videoHasError) ||
+    (mode === "timeline" &&
+      Boolean(
+        activePanelNow &&
+          (activePanelImg || activePanelNow.layers?.background_url)
+      ));
+
+  const awaitingPanelsView = (
+    <div className="flex flex-col items-center justify-center text-center p-6 sm:p-8 space-y-3 select-none z-20 my-auto animate-in fade-in-0 zoom-in-95 duration-200">
+      <div className="h-11 w-11 rounded-2xl bg-[#3B82F6]/15 border border-[#3B82F6]/30 flex items-center justify-center text-[#60A5FA] shadow-lg shadow-blue-500/10">
+        <Sparkles className="w-5 h-5" />
+      </div>
+      <div className="space-y-1 max-w-sm">
+        <h3 className="text-xs sm:text-sm font-mono font-bold text-[#E5E5E5] uppercase tracking-wider">
+          Storyboard Awaiting Panels
+        </h3>
+        <p className="text-[11px] sm:text-xs text-neutral-400 font-mono leading-relaxed">
+          Enter a Webtoon URL above or import images to generate storyboard
+          panel cuts.
+        </p>
+      </div>
+    </div>
+  );
+
   return (
     <div
       ref={containerRef}
@@ -1116,7 +1293,7 @@ export default function VideoPreviewCinemaPlayer({
       {isIntroActive && (
         <button
           onClick={handleSkipIntro}
-          className="absolute bottom-28 right-6 z-50 bg-white hover:bg-neutral-100 text-neutral-950 hover:text-black font-sans font-extrabold text-xs tracking-wider px-5 py-3 rounded-full flex items-center gap-2 shadow-2xl active:scale-95 transition-all duration-300 hover:scale-105 border border-neutral-200 animate-bounce"
+          className="absolute bottom-28 right-6 z-50 bg-[#3B82F6] hover:bg-[#2563EB] text-white font-sans font-extrabold text-xs tracking-wider px-5 py-3 rounded-full flex items-center gap-2 shadow-2xl shadow-blue-500/20 active:scale-95 transition-all duration-300 hover:scale-105 border border-blue-400/40 animate-bounce"
         >
           <span>Skip Intro</span>
           <ChevronRight className="h-4 w-4 stroke-[3px]" />
@@ -1124,12 +1301,18 @@ export default function VideoPreviewCinemaPlayer({
       )}
 
       {/* MAIN SCREEN CANVAS */}
-      <div className="relative w-full h-full flex items-center justify-center z-10 overflow-hidden bg-[#0A0A0A]">
+      <div
+        className={`relative w-full h-full flex items-center justify-center z-10 overflow-hidden ${
+          hasActiveCanvasMedia && studioVideoSettings.backgroundStyle === "white"
+            ? "bg-neutral-100"
+            : hasActiveCanvasMedia &&
+              studioVideoSettings.backgroundStyle === "transparent"
+            ? "bg-[#0D0D0D] bg-[radial-gradient(#262626_1px,transparent_1px)] [background-size:12px_12px]"
+            : "bg-[#0A0A0A]"
+        }`}
+      >
         {/* Workspace dot grid pattern - hidden during empty state for clean cinematic canvas */}
-        {((mode === "video" && videoUrl && !videoHasError) ||
-          (mode === "timeline" &&
-            activePanelNow &&
-            (activePanelImg || activePanelNow.layers?.background_url))) && (
+        {hasActiveCanvasMedia && (
             <div className="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(#3b82f6_1px,transparent_1px)] [background-size:16px_16px]" />
           )}
 
@@ -1165,27 +1348,14 @@ export default function VideoPreviewCinemaPlayer({
                 playsInline
               />
             ) : panels.length === 0 ? (
-              <div className="flex flex-col items-center justify-center text-center p-6 sm:p-8 space-y-3 select-none z-20 my-auto animate-in fade-in-0 zoom-in-95 duration-200">
-                <div className="h-10 w-10 rounded-2xl bg-[#3B82F6]/10 border border-[#3B82F6]/25 flex items-center justify-center text-[#3B82F6] ">
-                  <Sparkles className="w-5 h-5" />
-                </div>
-                <div className="space-y-1 max-w-sm">
-                  <h3 className="text-xs sm:text-sm font-mono font-bold text-white uppercase tracking-wider">
-                    Storyboard Awaiting Panels
-                  </h3>
-                  <p className="text-[11px] sm:text-xs text-neutral-400 font-mono leading-relaxed">
-                    Enter a Webtoon URL above or import images to generate
-                    storyboard panel cuts.
-                  </p>
-                </div>
-              </div>
+              awaitingPanelsView
             ) : (
               <div className="flex flex-col items-center justify-center text-center p-6 sm:p-8 space-y-3 select-none z-20 my-auto animate-in fade-in-0 zoom-in-95 duration-200">
-                <div className="h-12 w-12 rounded-2xl bg-[#3B82F6]/10 border border-[#3B82F6]/25 flex items-center justify-center text-[#3B82F6] ">
+                <div className="h-11 w-11 rounded-2xl bg-[#3B82F6]/15 border border-[#3B82F6]/30 flex items-center justify-center text-[#60A5FA] shadow-lg shadow-blue-500/10">
                   <Video className="h-5 w-5" />
                 </div>
                 <div className="space-y-1 max-w-sm">
-                  <h3 className="text-xs sm:text-sm font-bold text-white font-mono uppercase tracking-wider">
+                  <h3 className="text-xs sm:text-sm font-bold text-[#E5E5E5] font-mono uppercase tracking-wider">
                     No Compiled Video Yet
                   </h3>
                   <p className="text-[11px] sm:text-xs text-neutral-400 font-mono max-w-xs leading-relaxed">
@@ -1197,21 +1367,31 @@ export default function VideoPreviewCinemaPlayer({
             )
           ) : activePanelNow &&
             (activePanelImg || activePanelNow.layers?.background_url) ? (
-            <div className="relative w-full h-full flex items-center justify-center overflow-hidden bg-[#0A0A0A]">
-              {/* Subtle Ambient Obsidian Vignette */}
-              <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none select-none">
-                <img
-                  src={
-                    activePanelNow.layers?.background_url ||
-                    activePanelImg ||
-                    ""
-                  }
-                  alt=""
-                  aria-hidden="true"
-                  className="w-full h-full object-cover object-center filter blur-2xl opacity-12 scale-125 transition-all duration-700"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-[#0A0A0A]/55 to-black/75" />
-              </div>
+            <div
+              className={`relative w-full h-full flex items-center justify-center overflow-hidden ${
+                studioVideoSettings.backgroundStyle === "white"
+                  ? "bg-neutral-100"
+                  : studioVideoSettings.backgroundStyle === "transparent"
+                  ? "bg-transparent"
+                  : "bg-[#0A0A0A]"
+              }`}
+            >
+              {/* Ambient Blurred Letterbox Backdrop */}
+              {studioVideoSettings.backgroundStyle === "blurred" && (
+                <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none select-none">
+                  <img
+                    src={
+                      activePanelNow.layers?.background_url ||
+                      activePanelImg ||
+                      ""
+                    }
+                    alt=""
+                    aria-hidden="true"
+                    className="w-full h-full object-cover object-center filter blur-2xl opacity-30 scale-125 transition-all duration-700"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-[#0A0A0A]/45 to-black/70" />
+                </div>
+              )}
 
               {activePanelNow.layers ? (
                 <div className="relative w-full h-full flex items-center justify-center z-10 p-0">
@@ -1261,9 +1441,33 @@ export default function VideoPreviewCinemaPlayer({
                     }}
                     className="w-full h-full max-w-full max-h-full object-contain player-panel-image drop-shadow-[0_15px_35px_rgba(0,0,0,0.85)]"
                     style={{
-                      transform: isPlaying
-                        ? `scale(${1 + (currentTime % 4.5) * 0.02})`
-                        : "scale(1)",
+                      transform: (() => {
+                        const zoom = isPlaying
+                          ? 1 + (currentTime % 4.5) * 0.02
+                          : 1;
+                        if (
+                          isPlaying &&
+                          studioVideoSettings.audioReactiveShake &&
+                          activePanelNow.sfx
+                        ) {
+                          const ampMap: Record<string, number> = {
+                            low: 1.5,
+                            medium: 3,
+                            high: 5,
+                            extreme: 8,
+                          };
+                          const amp =
+                            ampMap[studioVideoSettings.shakeIntensity] ?? 3;
+                          const dx =
+                            Math.round(Math.sin(currentTime * 42) * amp * 10) /
+                            10;
+                          const dy =
+                            Math.round(Math.cos(currentTime * 36) * amp * 10) /
+                            10;
+                          return `translate(${dx}px, ${dy}px) scale(${zoom})`;
+                        }
+                        return `scale(${zoom})`;
+                      })(),
                       transition: "transform 100ms linear",
                     }}
                     alt={`Panel ${activePanelNow.id || ""}`}
@@ -1272,31 +1476,25 @@ export default function VideoPreviewCinemaPlayer({
               )}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center text-center p-6 sm:p-8 space-y-3 select-none z-20 my-auto animate-in fade-in-0 zoom-in-95 duration-200">
-              <div className="h-10 w-10 rounded-2xl bg-[#3B82F6]/10 border border-[#3B82F6]/25 flex items-center justify-center text-[#3B82F6] ">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <div className="space-y-1 max-w-sm">
-                <h3 className="text-xs sm:text-sm font-mono font-bold text-white uppercase tracking-wider">
-                  Storyboard Awaiting Panels
-                </h3>
-                <p className="text-[11px] sm:text-xs text-neutral-400 font-mono leading-relaxed">
-                  Enter a Webtoon URL above or import images to generate
-                  storyboard panel cuts.
-                </p>
-              </div>
-            </div>
+            awaitingPanelsView
           )}
         </div>
 
         {/* Subtitles Overlay */}
         {showSubtitles &&
+          studioVideoSettings.subtitlesStyle !== "none" &&
           activePanelNow &&
           (activePanelNow.speech_text || activePanelNow.narrative) && (
             <div className="absolute bottom-8 inset-x-0 flex flex-col items-center justify-center z-30 pointer-events-none px-4 select-none animate-in fade-in duration-200">
               <div className="flex flex-col gap-1.5 max-w-xl text-center">
                 {activePanelNow.narrative && (
-                  <p className="bg-black/80 text-neutral-200 text-[10px] md:text-xs font-sans px-3.5 py-1.5 rounded-xl border border-white/5 backdrop-blur-sm tracking-wide leading-relaxed shadow-lg">
+                  <p
+                    className={`text-neutral-200 text-[10px] md:text-xs font-sans px-3.5 py-1.5 rounded-xl backdrop-blur-sm tracking-wide leading-relaxed shadow-lg ${
+                      subtitlesStyle === "soft"
+                        ? "bg-black/60 border border-white/10"
+                        : "bg-black/80 border border-white/5"
+                    }`}
+                  >
                     <span className="text-[#3B82F6] font-mono text-[8.5px] uppercase tracking-wider block mb-0.5 font-black">
                       NARRATOR
                     </span>
@@ -1305,7 +1503,11 @@ export default function VideoPreviewCinemaPlayer({
                 )}
                 {activePanelNow.speech_text && (
                   <p
-                    className={`bg-black/90 text-white font-bold font-sans px-4 py-2 rounded-xl border border-[#3B82F6]/20 backdrop-blur-sm tracking-wide leading-relaxed shadow-lg ${subtitleSizeClass}`}
+                    className={`text-white font-bold font-sans px-4 py-2 rounded-xl backdrop-blur-sm tracking-wide leading-relaxed shadow-lg ${
+                      subtitlesStyle === "soft"
+                        ? "bg-black/65 border border-white/15"
+                        : "bg-black/90 border border-[#3B82F6]/20"
+                    } ${subtitleSizeClass}`}
                   >
                     {activePanelNow.speech_text}
                   </p>

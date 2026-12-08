@@ -117,7 +117,7 @@ const StoryboardTimeline = React.memo(
     cropBackgroundMode = "auto",
     aspectRatioLock = "free",
     minPanelAreaPct = 2,
-    overlapMergeThreshold = 20,
+    overlapMergeThreshold = 0.15,
     useLocalCV = true,
     cropModel = "",
     cropMinHeightPx = 60,
@@ -816,7 +816,10 @@ const StoryboardTimeline = React.memo(
                 backgroundColorMode: cropBackgroundMode,
                 aspectRatio: aspectRatioLock,
                 minAreaPct: minPanelAreaPct / 100.0,
-                mergeThreshold: overlapMergeThreshold,
+                mergeThreshold:
+                  overlapMergeThreshold > 1
+                    ? overlapMergeThreshold / 100.0
+                    : overlapMergeThreshold,
                 strategy: useLocalCV ? "local-cv" : "balanced",
                 model: cropModel,
                 cannyLow: cropCannyLow,
@@ -848,7 +851,7 @@ const StoryboardTimeline = React.memo(
                       const sliceRes = await api.cropLongPanels(activeFetch, {
                         url: originalPanel.image_url,
                         panels: rawBoxes,
-                        bleed_guard_px: 5,
+                        bleed_guard_px: cropPaddingPx ?? 12,
                         background_mode: cropBackgroundMode || "auto",
                         output_format: "webp",
                         quality: 90,
@@ -1136,6 +1139,20 @@ const StoryboardTimeline = React.memo(
       );
     }
 
+    const storeEpisodeGroups = useProjectStore(
+      (s) =>
+        s.activeProjectData?.episodeGroups ??
+        s.activeProjectData?.project?.audio_settings?.episode_groups
+    );
+    const episodeGroups = React.useMemo<EpisodeGroupRecord[]>(() => {
+      if (storeEpisodeGroups && storeEpisodeGroups.length > 0) {
+        return storeEpisodeGroups;
+      }
+      return (
+        ((window as any).__scrapeEpisodeGroups as EpisodeGroupRecord[]) || []
+      );
+    }, [storeEpisodeGroups, panels.length]);
+
     const selectedCount = selectedPanelIds.size;
 
     return (
@@ -1160,6 +1177,9 @@ const StoryboardTimeline = React.memo(
           selectedCount={selectedCount}
           totalCount={panels.length}
           filterCounts={filterCounts}
+          hasEpisodeGroups={episodeGroups.length > 0}
+          isSidebarCollapsed={isTimelineEpCollapsed}
+          setIsSidebarCollapsed={setIsTimelineEpCollapsed}
           handleDownloadZip={handleDownloadZip}
           isAnalyzingAll={isAnalyzingAll || isAnalyzingSelected}
           handleAnalyzeAllPanels={handleAnalyzeAllPanels}
@@ -1184,7 +1204,9 @@ const StoryboardTimeline = React.memo(
 
         <div
           className={`flex-1 min-h-0 flex flex-col ${
-            storyboardViewLayout === "grid"
+            episodeGroups.length > 0
+              ? "overflow-y-auto lg:overflow-hidden custom-scrollbar"
+              : storyboardViewLayout === "grid"
               ? "overflow-y-auto custom-scrollbar"
               : "overflow-hidden"
           }`}
@@ -1205,19 +1227,13 @@ const StoryboardTimeline = React.memo(
               Reset Filters
             </button>
           </div>
-        ) : (
-          (() => {
-            const episodeGroups =
-              ((window as any).__scrapeEpisodeGroups as EpisodeGroupRecord[]) ||
-              [];
-
-            if (episodeGroups.length === 0) {
-              return (
-                <div className="w-full min-w-0 flex-1 min-h-0 flex flex-col">
+        ) : episodeGroups.length === 0 ? (
+          <div className="w-full min-w-0 flex-1 min-h-0 flex flex-col">
                   <StoryboardChapterGroup
                     episodeGroups={[]}
                     selectedTimelineEp={selectedTimelineEp}
                     panels={filteredPanels}
+                    allPanels={panels}
                     currentPanelIndex={currentPanelIndex}
                     activePreviewTab={activePreviewTab}
                     setCurrentPanelIndex={setCurrentPanelIndex}
@@ -1250,12 +1266,9 @@ const StoryboardTimeline = React.memo(
                     speechPitch={speechPitch}
                     storyboardViewLayout={storyboardViewLayout}
                   />
-                </div>
-              );
-            }
-
-            return (
-              <div className="flex flex-col lg:flex-row gap-3 w-full items-stretch flex-1 min-h-0">
+          </div>
+        ) : (
+          <div className="flex flex-col lg:flex-row gap-3 w-full items-stretch flex-1 min-h-0">
                 <StoryboardSidebar
                   episodeGroups={episodeGroups}
                   panels={panels}
@@ -1278,6 +1291,7 @@ const StoryboardTimeline = React.memo(
                     episodeGroups={episodeGroups}
                     selectedTimelineEp={selectedTimelineEp}
                     panels={filteredPanels}
+                    allPanels={panels}
                     currentPanelIndex={currentPanelIndex}
                     activePreviewTab={activePreviewTab}
                     setCurrentPanelIndex={setCurrentPanelIndex}
@@ -1310,10 +1324,8 @@ const StoryboardTimeline = React.memo(
                     speechPitch={speechPitch}
                     storyboardViewLayout={storyboardViewLayout}
                   />
-                </div>
               </div>
-            );
-          })()
+            </div>
         )}
         </div>
 

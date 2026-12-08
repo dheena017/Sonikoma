@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import {
   updateProfile,
   updatePassword,
@@ -13,11 +13,45 @@ import {
   redeemReward,
   deleteAccount,
   getInvoices,
+  uploadAvatar,
+  getCreatorAnalytics,
 } from "@/features/auth/api/auth";
-import { getProjects, deleteProject } from "@/features/platform/projects/api/projects";
+import {
+  getProjects,
+  deleteProject,
+} from "@/features/platform/projects/api/projects";
 import { getUserAvatarUrl } from "@/shared/utils/avatar";
 
 export type ProfileTabId = "account" | "security";
+
+export interface ProfileUserFormState {
+  fullName: string;
+  email: string;
+  avatarUrl: string;
+  role: string;
+  timezone: string;
+  language: string;
+}
+
+export interface StudioDefaultsState {
+  aspectRatio: "9:16" | "16:9" | "auto";
+  resolution: "720p" | "1080p" | "4k";
+  framerate: "24fps" | "30fps" | "60fps";
+  audioFormat: "mp3" | "wav";
+  narrationStyle: "concise" | "balanced" | "detailed";
+}
+
+export interface CreatorActivityItem {
+  title: string;
+  desc: string;
+  time: string;
+}
+
+export interface CreatorAnalyticsSummary {
+  videos_completed: number;
+  total_duration_sec: number;
+  activities: CreatorActivityItem[];
+}
 
 export interface UseProfileStateOptions {
   user?: any;
@@ -33,6 +67,20 @@ export interface UseProfileStateOptions {
   initialTab?: string;
 }
 
+const getInitialAspectRatio = (prefs: any): "9:16" | "16:9" | "auto" => {
+  const fromPrefs = prefs?.aspectRatio;
+  if (fromPrefs === "9:16" || fromPrefs === "16:9" || fromPrefs === "auto") {
+    return fromPrefs;
+  }
+  try {
+    const stored = localStorage.getItem("ai_comic_aspectRatio");
+    if (stored === "9:16" || stored === "16:9" || stored === "auto") {
+      return stored;
+    }
+  } catch {}
+  return "16:9";
+};
+
 export function useProfileState({
   user,
   projects: initialProjects = [],
@@ -42,50 +90,33 @@ export function useProfileState({
   fetchWithInterceptor,
   initialTab = "account",
 }: UseProfileStateOptions) {
-  // Parse initial tab from URL query params
   const getInitialTab = (): ProfileTabId => {
     try {
       const searchParams = new URLSearchParams(window.location.search);
       const tabParam = searchParams.get("tab")?.toLowerCase() as ProfileTabId;
-      const validTabs: ProfileTabId[] = ["account", "security"];
-      if (tabParam && validTabs.includes(tabParam)) {
+      if (tabParam === "account" || tabParam === "security") {
         return tabParam;
       }
-    } catch (e) {
-      // Fallback
-    }
-    return (initialTab as ProfileTabId) || "account";
+    } catch {}
+    return initialTab === "security" ? "security" : "account";
   };
 
   const [activeTab, setActiveTab] = useState<ProfileTabId>(getInitialTab);
 
-  // Sync tab change with browser URL
   const handleTabChange = useCallback((tab: ProfileTabId) => {
     setActiveTab(tab);
     try {
       const url = new URL(window.location.href);
       url.searchParams.set("tab", tab);
       window.history.replaceState({}, "", url.toString());
-    } catch (e) {
-      // Ignore
-    }
+    } catch {}
   }, []);
 
   useEffect(() => {
     const handlePopState = () => {
       const searchParams = new URLSearchParams(window.location.search);
-      const tabParam = searchParams.get("tab")?.toLowerCase() as ProfileTabId;
-      if (
-        tabParam &&
-        [
-          "account",
-          "projects",
-          "analytics",
-          "billing",
-          "preferences",
-          "security",
-        ].includes(tabParam)
-      ) {
+      const tabParam = searchParams.get("tab")?.toLowerCase();
+      if (tabParam === "account" || tabParam === "security") {
         setActiveTab(tabParam);
       }
     };
@@ -93,20 +124,67 @@ export function useProfileState({
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  // --- Real Account Tab Data ---
-  const [profileUser, setProfileUser] = useState({
-    fullName: user?.full_name || user?.name || "",
-    email: user?.email || "",
-    avatarUrl: getUserAvatarUrl(user),
-    role: user?.creator_role || "Creator",
-    bio: user?.bio || "",
-    location: user?.location || "",
-    website: user?.website || "",
-    timezone: user?.timezone || "UTC",
-    newsletter: user?.newsletter === 1 || user?.newsletter === true,
-    language: user?.language || "en",
-  });
+  const buildProfileSnapshot = useCallback(
+    (sourceUser: any): ProfileUserFormState => ({
+      fullName: sourceUser?.full_name || sourceUser?.name || "",
+      email: sourceUser?.email || "",
+      avatarUrl: getUserAvatarUrl(sourceUser),
+      role: sourceUser?.creator_role || "creator",
+      timezone: sourceUser?.timezone || "UTC",
+      language: sourceUser?.language || "en",
+    }),
+    []
+  );
+
+  const buildStudioDefaultsSnapshot = useCallback(
+    (sourceUser: any): StudioDefaultsState => {
+      const prefs = sourceUser?.preferences || {};
+      const exp = prefs?.export || {};
+      return {
+        aspectRatio: getInitialAspectRatio(prefs),
+        resolution:
+          exp.resolution === "720p" ||
+          exp.resolution === "1080p" ||
+          exp.resolution === "4k"
+            ? exp.resolution
+            : "1080p",
+        framerate:
+          exp.framerate === "24fps" ||
+          exp.framerate === "30fps" ||
+          exp.framerate === "60fps"
+            ? exp.framerate
+            : "30fps",
+        audioFormat: exp.audioFormat === "wav" ? "wav" : "mp3",
+        narrationStyle:
+          prefs.narrationStyle === "concise" ||
+          prefs.narrationStyle === "detailed"
+            ? prefs.narrationStyle
+            : "balanced",
+      };
+    },
+    []
+  );
+
+  // --- Real Account Identity State ---
+  const [profileUser, setProfileUser] = useState<ProfileUserFormState>(() =>
+    buildProfileSnapshot(user)
+  );
+  const [savedProfileBaseline, setSavedProfileBaseline] =
+    useState<ProfileUserFormState>(() => buildProfileSnapshot(user));
+  const [savingProfile, setSavingProfile] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [avatarUploading, setAvatarUploading] = useState(false);
+
+  // --- Studio Production Defaults State ---
+  const [studioDefaults, setStudioDefaults] = useState<StudioDefaultsState>(
+    () => buildStudioDefaultsSnapshot(user)
+  );
+  const [savedDefaultsBaseline, setSavedDefaultsBaseline] =
+    useState<StudioDefaultsState>(() => buildStudioDefaultsSnapshot(user));
+  const [savingDefaults, setSavingDefaults] = useState(false);
+  const [defaultsSuccess, setDefaultsSuccess] = useState(false);
+
+  // Legacy/aux fields kept compatible with backend calls
   const [connections, setConnections] = useState(
     user?.social_connections || { google: true, discord: false }
   );
@@ -124,57 +202,79 @@ export function useProfileState({
   >(user?.portfolio_links || []);
 
   useEffect(() => {
-    if (user) {
-      setProfileUser((prev) => ({
-        ...prev,
-        fullName: user.full_name || user.name || prev.fullName,
-        email: user.email || prev.email,
-        avatarUrl: getUserAvatarUrl(user),
-        role: user.creator_role || prev.role,
-        bio: user.bio || prev.bio,
-        location: user.location || prev.location,
-        website: user.website || prev.website,
-        timezone: user.timezone || prev.timezone,
-        newsletter: user.newsletter === 1 || user.newsletter === true,
-        language: user.language || prev.language,
-      }));
-      if (typeof user.achievement_points === "number") {
-        setAchievementPoints(user.achievement_points);
-      }
-      if (Array.isArray(user.unlocked_rewards)) {
-        setUnlockedRewards(user.unlocked_rewards);
-      }
-      if (Array.isArray(user.unlocked_achievements)) {
-        setUnlockedAchievements(user.unlocked_achievements);
-      }
-      if (Array.isArray(user.portfolio_links)) {
-        setPortfolios(user.portfolio_links);
-      }
-      if (user.social_connections) {
-        setConnections(user.social_connections);
-      }
+    if (!user) return;
+    const nextProfile = buildProfileSnapshot(user);
+    setProfileUser(nextProfile);
+    setSavedProfileBaseline(nextProfile);
+
+    const nextDefaults = buildStudioDefaultsSnapshot(user);
+    setStudioDefaults(nextDefaults);
+    setSavedDefaultsBaseline(nextDefaults);
+
+    if (typeof user.achievement_points === "number") {
+      setAchievementPoints(user.achievement_points);
     }
-  }, [user]);
+    if (Array.isArray(user.unlocked_rewards)) {
+      setUnlockedRewards(user.unlocked_rewards);
+    }
+    if (Array.isArray(user.unlocked_achievements)) {
+      setUnlockedAchievements(user.unlocked_achievements);
+    }
+    if (Array.isArray(user.portfolio_links)) {
+      setPortfolios(user.portfolio_links);
+    }
+    if (user.social_connections) {
+      setConnections(user.social_connections);
+    }
+  }, [user, buildProfileSnapshot, buildStudioDefaultsSnapshot]);
+
+  const isProfileDirty = useMemo(() => {
+    return (
+      profileUser.fullName.trim() !== savedProfileBaseline.fullName.trim() ||
+      profileUser.role !== savedProfileBaseline.role ||
+      profileUser.timezone !== savedProfileBaseline.timezone ||
+      profileUser.language !== savedProfileBaseline.language
+    );
+  }, [profileUser, savedProfileBaseline]);
+
+  const isDefaultsDirty = useMemo(() => {
+    return (
+      studioDefaults.aspectRatio !== savedDefaultsBaseline.aspectRatio ||
+      studioDefaults.resolution !== savedDefaultsBaseline.resolution ||
+      studioDefaults.framerate !== savedDefaultsBaseline.framerate ||
+      studioDefaults.audioFormat !== savedDefaultsBaseline.audioFormat ||
+      studioDefaults.narrationStyle !== savedDefaultsBaseline.narrationStyle
+    );
+  }, [studioDefaults, savedDefaultsBaseline]);
+
+  const handleResetProfile = useCallback(() => {
+    setProfileUser(savedProfileBaseline);
+  }, [savedProfileBaseline]);
 
   const handleProfileSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!profileUser.fullName.trim()) {
+      addNotification?.("Display name cannot be empty", "warning");
+      return;
+    }
+    setSavingProfile(true);
     try {
       if (fetchWithInterceptor) {
         const payload = {
-          full_name: profileUser.fullName,
+          full_name: profileUser.fullName.trim(),
           avatar_url: profileUser.avatarUrl,
           creator_role: profileUser.role,
-          bio: profileUser.bio,
-          location: profileUser.location,
-          website: profileUser.website,
           timezone: profileUser.timezone,
           language: profileUser.language,
-          newsletter: profileUser.newsletter,
-          portfolio_links: portfolios,
-          social_connections: connections,
         };
         const res = await updateProfile(fetchWithInterceptor, payload);
         if (res && (res.success || res.message)) {
+          const synced = {
+            ...profileUser,
+            fullName: profileUser.fullName.trim(),
+          };
+          setProfileUser(synced);
+          setSavedProfileBaseline(synced);
           setSaveSuccess(true);
           setTimeout(() => setSaveSuccess(false), 3000);
           addNotification?.("Profile updated successfully", "success");
@@ -184,6 +284,74 @@ export function useProfileState({
       }
     } catch (err: any) {
       addNotification?.(err?.message || "Failed to update profile", "error");
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const handleSaveStudioDefaults = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    setSavingDefaults(true);
+    try {
+      try {
+        localStorage.setItem("ai_comic_aspectRatio", studioDefaults.aspectRatio);
+      } catch {}
+
+      if (fetchWithInterceptor) {
+        const res = await updateProfile(fetchWithInterceptor, {
+          preferences: {
+            aspectRatio: studioDefaults.aspectRatio,
+            narrationStyle: studioDefaults.narrationStyle,
+            export: {
+              resolution: studioDefaults.resolution,
+              framerate: studioDefaults.framerate,
+              audioFormat: studioDefaults.audioFormat,
+            },
+          },
+        });
+        if (res && (res.success || res.message)) {
+          setSavedDefaultsBaseline(studioDefaults);
+          setDefaultsSuccess(true);
+          setTimeout(() => setDefaultsSuccess(false), 3000);
+          addNotification?.("Studio production defaults saved", "success");
+          if (onRefreshUser) await onRefreshUser();
+          return;
+        }
+      }
+    } catch (err: any) {
+      addNotification?.(
+        err?.message || "Failed to save studio defaults",
+        "error"
+      );
+    } finally {
+      setSavingDefaults(false);
+    }
+  };
+
+  const handleUploadAvatar = async (file: File) => {
+    if (!file || !fetchWithInterceptor) return;
+    if (!file.type.startsWith("image/")) {
+      addNotification?.("Please select a valid image file", "warning");
+      return;
+    }
+    setAvatarUploading(true);
+    try {
+      const res = await uploadAvatar(fetchWithInterceptor, file);
+      if (res && res.success && res.avatar_url) {
+        setProfileUser((prev) => ({ ...prev, avatarUrl: res.avatar_url! }));
+        setSavedProfileBaseline((prev) => ({
+          ...prev,
+          avatarUrl: res.avatar_url!,
+        }));
+        addNotification?.("Profile photo updated", "success");
+        if (onRefreshUser) await onRefreshUser();
+      } else {
+        addNotification?.("Failed to upload avatar image", "error");
+      }
+    } catch (err: any) {
+      addNotification?.(err?.message || "Failed to upload avatar", "error");
+    } finally {
+      setAvatarUploading(false);
     }
   };
 
@@ -192,34 +360,34 @@ export function useProfileState({
     type: string,
     value: string
   ): Promise<boolean> => {
-    if (achievementPoints < cost) {
-      addNotification?.("Insufficient XP points for this reward", "warning");
-      return false;
-    }
+    if (achievementPoints < cost) return false;
     try {
       if (fetchWithInterceptor) {
         const res = await redeemReward(fetchWithInterceptor, {
-          cost,
+          points: cost,
           reward_type: type,
           reward_value: value,
         });
         if (res && res.success) {
           setAchievementPoints((prev) => prev - cost);
           setUnlockedRewards((prev) => [...prev, `${type}_${value}`]);
-          addNotification?.("Reward redeemed successfully!", "success");
           if (onRefreshUser) await onRefreshUser();
           return true;
         }
       }
       return false;
-    } catch (err: any) {
-      addNotification?.(err?.message || "Redemption failed", "error");
+    } catch {
       return false;
     }
   };
 
-  // --- Real Projects Tab Data ---
+  // --- Real Projects & Analytics Data ---
   const [projectsList, setProjectsList] = useState<any[]>(initialProjects);
+  const [analytics, setAnalytics] = useState<CreatorAnalyticsSummary>({
+    videos_completed: 0,
+    total_duration_sec: 0,
+    activities: [],
+  });
 
   const fetchProjects = useCallback(async () => {
     if (!fetchWithInterceptor) return;
@@ -230,14 +398,29 @@ export function useProfileState({
       } else if (data && Array.isArray((data as any).projects)) {
         setProjectsList((data as any).projects);
       }
-    } catch (err) {
-      // Keep existing list
-    }
+    } catch {}
+  }, [fetchWithInterceptor]);
+
+  const fetchAnalytics = useCallback(async () => {
+    if (!fetchWithInterceptor) return;
+    try {
+      const res = await getCreatorAnalytics(fetchWithInterceptor);
+      if (res && res.success && res.analytics) {
+        setAnalytics({
+          videos_completed: res.analytics.videos_completed ?? 0,
+          total_duration_sec: res.analytics.total_duration_sec ?? 0,
+          activities: Array.isArray(res.analytics.activities)
+            ? res.analytics.activities
+            : [],
+        });
+      }
+    } catch {}
   }, [fetchWithInterceptor]);
 
   useEffect(() => {
     fetchProjects();
-  }, [fetchProjects]);
+    fetchAnalytics();
+  }, [fetchProjects, fetchAnalytics]);
 
   const handleBatchDeleteProjects = async (ids: string[]) => {
     if (!ids.length) return;
@@ -252,12 +435,12 @@ export function useProfileState({
         );
         fetchProjects();
       }
-    } catch (err: any) {
+    } catch {
       addNotification?.("Failed to delete selected projects", "error");
     }
   };
 
-  // --- Real Billing Tab Data ---
+  // --- Billing/Aux State ---
   const [streakDays, setStreakDays] = useState<number>(user?.streak_days ?? 1);
   const [subscriptionTier, setSubscriptionTier] = useState<string>(
     user?.subscription_tier || "Free"
@@ -277,9 +460,7 @@ export function useProfileState({
       if (res && res.success && Array.isArray(res.invoices)) {
         setInvoices(res.invoices);
       }
-    } catch (e) {
-      // Ignore
-    }
+    } catch {}
   }, [fetchWithInterceptor]);
 
   useEffect(() => {
@@ -304,7 +485,7 @@ export function useProfileState({
           return;
         }
       }
-    } catch (err: any) {
+    } catch {
       addNotification?.("Failed to upgrade plan", "error");
     }
   };
@@ -321,12 +502,12 @@ export function useProfileState({
       }
       setCardInfo(newCard);
       addNotification?.("Payment card details updated", "success");
-    } catch (err: any) {
+    } catch {
       addNotification?.("Failed to save card info", "error");
     }
   };
 
-  // --- Real API Keys Tab Data ---
+  // --- Real Developer API Keys State ---
   const [apiTokens, setApiTokens] = useState<any[]>([]);
   const [newTokenName, setNewTokenName] = useState("");
   const [tokenToast, setTokenToast] = useState<string | null>(null);
@@ -338,9 +519,7 @@ export function useProfileState({
       if (res && res.success && Array.isArray(res.api_keys)) {
         setApiTokens(res.api_keys);
       }
-    } catch (e) {
-      // Ignore
-    }
+    } catch {}
   }, [fetchWithInterceptor]);
 
   useEffect(() => {
@@ -364,7 +543,7 @@ export function useProfileState({
           return;
         }
       }
-    } catch (err: any) {
+    } catch {
       addNotification?.("Failed to generate API Key", "error");
     }
   };
@@ -381,45 +560,8 @@ export function useProfileState({
       }
       setApiTokens((prev) => prev.filter((t) => t.id !== id));
       addNotification?.("API Key revoked", "info");
-    } catch (err) {
+    } catch {
       addNotification?.("Failed to revoke API key", "error");
-    }
-  };
-
-  // --- Real Preferences Tab Data ---
-  const [notifications, setNotifications] = useState(
-    user?.preferences?.notifications || {
-      newsletter: true,
-      productUpdates: true,
-      securityAlerts: true,
-      billingReceipts: true,
-      pushNotifications: false,
-    }
-  );
-  const [workspace, setWorkspace] = useState(
-    user?.preferences?.workspace || {
-      hardwareAcceleration: true,
-      compactMode: false,
-      autoSaveInterval: "30s",
-    }
-  );
-  const [prefSaveSuccess, setPrefSaveSuccess] = useState(false);
-
-  const handleSavePreferences = async () => {
-    try {
-      if (fetchWithInterceptor) {
-        await updateProfile(fetchWithInterceptor, {
-          preferences: {
-            notifications,
-            workspace,
-          },
-        });
-      }
-      setPrefSaveSuccess(true);
-      setTimeout(() => setPrefSaveSuccess(false), 3000);
-      addNotification?.("Preferences updated successfully", "success");
-    } catch (err) {
-      addNotification?.("Failed to save preferences", "error");
     }
   };
 
@@ -436,17 +578,61 @@ export function useProfileState({
     user?.mfa_enabled === 1 || user?.mfa_enabled === true
   );
 
+  useEffect(() => {
+    setIs2faEnabled(user?.mfa_enabled === 1 || user?.mfa_enabled === true);
+  }, [user?.mfa_enabled]);
+
+  const detectCurrentSession = useCallback(() => {
+    const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
+    const browser = ua.includes("Edg/")
+      ? "Microsoft Edge"
+      : ua.includes("Chrome/")
+      ? "Google Chrome"
+      : ua.includes("Firefox/")
+      ? "Mozilla Firefox"
+      : ua.includes("Safari/")
+      ? "Apple Safari"
+      : "Web Browser";
+    const os = ua.includes("Windows")
+      ? "Windows"
+      : ua.includes("Mac")
+      ? "macOS"
+      : ua.includes("Linux")
+      ? "Linux"
+      : "Desktop";
+    return {
+      id: "current-session",
+      session_id: "current-session",
+      browser: `${browser} on ${os}`,
+      ip: "127.0.0.1",
+      location: user?.timezone || "Current Workspace",
+      active: true,
+    };
+  }, [user?.timezone]);
+
   const fetchSessionsList = useCallback(async () => {
     if (!fetchWithInterceptor) return;
     try {
       const res = await getSessions(fetchWithInterceptor);
       if (res && res.success && Array.isArray(res.sessions)) {
-        setSessions(res.sessions);
+        const mapped = res.sessions.map((s: any, idx: number) => ({
+          id: String(s.session_id || s.id || `sess-${idx}`),
+          session_id: String(s.session_id || s.id || `sess-${idx}`),
+          browser: s.browser || "Web Browser",
+          ip: s.ip || "127.0.0.1",
+          location: s.location || user?.timezone || "Workspace",
+          active: s.active === true || s.active === 1 || idx === 0,
+        }));
+        setSessions(mapped.length > 0 ? mapped : user ? [detectCurrentSession()] : []);
+      } else if (user) {
+        setSessions([detectCurrentSession()]);
       }
-    } catch (e) {
-      // Ignore
+    } catch {
+      if (user) {
+        setSessions([detectCurrentSession()]);
+      }
     }
-  }, [fetchWithInterceptor]);
+  }, [fetchWithInterceptor, user, detectCurrentSession]);
 
   useEffect(() => {
     fetchSessionsList();
@@ -470,8 +656,8 @@ export function useProfileState({
     try {
       if (fetchWithInterceptor) {
         const res = await updatePassword(fetchWithInterceptor, {
-          currentPassword: passwordState.current,
-          newPassword: passwordState.new,
+          current_password: passwordState.current,
+          new_password: passwordState.new,
         });
         if (res && (res.success || res.message)) {
           setPasswordSuccess(true);
@@ -480,6 +666,7 @@ export function useProfileState({
           addNotification?.("Password updated successfully!", "success");
           return;
         }
+        setPasswordError(res?.detail || "Failed to update password");
       }
     } catch (err: any) {
       setPasswordError(err?.message || "Failed to update password");
@@ -488,13 +675,16 @@ export function useProfileState({
   };
 
   const handleTerminateSession = async (id: string) => {
+    if (id === "current-session") return;
     try {
       if (fetchWithInterceptor) {
         await terminateSession(fetchWithInterceptor, id);
       }
-      setSessions((prev) => prev.filter((s) => s.id !== id));
+      setSessions((prev) =>
+        prev.filter((s) => s.id !== id && s.session_id !== id)
+      );
       addNotification?.("Session terminated", "info");
-    } catch (err) {
+    } catch {
       addNotification?.("Failed to terminate session", "error");
     }
   };
@@ -513,7 +703,7 @@ export function useProfileState({
         }
       }
       return false;
-    } catch (err) {
+    } catch {
       addNotification?.("Failed to update 2FA status", "error");
       return false;
     }
@@ -522,7 +712,7 @@ export function useProfileState({
   const handleExportData = () => {
     const exportObject = {
       profile: profileUser,
-      streak: streakDays,
+      studioDefaults,
       projectsCount: projectsList.length,
       exportedAt: new Date().toISOString(),
     };
@@ -556,7 +746,7 @@ export function useProfileState({
       }
       addNotification?.("Account scheduled for deletion", "warning");
       if (onLogout) onLogout();
-    } catch (err) {
+    } catch {
       addNotification?.("Failed to delete account", "error");
     }
   };
@@ -566,8 +756,20 @@ export function useProfileState({
     setActiveTab: handleTabChange,
     profileUser,
     setProfileUser,
+    isProfileDirty,
+    savingProfile,
     handleProfileSave,
+    handleResetProfile,
     saveSuccess,
+    avatarUploading,
+    handleUploadAvatar,
+    studioDefaults,
+    setStudioDefaults,
+    isDefaultsDirty,
+    savingDefaults,
+    defaultsSuccess,
+    handleSaveStudioDefaults,
+    analytics,
     connections,
     setConnections,
     achievementPoints,
@@ -591,15 +793,10 @@ export function useProfileState({
     newTokenName,
     setNewTokenName,
     tokenToast,
+    setTokenToast,
     handleGenerateToken,
     handleCopyToastKey,
     handleDeleteToken,
-    notifications,
-    setNotifications,
-    workspace,
-    setWorkspace,
-    prefSaveSuccess,
-    handleSavePreferences,
     passwordState,
     setPasswordState,
     handlePasswordSave,

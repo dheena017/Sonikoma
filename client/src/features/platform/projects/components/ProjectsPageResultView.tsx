@@ -97,7 +97,7 @@ export default function ProjectsPageResultView({
     return viewMode === "list" ? (
       <ProjectsTableSkeleton rows={6} columns={5} />
     ) : (
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,195px),1fr))] gap-3">
         <ProjectCardSkeleton count={8} />
       </div>
     );
@@ -355,7 +355,7 @@ export default function ProjectsPageResultView({
   return (
     <>
       {viewMode === "grid" ? (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4 stagger-container">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,195px),1fr))] gap-3 stagger-container">
           {filteredSeries.map((series) => {
             const isSelected = selectedProjects.has(series.id);
             return (

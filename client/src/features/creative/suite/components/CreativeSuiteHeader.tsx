@@ -4,7 +4,6 @@ import {
   BellOff,
   PanelLeft,
   PanelLeftClose,
-  FolderSync,
   User,
   LogOut,
   CreditCard,
@@ -17,7 +16,6 @@ import {
   DEFAULT_USER_AVATAR_DATA_URI,
 } from "@/shared/utils/avatar";
 import NotificationDropdown from "@/features/platform/notifications/components/NotificationDropdown";
-import { useProjectStore } from "@/features/platform/projects/store/useProjectStore";
 import { AIModelSelector } from "@/features/intelligence/core";
 import { Tooltip } from "@/shared/ui/common/TooltipPortal";
 import { SonikomaLogo } from "@/shared/ui/branding";
@@ -71,9 +69,6 @@ const CreativeSuiteHeader: React.FC<CreativeSuiteHeaderProps> = ({
 
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
-
-  const { activeProjectId, activeProjectData, setDrawerOpen } =
-    useProjectStore();
 
   const notificationsRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
@@ -188,43 +183,6 @@ const CreativeSuiteHeader: React.FC<CreativeSuiteHeaderProps> = ({
               }
             />
           )}
-        </div>
-
-        {/* Active Project Selector Button */}
-        <div className="relative">
-          <Tooltip
-            text={
-              activeProjectId && activeProjectData
-                ? `Active Project: ${
-                    activeProjectData.project?.title || "Active"
-                  }`
-                : "Select Active Project"
-            }
-            placement="bottom"
-          >
-            <button
-              onClick={() => setDrawerOpen(true)}
-              className={`h-9 flex items-center gap-2 px-2.5 lg:px-3 rounded-xl border transition-all shadow-sm cursor-pointer active:scale-95 shrink-0 relative group ${
-                activeProjectId && activeProjectData
-                  ? "bg-[#3B82F6]/10 border-[#3B82F6]/35 text-white hover:bg-[#3B82F6]/20"
-                  : "bg-[#141414] border-[#2F2F2F] hover:bg-[#2A2A2A] hover:border-neutral-500 text-neutral-300 hover:text-white"
-              }`}
-              aria-label="Select Project"
-            >
-              <FolderSync
-                className={`h-4 w-4 shrink-0 transition-colors ${
-                  activeProjectId && activeProjectData
-                    ? "text-[#60A5FA]"
-                    : "text-neutral-300 group-hover:text-white"
-                }`}
-              />
-              <span className="hidden lg:inline max-w-[120px] truncate text-xs font-semibold">
-                {activeProjectId && activeProjectData
-                  ? activeProjectData.project?.title || "Active Project"
-                  : "Select Project"}
-              </span>
-            </button>
-          </Tooltip>
         </div>
 
         {/* User Profile Pill & Dropdown at Far Right End */}

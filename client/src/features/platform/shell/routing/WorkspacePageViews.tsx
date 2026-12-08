@@ -34,9 +34,6 @@ const DashboardPage = React.lazy(
 const YouTubePage = React.lazy(
   () => import("@/features/creative/youtube/pages/YouTubePage")
 );
-const TranslationPage = React.lazy(
-  () => import("@/features/creative/translation/pages/TranslationPage")
-);
 const CreativeAgentPage = React.lazy(
   () => import("@/features/creative/agent/pages/CreativeAgentPage")
 );
@@ -77,7 +74,6 @@ interface WorkspacePageViewsProps extends AppRouterProps {
   isEpisodeScraperPath: boolean;
   isAISeriesStudioPath: boolean;
   isAISeriesConstructorPath: boolean;
-  isPanelAssistantPath: boolean;
   isCreativeAgentPath: boolean;
   isThumbnailStudioPath: boolean;
   isYouTubePath: boolean;
@@ -283,7 +279,6 @@ export default function WorkspacePageViews(props: WorkspacePageViewsProps) {
     isEpisodeScraperPath,
     isAISeriesStudioPath,
     isAISeriesConstructorPath,
-    isPanelAssistantPath,
     isCreativeAgentPath,
     isThumbnailStudioPath,
     isYouTubePath,
@@ -354,6 +349,7 @@ export default function WorkspacePageViews(props: WorkspacePageViewsProps) {
             handleAutoCropSelected={handleAutoCropSelected}
             handleCleanBubblesSelected={handleCleanBubblesSelected}
             scrapeImages={scrapeImages}
+            scrapeBatchEpisodes={appLogic?.scrapeBatchEpisodes}
             videoPlayerRef={videoPlayerRef}
             addNotification={addNotification}
             setErrorPopup={setErrorPopup}
@@ -494,13 +490,6 @@ export default function WorkspacePageViews(props: WorkspacePageViewsProps) {
                 addNotification={addNotification}
                 navigateTo={navigateTo}
               />
-            ) : isPanelAssistantPath ? (
-              <TranslationPage
-                panels={panels}
-                setPanels={setPanels}
-                onNavigateHome={handleNavigateHome}
-                addNotification={addNotification}
-              />
             ) : isYouTubePath ? (
               <YouTubePage
                 panels={panels}
@@ -594,6 +583,7 @@ export default function WorkspacePageViews(props: WorkspacePageViewsProps) {
               navigateTo={navigateTo}
               lastEditorPath={lastEditorPath}
               scrapeImages={scrapeImages}
+              scrapeBatchEpisodes={appLogic?.scrapeBatchEpisodes}
               setSeriesTitle={setSeriesTitle}
               setChapterNumber={setChapterNumber}
               setChapterTitle={setChapterTitle}

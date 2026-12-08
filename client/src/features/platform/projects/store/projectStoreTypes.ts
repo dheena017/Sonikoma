@@ -43,6 +43,18 @@ export interface PanelItem {
   [key: string]: any;
 }
 
+export interface EpisodeGroupRecord {
+  episodeLabel: string;
+  startIndex: number;
+  count: number;
+  url?: string;
+  number?: string;
+  title?: string;
+  rating?: number;
+  likes?: string;
+  views?: number;
+}
+
 export interface AudioSettings {
   volume?: number;
   narrationVolume?: number;
@@ -55,6 +67,7 @@ export interface AudioSettings {
   musicTheme?: string;
   audioDucking?: boolean;
   scraped_images?: string[];
+  episode_groups?: EpisodeGroupRecord[];
   [key: string]: any;
 }
 
@@ -118,6 +131,7 @@ export interface ActiveProjectData {
   project: ProjectMetadata;
   panels: PanelItem[];
   scrapedImages?: string[];
+  episodeGroups?: EpisodeGroupRecord[];
   story_memory?: any;
 }
 
@@ -142,7 +156,6 @@ export interface ProjectStoreState {
   selectedPanelIndex: number;
   projectState: ProjectStateMode;
   missingProjectInfo: MissingProjectDetails | null;
-  isDrawerOpen: boolean;
   isDirty: boolean;
   isHydrating: boolean;
   isSaving: boolean;
@@ -232,7 +245,6 @@ export interface ProjectStoreState {
   resetStoryMemory: () => void;
 
   // ── UI States ─────────────────────────────────────────────────────────────
-  setDrawerOpen: (open: boolean) => void;
   setIsDirty: (dirty: boolean) => void;
   setIsEpisodeCollapsed: (v: boolean) => void;
 }

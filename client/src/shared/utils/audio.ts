@@ -3,6 +3,7 @@ let audioCtx: AudioContext | null = null;
 let masterGain: GainNode | null = null;
 let ambientOscillator: OscillatorNode | null = null;
 let ambientGain: GainNode | null = null;
+let baseAmbientGain = 0;
 let currentVolume = 1;
 
 function getAudioContext(): AudioContext | null {
@@ -59,8 +60,7 @@ export function duckAmbientBackgroundMusic(
   duckRatio = 0.3
 ) {
   if (!ambientGain || !audioCtx) return;
-  const currentVal = ambientGain.gain.value;
-  const target = duck ? currentVal * duckRatio : currentVal;
+  const target = duck ? baseAmbientGain * duckRatio : baseAmbientGain;
   ambientGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.05);
 }
 
@@ -69,8 +69,21 @@ export function startAmbientBackgroundMusic(
   volume: number,
   isMuted: boolean = false,
   bgmVolume: number = 50,
-  audioDucking: boolean = true
+  _audioDucking: boolean = true
 ) {
+  const normalized = (theme || "").trim().toLowerCase();
+  if (
+    !normalized ||
+    normalized === "no_music" ||
+    normalized === "none" ||
+    normalized === "silent" ||
+    isMuted ||
+    bgmVolume <= 0
+  ) {
+    stopAmbientBackgroundMusic();
+    return;
+  }
+
   const ctx = getAudioContext();
   if (!ctx) return;
   stopAmbientBackgroundMusic();
@@ -78,20 +91,21 @@ export function startAmbientBackgroundMusic(
   ambientGain = ctx.createGain();
   const masterFactor = Math.min(Math.max(volume / 100, 0), 1);
   const bgmFactor = Math.min(Math.max(bgmVolume / 100, 0), 1);
-  const targetGain = isMuted ? 0 : masterFactor * bgmFactor * 0.12;
+  baseAmbientGain = masterFactor * bgmFactor * 0.12;
 
-  ambientGain.gain.value = targetGain;
+  ambientGain.gain.value = baseAmbientGain;
   ambientGain.connect(masterGain || ctx.destination);
 
   ambientOscillator = ctx.createOscillator();
   ambientOscillator.type = "sine";
-  ambientOscillator.frequency.value = theme.includes("Battle")
-    ? 110
-    : theme.includes("Synth")
-    ? 220
-    : theme.includes("Acoustic")
-    ? 180
-    : 130;
+  ambientOscillator.frequency.value =
+    normalized.includes("battle") || normalized.includes("epic")
+      ? 110
+      : normalized.includes("synth") || normalized.includes("scifi")
+      ? 220
+      : normalized.includes("acoustic") || normalized.includes("calm")
+      ? 180
+      : 130;
   ambientOscillator.connect(ambientGain);
   ambientOscillator.start();
 }

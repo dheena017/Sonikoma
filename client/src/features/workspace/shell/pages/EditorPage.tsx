@@ -4,15 +4,14 @@ import StoryboardTimeline from "@/features/workspace/storyboard/components/Story
 import QuickVideoPreview from "@/features/workspace/viewer/components/QuickVideoPreview";
 import LayoutEditorPage from "@/features/workspace/shell/components/EditorPageLayout";
 import {
-  type EditorLayoutMode,
-  EDITOR_LAYOUT_STORAGE_KEY,
-  loadSavedEditorLayout,
+  type WorkspaceTabId,
   WorkspaceSectionTabs,
 } from "@/features/workspace/shell/components/EditorLayoutSwitcher";
-import { VideoPreviewAdvancedSettings } from "@/shared/ui/video/AdvancedSettings";
-import { AudioSettingsPanel } from "@/features/workspace/shell/components/AudioSettingsPanel";
-import { AutoCropSettingsPanel } from "@/features/workspace/shell/components/AutoCropSettingsPanel";
-import { Sliders, Save, X } from "lucide-react";
+import {
+  StudioSettingsPanel,
+  type StudioSettingsSection,
+} from "@/features/workspace/shell/components/StudioSettingsPanel";
+import { TranslationStudioPanel } from "@/features/workspace/translation/components/TranslationStudioPanel";
 import { useImageEditorStore } from "@/features/workspace/shell/hooks/useEditorState";
 import { useProjectStore } from "@/features/platform/projects/store/useProjectStore";
 import { getImageEditorPath } from "@/shared/utils/workspaceNavigation";
@@ -46,29 +45,30 @@ const EditorPage: React.FC<EditorPageProps> = ({
   void chapterSlug;
   const playerSettings = useImageEditorStore((state) => state.playerSettings);
   // Read loading + dirty state from store
+  const activeProject = useProjectStore((s) => s.activeProjectData?.project);
   const isHydrating = useProjectStore(
     (s) => s.isHydrating || s.projectState === "loading"
   );
   const isDirtyStore = useProjectStore((s) => s.isDirty);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = React.useState(true);
-  const [currentSection, setCurrentSection] = React.useState("storyboard");
-  const [isFocusMode, setIsFocusMode] = React.useState(false);
-  const [editorLayoutMode, setEditorLayoutMode] =
-    React.useState<EditorLayoutMode>(loadSavedEditorLayout);
-  const [activeDeckTab, setActiveDeckTab] = React.useState<
-    "storyboard" | "assets"
-  >("storyboard");
+  const getInitialEditorSection = React.useCallback(() => {
+    const p = new URLSearchParams(window.location.search);
+    const tab = p.get("tab") || "";
+    const sec = p.get("section") || "";
+    if (tab === "storyboard" || sec === "storyboard" || sec === "timeline") {
+      return "storyboard";
+    }
+    return "assets";
+  }, []);
 
-  const handleChangeEditorLayoutMode = React.useCallback(
-    (mode: EditorLayoutMode) => {
-      setEditorLayoutMode(mode);
-      try {
-        window.localStorage.setItem(EDITOR_LAYOUT_STORAGE_KEY, mode);
-      } catch {
-        // Ignore storage write errors
-      }
-    },
-    []
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = React.useState(true);
+  const [currentSection, setCurrentSection] = React.useState(
+    getInitialEditorSection
+  );
+  const [isFocusMode, setIsFocusMode] = React.useState(false);
+  const [activeDeckTab, setActiveDeckTab] = React.useState<
+    "assets" | "storyboard"
+  >(() =>
+    getInitialEditorSection() === "storyboard" ? "storyboard" : "assets"
   );
 
   React.useEffect(() => {
@@ -82,24 +82,80 @@ const EditorPage: React.FC<EditorPageProps> = ({
     }
   }, [currentSection]);
 
+  const syncEditorTabUrl = React.useCallback(
+    (nextTab: string | null) => {
+      const params = new URLSearchParams(window.location.search);
+      if (nextTab) {
+        params.set("tab", nextTab);
+      } else {
+        params.delete("tab");
+        params.delete("idx");
+        params.delete("section");
+      }
+      const searchStr = params.toString();
+      const newPath = `${window.location.pathname}${
+        searchStr ? "?" + searchStr : ""
+      }`;
+      if (navigateTo) {
+        navigateTo(newPath);
+      } else {
+        window.history.pushState({}, "", newPath);
+        window.dispatchEvent(new Event("popstate"));
+      }
+      window.dispatchEvent(new Event("locationchange"));
+    },
+    [navigateTo]
+  );
+
   const handleWorkspaceTabSelect = React.useCallback(
-    (tab: "storyboard" | "assets" | "monitor") => {
+    (tab: WorkspaceTabId) => {
+      if (tab === "translation") {
+        syncEditorTabUrl("translation");
+        return;
+      }
       if (tab === "assets" || tab === "storyboard") {
         setActiveDeckTab(tab);
       }
       setCurrentSection(tab);
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("tab") || params.has("idx")) {
+        syncEditorTabUrl(null);
+      }
     },
-    []
+    [syncEditorTabUrl]
   );
 
   const [activeTab, setActiveTab] = React.useState(() => {
     return new URLSearchParams(window.location.search).get("tab") || "";
   });
+  const [settingsSection, setSettingsSection] =
+    React.useState<StudioSettingsSection>(() => {
+      const p = new URLSearchParams(window.location.search);
+      const tab = p.get("tab") || "";
+      const sec = p.get("section") || "";
+      if (tab === "audio-settings" || sec === "audio") return "audio";
+      if (tab === "autocrop-settings" || sec === "crop") return "crop";
+      if (sec === "presets") return "presets";
+      return "video";
+    });
 
   React.useEffect(() => {
     const handleLocationChange = () => {
-      const tab = new URLSearchParams(window.location.search).get("tab") || "";
+      const p = new URLSearchParams(window.location.search);
+      const tab = p.get("tab") || "";
+      const sec = p.get("section") || "";
       setActiveTab(tab);
+      if (tab === "audio-settings" || sec === "audio") setSettingsSection("audio");
+      else if (tab === "autocrop-settings" || sec === "crop") setSettingsSection("crop");
+      else if (sec === "presets") setSettingsSection("presets");
+      else if (tab === "settings" || tab === "video-settings") setSettingsSection("video");
+      if (tab === "storyboard" || sec === "storyboard" || sec === "timeline") {
+        setCurrentSection("storyboard");
+        setActiveDeckTab("storyboard");
+      } else if (tab === "assets" || sec === "assets" || sec === "raw-images") {
+        setCurrentSection("assets");
+        setActiveDeckTab("assets");
+      }
     };
     window.addEventListener("popstate", handleLocationChange);
     window.addEventListener("locationchange", handleLocationChange);
@@ -122,19 +178,9 @@ const EditorPage: React.FC<EditorPageProps> = ({
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [isDirtyStore]);
 
-  const handleCloseSettings = () => {
-    const params = new URLSearchParams(window.location.search);
-    params.delete("tab");
-    const searchStr = params.toString();
-    const newPath = `${window.location.pathname}${searchStr ? "?" + searchStr : ""
-      }`;
-    if (navigateTo) {
-      navigateTo(newPath);
-    } else {
-      window.history.pushState({}, "", newPath);
-      window.dispatchEvent(new Event("popstate"));
-    }
-  };
+  const handleCloseSettings = React.useCallback(() => {
+    syncEditorTabUrl(null);
+  }, [syncEditorTabUrl]);
 
   const {
     projectId,
@@ -243,6 +289,16 @@ const EditorPage: React.FC<EditorPageProps> = ({
     handleRenderFinalVideo,
   } = appLogic;
 
+  const prevProjectIdRef = React.useRef<string | null>(projectId);
+  React.useEffect(() => {
+    if (prevProjectIdRef.current !== projectId) {
+      prevProjectIdRef.current = projectId;
+      const nextSec = getInitialEditorSection();
+      setCurrentSection(nextSec);
+      setActiveDeckTab(nextSec === "storyboard" ? "storyboard" : "assets");
+    }
+  }, [projectId, getInitialEditorSection]);
+
   const [selectedPanelIds, setSelectedPanelIds] = React.useState<Set<number>>(
     new Set()
   );
@@ -282,9 +338,13 @@ const EditorPage: React.FC<EditorPageProps> = ({
   };
 
   const handleBackToApp = () => {
-    const slug = seriesSlug || appLogic.seriesSlugState;
+    const slug =
+      activeProject?.series_slug ||
+      activeProject?.series_id ||
+      seriesSlug ||
+      appLogic.seriesSlugState;
     if (slug) {
-      navigateTo(`/projects/${slug}`);
+      navigateTo(`/projects/${encodeURIComponent(slug)}`);
     } else {
       navigateTo("/projects");
     }
@@ -483,16 +543,13 @@ const EditorPage: React.FC<EditorPageProps> = ({
       fetchWithInterceptor={fetchWithInterceptor}
       locationSearch={window.location.search}
       user={appLogic.user}
-      editorLayoutMode={editorLayoutMode}
-      onChangeEditorLayoutMode={handleChangeEditorLayoutMode}
       lockDesktopScroll={
         !(
           activeTab === "video-settings" ||
           activeTab === "settings" ||
           activeTab === "audio-settings" ||
           activeTab === "autocrop-settings"
-        ) &&
-        (editorLayoutMode === "split" || editorLayoutMode === "focus")
+        )
       }
     >
       <main className="flex-1 w-full relative bg-transparent min-w-0 flex flex-col min-h-0">
@@ -507,210 +564,59 @@ const EditorPage: React.FC<EditorPageProps> = ({
               }`
             }`}
         >
-          {activeTab === "video-settings" || activeTab === "settings" ? (
-            <div className="w-full space-y-5 rounded-2xl border border-[#2F2F2F] bg-[#121212] shadow-xl p-4 sm:p-5">
-              {/* Settings Header */}
-              <div className="flex items-center justify-between border-b border-[#2F2F2F] pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 bg-[#3B82F6]/10 text-[#3B82F6] rounded-xl border border-[#3B82F6]/20">
-                    <Sliders className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h2 className="text-lg font-bold text-white tracking-wide">
-                      Video Settings
-                    </h2>
-                    <p className="text-xs text-neutral-400 font-mono mt-0.5">
-                      Configure canvas aspect ratios, audio-reactive camera
-                      shake, and render output codecs
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={async () => {
-                      if (projectId) {
-                        const success = await useProjectStore
-                          .getState()
-                          .updateVideoSettings(
-                            {
-                              aspectRatio,
-                              frameRate,
-                              activeTheme: appLogic.activeTheme || "obsidian",
-                              audioReactiveShake: appLogic.audioReactiveShake,
-                              shakeIntensity: appLogic.shakeIntensity,
-                              videoFormat: appLogic.videoFormat,
-                              backgroundStyle: appLogic.backgroundStyle,
-                              subtitlesStyle: appLogic.subtitlesStyle,
-                              voiceActor,
-                              musicTheme,
-                            },
-                            fetchWithInterceptor
-                          );
-                        if (success) {
-                          addNotification?.(
-                            "Video settings saved successfully!",
-                            "success"
-                          );
-                        } else {
-                          addNotification?.(
-                            "Failed to save video settings",
-                            "error"
-                          );
-                        }
-                      }
-                    }}
-                    className="p-2 px-3 rounded-xl bg-[#2A2A2A] hover:bg-[#333333] text-white transition-all flex items-center gap-1.5 cursor-pointer text-xs font-bold active:scale-95 shadow-md"
-                  >
-                    <Save className="h-4 w-4" />
-                    Save Settings
-                  </button>
-                  <button
-                    onClick={handleCloseSettings}
-                    className="p-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-400 hover:text-white transition-all flex items-center gap-2 cursor-pointer text-xs font-bold font-mono active:scale-95 shadow-sm"
-                  >
-                    <X className="h-4 w-4" />
-                    Close Settings
-                  </button>
-                </div>
-              </div>
-
-              {/* Render VideoPreviewAdvancedSettings */}
-              <div className="pt-2">
-                <VideoPreviewAdvancedSettings
-                  voiceActor={voiceActor}
-                  setVoiceActor={appLogic.setVoiceActor}
-                  musicTheme={musicTheme}
-                  setMusicTheme={appLogic.setMusicTheme}
-                  aspectRatio={aspectRatio}
-                  setAspectRatio={appLogic.setAspectRatio}
-                  frameRate={frameRate}
-                  setFrameRate={appLogic.setFrameRate}
-                  activeTheme={appLogic.activeTheme || "obsidian"}
-                  setActiveTheme={appLogic.setActiveTheme || (() => { })}
-                  targetUrl={targetUrl}
-                  selectedModel={selectedModel}
-                  selectedSource={selectedSource}
-                  addNotification={addNotification}
-                  fetchWithInterceptor={fetchWithInterceptor}
-                  audioReactiveShake={appLogic.audioReactiveShake}
-                  setAudioReactiveShake={appLogic.setAudioReactiveShake}
-                  shakeIntensity={appLogic.shakeIntensity}
-                  setShakeIntensity={appLogic.setShakeIntensity}
-                  videoFormat={appLogic.videoFormat}
-                  setVideoFormat={appLogic.setVideoFormat}
-                  backgroundStyle={appLogic.backgroundStyle}
-                  setBackgroundStyle={appLogic.setBackgroundStyle}
-                  subtitlesStyle={appLogic.subtitlesStyle}
-                  setSubtitlesStyle={appLogic.setSubtitlesStyle}
-                  // Crop Settings
-                  cropSensitivity={cropSensitivity}
-                  setCropSensitivity={setCropSensitivity}
-                  cropPaddingPx={cropPaddingPx}
-                  setCropPaddingPx={setCropPaddingPx}
-                  cropFocusMode={cropFocusMode}
-                  setCropFocusMode={setCropFocusMode}
-                  cropModel={cropModel}
-                  setCropModel={setCropModel}
-                  // Bubble Settings
-                  bubbleSensitivity={bubbleSensitivity}
-                  setBubbleSensitivity={setBubbleSensitivity}
-                  bubbleDilation={bubbleDilation}
-                  setBubbleDilation={setBubbleDilation}
-                  bubbleEraseMethod={bubbleEraseMethod}
-                  setBubbleEraseMethod={setBubbleEraseMethod}
-                  bubbleDetectionStyle={bubbleDetectionStyle}
-                  setBubbleDetectionStyle={setBubbleDetectionStyle}
-                />
-              </div>
-            </div>
-          ) : activeTab === "audio-settings" ? (
-            <AudioSettingsPanel
+          {activeTab === "video-settings" ||
+          activeTab === "settings" ||
+          activeTab === "audio-settings" ||
+          activeTab === "autocrop-settings" ? (
+            <StudioSettingsPanel
               appLogic={appLogic}
               projectId={projectId}
               fetchWithInterceptor={fetchWithInterceptor}
               addNotification={addNotification}
               onClose={handleCloseSettings}
-            />
-          ) : activeTab === "autocrop-settings" ? (
-            <AutoCropSettingsPanel
-              appLogic={appLogic}
-              projectId={projectId}
-              fetchWithInterceptor={fetchWithInterceptor}
-              addNotification={addNotification}
-              onClose={handleCloseSettings}
+              initialSection={settingsSection}
             />
           ) : (
             (() => {
-              const normalizedFocusSection: "storyboard" | "assets" | "monitor" =
-                currentSection === "monitor"
-                  ? "monitor"
-                  : currentSection === "assets" || currentSection === "raw-images"
-                  ? "assets"
-                  : "storyboard";
-
-              const showMonitorDesktop =
-                editorLayoutMode !== "focus" ||
-                normalizedFocusSection === "monitor";
+              const isTranslationTab = activeTab === "translation";
               const showStoryboardDesktop =
-                editorLayoutMode === "stacked" ||
-                (editorLayoutMode === "focus"
-                  ? normalizedFocusSection === "storyboard"
-                  : activeDeckTab === "storyboard");
+                !isTranslationTab && activeDeckTab === "storyboard";
               const showAssetsDesktop =
-                editorLayoutMode === "stacked" ||
-                (editorLayoutMode === "focus"
-                  ? normalizedFocusSection === "assets"
-                  : activeDeckTab === "assets");
+                !isTranslationTab && activeDeckTab === "assets";
+              const showTranslationDesktop = isTranslationTab;
 
-              const activeWorkspaceTab =
-                editorLayoutMode === "focus"
-                  ? normalizedFocusSection
-                  : activeDeckTab;
+              const activeWorkspaceTab: WorkspaceTabId = isTranslationTab
+                ? "translation"
+                : activeDeckTab;
 
-              const layoutRightNote =
-                editorLayoutMode === "split" ? (
-                  <span className="hidden xl:inline-flex items-center gap-1.5 text-[11px] font-mono text-neutral-400">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6]" />
-                    Scene #{Math.min(currentPanelIndex + 1, Math.max(1, panels.length))} synced with left preview
-                  </span>
-                ) : editorLayoutMode === "tabbed" ? (
-                  <span className="hidden sm:inline text-[11px] font-mono text-neutral-400">
-                    Scene #{Math.min(currentPanelIndex + 1, Math.max(1, panels.length))} active
-                  </span>
-                ) : (
-                  <span className="hidden sm:inline text-[11px] font-mono text-neutral-400">
-                    Full-height single workspace
-                  </span>
-                );
+              const layoutRightNote = (
+                <span className="hidden xl:inline-flex items-center gap-1.5 text-[11px] font-mono text-neutral-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6]" />
+                  {activeWorkspaceTab === "assets"
+                    ? `${scrapedImages.length} imported ${
+                        scrapedImages.length === 1 ? "asset" : "assets"
+                      }`
+                    : `Scene #${Math.min(
+                        currentPanelIndex + 1,
+                        Math.max(1, panels.length)
+                      )} synced with left preview`}
+                </span>
+              );
 
               return (
-                <div
-                  className={`w-full min-h-0 ${
-                    editorLayoutMode === "split"
-                      ? "flex flex-col gap-2.5 lg:flex-1 lg:h-full lg:grid lg:grid-cols-[375px_minmax(0,1fr)] xl:grid-cols-[405px_minmax(0,1fr)] 2xl:grid-cols-[435px_minmax(0,1fr)] lg:gap-2.5 lg:items-stretch lg:overflow-hidden"
-                      : editorLayoutMode === "focus"
-                      ? "flex flex-col gap-2.5 lg:flex-1 lg:h-full lg:overflow-hidden"
-                      : "flex flex-col gap-3"
-                  }`}
-                >
+                <div className="w-full min-h-0 flex flex-col gap-2.5 lg:flex-1 lg:h-full lg:grid lg:grid-cols-[375px_minmax(0,1fr)] xl:grid-cols-[405px_minmax(0,1fr)] 2xl:grid-cols-[435px_minmax(0,1fr)] lg:gap-2.5 lg:items-stretch lg:overflow-hidden">
                   {/* Video Preview Player / Viewport Monitor */}
                   <div
                     id="section-monitor"
                     data-section="section-monitor"
-                    className={`w-full scroll-mt-20 min-h-0 ${
-                      editorLayoutMode === "split"
-                        ? "lg:col-start-1 lg:row-start-1 lg:h-full lg:overflow-hidden"
-                        : editorLayoutMode === "focus"
-                        ? "lg:order-2 lg:flex-1 lg:overflow-hidden"
-                        : "lg:order-1"
-                    } ${currentSection === "monitor" ? "flex flex-col" : "hidden"} ${
-                      showMonitorDesktop ? "lg:flex lg:flex-col" : "lg:hidden"
-                    }`}
+                    className={`w-full scroll-mt-20 min-h-0 lg:col-start-1 lg:row-start-1 lg:h-full lg:overflow-hidden ${
+                      !isTranslationTab && currentSection === "monitor"
+                        ? "flex flex-col"
+                        : "hidden"
+                    } lg:flex lg:flex-col`}
                   >
                     <QuickVideoPreview
-                      layoutVariant={
-                        editorLayoutMode === "split" ? "column" : "banner"
-                      }
+                      layoutVariant="column"
                       panels={panels}
                       videoUrl={videoUrl}
                       setVideoUrl={setVideoUrl}
@@ -740,50 +646,26 @@ const EditorPage: React.FC<EditorPageProps> = ({
                     />
                   </div>
 
-                  {/* Right Pane (Split) / Flow Group (Tabbed, Focus, Stacked) */}
-                  <div
-                    className={
-                      editorLayoutMode === "split"
-                        ? "flex flex-col gap-2.5 min-w-0 lg:col-start-2 lg:row-start-1 lg:h-full lg:min-h-0 lg:overflow-hidden"
-                        : "contents"
-                    }
-                  >
-                    {editorLayoutMode !== "stacked" && (
-                      <div
-                        className={`hidden lg:block shrink-0 ${
-                          editorLayoutMode === "focus"
-                            ? "lg:order-1"
-                            : editorLayoutMode === "tabbed"
-                            ? "lg:order-2"
-                            : ""
-                        }`}
-                      >
-                        <WorkspaceSectionTabs
-                          activeTab={activeWorkspaceTab}
-                          onSelectTab={handleWorkspaceTabSelect}
-                          panelsCount={panels.length}
-                          scrapedCount={scrapedImages.length}
-                          includeMonitor={editorLayoutMode === "focus"}
-                          rightSlot={layoutRightNote}
-                        />
-                      </div>
-                    )}
+                  {/* Right Pane (Split) */}
+                  <div className="flex flex-col gap-2.5 min-w-0 lg:col-start-2 lg:row-start-1 lg:h-full lg:min-h-0 lg:overflow-hidden">
+                    <div className="hidden lg:block shrink-0">
+                      <WorkspaceSectionTabs
+                        activeTab={activeWorkspaceTab}
+                        onSelectTab={handleWorkspaceTabSelect}
+                        panelsCount={panels.length}
+                        scrapedCount={scrapedImages.length}
+                        rightSlot={layoutRightNote}
+                      />
+                    </div>
 
                     {/* Storyboard Workspace */}
                     <div
                       id="section-storyboard"
                       data-section="section-timeline"
-                      className={`w-full scroll-mt-20 min-h-0 ${
-                        editorLayoutMode === "split"
-                          ? "lg:flex-1 lg:overflow-hidden"
-                          : editorLayoutMode === "stacked"
-                          ? "lg:order-2"
-                          : editorLayoutMode === "tabbed"
-                          ? "lg:order-3"
-                          : "lg:order-2 lg:flex-1 lg:overflow-hidden"
-                      } ${
-                        currentSection === "storyboard" ||
-                        currentSection === "timeline"
+                      className={`w-full scroll-mt-20 min-h-0 lg:flex-1 lg:overflow-hidden ${
+                        !isTranslationTab &&
+                        (currentSection === "storyboard" ||
+                          currentSection === "timeline")
                           ? "flex flex-col"
                           : "hidden"
                       } ${
@@ -855,17 +737,10 @@ const EditorPage: React.FC<EditorPageProps> = ({
                     {/* Imported Assets (Resource Pool) */}
                     <div
                       id="section-assets"
-                      className={`w-full scroll-mt-20 min-h-0 ${
-                        editorLayoutMode === "split"
-                          ? "lg:flex-1 lg:overflow-hidden"
-                          : editorLayoutMode === "stacked"
-                          ? "lg:order-3"
-                          : editorLayoutMode === "tabbed"
-                          ? "lg:order-3"
-                          : "lg:order-2 lg:flex-1 lg:overflow-hidden"
-                      } ${
-                        currentSection === "assets" ||
-                        currentSection === "raw-images"
+                      className={`w-full scroll-mt-20 min-h-0 lg:flex-1 lg:overflow-hidden ${
+                        !isTranslationTab &&
+                        (currentSection === "assets" ||
+                          currentSection === "raw-images")
                           ? "flex flex-col"
                           : "hidden"
                       } ${showAssetsDesktop ? "lg:flex lg:flex-col" : "lg:hidden"}`}
@@ -922,6 +797,28 @@ const EditorPage: React.FC<EditorPageProps> = ({
                           views={views}
                         />
                       </div>
+                    </div>
+
+                    {/* Translation Studio Workspace */}
+                    <div
+                      id="section-translation"
+                      className={`w-full scroll-mt-20 min-h-0 lg:flex-1 lg:overflow-hidden ${
+                        isTranslationTab ? "flex flex-col" : "hidden"
+                      } ${
+                        showTranslationDesktop ? "lg:flex lg:flex-col" : "lg:hidden"
+                      }`}
+                    >
+                      <TranslationStudioPanel
+                        panels={panels}
+                        setPanels={setPanels}
+                        currentPanelIndex={currentPanelIndex}
+                        setCurrentPanelIndex={setCurrentPanelIndex}
+                        addNotification={addNotification}
+                        onClose={handleCloseSettings}
+                        onOpenStoryboard={() =>
+                          handleWorkspaceTabSelect("storyboard")
+                        }
+                      />
                     </div>
                   </div>
                 </div>

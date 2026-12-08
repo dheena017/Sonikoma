@@ -1,10 +1,7 @@
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
-import { Trash2, X, Edit2, Link2, Loader2 } from "lucide-react";
+import { Trash2, X, Link2, Loader2 } from "lucide-react";
 import { NotificationType } from "@/features/platform/notifications";
-import { useImageEditorStore } from "@/features/workspace/shell/hooks/useEditorState";
-import { useProjectStore } from "@/features/platform/projects/store/useProjectStore";
-import { getImageEditorPath } from "@/shared/utils/workspaceNavigation";
 import { Tooltip } from "@/shared/ui/common/TooltipPortal";
 
 interface PanelCardActionsProps {
@@ -38,36 +35,7 @@ export function PanelCardActions({
   const isLast = scrapedImages ? idx >= scrapedImages.length - 1 : true;
   const showMerge = Boolean(handleMergeWithNext);
 
-  // Safely open the editor with proper project-scoped route
-  const handleEditClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    event.stopPropagation();
-
-    // 1. Tell the store which image to edit
-    useImageEditorStore.setState({
-      editingImageIdx: idx,
-      activeTool: "adjust",
-    });
-
-    const store = useProjectStore.getState();
-    const proj = store.activeProjectData?.project;
-    const targetPath = getImageEditorPath({
-      seriesSlug: proj?.series_slug,
-      chapterSlug: proj?.chapter_slug,
-      seriesTitle: proj?.title,
-      chapterNumber: proj?.episode,
-      projectId: store.activeProjectId,
-      idx,
-    });
-
-    if ((window as any).navigateTo) {
-      (window as any).navigateTo(targetPath);
-    } else {
-      window.history.pushState({}, "", targetPath);
-      window.dispatchEvent(new Event("popstate"));
-      window.dispatchEvent(new Event("locationchange"));
-    }
-  };
-
+  // Safely remove image from deck
   const handleDeleteClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
     setShowDeleteConfirm(true);
@@ -89,7 +57,7 @@ export function PanelCardActions({
     <>
       <div
         className={`grid items-stretch w-full h-7.5 rounded-xl border border-[#282828] bg-[#141414] divide-x divide-[#282828] overflow-hidden ${
-          showMerge ? "grid-cols-3" : "grid-cols-2"
+          showMerge ? "grid-cols-2" : "grid-cols-1"
         }`}
         onClick={(e) => e.stopPropagation()}
       >
@@ -127,19 +95,6 @@ export function PanelCardActions({
             </button>
           </Tooltip>
         )}
-
-        {/* NEW SAFELY WIRED EDIT BUTTON */}
-        <Tooltip text="Open in Image Editor canvas" placement="top">
-          <button
-            type="button"
-            onClick={handleEditClick}
-            aria-label="Open Image Editor"
-            className="w-full h-full flex items-center justify-center gap-1 text-[11px] font-sans font-medium text-neutral-300 transition-colors duration-150 hover:bg-[#222222] hover:text-[#60A5FA] cursor-pointer"
-          >
-            <Edit2 className="h-3 w-3 shrink-0" />
-            <span>Edit</span>
-          </button>
-        </Tooltip>
 
         {/* Delete button */}
         <Tooltip text="Remove panel from deck" placement="top">

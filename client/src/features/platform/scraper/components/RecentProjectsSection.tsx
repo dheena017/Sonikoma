@@ -14,6 +14,7 @@ import {
   Swords,
   BookOpen,
   ExternalLink,
+  X,
 } from "lucide-react";
 import ProjectCard from "@/features/platform/projects/components/ProjectCard";
 import { ProjectCardSkeleton } from "@/shared/ui/loading";
@@ -59,6 +60,7 @@ interface RecentProjectsSectionProps {
   handleToggleMenu: (e: React.MouseEvent, projectId: string) => void;
   renamingProjectId: string | null;
   onSaveRename: (projectId: string, newName: string) => Promise<void>;
+  onAiSeriesCountChange?: (count: number) => void;
 }
 
 const RecentProjectsSection: React.FC<RecentProjectsSectionProps> = ({
@@ -81,8 +83,10 @@ const RecentProjectsSection: React.FC<RecentProjectsSectionProps> = ({
   handleToggleMenu,
   renamingProjectId,
   onSaveRename,
+  onAiSeriesCountChange,
 }) => {
   const [activeTab, setActiveTab] = useState<"normal" | "ai">("normal");
+  const [statusFilter, setStatusFilter] = useState<"all" | "ready" | "pending">("all");
   const [aiSeriesList, setAiSeriesList] = useState<AISeriesProject[]>([]);
   const [loadingAiSeries, setLoadingAiSeries] = useState<boolean>(false);
   const [showAllAi, setShowAllAi] = useState<boolean>(false);
@@ -91,13 +95,15 @@ const RecentProjectsSection: React.FC<RecentProjectsSectionProps> = ({
     try {
       setLoadingAiSeries(true);
       const list = await aiSeriesApi.listSeries();
-      setAiSeriesList(list || []);
+      const normalized = list || [];
+      setAiSeriesList(normalized);
+      onAiSeriesCountChange?.(normalized.length);
     } catch (e) {
       console.warn("Failed to fetch AI series for recent projects:", e);
     } finally {
       setLoadingAiSeries(false);
     }
-  }, []);
+  }, [onAiSeriesCountChange]);
 
   useEffect(() => {
     fetchAiSeries();
@@ -127,73 +133,172 @@ const RecentProjectsSection: React.FC<RecentProjectsSectionProps> = ({
     ? filteredAiSeries
     : filteredAiSeries.slice(0, 6);
 
+  const statusFilteredProjects = useMemo(() => {
+    if (statusFilter === "all") return filteredProjects;
+    return filteredProjects.filter((p) => {
+      const st = (p.status || "ready").toLowerCase();
+      const isReady = st === "ready" || st === "completed";
+      return statusFilter === "ready" ? isReady : !isReady;
+    });
+  }, [filteredProjects, statusFilter]);
+
+  const statusCounts = useMemo(() => {
+    let ready = 0;
+    let pending = 0;
+    for (const p of filteredProjects) {
+      const st = (p.status || "ready").toLowerCase();
+      if (st === "ready" || st === "completed") ready += 1;
+      else pending += 1;
+    }
+    return { all: filteredProjects.length, ready, pending };
+  }, [filteredProjects]);
+
+  const visibleNormalProjects = showAll
+    ? statusFilteredProjects
+    : statusFilteredProjects.slice(0, 6);
+
   return (
-    <div className="w-full space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-xl bg-[#2A2A2A] flex items-center justify-center border border-[#3B82F6]/30">
-              <History className="h-4 w-4 text-[#3B82F6]" />
+    <div className="w-full bg-[#121212] border border-[#262626] rounded-xl p-5 space-y-4">
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="h-9 w-9 rounded-lg bg-[#1E1E1E] border border-[#2F2F2F] flex items-center justify-center shrink-0">
+                <History className="h-4 w-4 text-[#3B82F6]" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-white leading-tight">
+                  Recent Projects
+                </h3>
+                <p className="text-[11px] text-neutral-400">
+                  {recentProjects.length} workspace projects · {aiSeriesList.length} AI series
+                </p>
+              </div>
             </div>
-            <h3 className="text-xl font-black text-white tracking-tight">
-              Recent Projects
-            </h3>
+
+            {/* ── 2 TABS: NORMAL PROJECTS & AI SERIES ── */}
+            <div className="flex items-center p-1 rounded-xl bg-[#0D0D0D] border border-[#262626] gap-1">
+              <button
+                type="button"
+                onClick={() => setActiveTab("normal")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 border ${
+                  activeTab === "normal"
+                    ? "bg-[#3B82F6] hover:bg-[#2563EB] border-[#3B82F6] text-white shadow-sm"
+                    : "bg-[#1E1E1E] border-[#2F2F2F] text-white hover:bg-[#2A2A2A]"
+                }`}
+              >
+                <Folder className={`w-3.5 h-3.5 ${activeTab === "normal" ? "text-white" : "text-[#3B82F6]"}`} />
+                <span>Projects</span>
+                {!loadingProjects && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                      activeTab === "normal"
+                        ? "bg-white/20 text-white"
+                        : "bg-[#121212] text-neutral-300"
+                    }`}
+                  >
+                    {filteredProjects.length}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("ai")}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 border ${
+                  activeTab === "ai"
+                    ? "bg-[#3B82F6] hover:bg-[#2563EB] border-[#3B82F6] text-white shadow-sm"
+                    : "bg-[#1E1E1E] border-[#2F2F2F] text-white hover:bg-[#2A2A2A]"
+                }`}
+              >
+                <Sparkles
+                  className={`w-3.5 h-3.5 ${
+                    activeTab === "ai" ? "text-white" : "text-[#3B82F6]"
+                  }`}
+                />
+                <span>AI Series</span>
+                {!loadingAiSeries && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                      activeTab === "ai"
+                        ? "bg-white/20 text-white"
+                        : "bg-[#121212] text-neutral-300"
+                    }`}
+                  >
+                    {filteredAiSeries.length}
+                  </span>
+                )}
+              </button>
+            </div>
           </div>
 
-          {/* ── 2 TABS: NORMAL PROJECTS & AI SERIES ── */}
-          <div className="flex items-center p-1 rounded-xl bg-neutral-900/80 border border-neutral-800 gap-1 ml-0 sm:ml-2">
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setActiveTab("normal")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                activeTab === "normal"
-                  ? "bg-[#3B82F6] text-white shadow-sm"
-                  : "text-neutral-400 hover:text-white hover:bg-neutral-800/60"
-              }`}
+              onClick={handleRefresh}
+              title="Refresh projects"
+              className="h-8 w-8 rounded-lg border border-[#2F2F2F] bg-[#1E1E1E] hover:bg-[#2A2A2A] hover:border-neutral-600 transition-colors cursor-pointer text-white flex items-center justify-center"
             >
-              <Folder className="w-3.5 h-3.5" />
-              <span>Normal Projects</span>
-              {!loadingProjects && (
-                <span
-                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${
-                    activeTab === "normal"
-                      ? "bg-white/20 text-white"
-                      : "bg-neutral-800 text-neutral-400"
-                  }`}
-                >
-                  {filteredProjects.length}
-                </span>
-              )}
+              <RefreshCw
+                className={`h-3.5 w-3.5 text-[#3B82F6] ${(activeTab === "normal" ? loadingProjects : loadingAiSeries) ? "animate-spin" : ""}`}
+              />
             </button>
-
             <button
               type="button"
-              onClick={() => setActiveTab("ai")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                activeTab === "ai"
-                  ? "bg-[#3B82F6] text-white shadow-sm"
-                  : "text-neutral-400 hover:text-white hover:bg-neutral-800/60"
-              }`}
+              onClick={() => navigateTo?.(activeTab === "normal" ? "/projects" : "/creative-suite/ai-series")}
+              className="h-8 inline-flex items-center gap-1.5 rounded-lg border border-[#2F2F2F] bg-[#1E1E1E] hover:bg-[#2A2A2A] hover:border-neutral-600 px-3 text-xs font-semibold text-white cursor-pointer whitespace-nowrap transition-colors"
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-              <span>AI Series Projects</span>
-              {!loadingAiSeries && (
-                <span
-                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${
-                    activeTab === "ai"
-                      ? "bg-white/20 text-white"
-                      : "bg-neutral-800 text-neutral-400"
-                  }`}
-                >
-                  {filteredAiSeries.length}
-                </span>
-              )}
+              <span>View All</span>
+              <ArrowRight className="h-3.5 w-3.5 text-[#3B82F6]" />
             </button>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="relative">
+        {/* Sub-toolbar: Filter pills + Search */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1 border-t border-[#1F1F1F]">
+          {activeTab === "normal" ? (
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {(
+                [
+                  { id: "all", label: "All", count: statusCounts.all },
+                  { id: "ready", label: "Ready", count: statusCounts.ready },
+                  { id: "pending", label: "Pending", count: statusCounts.pending },
+                ] as const
+              ).map((pill) => {
+                const isSelected = statusFilter === pill.id;
+                return (
+                  <button
+                    key={pill.id}
+                    type="button"
+                    onClick={() => {
+                      setStatusFilter(pill.id);
+                      setShowAll(false);
+                    }}
+                    className={`h-7 px-2.5 rounded-lg text-[11px] font-medium flex items-center gap-1.5 border transition-colors cursor-pointer ${
+                      isSelected
+                        ? "bg-[#3B82F6] hover:bg-[#2563EB] text-white border-[#3B82F6]"
+                        : "bg-[#1E1E1E] hover:bg-[#2A2A2A] text-white border-[#2F2F2F] hover:border-neutral-600"
+                    }`}
+                  >
+                    <span>{pill.label}</span>
+                    <span
+                      className={`text-[10px] font-mono px-1 rounded ${
+                        isSelected ? "bg-white/20 text-white" : "text-neutral-400"
+                      }`}
+                    >
+                      {pill.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="text-[11px] text-neutral-400">
+              Showing {displayedAiSeries.length} of {filteredAiSeries.length} AI series
+            </div>
+          )}
+
+          <div className="relative w-full sm:w-56">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-500" />
             <input
               type="text"
@@ -204,30 +309,29 @@ const RecentProjectsSection: React.FC<RecentProjectsSectionProps> = ({
                 setShowAll(false);
                 setShowAllAi(false);
               }}
-              className="pl-8 pr-3 py-1.5 bg-neutral-900/60 border border-neutral-800 rounded-xl text-xs text-neutral-300 placeholder-neutral-600 focus:outline-none focus:border-neutral-600 w-44 transition-colors"
+              className="w-full h-8 pl-8 pr-7 bg-[#0D0D0D] border border-[#2F2F2F] rounded-lg text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#3B82F6] transition-colors"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setShowAll(false);
+                  setShowAllAi(false);
+                }}
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
-          <button
-            onClick={handleRefresh}
-            title="Refresh projects"
-            className="p-1.5 rounded-xl border border-neutral-800 bg-neutral-900/60 hover:border-neutral-700 hover:bg-[#3B82F6]/10 transition-all cursor-pointer text-neutral-500 hover:text-[#60A5FA]"
-          >
-            <RefreshCw
-              className={`h-3.5 w-3.5 ${(activeTab === "normal" ? loadingProjects : loadingAiSeries) ? "animate-spin" : ""}`}
-            />
-          </button>
-          <button
-            onClick={() => navigateTo?.(activeTab === "normal" ? "/projects" : "/creative-suite/ai-series")}
-            className="text-xs font-bold text-[#3B82F6] hover:text-[#93C5FD] hover:underline flex items-center gap-1 cursor-pointer whitespace-nowrap"
-          >
-            View All <ArrowRight className="h-3 w-3" />
-          </button>
         </div>
       </div>
 
       {activeTab === "ai" ? (
         loadingAiSeries ? (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,195px),1fr))] gap-3">
             <ProjectCardSkeleton count={4} />
           </div>
         ) : filteredAiSeries.length === 0 ? (
@@ -251,23 +355,22 @@ const RecentProjectsSection: React.FC<RecentProjectsSectionProps> = ({
                 <p className="text-sm font-bold text-neutral-400">
                   No AI series created yet
                 </p>
-                <p className="text-xs text-neutral-600 max-w-sm leading-relaxed">
-                  Use the AI Series Constructor above to generate your first Manhwa, Manga, or Anime series with turbo script and diffusion art.
+                <p className="text-xs text-neutral-500 max-w-sm leading-relaxed">
+                  Create a new AI Manhwa, Manga, or Anime series inside the Creative Suite.
                 </p>
                 <button
-                  onClick={() => {
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
-                  className="btn-primary flex items-center gap-2 px-4 py-2 text-white text-xs font-bold rounded-xl transition-all cursor-pointer shadow-sm active:scale-95"
+                  type="button"
+                  onClick={() => navigateTo?.("/creative-suite/ai-series")}
+                  className="flex items-center gap-2 px-4 py-2 bg-[#3B82F6] hover:bg-[#2563EB] border border-[#3B82F6] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-sm active:scale-95"
                 >
-                  <Plus className="h-3.5 w-3.5 text-white" /> Construct AI Series
+                  <Plus className="h-3.5 w-3.5 text-white" /> Open AI Series Studio
                 </button>
               </>
             )}
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,195px),1fr))] gap-3">
               {displayedAiSeries.map((s) => {
                 const fmt = (s.format_type || "manhwa").toLowerCase();
                 const studioUrl = `/creative-suite/ai-series/${s.series_id}?format=${fmt}`;
@@ -281,15 +384,15 @@ const RecentProjectsSection: React.FC<RecentProjectsSectionProps> = ({
                   <div
                     key={s.series_id}
                     onClick={() => navigateTo?.(studioUrl)}
-                    className="p-3.5 rounded-2xl bg-[#121217] hover:bg-[#181D2A] border border-[#282834] hover:border-[#3B82F6]/60 transition-all duration-200 cursor-pointer space-y-2.5 group shadow-sm flex flex-col justify-between"
+                    className="p-3.5 rounded-2xl bg-[#161616] hover:bg-[#1E1E1E] border border-[#2F2F2F] hover:border-neutral-600 transition-all duration-200 cursor-pointer space-y-2.5 group shadow-sm flex flex-col justify-between"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border border-[#3B82F6]/30 bg-[#3B82F6]/15 text-[#60A5FA] capitalize flex items-center gap-1">
+                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border border-[#2F2F2F] bg-[#1E1E1E] text-white capitalize flex items-center gap-1">
                           <Icon className="w-3 h-3 text-[#3B82F6]" />
                           {fmt.replace("_", " ")}
                         </span>
-                        <span className="text-[10px] text-neutral-400 font-mono font-bold bg-[#181820] px-2 py-0.5 rounded-full border border-[#282834] shrink-0">
+                        <span className="text-[10px] text-neutral-300 font-mono font-bold bg-[#121212] px-2 py-0.5 rounded-full border border-[#262626] shrink-0">
                           {chapterCount} Chapters
                         </span>
                       </div>
@@ -325,7 +428,7 @@ const RecentProjectsSection: React.FC<RecentProjectsSectionProps> = ({
               <div className="flex justify-center pt-2">
                 <button
                   onClick={() => setShowAllAi((v) => !v)}
-                  className="flex items-center gap-2 px-5 py-2.5 border border-neutral-800 bg-neutral-900/60 hover:border-neutral-700 hover:bg-[#3B82F6]/5 rounded-xl text-xs font-bold text-neutral-400 hover:text-[#93C5FD] transition-all cursor-pointer"
+                  className="flex items-center gap-2 px-5 py-2.5 border border-[#2F2F2F] bg-[#1E1E1E] hover:bg-[#2A2A2A] hover:border-neutral-600 rounded-xl text-xs font-bold text-white transition-all cursor-pointer"
                 >
                   {showAllAi ? (
                     <>
@@ -343,42 +446,48 @@ const RecentProjectsSection: React.FC<RecentProjectsSectionProps> = ({
           </>
         )
       ) : loadingProjects ? (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,195px),1fr))] gap-3">
           <ProjectCardSkeleton count={4} />
         </div>
-      ) : filteredProjects.length === 0 ? (
-        <div className="bg-neutral-900/20 border border-neutral-800/60 rounded-2xl p-10 text-center flex flex-col items-center gap-4">
-          {searchQuery ? (
+      ) : statusFilteredProjects.length === 0 ? (
+        <div className="bg-[#0D0D0D] border border-[#262626] rounded-xl p-10 text-center flex flex-col items-center gap-3">
+          {searchQuery || statusFilter !== "all" ? (
             <>
-              <Search className="h-8 w-8 text-neutral-700" />
-              <p className="text-sm font-bold text-neutral-400">
-                No projects match "{searchQuery}"
+              <Search className="h-7 w-7 text-neutral-600" />
+              <p className="text-sm font-semibold text-neutral-300">
+                {searchQuery
+                  ? `No projects match "${searchQuery}"`
+                  : `No ${statusFilter} projects yet`}
               </p>
               <button
-                onClick={() => setSearchQuery("")}
-                className="text-xs text-[#3B82F6] hover:text-[#93C5FD] font-bold cursor-pointer"
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setStatusFilter("all");
+                }}
+                className="px-3 py-1.5 rounded-lg bg-[#1E1E1E] hover:bg-[#2A2A2A] border border-[#2F2F2F] text-xs text-white font-semibold cursor-pointer transition-colors"
               >
-                Clear search
+                Reset filters
               </button>
             </>
           ) : (
             <>
-              <BookOpenCheck className="h-8 w-8 text-neutral-700" />
-              <p className="text-sm font-bold text-neutral-400">
+              <BookOpenCheck className="h-7 w-7 text-neutral-600" />
+              <p className="text-sm font-semibold text-neutral-300">
                 No projects yet
               </p>
-              <p className="text-xs text-neutral-600 max-w-xs">
-                Scrape a URL above or click Video Studio to create your first
-                webtoon project.
+              <p className="text-xs text-neutral-500 max-w-xs">
+                Scrape a URL above or open Video Studio to create your first webtoon project.
               </p>
               <button
+                type="button"
                 onClick={() => {
                   const tempId = `temp_${Date.now()}_${Math.random()
                     .toString(36)
                     .substring(2, 10)}`;
                   navigateTo?.(`/scraper/editor?id=${tempId}`);
                 }}
-                className="btn-primary flex items-center gap-2 px-4 py-2 text-white text-xs font-bold rounded-xl transition-all cursor-pointer shadow-sm active:scale-95"
+                className="flex items-center gap-2 px-4 py-2 bg-[#3B82F6] hover:bg-[#2563EB] border border-[#3B82F6] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-sm active:scale-95"
               >
                 <Plus className="h-3.5 w-3.5 text-white" /> New Project
               </button>
@@ -387,8 +496,8 @@ const RecentProjectsSection: React.FC<RecentProjectsSectionProps> = ({
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
-            {displayedProjects.map((project) => {
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,195px),1fr))] gap-3">
+            {visibleNormalProjects.map((project) => {
               const projectCardItem: Project = {
                 project_id: project.project_id,
                 title: project.title || "Untitled Series",
@@ -422,20 +531,21 @@ const RecentProjectsSection: React.FC<RecentProjectsSectionProps> = ({
               );
             })}
           </div>
-          {filteredProjects.length > 6 && (
+          {statusFilteredProjects.length > 6 && (
             <div className="flex justify-center pt-2">
               <button
+                type="button"
                 onClick={() => setShowAll((v) => !v)}
-                className="flex items-center gap-2 px-5 py-2.5 border border-neutral-800 bg-neutral-900/60 hover:border-neutral-700 hover:bg-[#3B82F6]/5 rounded-xl text-xs font-bold text-neutral-400 hover:text-[#93C5FD] transition-all cursor-pointer"
+                className="flex items-center gap-2 px-5 py-2 border border-[#2F2F2F] bg-[#1E1E1E] hover:bg-[#2A2A2A] hover:border-neutral-600 rounded-xl text-xs font-bold text-white transition-all cursor-pointer"
               >
                 {showAll ? (
                   <>
-                    <ChevronUp className="h-3.5 w-3.5" /> Show Less
+                    <ChevronUp className="h-3.5 w-3.5 text-[#3B82F6]" /> Show Less
                   </>
                 ) : (
                   <>
-                    <ChevronDown className="h-3.5 w-3.5" /> Show{" "}
-                    {filteredProjects.length - 6} More Projects
+                    <ChevronDown className="h-3.5 w-3.5 text-[#3B82F6]" /> Show{" "}
+                    {statusFilteredProjects.length - 6} More Projects
                   </>
                 )}
               </button>

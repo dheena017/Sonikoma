@@ -64,7 +64,7 @@ export default function EditorHeaderFrame({
     <div
       className={`editor-header-frame relative flex flex-wrap sm:flex-nowrap w-full min-h-12 shrink-0 items-center justify-between gap-2 overflow-x-clip rounded-2xl border border-neutral-800 bg-neutral-950/80 p-2 sm:p-3 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.5)] select-none z-30 ${className}`}
     >
-      <div className="editor-header-frame__left flex min-w-0 items-center gap-2 shrink">
+      <div className="editor-header-frame__left flex min-w-0 items-center gap-2 shrink-0">
         {left}
       </div>
       {center && (

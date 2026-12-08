@@ -1,7 +1,6 @@
 import React from "react";
 import {
   LayoutGrid,
-  Globe,
   Youtube,
   ArrowLeft,
   Bot,
@@ -9,8 +8,6 @@ import {
   Film,
 } from "lucide-react";
 import { useThemeMode } from "@/shared/hooks/useThemeMode";
-import { useProjectStore } from "@/features/platform/projects/store/useProjectStore";
-import { ActiveProjectSidebarWidget } from "@/features/platform/shell/components/MainSidebar";
 import CollapsibleSidebarFrame, {
   type SidebarNavGroupConfig,
 } from "@/shared/ui/common/CollapsibleSidebar";
@@ -74,13 +71,6 @@ const CreativeSuiteSidebar: React.FC<CreativeSuiteSidebarProps> = ({
           path: "/creative-suite/thumbnails",
           requiresPanels: false,
         },
-        {
-          id: "translation",
-          label: "Translation",
-          icon: Globe,
-          path: "/creative-suite/translation",
-          requiresPanels: true,
-        },
       ],
     },
     {
@@ -131,11 +121,6 @@ const CreativeSuiteSidebar: React.FC<CreativeSuiteSidebarProps> = ({
 
   const footer = (
     <>
-      <ActiveProjectSidebarWidget
-        compact={!isOpen}
-        setDrawerOpen={(open) => useProjectStore.getState().setDrawerOpen(open)}
-      />
-
       {isOpen ? (
         <button
           type="button"

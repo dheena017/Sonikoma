@@ -19,9 +19,6 @@ const CreativeSuiteHeader = React.lazy(
 const CreativeSuiteSidebar = React.lazy(
   () => import("@/features/creative/suite/components/CreativeSuiteSidebar")
 );
-const ActiveProjectSelectorDrawer = React.lazy(
-  () => import("@/features/platform/projects/components/ActiveProjectSelectorDrawer")
-);
 
 export interface MainLayoutProps {
   children: React.ReactNode;
@@ -325,9 +322,6 @@ export default function MainLayout(props: MainLayoutProps) {
     }
   }, [currentPath, fetchWithInterceptor]);
 
-  const isDrawerOpen = false;
-  void isDrawerOpen;
-
   const handleCloseSidebar = useCallback(
     () => setIsSidebarOpen(false),
     [setIsSidebarOpen]
@@ -572,12 +566,6 @@ export default function MainLayout(props: MainLayoutProps) {
             }}
           />
         )}
-
-        {/* Global Active Project Activation Drawer */}
-        <ActiveProjectSelectorDrawer
-          fetchWithInterceptor={fetchWithInterceptor}
-          navigateTo={navigateTo}
-        />
       </React.Suspense>
     </div>
   );

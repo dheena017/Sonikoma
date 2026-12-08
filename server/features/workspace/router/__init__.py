@@ -19,6 +19,7 @@ from .router import (
     viewer_router,
     imported_assets_router,
 )
+from .images import images_router, panels_detect_router
 
 __all__ = [
     "router",
@@ -27,4 +28,6 @@ __all__ = [
     "storyboard_router",
     "viewer_router",
     "imported_assets_router",
+    "images_router",
+    "panels_detect_router",
 ]

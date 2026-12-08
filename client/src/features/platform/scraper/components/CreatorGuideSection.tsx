@@ -1,199 +1,271 @@
 import React from "react";
 import {
   BookOpen,
-  Layout,
+  Layers,
   Scissors,
-  Music,
-  Settings,
-  TrendingUp,
+  Mic,
+  Video,
+  Crop,
+  Sparkles,
+  Brain,
+  FolderKanban,
+  ArrowUpRight,
 } from "lucide-react";
 
 interface CreatorGuideSectionProps {
   activeGuideTab: string;
   setActiveGuideTab: (value: string) => void;
+  navigateTo?: (path: string) => void;
 }
+
+const GUIDE_TABS = [
+  { id: "general", label: "Workflow", icon: Layers },
+  { id: "cropping", label: "Panels", icon: Scissors },
+  { id: "audio", label: "Audio Sync", icon: Mic },
+  { id: "rendering", label: "Export", icon: Video },
+];
+
+const GUIDE_CONTENT: Record<
+  string,
+  {
+    title: string;
+    subtitle: string;
+    steps: { label: string; detail: string }[];
+  }
+> = {
+  general: {
+    title: "3-Step Production Cycle",
+    subtitle: "From raw chapter URL to finished video timeline.",
+    steps: [
+      {
+        label: "Scrape or Upload",
+        detail:
+          "Paste a Webtoons, Manga, or local image set to index strips automatically.",
+      },
+      {
+        label: "Split & Sequence",
+        detail:
+          "Review extracted panels in Auto-Crop or the Studio timeline.",
+      },
+      {
+        label: "Dub & Render",
+        detail:
+          "Attach AI narration, balance SFX volume, and export MP4.",
+      },
+    ],
+  },
+  cropping: {
+    title: "Clean Panel Extraction",
+    subtitle: "Keep speech bubbles crisp and gutters clean.",
+    steps: [
+      {
+        label: "Gap Detection",
+        detail:
+          "Smart Slice trims white vertical spacing between webtoon frames.",
+      },
+      {
+        label: "Natural File Order",
+        detail:
+          "Local uploads sort numerically (page 1, 2, 10) before timeline import.",
+      },
+      {
+        label: "Manual Fine-Tune",
+        detail:
+          "Open Auto-Crop to adjust tall action panels into 16:9 or 9:16 frames.",
+      },
+    ],
+  },
+  audio: {
+    title: "Narration & Timing",
+    subtitle: "Natural pacing prevents rushed voiceovers.",
+    steps: [
+      {
+        label: "Narration Density",
+        detail:
+          "Use Crisp for short shorts/reels, Balanced for recaps, Detailed for lore.",
+      },
+      {
+        label: "Pacing Margin",
+        detail:
+          "Leave ~0.4s breath buffer between panels so cuts feel cinematic.",
+      },
+      {
+        label: "SFX Layering",
+        detail:
+          "Keep dialogue around 0dB and ambient music ducked to -14dB.",
+      },
+    ],
+  },
+  rendering: {
+    title: "Export & Delivery",
+    subtitle: "Reliable encoding without clipped motion.",
+    steps: [
+      {
+        label: "Aspect Presets",
+        detail:
+          "Export 16:9 widescreen for YouTube or 9:16 vertical for Shorts.",
+      },
+      {
+        label: "Keyframed Pan",
+        detail:
+          "Subtle zoom-in or vertical pan keeps tall panels dynamic on screen.",
+      },
+      {
+        label: "Direct Project Resume",
+        detail:
+          "Saved sessions reopen straight to your last panel edit in one click.",
+      },
+    ],
+  },
+};
+
+const QUICK_LAUNCHERS = [
+  {
+    label: "Auto-Crop Studio",
+    hint: "Slice tall strips",
+    path: "/auto-crop",
+    icon: Crop,
+  },
+  {
+    label: "Creative Suite",
+    hint: "Audio & dubbing",
+    path: "/creative-suite",
+    icon: Sparkles,
+  },
+  {
+    label: "AI Series Maker",
+    hint: "Multi-chapter AI",
+    path: "/creative-suite/ai-series",
+    icon: Brain,
+  },
+  {
+    label: "All Projects",
+    hint: "Full library",
+    path: "/projects",
+    icon: FolderKanban,
+  },
+];
 
 const CreatorGuideSection: React.FC<CreatorGuideSectionProps> = ({
   activeGuideTab,
   setActiveGuideTab,
+  navigateTo,
 }) => {
+  const current = GUIDE_CONTENT[activeGuideTab] || GUIDE_CONTENT.general;
+
   return (
-    <div className="w-full rounded-2xl border border-[#2F2F2F] bg-[#141414]/90 p-6 sm:p-7 shadow-md space-y-6">
-      <div className="flex items-center gap-3">
-        <div className="h-8 w-8 rounded-xl bg-[#121212] flex items-center justify-center border border-[#2F2F2F] text-[#3B82F6] shadow-inner">
-          <BookOpen className="h-4 w-4" />
-        </div>
-        <div>
-          <h3 className="text-lg font-bold text-[#E5E5E5] tracking-tight">
-            Creator Guide &amp; Best Practices
-          </h3>
-          <p className="text-xs text-[#9CA3AF] font-medium">
-            Expert recommendations for extracting panel assets, syncing audio
-            narration, and rendering 4K videos.
-          </p>
+    <div className="bg-[#121212] border border-[#262626] rounded-xl p-5 flex flex-col gap-4">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-lg bg-[#1E1E1E] border border-[#2F2F2F] flex items-center justify-center shrink-0">
+            <BookOpen className="w-4 h-4 text-[#3B82F6]" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-sm font-semibold text-white leading-tight">
+              Creator Workflow Guide
+            </h3>
+            <p className="text-[11px] text-neutral-400 mt-0.5 truncate">
+              Best practices & studio shortcuts
+            </p>
+          </div>
         </div>
       </div>
 
-      <div className="flex border-b border-[#2F2F2F] overflow-x-auto gap-1.5 px-1">
-        {[
-          { id: "general", label: "General Workflow", icon: Layout },
-          { id: "cropping", label: "Panel Extraction", icon: Scissors },
-          { id: "audio", label: "Voice & Audio Sync", icon: Music },
-          { id: "rendering", label: "HD Rendering & Output", icon: Settings },
-        ].map((tab) => {
-          const isActive = activeGuideTab === tab.id;
+      {/* Tabs — wrap cleanly without scrollbars */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-2 gap-1.5 border-b border-[#262626] pb-3.5 overflow-visible">
+        {GUIDE_TABS.map((tab) => {
           const Icon = tab.icon;
+          const isActive = activeGuideTab === tab.id;
           return (
             <button
               key={tab.id}
+              type="button"
               onClick={() => setActiveGuideTab(tab.id)}
-              className={`group flex items-center gap-2.5 px-4 py-3 text-xs font-bold transition-all duration-200 cursor-pointer whitespace-nowrap -mb-px rounded-t-xl ${
+              className={`h-8 px-2.5 rounded-lg text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer border ${
                 isActive
-                  ? "border-b-2 border-[#3B82F6] text-[#3B82F6] bg-blue-500/10 shadow-[inset_0_1px_0_rgba(59,130,246,0.2)]"
-                  : "border-b-2 border-transparent text-[#9CA3AF] hover:text-white hover:bg-[#2A2A2A]/70"
+                  ? "bg-[#3B82F6] hover:bg-[#2563EB] text-white border-[#3B82F6] shadow-sm shadow-[#3B82F6]/20"
+                  : "bg-[#1E1E1E] hover:bg-[#2A2A2A] text-white border-[#2F2F2F] hover:border-neutral-600"
               }`}
             >
-              <div
-                className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${
-                  isActive
-                    ? "bg-[#3B82F6]/20 text-[#3B82F6] border border-[#3B82F6]/40"
-                    : "bg-[#181818] text-neutral-400 border border-[#2F2F2F] group-hover:text-white group-hover:border-neutral-500"
+              <Icon
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  isActive ? "text-white" : "text-[#3B82F6]"
                 }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-              </div>
-              <span>{tab.label}</span>
+              />
+              <span className="truncate">{tab.label}</span>
             </button>
           );
         })}
       </div>
 
-      <div className="min-h-[140px] flex items-center">
-        {activeGuideTab === "general" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in w-full">
-            <div className="space-y-2">
-              <h4 className="text-xs font-black text-[#3B82F6] uppercase tracking-widest font-mono">
-                The Three-Step Cycle
-              </h4>
-              <p className="text-xs text-[#E5E5E5] leading-relaxed font-medium">
-                Start by scraping a webtoon episode or uploading a custom panel
-                zip file. The system processes the images, extracts speech
-                bubbles, and opens the timeline view.
-              </p>
-              <p className="text-xs text-[#9CA3AF] leading-relaxed font-medium">
-                Next, tweak panel animations, transitions, and audio sync inside
-                the Video Studio. Lastly, trigger the final video rendering to
-                export standard or 4K files.
-              </p>
-            </div>
-            <div className="bg-[#1E1E1E] p-4 rounded-2xl border border-[#2F2F2F] space-y-3 shadow-md">
-              <h5 className="text-xs font-bold text-[#E5E5E5] flex items-center gap-2">
-                <TrendingUp className="h-3.5 w-3.5 text-[#3B82F6]" /> Pipeline
-                Metrics
-              </h5>
-              <div className="grid grid-cols-2 gap-4 text-center">
-                <div className="bg-[#121212] p-2.5 rounded-xl border border-[#2F2F2F]">
-                  <p className="text-[9px] font-bold text-[#9CA3AF] uppercase">
-                    Avg Scrape Time
-                  </p>
-                  <p className="text-base font-black text-[#E5E5E5] font-mono mt-0.5">
-                    ~12s
-                  </p>
-                </div>
-                <div className="bg-[#121212] p-2.5 rounded-xl border border-[#2F2F2F]">
-                  <p className="text-[9px] font-bold text-[#9CA3AF] uppercase">
-                    Avg Export Quality
-                  </p>
-                  <p className="text-base font-black text-[#3B82F6] font-mono mt-0.5">
-                    4K UHD
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+      {/* Active Guide Steps */}
+      <div className="flex flex-col gap-2.5">
+        <div>
+          <h4 className="text-xs font-semibold text-white uppercase tracking-wider">
+            {current.title}
+          </h4>
+          <p className="text-[11px] text-neutral-400 mt-0.5">
+            {current.subtitle}
+          </p>
+        </div>
 
-        {activeGuideTab === "cropping" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in w-full">
-            <div className="space-y-2">
-              <h4 className="text-xs font-black text-[#3B82F6] uppercase tracking-widest font-mono">
-                Extraction &amp; Auto-Split
-              </h4>
-              <p className="text-xs text-[#E5E5E5] leading-relaxed font-medium font-sans">
-                For vertical strip webtoons, keep{" "}
-                <span className="text-[#3B82F6] font-bold">
-                  Auto-Split Tall Strips
-                </span>{" "}
-                enabled. The system detects natural gutters and divides panels
-                automatically.
-              </p>
-              <p className="text-xs text-[#9CA3AF] leading-relaxed font-medium font-sans">
-                Tweak{" "}
-                <span className="text-[#3B82F6] font-bold">
-                  Crop Sensitivity
-                </span>{" "}
-                if panels are cut mid-scene. Higher sensitivity works better for
-                standard grids, while lower values help with continuous action
-                panels.
-              </p>
-            </div>
-            <div className="space-y-2.5">
-              <div className="p-3 bg-[#1E1E1E] rounded-xl border border-[#2F2F2F] text-[11px] font-medium text-[#E5E5E5] flex items-start gap-2.5 shadow-sm">
-                <span className="text-[#3B82F6] font-black">Tip:</span> Use
-                lower sensitivity for dramatic action scenes and higher
-                sensitivity for rigid comic grids.
-              </div>
-              <div className="p-3 bg-[#1E1E1E] rounded-xl border border-[#2F2F2F] text-[11px] font-medium text-[#E5E5E5] flex items-start gap-2.5 shadow-sm">
-                <span className="text-[#3B82F6] font-black">Note:</span>{" "}
-                Page-based manga usually benefits from turning auto-splitting
-                off for cleaner panel grouping.
+        <div className="flex flex-col gap-2 mt-1">
+          {current.steps.map((step, idx) => (
+            <div
+              key={step.label}
+              className="bg-[#161616] border border-[#242424] rounded-lg px-3 py-2.5 flex items-start gap-2.5"
+            >
+              <span className="w-5 h-5 rounded-md bg-[#1E1E1E] border border-[#2F2F2F] text-[#3B82F6] text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                {idx + 1}
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-white leading-snug">
+                  {step.label}
+                </p>
+                <p className="text-[11px] text-neutral-400 leading-relaxed mt-0.5">
+                  {step.detail}
+                </p>
               </div>
             </div>
-          </div>
-        )}
-
-        {activeGuideTab === "audio" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in w-full">
-            <div className="space-y-2">
-              <h4 className="text-xs font-black text-[#3B82F6] uppercase tracking-widest font-mono">
-                Voiceover Sync
-              </h4>
-              <p className="text-xs text-[#E5E5E5] leading-relaxed font-medium">
-                Align narration timing with panel transitions and scene changes.
-                Longer narration works best for dramatic still frames, while
-                concise beats suit action-heavy sequences.
-              </p>
-            </div>
-            <div className="bg-[#1E1E1E] border border-[#2F2F2F] rounded-2xl p-4 space-y-3 shadow-md">
-              <div className="text-[11px] text-[#9CA3AF] font-medium leading-relaxed">
-                Match your narration style with the source material. A calm
-                voiceover fits slice-of-life stories, while intense pacing helps
-                combat scenes feel cinematic.
-              </div>
-            </div>
-          </div>
-        )}
-
-        {activeGuideTab === "rendering" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in w-full">
-            <div className="space-y-2">
-              <h4 className="text-xs font-black text-[#3B82F6] uppercase tracking-widest font-mono">
-                Export Workflow
-              </h4>
-              <p className="text-xs text-[#E5E5E5] leading-relaxed font-medium">
-                Render in 1080p for quick previews, then switch to 4K once the
-                edit is locked. This keeps iteration fast while preserving
-                high-quality final exports.
-              </p>
-            </div>
-            <div className="bg-[#1E1E1E] border border-[#2F2F2F] rounded-2xl p-4 text-[11px] text-[#9CA3AF] font-medium leading-relaxed shadow-md">
-              Keep your audio mix normalized and color grading consistent across
-              all panels so the export feels polished rather than assembled
-              fragment-by-fragment.
-            </div>
-          </div>
-        )}
+          ))}
+        </div>
       </div>
+
+      {/* Studio Quick Launchers */}
+      {navigateTo && (
+        <div className="pt-3 border-t border-[#262626] flex flex-col gap-2">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
+            Studio Shortcuts
+          </span>
+          <div className="grid grid-cols-2 gap-2">
+            {QUICK_LAUNCHERS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.path}
+                  type="button"
+                  onClick={() => navigateTo(item.path)}
+                  className="bg-[#1E1E1E] hover:bg-[#2A2A2A] border border-[#2F2F2F] hover:border-neutral-600 rounded-lg px-2.5 py-2 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer group"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Icon className="w-3.5 h-3.5 text-[#3B82F6] shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-medium text-white truncate">
+                        {item.label}
+                      </div>
+                      <div className="text-[10px] text-neutral-400 truncate">
+                        {item.hint}
+                      </div>
+                    </div>
+                  </div>
+                  <ArrowUpRight className="w-3 h-3 text-neutral-500 group-hover:text-white shrink-0 transition-colors" />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

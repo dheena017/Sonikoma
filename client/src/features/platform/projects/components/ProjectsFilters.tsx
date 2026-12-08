@@ -5,6 +5,8 @@ import {
   List,
   ChevronDown,
   Check,
+  CheckSquare,
+  RotateCcw,
 } from "lucide-react";
 import type { ViewMode } from "@/features/platform/projects/types";
 
@@ -19,6 +21,11 @@ interface ProjectsFiltersProps {
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
   totalCount?: number;
+  selectedCount?: number;
+  onToggleSelectAll?: () => void;
+  onResetFilters?: () => void;
+  hasActiveFilters?: boolean;
+  showSelectAll?: boolean;
 }
 
 const SORT_OPTIONS = [
@@ -37,6 +44,11 @@ export default function ProjectsFilters({
   viewMode,
   onViewModeChange,
   totalCount,
+  selectedCount = 0,
+  onToggleSelectAll,
+  onResetFilters,
+  hasActiveFilters = false,
+  showSelectAll = false,
 }: ProjectsFiltersProps) {
   const [isGenreOpen, setIsGenreOpen] = useState(false);
   const [isSortOpen, setIsSortOpen] = useState(false);
@@ -61,13 +73,39 @@ export default function ProjectsFilters({
     SORT_OPTIONS.find((s) => s.id === sortBy)?.label || sortBy;
 
   return (
-    <div className="mb-6 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-      {/* Left side: Results Count */}
-      <div className="flex items-center gap-3">
+    <div className="mb-5 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      {/* Left side: Results Count & Reset/Select All */}
+      <div className="flex flex-wrap items-center gap-2.5">
         {totalCount !== undefined && (
           <span className="text-xs font-mono text-[#9CA3AF]">
             Showing <strong className="text-white font-bold">{totalCount}</strong> series
           </span>
+        )}
+        {showSelectAll && totalCount !== undefined && totalCount > 0 && onToggleSelectAll && (
+          <button
+            type="button"
+            onClick={onToggleSelectAll}
+            className={`h-8 px-2.5 rounded-lg border text-[11px] font-mono font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+              selectedCount > 0
+                ? "bg-[#3B82F6]/15 border-[#3B82F6]/45 text-[#93C5FD]"
+                : "bg-[#141414] border-[#262626] text-neutral-400 hover:text-white hover:border-[#3B82F6]/40"
+            }`}
+          >
+            <CheckSquare className="w-3.5 h-3.5" />
+            <span>
+              {selectedCount > 0 ? `Selected (${selectedCount})` : "Select All"}
+            </span>
+          </button>
+        )}
+        {hasActiveFilters && onResetFilters && (
+          <button
+            type="button"
+            onClick={onResetFilters}
+            className="h-8 px-2.5 rounded-lg border border-[#262626] bg-[#141414] hover:border-[#3B82F6]/40 text-[11px] font-mono text-neutral-400 hover:text-white flex items-center gap-1 transition-colors cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span>Reset</span>
+          </button>
         )}
       </div>
 
@@ -186,7 +224,7 @@ export default function ProjectsFilters({
         </div>
 
         {/* View Mode Toggle */}
-        <div className="ml-auto flex h-11 items-center rounded-lg border border-white/10 bg-[#141414] p-1">
+        <div className="ml-auto flex h-11 items-center rounded-lg border border-[#2F2F2F] bg-[#141414] p-1">
           <button
             type="button"
             onClick={() => onViewModeChange("grid")}
@@ -194,8 +232,8 @@ export default function ProjectsFilters({
             title="Grid view"
             className={`p-1.5 rounded-lg transition-all cursor-pointer active:scale-95 ${
               viewMode === "grid"
-                ? "bg-white/10 text-white"
-                : "text-neutral-400 hover:bg-white/5 hover:text-white"
+                ? "bg-[#3B82F6] text-white shadow-sm"
+                : "text-neutral-400 hover:bg-[#1E1E1E] hover:text-white"
             }`}
           >
             <LayoutGrid className="w-4 h-4" />
@@ -207,8 +245,8 @@ export default function ProjectsFilters({
             title="List view"
             className={`p-1.5 rounded-lg transition-all cursor-pointer active:scale-95 ${
               viewMode === "list"
-                ? "bg-white/10 text-white"
-                : "text-neutral-400 hover:bg-white/5 hover:text-white"
+                ? "bg-[#3B82F6] text-white shadow-sm"
+                : "text-neutral-400 hover:bg-[#1E1E1E] hover:text-white"
             }`}
           >
             <List className="w-4 h-4" />

@@ -4,6 +4,7 @@ import ProjectsPageHeader from "@/features/platform/projects/components/Projects
 import ProjectsFilters from "@/features/platform/projects/components/ProjectsFilters";
 import ProjectsStats from "@/features/platform/projects/components/ProjectsStats";
 import ProjectsPageResultView from "@/features/platform/projects/components/ProjectsPageResultView";
+import ProjectsStudioSummary from "@/features/platform/projects/components/ProjectsStudioSummary";
 import AISeriesGridCard from "@/features/intelligence/series/components/AISeriesGridCard";
 import { ProjectCardSkeleton } from "@/shared/ui/loading";
 import type { AISeriesProject } from "@/features/intelligence/series/api/aiSeries";
@@ -31,7 +32,11 @@ export interface ProjectsPageViewProps {
   stats: {
     totalProjects: number;
     completedProjects: number;
+    processingProjects?: number;
+    draftProjects?: number;
+    totalChapters?: number;
     totalPanels: number;
+    totalAssets?: number;
     aiSeriesCount?: number;
   };
   uniqueGenres?: string[];
@@ -162,6 +167,22 @@ export default function ProjectsPageView({
               totalCount={
                 isAiTab ? filteredAiSeries.length : filteredSeries.length
               }
+              selectedCount={selectedProjects.size}
+              onToggleSelectAll={toggleSelectAll}
+              showSelectAll={!isAiTab}
+              hasActiveFilters={
+                Boolean(searchQuery) ||
+                genreFilter !== "All" ||
+                statusFilter !== "All"
+              }
+              onResetFilters={
+                resetFilters ||
+                (() => {
+                  setSearchQuery("");
+                  setGenreFilter("All");
+                  setStatusFilter("All");
+                })
+              }
             />
           )}
 
@@ -169,7 +190,7 @@ export default function ProjectsPageView({
         <div>
           {isAiTab ? (
             loadingAiSeries ? (
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,195px),1fr))] gap-3">
                 <ProjectCardSkeleton count={8} />
               </div>
             ) : filteredAiSeries.length === 0 ? (
@@ -195,7 +216,7 @@ export default function ProjectsPageView({
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4 stagger-container">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,195px),1fr))] gap-3 stagger-container">
                 {filteredAiSeries.map((s) => (
                   <AISeriesGridCard
                     key={s.series_id}
@@ -243,6 +264,20 @@ export default function ProjectsPageView({
             />
           )}
         </div>
+
+        {/* 5. Library Insights, Quick Jump & Saved Bookmarks */}
+        {!loading && !error && (
+          <div className="relative z-10">
+            <ProjectsStudioSummary
+              projects={projects || []}
+              aiSeriesList={aiSeriesList}
+              genreFilter={genreFilter}
+              onSelectGenre={(g) => setGenreFilter(g)}
+              onSwitchToAiTab={() => setStatusFilter("AI Series")}
+              onNavigate={navigateTo}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

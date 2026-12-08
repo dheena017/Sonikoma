@@ -26,13 +26,7 @@ import {
 } from"lucide-react";
 import { GeneratedPanel } from"@/shared/types";
 import { getPanelFilterStyle } from"@/shared/utils";
-import { alignDialogue, apiRequest } from"@/shared/api";
-
-const generateTts = (fetchWithInterceptor: any, data: any) =>
-  apiRequest(fetchWithInterceptor, "/api/v1/audio/synthesize-panel-audio", {
-    method: "POST",
-    body: JSON.stringify(data),
-  });
+import { alignDialogue, generateTts } from"@/shared/api";
 import { useImageEditorStore } from"@/features/workspace/shell/hooks/useEditorState";
 import { PanelAnalyzingOverlay } from"@/features/workspace/shell/components/PanelAnalyzingOverlay";
 import FloatingMenuPortal from "@/shared/ui/common/FloatingMenuPortal";
@@ -332,10 +326,16 @@ const StoryboardCard = ({
   const handleOpenAssistant = (e: React.MouseEvent) => {
     e.stopPropagation();
     setIsMenuOpen(false);
+    const params = new URLSearchParams(window.location.search);
+    params.set("tab", "translation");
+    params.set("idx", String(idx));
     window.history.pushState(
-      {},"",`/creative-suite/translation?idx=${idx}`
+      {},
+      "",
+      `${window.location.pathname}?${params.toString()}`
     );
     window.dispatchEvent(new Event("popstate"));
+    window.dispatchEvent(new Event("locationchange"));
   };
 
   const handleCopyText = (e: React.MouseEvent) => {
@@ -896,7 +896,7 @@ const StoryboardCard = ({
           : panelsLength === 1
           ?"w-full max-w-[360px] sm:w-[320px] shrink-0 self-stretch"
           :"w-[78vw] max-w-[292px] sm:w-[288px] shrink-0 snap-center self-stretch"
-      } group relative rounded-2xl border p-2 flex flex-col justify-between gap-1.5 transition-colors duration-150 select-none outline-none shadow-sm ${
+      } group relative rounded-2xl border p-2 flex flex-col gap-1.5 transition-colors duration-150 select-none outline-none shadow-sm ${
         isMenuOpen ?"z-50" :"z-0"
       } ${
         isThisPanelAnalyzing
@@ -914,11 +914,9 @@ const StoryboardCard = ({
         className={`relative ${
           viewLayout === "grid"
             ? panelsLength === 1
-              ? "h-56 sm:h-64"
-              : "h-48 sm:h-52"
-            : panelsLength === 1
-            ? "flex-1 min-h-[220px] sm:min-h-[250px]"
-            : "flex-1 min-h-[205px] sm:min-h-[220px]"
+              ? "h-48 sm:h-52"
+              : "h-44 sm:h-48"
+            : "flex-1 min-h-[130px]"
         } rounded-xl overflow-hidden cursor-pointer select-none bg-[#0A0A0A] border border-[#2F2F2F] shadow-inner flex items-center justify-center group/thumb hover:border-neutral-600 transition-colors duration-150`}
       >
         <div className="w-full h-full overflow-hidden flex items-center justify-center relative">
@@ -1149,7 +1147,7 @@ const StoryboardCard = ({
         )}
       </div>
 
-      <div className="shrink-0 space-y-1.5 w-full">
+      <div className="shrink-0 space-y-1 w-full">
         {/* 1. Unified Script & Channel Selector */}
         {(() => {
           const channelTabs = [
@@ -1243,7 +1241,7 @@ const StoryboardCard = ({
                       handleModifyNarrative?.(panel.id, e.target.value)
                     }
                     placeholder="Story narration explaining actions and context..."
-                    className="w-full min-h-[40px] bg-transparent px-2.5 pt-2 pb-1.5 text-xs text-neutral-100 placeholder-neutral-500 outline-none font-sans resize-none leading-snug"
+                    className="w-full min-h-[36px] bg-transparent px-2.5 pt-1.5 pb-1 text-[11px] text-neutral-100 placeholder-neutral-500 outline-none font-sans resize-none leading-snug"
                   />
                 )}
 
@@ -1256,7 +1254,7 @@ const StoryboardCard = ({
                       handleModifySpeechText(panel.id, e.target.value)
                     }
                     placeholder="Character dialogue or speech bubbles..."
-                    className="w-full min-h-[40px] bg-transparent px-2.5 pt-2 pb-1.5 text-xs text-neutral-100 placeholder-neutral-500 outline-none font-sans resize-none leading-snug"
+                    className="w-full min-h-[36px] bg-transparent px-2.5 pt-1.5 pb-1 text-[11px] text-neutral-100 placeholder-neutral-500 outline-none font-sans resize-none leading-snug"
                   />
                 )}
 

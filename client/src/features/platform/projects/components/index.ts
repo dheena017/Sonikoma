@@ -1,8 +1,4 @@
 // Projects Core Components
-export { default as ActiveProjectSelectorDrawer } from "./ActiveProjectSelectorDrawer";
-export * from "./ActiveProjectSelectorDrawer";
-
-
 export { default as ProjectCard } from "./ProjectCard";
 export * from "./ProjectCard";
 
@@ -25,6 +21,9 @@ export * from "./ProjectsPageView";
 export { default as ProjectsStats } from "./ProjectsStats";
 export * from "./ProjectsStats";
 
+export { default as ProjectsStudioSummary } from "./ProjectsStudioSummary";
+export * from "./ProjectsStudioSummary";
+
 export { default as ProjectsTable } from "./ProjectsTable";
 export * from "./ProjectsTable";
 
@@ -43,6 +42,9 @@ export * from "./SeriesDetailsToolbar";
 
 export { default as SeriesDetailsChapters } from "./SeriesDetailsChapters";
 export * from "./SeriesDetailsChapters";
+
+export { default as SeriesDetailsInsights } from "./SeriesDetailsInsights";
+export * from "./SeriesDetailsInsights";
 
 export { default as SeriesDetailsSkeleton } from "./SeriesDetailsSkeleton";
 export * from "./SeriesDetailsSkeleton";

@@ -1,34 +1,30 @@
-import React, { useMemo } from"react";
+import React, { useMemo, useRef } from "react";
 import {
-  getUserAvatarUrl,
   DEFAULT_USER_AVATAR_DATA_URI,
-} from"@/shared/utils/avatar";
+} from "@/shared/utils/avatar";
 import {
   User,
-  FolderGit2,
-  BarChart3,
-  CreditCard,
   ShieldCheck,
   LogOut,
-  Sparkles,
-  Zap,
-  Award,
-  Flame,
+  FolderKanban,
+  Monitor,
+  Camera,
+  Loader2,
   Globe,
+  Clock3,
 } from "lucide-react";
 
 import {
   ProfileAccountTab,
   ProfileSecurityTab,
-} from"../components";
+} from "../components";
 
-import { useProfileState, ProfileTabId } from"../hooks/useProfileState";
-import { Tooltip } from"@/shared/ui/common/TooltipPortal";
+import { useProfileState, ProfileTabId } from "../hooks/useProfileState";
 import {
   ConfirmModal,
   GoodbyeUserModal,
   ComeBackUserModal,
-} from"@/shared/ui/modal";
+} from "@/shared/ui/modal";
 
 export interface ProfilePageProps {
   user?: any;
@@ -41,7 +37,7 @@ export interface ProfilePageProps {
   navigateTo?: (path: string) => void;
   addNotification?: (
     msg: string,
-    type:"success" |"error" |"info" |"warning"
+    type: "success" | "error" | "info" | "warning"
   ) => void;
   fetchWithInterceptor?: any;
   initialTab?: string;
@@ -49,243 +45,289 @@ export interface ProfilePageProps {
   setSelectedModel?: (model: string) => void;
 }
 
+const ROLE_LABELS: Record<string, string> = {
+  creator: "Creator",
+  writer: "Scriptwriter",
+  illustrator: "Panel Artist",
+  producer: "Video Producer",
+  admin: "Channel Admin",
+  pro: "Studio Pro",
+};
+
+const LANGUAGE_LABELS: Record<string, string> = {
+  en: "English",
+  ko: "Korean",
+  ja: "Japanese",
+  zh: "Chinese",
+  fr: "French",
+  es: "Spanish",
+};
+
 export default function ProfilePage(props: ProfilePageProps) {
   const {
     user,
     onLogout,
-    onNavigateHome,
-    themeMode,
-    toggleThemeMode,
     navigateTo,
-    selectedModel,
-    setSelectedModel,
     fetchWithInterceptor,
-    addNotification,
   } = props;
 
   const state = useProfileState(props);
-  // Stage 1 Confirmation Modal states
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
+
   const [showSignOutConfirm, setShowSignOutConfirm] = React.useState(false);
   const [showDeleteAccountConfirm, setShowDeleteAccountConfirm] =
     React.useState(false);
-
-  // Stage 2 User Lifecycle Modal states
   const [showComeBackModal, setShowComeBackModal] = React.useState(false);
   const [showGoodbyeModal, setShowGoodbyeModal] = React.useState(false);
 
-  const [privacy, setPrivacy] = React.useState({
-    analyticsTelemetry: true,
-    publicProfile: false,
-  });
-
-  // Flow 1: Sign Out / Log Out
-  const handleSignOutClick = () => {
-    setShowSignOutConfirm(true);
-  };
-
+  const handleSignOutClick = () => setShowSignOutConfirm(true);
   const handleAcceptSignOutConfirm = () => {
     setShowSignOutConfirm(false);
     setShowComeBackModal(true);
   };
-
   const handleFinalSignOut = () => {
     setShowComeBackModal(false);
-    if (onLogout) {
-      onLogout();
-    }
+    onLogout?.();
   };
 
-  // Flow 2: Delete Account
-  const handleDeleteAccountRequest = () => {
-    setShowDeleteAccountConfirm(true);
-  };
-
+  const handleDeleteAccountRequest = () => setShowDeleteAccountConfirm(true);
   const handleAcceptDeleteAccountConfirm = () => {
     setShowDeleteAccountConfirm(false);
     setShowGoodbyeModal(true);
   };
-
   const handleFinalDeleteAccount = async () => {
     setShowGoodbyeModal(false);
     await state.handleDeleteAccountConfirm(true);
   };
 
+  const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      state.handleUploadAvatar(file);
+    }
+    e.target.value = "";
+  };
+
   const tabsList = useMemo(
     () => [
       {
-        id:"account" as ProfileTabId,
-        label:"Account",
+        id: "account" as ProfileTabId,
+        label: "Account & Studio Defaults",
         icon: User,
-        badge: null,
       },
       {
-        id:"security" as ProfileTabId,
-        label:"Security",
+        id: "security" as ProfileTabId,
+        label: "Security & API Keys",
         icon: ShieldCheck,
-        badge: null,
       },
     ],
-    [state.projectsList.length, state.apiTokens.length]
+    []
   );
+
+  const displayRole =
+    ROLE_LABELS[(state.profileUser.role || "creator").toLowerCase()] ||
+    state.profileUser.role ||
+    "Creator";
+  const displayLang =
+    LANGUAGE_LABELS[(state.profileUser.language || "en").toLowerCase()] ||
+    state.profileUser.language?.toUpperCase() ||
+    "EN";
 
   return (
     <div className="w-full flex-1 text-[#E5E5E5] flex flex-col font-sans animate-fade-in text-left">
-      {/* ── MAIN COVER WRAPPER CARD ── */}
-      <div className="flex-1 rounded-[24px] sm:rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-5 sm:p-7 lg:p-8 shadow-2xl space-y-7 relative overflow-hidden text-left">
-        {/* Premium Glassmorphic Hero Banner */}
-        <div className="relative w-full rounded-2xl border border-neutral-800 bg-gradient-to-br from-neutral-900/90 via-neutral-900/50 to-neutral-950 p-5 sm:p-6 shadow-xl overflow-hidden">
+      <input
+        ref={avatarInputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        className="hidden"
+        onChange={handleAvatarFileChange}
+      />
+
+      <div className="flex-1 rounded-2xl border border-[#262626] bg-[#0D0D0D] p-5 sm:p-7 space-y-6 text-left">
+        {/* Hero Identity Card */}
+        <div className="w-full rounded-2xl border border-[#262626] bg-[#121212] p-5 sm:p-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-            {/* User Profile Identity Block */}
-            <div className="flex items-center gap-4 sm:gap-5">
+            {/* Avatar & User Meta */}
+            <div className="flex items-center gap-4 sm:gap-5 min-w-0">
               <div className="relative group shrink-0">
-                <div className="relative h-16 w-16 overflow-hidden rounded-2xl border border-neutral-700/80 bg-neutral-900 shadow-sm sm:h-20 sm:w-20">
+                <div className="relative h-16 w-16 sm:h-20 sm:w-20 overflow-hidden rounded-2xl border border-[#2F2F2F] bg-[#181818]">
                   <img
                     src={state.profileUser.avatarUrl}
-                    alt={state.profileUser.fullName}
+                    alt={state.profileUser.fullName || "Creator avatar"}
                     referrerPolicy="no-referrer"
-                    className="h-full w-full rounded-2xl object-cover bg-neutral-900"
+                    className="h-full w-full rounded-2xl object-cover bg-[#181818]"
                     onError={(e) => {
                       const target = e.currentTarget as HTMLImageElement;
                       target.onerror = null;
                       target.src = DEFAULT_USER_AVATAR_DATA_URI;
                     }}
                   />
+                  <button
+                    type="button"
+                    onClick={() => avatarInputRef.current?.click()}
+                    disabled={state.avatarUploading}
+                    title="Change profile photo"
+                    className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
+                  >
+                    {state.avatarUploading ? (
+                      <Loader2 className="w-5 h-5 text-white animate-spin" />
+                    ) : (
+                      <Camera className="w-5 h-5 text-white" />
+                    )}
+                  </button>
                 </div>
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-1.5 min-w-0">
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-sans">
-                    {state.profileUser.fullName ||"Creator"}
+                  <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white truncate">
+                    {state.profileUser.fullName || "Creator"}
                   </h1>
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono tracking-wider uppercase font-bold bg-[#3B82F6]/15 text-[#60A5FA] border border-[#3B82F6]/30 flex items-center gap-1.5 shadow-sm">
-                    <Sparkles className="w-3 h-3 text-[#3B82F6]" />
-                    {state.subscriptionTier ||"Free"} Tier
+                  <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-[#1E1E1E] border border-[#2F2F2F] text-white inline-flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6]" />
+                    {displayRole}
                   </span>
                 </div>
-                <div className="flex items-center gap-3 text-xs text-neutral-400 font-mono flex-wrap">
-                  <span className="text-neutral-300 font-medium">
+
+                <div className="flex items-center gap-3 text-xs text-neutral-400 flex-wrap">
+                  <span className="text-neutral-300 font-mono truncate">
                     {state.profileUser.email}
                   </span>
                   <span className="text-neutral-700">•</span>
-                  <span className="flex items-center gap-1.5 text-neutral-400">
-                    <Globe className="w-3 h-3 text-[#3B82F6]" />
-                    <span className="capitalize">{state.profileUser.role ||"Creator"}</span>
+                  <span className="inline-flex items-center gap-1.5 text-neutral-400">
+                    <Globe className="w-3.5 h-3.5 text-[#3B82F6]" />
+                    <span>{displayLang}</span>
+                  </span>
+                  <span className="text-neutral-700">•</span>
+                  <span className="inline-flex items-center gap-1.5 text-neutral-400">
+                    <Clock3 className="w-3.5 h-3.5 text-[#3B82F6]" />
+                    <span>{state.profileUser.timezone || "UTC"}</span>
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Quick Stats Metric Cards & Sign Out */}
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
-              {/* STREAK CARD */}
-              <div className="bg-neutral-950/80 border border-rose-500/20 hover:border-rose-500/40 rounded-xl px-3.5 py-2.5 transition-all text-left min-w-[90px] shadow-sm">
-                <div className="flex items-center gap-1.5 text-[10px] text-rose-400 font-mono font-bold uppercase tracking-wider">
-                  <Flame className="w-3.5 h-3.5 text-rose-400 fill-rose-400/20" />
-                  <span>Streak</span>
+            {/* Real Workspace Tiles & Sign Out */}
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => navigateTo?.("/projects")}
+                className="bg-[#161616] hover:bg-[#1E1E1E] border border-[#2F2F2F] hover:border-neutral-600 rounded-xl px-3.5 py-2 flex items-center gap-3 transition-colors cursor-pointer text-left"
+              >
+                <div className="w-8 h-8 rounded-lg bg-[#1E1E1E] border border-[#2F2F2F] flex items-center justify-center shrink-0">
+                  <FolderKanban className="w-4 h-4 text-[#3B82F6]" />
                 </div>
-                <p className="text-base sm:text-lg font-black text-white mt-0.5 font-mono flex items-baseline gap-1">
-                  {state.streakDays}
-                  <span className="text-[10px] text-rose-400 font-normal">d</span>
-                </p>
-              </div>
+                <div>
+                  <div className="text-[10px] font-medium uppercase tracking-wider text-neutral-400">
+                    Projects
+                  </div>
+                  <div className="text-sm font-bold text-white tabular-nums">
+                    {state.projectsList.length}
+                  </div>
+                </div>
+              </button>
 
-              {/* XP CARD */}
-              <div className="bg-neutral-950/80 border border-emerald-500/20 hover:border-emerald-500/40 rounded-xl px-3.5 py-2.5 transition-all text-left min-w-[90px] shadow-sm">
-                <div className="flex items-center gap-1.5 text-[10px] text-emerald-400 font-mono font-bold uppercase tracking-wider">
-                  <Award className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>XP</span>
+              <button
+                type="button"
+                onClick={() => state.setActiveTab("security")}
+                className="bg-[#161616] hover:bg-[#1E1E1E] border border-[#2F2F2F] hover:border-neutral-600 rounded-xl px-3.5 py-2 flex items-center gap-3 transition-colors cursor-pointer text-left"
+              >
+                <div className="w-8 h-8 rounded-lg bg-[#1E1E1E] border border-[#2F2F2F] flex items-center justify-center shrink-0">
+                  <Monitor className="w-4 h-4 text-[#3B82F6]" />
                 </div>
-                <p className="text-base sm:text-lg font-black text-white mt-0.5 font-mono flex items-baseline gap-1">
-                  {state.achievementPoints}
-                  <span className="text-[10px] text-emerald-400 font-normal">pts</span>
-                </p>
-              </div>
+                <div>
+                  <div className="text-[10px] font-medium uppercase tracking-wider text-neutral-400">
+                    Sessions
+                  </div>
+                  <div className="text-sm font-bold text-white tabular-nums">
+                    {state.sessions.length} active
+                  </div>
+                </div>
+              </button>
 
               {onLogout && (
-                <Tooltip text="Safely sign out of your creator session" placement="bottom">
-                  <button
-                    onClick={handleSignOutClick}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-neutral-800 bg-neutral-900/80 hover:bg-rose-500/10 hover:border-rose-500/30 text-neutral-400 hover:text-rose-400 text-xs font-mono font-medium transition-all cursor-pointer shadow-sm"
-                    aria-label="Sign Out"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span>Sign Out</span>
-                  </button>
-                </Tooltip>
+                <button
+                  type="button"
+                  onClick={handleSignOutClick}
+                  className="h-[46px] inline-flex items-center gap-2 px-4 rounded-xl border border-[#2F2F2F] bg-[#1E1E1E] hover:bg-[#2A2A2A] hover:border-neutral-600 text-white text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5 text-[#3B82F6]" />
+                  <span>Sign Out</span>
+                </button>
               )}
             </div>
           </div>
         </div>
 
-        {/* Modern Segmented Navigation Bar */}
-        <div className="w-full">
-          <div className="bg-[#121212] p-1.5 rounded-xl border border-[#262626] inline-flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto no-scrollbar shadow-sm">
+        {/* Navigation Tabs */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="bg-[#121212] p-1 rounded-xl border border-[#262626] inline-flex items-center gap-1.5">
             {tabsList.map((tab) => {
               const Icon = tab.icon;
               const isActive = state.activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
+                  type="button"
                   onClick={() => state.setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap select-none active:scale-95 ${
+                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer border ${
                     isActive
-                      ? "bg-[#222222] text-white shadow-sm font-bold border border-[#383838]"
-                      : "text-neutral-400 hover:text-white hover:bg-[#1A1A1A] border border-transparent"
+                      ? "bg-[#3B82F6] hover:bg-[#2563EB] border-[#3B82F6] text-white"
+                      : "bg-[#1E1E1E] hover:bg-[#2A2A2A] border-[#2F2F2F] hover:border-neutral-600 text-white"
                   }`}
                 >
                   <Icon
                     className={`w-3.5 h-3.5 ${
-                      isActive ? "text-[#3B82F6]" : "text-neutral-500"
+                      isActive ? "text-white" : "text-[#3B82F6]"
                     }`}
                   />
                   <span>{tab.label}</span>
-                  {tab.badge !== null && (
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
-                        isActive
-                          ? "bg-[#3B82F6]/15 text-[#60A5FA] border border-[#3B82F6]/30"
-                          : "bg-[#181818] text-neutral-400 border border-[#282828]"
-                      }`}
-                    >
-                      {tab.badge}
-                    </span>
-                  )}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Tab Canvas Area */}
-        <div className="w-full flex-1 pb-8">
-          {state.activeTab ==="account" && (
+        {/* Active Tab Canvas */}
+        <div className="w-full flex-1">
+          {state.activeTab === "account" && (
             <ProfileAccountTab
-              user={user}
               profileUser={state.profileUser}
               setProfileUser={state.setProfileUser}
+              isDirty={state.isProfileDirty}
+              savingProfile={state.savingProfile}
               handleProfileSave={state.handleProfileSave}
+              handleResetProfile={state.handleResetProfile}
               saveSuccess={state.saveSuccess}
-              connections={state.connections}
-              setConnections={state.setConnections}
-              achievementPoints={state.achievementPoints}
-              setAchievementPoints={state.setAchievementPoints}
-              unlockedRewards={state.unlockedRewards}
-              setUnlockedRewards={state.setUnlockedRewards}
-              unlockedAchievements={state.unlockedAchievements}
-              onRedeemReward={state.handleRedeemReward}
-              fetchWithInterceptor={fetchWithInterceptor}
-              addNotification={addNotification}
+              avatarUploading={state.avatarUploading}
+              onUploadAvatarClick={() => avatarInputRef.current?.click()}
+              studioDefaults={state.studioDefaults}
+              setStudioDefaults={state.setStudioDefaults}
+              isDefaultsDirty={state.isDefaultsDirty}
+              savingDefaults={state.savingDefaults}
+              defaultsSuccess={state.defaultsSuccess}
+              handleSaveStudioDefaults={state.handleSaveStudioDefaults}
+              projectsList={state.projectsList}
+              analytics={state.analytics}
+              navigateTo={navigateTo}
             />
           )}
 
-          {state.activeTab ==="security" && (
+          {state.activeTab === "security" && (
             <ProfileSecurityTab
               passwordState={state.passwordState}
               setPasswordState={state.setPasswordState}
               handlePasswordSave={state.handlePasswordSave}
               passwordSuccess={state.passwordSuccess}
               passwordError={state.passwordError}
+              apiTokens={state.apiTokens}
+              newTokenName={state.newTokenName}
+              setNewTokenName={state.setNewTokenName}
+              tokenToast={state.tokenToast}
+              setTokenToast={state.setTokenToast}
+              handleGenerateToken={state.handleGenerateToken}
+              handleCopyToastKey={state.handleCopyToastKey}
+              handleDeleteToken={state.handleDeleteToken}
               sessions={state.sessions}
               handleTerminateSession={state.handleTerminateSession}
               is2faEnabled={state.is2faEnabled}
@@ -298,7 +340,7 @@ export default function ProfilePage(props: ProfilePageProps) {
         </div>
       </div>
 
-      {/* STAGE 1: Confirmation Modal when clicking"Log Out" /"Sign Out" */}
+      {/* Sign Out Modals */}
       {showSignOutConfirm && (
         <ConfirmModal
           title="Sign Out Confirmation"
@@ -309,19 +351,18 @@ export default function ProfilePage(props: ProfilePageProps) {
         />
       )}
 
-      {/* STAGE 2: Come Back Lifecycle Modal on Sign Out */}
       <ComeBackUserModal
         isOpen={showComeBackModal}
         username={user?.full_name || state?.profileUser?.fullName || undefined}
         title="Leaving Sonikoma?"
-        message="You are signing out. Your studio projects, custom assets, and workspace configuration are safely stored. We look forward to seeing you back soon!"
+        message="You are signing out. Your studio projects, custom assets, and workspace configuration are safely stored."
         confirmText="Confirm Sign Out"
         cancelText="Stay Signed In"
         onConfirm={handleFinalSignOut}
         onCancel={() => setShowComeBackModal(false)}
       />
 
-      {/* STAGE 1: Confirmation Modal when clicking"Delete Account" */}
+      {/* Delete Account Modals */}
       {showDeleteAccountConfirm && (
         <ConfirmModal
           title="Delete Account Confirmation"
@@ -332,12 +373,11 @@ export default function ProfilePage(props: ProfilePageProps) {
         />
       )}
 
-      {/* STAGE 2: Goodbye Farewell Lifecycle Modal on Account Deletion */}
       <GoodbyeUserModal
         isOpen={showGoodbyeModal}
         username={user?.full_name || state?.profileUser?.fullName || undefined}
         title="Account Deleted"
-        message="Your account deletion process is complete. All projects, generated videos, assets, and subscription history have been permanently erased."
+        message="Your account deletion process is complete. All projects, generated videos, and assets have been erased."
         confirmText="Return Home"
         cancelText="Close"
         onConfirm={handleFinalDeleteAccount}

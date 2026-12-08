@@ -65,9 +65,42 @@ export interface ProjectsPageState {
   stats: {
     totalProjects: number;
     completedProjects: number;
+    processingProjects: number;
+    draftProjects: number;
+    totalChapters: number;
     totalPanels: number;
+    totalAssets: number;
     aiSeriesCount: number;
   };
+}
+
+function normalizeProjectStatusBucket(
+  rawStatus?: string | null
+): "completed" | "processing" | "draft" {
+  const s = (rawStatus || "").toLowerCase().trim();
+  if (s === "completed" || s === "ready") return "completed";
+  if (
+    s === "processing" ||
+    s === "pending" ||
+    s === "scraping" ||
+    s === "analyzing"
+  ) {
+    return "processing";
+  }
+  return "draft";
+}
+
+function matchesStatusFilter(
+  rawStatus: string | undefined | null,
+  statusFilter: string
+): boolean {
+  const f = statusFilter.toLowerCase().trim();
+  if (!f || f === "all") return true;
+  const bucket = normalizeProjectStatusBucket(rawStatus);
+  if (f === "completed" || f === "ready") return bucket === "completed";
+  if (f === "processing") return bucket === "processing";
+  if (f === "draft") return bucket === "draft";
+  return true;
 }
 
 let cachedProjectsAiSeriesList: AISeriesProject[] = [];
@@ -179,17 +212,34 @@ export default function useProjectsPage(): ProjectsPageState {
 
   const stats = useMemo(() => {
     const totalProjects = allSeries.length;
-    const completedProjects = allSeries.filter(
-      (s) => s.latestChapter?.status?.toLowerCase() === "completed"
-    ).length;
+    let completedProjects = 0;
+    let processingProjects = 0;
+    let draftProjects = 0;
+
+    for (const s of allSeries) {
+      const bucket = normalizeProjectStatusBucket(s.latestChapter?.status);
+      if (bucket === "completed") completedProjects++;
+      else if (bucket === "processing") processingProjects++;
+      else draftProjects++;
+    }
+
     const totalPanels = projects.reduce(
       (acc, p) => acc + (p.panels_count || p.imported_assets_count || 0),
       0
     );
+    const totalAssets = projects.reduce(
+      (acc, p) => acc + (p.imported_assets_count || 0),
+      0
+    );
+
     return {
       totalProjects,
       completedProjects,
+      processingProjects,
+      draftProjects,
+      totalChapters: projects.length,
       totalPanels,
+      totalAssets,
       aiSeriesCount: aiSeriesList.length,
     };
   }, [projects, allSeries, aiSeriesList.length]);
@@ -229,12 +279,9 @@ export default function useProjectsPage(): ProjectsPageState {
     }
 
     if (statusFilter && statusFilter !== "All" && !isAiTab) {
-      result = result.filter((s) => {
-        const status = (s.latestChapter?.status || "").toLowerCase();
-        if (statusFilter.toLowerCase() === "ready") return status === "completed";
-        if (statusFilter.toLowerCase() === "draft") return status !== "completed";
-        return true;
-      });
+      result = result.filter((s) =>
+        matchesStatusFilter(s.latestChapter?.status, statusFilter)
+      );
     }
 
     result.sort((a, b) => {
@@ -250,7 +297,7 @@ export default function useProjectsPage(): ProjectsPageState {
           new Date(b.latestUpdatedAt || 0).getTime()
         );
       }
-      if (sortBy === "Panels") {
+      if (sortBy === "Panels" || sortBy === "Most Panels") {
         const panelsA = a.chapters.reduce(
           (acc, c) => acc + (c.panels_count || 0),
           0
@@ -290,16 +337,35 @@ export default function useProjectsPage(): ProjectsPageState {
     }
 
     if (statusFilter && statusFilter !== "All" && !isAiTab) {
-      result = result.filter((p) => {
-        const status = (p.status || "").toLowerCase();
-        if (statusFilter.toLowerCase() === "ready") return status === "completed";
-        if (statusFilter.toLowerCase() === "draft") return status !== "completed";
-        return true;
-      });
+      result = result.filter((p) =>
+        matchesStatusFilter(p.status, statusFilter)
+      );
     }
 
+    result.sort((a, b) => {
+      if (sortBy === "Newest") {
+        return (
+          new Date(b.created_at || 0).getTime() -
+          new Date(a.created_at || 0).getTime()
+        );
+      }
+      if (sortBy === "Oldest") {
+        return (
+          new Date(a.created_at || 0).getTime() -
+          new Date(b.created_at || 0).getTime()
+        );
+      }
+      if (sortBy === "Panels" || sortBy === "Most Panels") {
+        return (b.panels_count || 0) - (a.panels_count || 0);
+      }
+      if (sortBy === "Alphabetical" || sortBy === "A-Z") {
+        return (a.title || "").localeCompare(b.title || "");
+      }
+      return 0;
+    });
+
     return result;
-  }, [projects, searchQuery, genreFilter, statusFilter, isAiTab]);
+  }, [projects, searchQuery, genreFilter, statusFilter, isAiTab, sortBy]);
 
   const filteredAiSeries = useMemo(() => {
     let result = [...aiSeriesList];

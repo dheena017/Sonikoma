@@ -53,8 +53,6 @@ const ROUTE_PREFETCH_MAP: Record<string, () => Promise<any>> = {
     import("@/features/creative/agent/pages/CreativeAgentPage"),
   "/creative-suite/thumbnails": () =>
     import("@/features/creative/thumbnails/pages/CreativeThumbnailPage"),
-  "/creative-suite/translation": () =>
-    import("@/features/creative/translation/pages/TranslationPage"),
   "/creative-suite/youtube": () =>
     import("@/features/creative/youtube/pages/YouTubePage"),
   "/settings/account": () =>
@@ -107,6 +105,19 @@ export function useAppRouter(props?: UseAppRouterProps) {
       document.documentElement.setAttribute("data-theme", activeTheme);
       localStorage.setItem("ai_comic_theme", activeTheme);
     }
+  }, [activeTheme]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleThemeChanged = (e: Event) => {
+      const next = (e as CustomEvent<{ theme?: string }>).detail?.theme;
+      if (next && next !== activeTheme) {
+        setActiveTheme(next);
+      }
+    };
+    window.addEventListener("studio-theme-changed", handleThemeChanged);
+    return () =>
+      window.removeEventListener("studio-theme-changed", handleThemeChanged);
   }, [activeTheme]);
 
   // Idle prefetch primary route code bundles for instantaneous (0ms) page switches

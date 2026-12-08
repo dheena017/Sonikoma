@@ -11,6 +11,8 @@ import {
   Download,
   X,
   Volume2,
+  PanelLeft,
+  PanelLeftClose,
 } from"lucide-react";
 import EditorHeaderFrame from"@/features/workspace/shell/components/EditorHeaderFrame";
 import StoryboardFilterBar, {
@@ -52,6 +54,9 @@ interface StoryboardHeaderProps {
   filterStatus?: string;
   setFilterStatus?: (status: string) => void;
   filterCounts?: StoryboardFilterCounts;
+  hasEpisodeGroups?: boolean;
+  isSidebarCollapsed?: boolean;
+  setIsSidebarCollapsed?: (collapsed: boolean) => void;
 }
 
 export default function StoryboardHeader({
@@ -86,6 +91,9 @@ export default function StoryboardHeader({
   filterStatus ="all",
   setFilterStatus,
   filterCounts,
+  hasEpisodeGroups = false,
+  isSidebarCollapsed = false,
+  setIsSidebarCollapsed,
 }: StoryboardHeaderProps) {
   const isFiltered =
     Boolean(searchQuery?.trim()) ||
@@ -276,27 +284,62 @@ export default function StoryboardHeader({
 
   // Standard Mode Left Title Block
   const titleBlock = (
-    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-      <div className="h-8 w-8 rounded-xl bg-[#3B82F6] flex items-center justify-center shrink-0 shadow-md">
-        <Film className="h-4 w-4 text-white" />
+    <div className="flex items-center gap-2 min-w-0 shrink-0">
+      {hasEpisodeGroups && setIsSidebarCollapsed && (
+        <>
+          <button
+            type="button"
+            onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+            title={
+              isSidebarCollapsed
+                ? "Show Sequence Navigator"
+                : "Hide Sequence Navigator"
+            }
+            aria-label={
+              isSidebarCollapsed
+                ? "Show Sequence Navigator"
+                : "Hide Sequence Navigator"
+            }
+            aria-expanded={!isSidebarCollapsed}
+            className={`h-8 px-2.5 rounded-xl text-[11px] font-bold font-mono flex items-center gap-1.5 border transition-all cursor-pointer shrink-0 whitespace-nowrap active:scale-95 ${
+              !isSidebarCollapsed
+                ? "bg-[#3B82F6]/15 border-[#3B82F6]/40 text-[#60A5FA] hover:bg-[#3B82F6]/25"
+                : "bg-[#161616] border-[#2F2F2F] text-neutral-300 hover:text-white hover:border-neutral-600"
+            }`}
+          >
+            {isSidebarCollapsed ? (
+              <PanelLeft className="w-3.5 h-3.5 shrink-0" />
+            ) : (
+              <PanelLeftClose className="w-3.5 h-3.5 shrink-0" />
+            )}
+            <span className="hidden xl:inline">Sequences</span>
+          </button>
+          <div className="h-5 w-px bg-[#2F2F2F] shrink-0" />
+        </>
+      )}
+
+      <div className="h-7 w-7 rounded-lg bg-[#3B82F6] flex items-center justify-center shrink-0 shadow-md">
+        <Film className="h-3.5 w-3.5 text-white" />
       </div>
-      <div className="flex items-center gap-2 flex-wrap min-w-0">
-        <h3 className="text-xs sm:text-sm font-black text-white uppercase tracking-[0.16em] font-mono truncate">
+      <div className="flex items-center gap-2 min-w-0">
+        <h3 className="text-xs font-black text-white uppercase tracking-[0.14em] font-mono truncate">
           Storyboard
         </h3>
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-[10px] font-bold text-blue-400 font-mono shrink-0">
-          <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
+        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#3B82F6]/15 border border-[#3B82F6]/30 text-[10px] font-bold text-[#93C5FD] font-mono shrink-0">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6]" />
           {filteredCount !== undefined && filteredCount !== panelsLength
-            ? `${filteredCount} / ${panelsLength}`
+            ? `${filteredCount}/${panelsLength}`
             : panelsLength}{" "}
-          {panelsLength === 1 ? "Scene" : "Scenes"}
+          <span className="hidden 2xl:inline">
+            {panelsLength === 1 ? "Scene" : "Scenes"}
+          </span>
         </span>
       </div>
     </div>
   );
 
   const rightBlock = (
-    <div className="flex flex-wrap items-center justify-end gap-1.5 min-w-0">
+    <div className="flex flex-wrap xl:flex-nowrap items-center justify-end gap-1.5 min-w-0">
       <div className="flex items-center shrink-0">
         {centerBlock}
       </div>
@@ -323,9 +366,9 @@ export default function StoryboardHeader({
           )}
           <span className="hidden xl:inline">
             {isAllSelected
-              ? "Deselect All"
+              ? "Deselect"
               : isFiltered
-              ? "Select Filtered"
+              ? "Filtered"
               : "Select All"}
           </span>
         </button>
@@ -344,7 +387,7 @@ export default function StoryboardHeader({
               isAnalyzingAll ? "animate-spin text-white" : ""
             }`}
           />
-          <span className="hidden xl:inline">Analyze Sequence</span>
+          <span className="hidden xl:inline">Analyze</span>
         </button>
       )}
 
@@ -362,7 +405,7 @@ export default function StoryboardHeader({
             }`}
           />
           <span className="hidden xl:inline">
-            {isGeneratingAudio ? "Generating Audio..." : "Generate Audio"}
+            {isGeneratingAudio ? "Generating..." : "Audio"}
           </span>
         </button>
       )}
@@ -388,7 +431,7 @@ export default function StoryboardHeader({
     <EditorHeaderFrame
       left={titleBlock}
       right={rightBlock}
-      className="!flex-wrap items-center gap-2 !p-2 sm:!px-3 sm:!py-2"
+      className="!flex-wrap xl:!flex-nowrap items-center gap-2 !px-3 !py-2 !overflow-visible"
     />
   );
 }

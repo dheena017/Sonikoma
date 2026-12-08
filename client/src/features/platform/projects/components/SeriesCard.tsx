@@ -82,7 +82,7 @@ export default function SeriesCard({
   const seriesStatus = series.latestChapter?.status || "Draft";
   const statusColor = statusColors[seriesStatus] || statusColors["Draft"];
 
-  const SourceIcon = getSourceIcon(series.latestChapter?.url) || FolderOpen;
+  const SourceIcon = getSourceIcon(series.latestChapter?.url || "") || FolderOpen;
 
   const isProcessing =
     series.latestChapter?.status?.toLowerCase() === "processing";
@@ -94,10 +94,10 @@ export default function SeriesCard({
         isSelected
           ? "border-[#3B82F6] shadow-lg shadow-black/50"
           : "border-[#2F2F2F] hover:border-neutral-600"
-      } rounded-2xl overflow-hidden cursor-pointer shadow-md`}
+      } rounded-xl overflow-hidden cursor-pointer shadow-md`}
     >
       {/* ─── Thumbnail / Header Section ────────────────── */}
-      <div className="relative aspect-[16/9] w-full bg-neutral-950 overflow-hidden flex-shrink-0 rounded-t-2xl">
+      <div className="relative h-24 w-full bg-neutral-950 overflow-hidden flex-shrink-0 rounded-t-xl">
         {/* Selection checkbox overlay */}
         {showSelection && (
           <div
@@ -151,7 +151,7 @@ export default function SeriesCard({
         )}
 
         {/* Top badges row */}
-        <div className="absolute top-2 right-2 z-10 flex items-center gap-1">
+        <div className="absolute top-1.5 right-1.5 z-10 flex items-center gap-1">
           {/* Status badge */}
           <div
             className={`px-1.5 py-0.5 text-[8.5px] font-black uppercase tracking-wider rounded-full border backdrop-blur-md shadow-md ${statusColor}`}
@@ -171,7 +171,7 @@ export default function SeriesCard({
               }}
               aria-label="Series actions & options"
               title="Series actions & options"
-              className="w-6 h-6 rounded-full bg-black/70 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-white/20 hover:border-neutral-700 transition-all flex items-center justify-center cursor-pointer active:scale-90 shadow-lg backdrop-blur-md"
+              className="w-5 h-5 rounded-full bg-black/70 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-white/20 hover:border-neutral-700 transition-all flex items-center justify-center cursor-pointer active:scale-90 shadow-lg backdrop-blur-md"
             >
               <MoreVertical className="w-3 h-3" />
             </button>
@@ -179,8 +179,8 @@ export default function SeriesCard({
         </div>
 
         {/* Bottom thumbnail badges */}
-        <div className="absolute bottom-1.5 inset-x-2 z-10 flex items-center justify-between pointer-events-none">
-          <div className="px-1.5 py-0.5 bg-black/80 backdrop-blur-md border border-white/15 rounded-md text-[9px] font-extrabold text-white tracking-wider shadow-lg flex items-center gap-1 font-mono">
+        <div className="absolute bottom-1.5 inset-x-1.5 z-10 flex items-center justify-between pointer-events-none">
+          <div className="px-1.5 py-0.5 bg-black/80 backdrop-blur-md border border-white/15 rounded text-[8.5px] font-extrabold text-white tracking-wider shadow-lg flex items-center gap-1 font-mono">
             <Layers className="w-2.5 h-2.5 text-[#3B82F6]" />
             <span>
               {series.chapterCount}{" "}
@@ -188,7 +188,7 @@ export default function SeriesCard({
             </span>
           </div>
 
-          <div className="px-1.5 py-0.5 bg-black/80 backdrop-blur-md border border-white/15 rounded-md text-[9px] font-bold text-[#60A5FA] tracking-wider shadow-lg flex items-center gap-1 font-mono">
+          <div className="px-1.5 py-0.5 bg-black/80 backdrop-blur-md border border-white/15 rounded text-[8.5px] font-bold text-[#60A5FA] tracking-wider shadow-lg flex items-center gap-1 font-mono">
             <Clock className="w-2.5 h-2.5 text-[#3B82F6]" />
             <span>{timeAgo(series.latestUpdatedAt || "")}</span>
           </div>
@@ -323,12 +323,12 @@ export default function SeriesCard({
       </FloatingMenuPortal>
 
       {/* ─── Card Body ─────────────────────────────────── */}
-      <div className="p-3 flex flex-col flex-1 gap-1.5 relative z-10">
+      <div className="p-2.5 flex flex-col flex-1 gap-1 relative z-10">
         {/* Source label */}
-        <div className="flex items-center gap-1.5">
-          <SourceIcon className="h-3 w-3 text-neutral-500 shrink-0" />
-          <span className="text-[9.5px] text-neutral-500 font-mono tracking-wider uppercase truncate">
-            {getSourceName(series.latestChapter?.url)}
+        <div className="flex items-center gap-1">
+          <SourceIcon className="h-2.5 w-2.5 text-neutral-500 shrink-0" />
+          <span className="text-[9px] text-neutral-500 font-mono tracking-wider uppercase truncate">
+            {getSourceName(series.latestChapter?.url || "")}
           </span>
         </div>
 
@@ -343,12 +343,12 @@ export default function SeriesCard({
                 onSaveRename?.(series.id, e.currentTarget.value);
             }}
             autoFocus
-            className="text-sm font-bold text-white bg-neutral-800 border border-neutral-700 rounded-md px-2 py-1 w-full"
+            className="text-xs font-bold text-white bg-neutral-800 border border-neutral-700 rounded-md px-2 py-0.5 w-full"
             onClick={(e) => e.stopPropagation()}
           />
         ) : (
           <h3
-            className="text-sm font-bold text-white leading-snug line-clamp-1"
+            className="text-[13px] font-bold text-white leading-snug line-clamp-1"
             title={titleText}
           >
             {titleText}
@@ -356,29 +356,29 @@ export default function SeriesCard({
         )}
 
         {/* Genre + Author row */}
-        <div className="flex items-center gap-1.5 min-w-0 text-xs">
+        <div className="flex items-center gap-1.5 min-w-0 text-[10px]">
           {series.genre && (
-            <span className="text-[10px] bg-[#3B82F6]/20 text-[#60A5FA] border border-[#3B82F6]/30 px-1.5 py-0.5 rounded-md font-bold shrink-0">
+            <span className="text-[9.5px] bg-[#3B82F6]/20 text-[#60A5FA] border border-[#3B82F6]/30 px-1.5 py-0.5 rounded font-bold shrink-0">
               {series.genre}
             </span>
           )}
           {series.author && (
-            <span className="text-[11px] text-neutral-400 font-medium truncate min-w-0">
+            <span className="text-[10px] text-neutral-400 font-medium truncate min-w-0">
               {series.author}
             </span>
           )}
         </div>
 
         {/* ─── Footer ───────────────────────────────────── */}
-        <div className="pt-2 mt-auto flex items-center justify-between gap-2 border-t border-neutral-800/80">
+        <div className="pt-1.5 mt-auto flex items-center justify-between gap-1.5 border-t border-neutral-800/80">
           {/* Chapters Count */}
           <div
-            className="flex items-center gap-1.5 text-neutral-300 font-mono text-[11px] truncate"
+            className="flex items-center gap-1 text-neutral-300 font-mono text-[10px] truncate"
             title={`${series.chapterCount} ${
               series.chapterCount === 1 ? "Chapter" : "Chapters"
             }`}
           >
-            <Layers className="h-3 w-3 text-[#3B82F6] shrink-0" />
+            <Layers className="h-2.5 w-2.5 text-[#3B82F6] shrink-0" />
             <span className="font-bold text-white whitespace-nowrap">
               {series.chapterCount}{" "}
               {series.chapterCount === 1 ? "chapter" : "chapters"}
@@ -392,10 +392,10 @@ export default function SeriesCard({
               e.stopPropagation();
               onOpenSeries(series);
             }}
-            className="inline-flex items-center justify-center gap-1 h-6.5 px-2.5 rounded-lg border border-blue-400/30 bg-[#2563EB] hover:bg-[#1D4ED8] text-[11px] font-bold text-white transition-all cursor-pointer shadow-sm active:scale-95 shrink-0"
+            className="inline-flex items-center justify-center gap-1 h-6 px-2 rounded-md border border-blue-400/30 bg-[#2563EB] hover:bg-[#1D4ED8] text-[10px] font-bold text-white transition-all cursor-pointer shadow-sm active:scale-95 shrink-0"
           >
             <span>Explore</span>
-            <ArrowRight className="w-3 h-3 text-white" />
+            <ArrowRight className="w-2.5 h-2.5 text-white" />
           </button>
         </div>
       </div>

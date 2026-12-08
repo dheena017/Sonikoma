@@ -1,10 +1,10 @@
 import React from "react";
-import { PanelLeft, PanelLeftClose } from "lucide-react";
 import { GeneratedPanel } from "@/shared/types";
 import {
   formatDisplayEpisodeLabel,
   getSortedEpisodeGroups,
 } from "@/features/workspace/imported-assets/components/ImportedAssetsDeck";
+import { groupPanelsByEpisode } from "@/features/workspace/storyboard/utils/panelGrouping";
 
 type EpisodeGroupRecord = {
   episodeLabel: string;
@@ -43,224 +43,167 @@ const StoryboardSidebar = ({
   hoveredTimelineEpIdx,
   setHoveredTimelineEpIdx,
   isCollapsed = false,
-  setIsCollapsed,
 }: StoryboardSidebarProps) => {
   const safeEpisodeGroups = episodeGroups.length > 0 ? episodeGroups : [];
 
   if (isCollapsed) {
-    return (
-      <aside className="bg-[#0d0d12] border border-neutral-800 rounded-2xl p-2 shrink-0 shadow-xl flex flex-col items-center gap-2 self-start transition-all duration-300 w-10">
-        <button
-          type="button"
-          onClick={() => setIsCollapsed?.(false)}
-          title="Open Storyboard Navigator"
-          className="w-full flex flex-col items-center gap-2 pt-2 cursor-pointer group active:scale-95 active:duration-75 [touch-action:manipulation]"
-        >
-          <PanelLeft className="w-4 h-4 text-neutral-400 group-hover:text-white transition-colors duration-75" />
-          <span
-            className="text-[8px] font-black font-mono uppercase text-neutral-500 group-hover:text-[#60A5FA] transition-colors duration-75 tracking-widest"
-            style={{
-              writingMode: "vertical-rl",
-              textOrientation: "mixed",
-              transform: "rotate(180deg)",
-            }}
-          >
-            Sequences
-          </span>
-        </button>
-      </aside>
-    );
+    return null;
   }
 
   return (
-    <aside className="w-full lg:w-64 bg-[#0d0d12] border border-neutral-800 rounded-2xl p-3 shrink-0 shadow-[0_16px_40px_rgba(0,0,0,0.38)] flex flex-col self-start transition-all duration-300">
-      <div className="flex items-center justify-between border-b border-neutral-800 pb-2.5 mb-3">
-        <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-blue-400 animate-pulse" />
-          <h4 className="text-[10px] font-black text-white uppercase tracking-[0.2em] font-mono">
-            Storyboard
-          </h4>
+    <aside className="relative w-full lg:w-64 xl:w-[272px] lg:h-full lg:max-h-full bg-[#141414] border border-[#2F2F2F] rounded-2xl p-3 shrink-0 shadow-xl flex flex-col gap-2.5 overflow-hidden transition-all duration-300">
+      <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#3B82F6] via-[#60A5FA] to-[#3B82F6] opacity-80 pointer-events-none" />
+      <div className="relative flex items-center justify-between gap-2 border-b border-[#2F2F2F] pb-2.5 pt-0.5 shrink-0">
+        <div className="min-w-0 flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-[#3B82F6] shrink-0" />
+          <div className="min-w-0 flex items-baseline gap-2">
+            <h4 className="text-xs font-black text-white uppercase tracking-wider font-mono truncate">
+              Sequences
+            </h4>
+            <span className="text-[10px] text-neutral-400 font-mono shrink-0">
+              {safeEpisodeGroups.length} loaded
+            </span>
+          </div>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           {safeEpisodeGroups.length > 0 && (
             <button
               type="button"
               onClick={() => setTimelineEpSortAscending((prev) => !prev)}
               title="Toggle Sort Order (Ascending / Descending)"
-              className="px-2 py-0.5 text-[9px] font-mono font-bold bg-neutral-900 hover:bg-neutral-800 text-blue-400 border border-neutral-800 rounded-lg transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer"
+              className="px-2 py-0.5 text-[9px] font-mono font-bold bg-[#1A1A1A] hover:bg-[#242424] text-[#60A5FA] border border-[#2F2F2F] rounded-lg transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer"
             >
-              {timelineEpSortAscending ? "1 → N" : "N → 1"}
-            </button>
-          )}
-          {setIsCollapsed && (
-            <button
-              type="button"
-              onClick={() => setIsCollapsed(true)}
-              title="Collapse Navigator"
-              className="w-6 h-6 flex items-center justify-center rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-neutral-700 text-neutral-500 hover:text-white transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer"
-            >
-              <PanelLeftClose className="w-3.5 h-3.5" />
+              {timelineEpSortAscending ? "1→N" : "N→1"}
             </button>
           )}
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 flex-1 min-h-0">
-        <div className="relative">
-          <input
-            type="text"
-            value={timelineEpSearchQuery}
-            onChange={(e) => setTimelineEpSearchQuery(e.target.value)}
-            placeholder="Filter sequence..."
-            className="w-full bg-neutral-900/80 border border-neutral-800 rounded-xl px-3 py-1.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-neutral-600 font-mono transition-colors duration-75"
-          />
-          {timelineEpSearchQuery && (
-            <button
-              type="button"
-              onClick={() => setTimelineEpSearchQuery("")}
-              className="absolute right-2.5 top-1.5 text-neutral-400 hover:text-white text-xs font-bold cursor-pointer transition-colors duration-75 active:scale-90 active:duration-75 [touch-action:manipulation]"
-            >
-              ✕
-            </button>
-          )}
-        </div>
-
-        <div className="rounded-xl border border-neutral-800 bg-neutral-950/60 p-2">
-          <div className="flex items-center justify-between text-[9px] font-black text-neutral-400 uppercase tracking-widest font-mono mb-2">
-            <span>Sequence</span>
-            <span>
-              {safeEpisodeGroups.length > 0 ? safeEpisodeGroups.length : "All"}
-            </span>
-          </div>
-
+      {/* Search Bar */}
+      <div className="relative shrink-0">
+        <input
+          type="text"
+          value={timelineEpSearchQuery}
+          onChange={(e) => setTimelineEpSearchQuery(e.target.value)}
+          placeholder="Search sequences..."
+          className="w-full bg-[#0E0E0E] border border-[#2F2F2F] rounded-xl px-3 py-1.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#3B82F6]/60 font-mono transition-all"
+        />
+        {timelineEpSearchQuery && (
           <button
             type="button"
-            onClick={() => setSelectedTimelineEp("all")}
-            className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors duration-75 active:scale-[0.98] active:duration-75 [touch-action:manipulation] text-left cursor-pointer border ${
-              selectedTimelineEp === "all"
-                ? "bg-blue-600/20 border-blue-500/40 text-blue-200 shadow-sm"
-                : "bg-neutral-900/60 border-neutral-800 text-neutral-400 hover:text-white hover:bg-neutral-800/80"
-            }`}
+            onClick={() => setTimelineEpSearchQuery("")}
+            className="absolute right-2.5 top-1.5 text-neutral-400 hover:text-white text-xs font-bold cursor-pointer"
           >
-            <span className="truncate">All Scenes</span>
-            <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-neutral-955 text-neutral-300 border border-neutral-700 shrink-0">
-              {safeEpisodeGroups.length > 0
-                ? safeEpisodeGroups.reduce((acc, g) => acc + g.count, 0)
-                : panels.length}
-              f
-            </span>
+            ✕
           </button>
-        </div>
-
-        {safeEpisodeGroups.length > 0 ? (
-          <div className="flex flex-col gap-2 pt-2 border-t border-neutral-800 flex-1 min-h-0">
-            <div className="flex items-center justify-between text-[9px] font-black text-neutral-400 uppercase tracking-widest font-mono shrink-0">
-              <span>Episodes</span>
-              <span>({safeEpisodeGroups.length})</span>
-            </div>
-
-            <div className="flex-1 min-h-0 space-y-1.5 overflow-y-auto overflow-x-hidden p-1 custom-scrollbar">
-              {(() => {
-                const rawSorted = getSortedEpisodeGroups(safeEpisodeGroups);
-                const sorted = timelineEpSortAscending
-                  ? rawSorted
-                  : [...rawSorted].reverse();
-                const filtered = sorted.filter(({ grp }) => {
-                  if (!timelineEpSearchQuery.trim()) return true;
-                  return formatDisplayEpisodeLabel(grp.episodeLabel)
-                    .toLowerCase()
-                    .includes(timelineEpSearchQuery.toLowerCase());
-                });
-
-                return filtered.map(({ grp, originalIdx }) => {
-                  const isSelected = selectedTimelineEp === originalIdx;
-                  const epPanels = panels.filter((panel, globalIdx) => {
-                    if (panel.episode_label) {
-                      return panel.episode_label === grp.episodeLabel;
-                    }
-                    return (
-                      globalIdx >= grp.startIndex &&
-                      globalIdx < grp.startIndex + grp.count
-                    );
-                  });
-
-                  const durationStr = `${grp.count * 4}s`;
-
-                  return (
-                    <div
-                      key={`timeline-ep-wrapper-${originalIdx}`}
-                      className="relative group/ep"
-                    >
-                      <button
-                        type="button"
-                        title={`${formatDisplayEpisodeLabel(
-                          grp.episodeLabel
-                        )} — ${grp.count} frames · ${durationStr} · ${
-                          epPanels.length
-                        } panels`}
-                        onClick={() => {
-                          setSelectedTimelineEp(originalIdx);
-                          if (grp.startIndex !== undefined) {
-                            setCurrentPanelIndex(grp.startIndex);
-                          }
-                        }}
-                        onMouseEnter={() =>
-                          setHoveredTimelineEpIdx(originalIdx)
-                        }
-                        onMouseLeave={() => setHoveredTimelineEpIdx(null)}
-                        className={`w-full flex flex-col gap-1 px-3 py-2 rounded-xl text-xs font-mono font-bold transition-colors duration-75 active:scale-[0.98] active:duration-75 [touch-action:manipulation] text-left border cursor-pointer ${
-                          isSelected
-                            ? "bg-blue-600/20 border-blue-500/40 text-blue-100 shadow-sm"
-                            : "bg-neutral-900/50 border-neutral-800 text-neutral-350 hover:text-white hover:bg-neutral-800/80"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-1.5 w-full">
-                          <div className="flex items-center gap-2 truncate">
-                            <span
-                              className={`h-2 w-2 rounded-full shrink-0 ${
-                                isSelected
-                                  ? "bg-blue-400 animate-pulse"
-                                  : "bg-emerald-500/80"
-                              }`}
-                            />
-                            <span className="truncate">
-                              {formatDisplayEpisodeLabel(grp.episodeLabel)}
-                            </span>
-                          </div>
-                          <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-neutral-955 text-neutral-300 border border-neutral-700 shrink-0">
-                            {grp.count}f
-                          </span>
-                        </div>
-
-                        <div className="flex items-center justify-between text-[9px] text-neutral-400 font-normal pl-4 pt-0.5">
-                          <span>⏱️ {durationStr}</span>
-                          <span className="text-emerald-400 font-bold uppercase tracking-wider text-[8px]">
-                            ✓ Sequenced
-                          </span>
-                        </div>
-                      </button>
-                    </div>
-                  );
-                });
-              })()}
-            </div>
-          </div>
-        ) : (
-          <div className="rounded-xl border border-dashed border-neutral-800 bg-neutral-950/40 p-3 text-[10px] text-neutral-400 font-mono">
-            No episode sequence loaded yet. Panels will appear here when
-            grouped.
-          </div>
         )}
+      </div>
 
+      {/* Sequence Scroll List */}
+      <div className="flex-1 min-h-0 max-h-[320px] lg:max-h-none overflow-y-auto overflow-x-hidden pr-0.5 space-y-1.5 custom-scrollbar">
         <button
           type="button"
-          onClick={() => {
-            addNotification?.("All Storyboard panels selected", "info");
-          }}
-          className="w-full px-3 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-xs font-mono font-bold text-neutral-300 border border-neutral-800 text-center transition-colors duration-75 active:scale-95 active:duration-75 [touch-action:manipulation] cursor-pointer truncate"
+          onClick={() => setSelectedTimelineEp("all")}
+          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-mono font-bold transition-all text-left cursor-pointer border ${
+            selectedTimelineEp === "all"
+              ? "bg-[#1A2438] border-[#3B82F6]/60 text-white"
+              : "bg-[#181818] border-[#2F2F2F] text-neutral-300 hover:text-white hover:bg-[#202020]"
+          }`}
         >
-          ✅ Select All Scenes
+          <span className="truncate">All Scenes</span>
+          <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-[#0E0E0E] text-[#60A5FA] border border-[#2F2F2F] shrink-0">
+            {panels.length}p
+          </span>
         </button>
+
+        {safeEpisodeGroups.length > 0 ? (
+          (() => {
+            const groupedBuckets = groupPanelsByEpisode(panels, safeEpisodeGroups);
+            const rawSorted = getSortedEpisodeGroups(safeEpisodeGroups);
+            const sorted = timelineEpSortAscending
+              ? rawSorted
+              : [...rawSorted].reverse();
+            const filtered = sorted.filter(({ grp }) => {
+              if (!timelineEpSearchQuery.trim()) return true;
+              return formatDisplayEpisodeLabel(grp.episodeLabel)
+                .toLowerCase()
+                .includes(timelineEpSearchQuery.toLowerCase());
+            });
+
+            return filtered.map(({ grp, originalIdx }) => {
+              const isSelected = selectedTimelineEp === originalIdx;
+              const epPanels = groupedBuckets.get(originalIdx) || [];
+              const totalSec = Math.round(
+                epPanels.reduce((acc, p) => acc + (p.duration || 4), 0)
+              );
+              const durationStr = `${totalSec}s`;
+
+              return (
+                <button
+                  key={`timeline-ep-wrapper-${originalIdx}`}
+                  type="button"
+                  title={`${formatDisplayEpisodeLabel(
+                    grp.episodeLabel
+                  )} — ${epPanels.length} panels (${grp.count} frames)`}
+                  onClick={() => {
+                    setSelectedTimelineEp(originalIdx);
+                    if (epPanels.length > 0) {
+                      const firstIdx = panels.indexOf(epPanels[0]);
+                      if (firstIdx !== -1) {
+                        setCurrentPanelIndex(firstIdx);
+                      }
+                    }
+                  }}
+                  onMouseEnter={() => setHoveredTimelineEpIdx(originalIdx)}
+                  onMouseLeave={() => setHoveredTimelineEpIdx(null)}
+                  className={`w-full flex flex-col gap-1.5 p-2.5 rounded-xl border transition-all text-left cursor-pointer ${
+                    isSelected
+                      ? "bg-[#181E2E] border-[#3B82F6]/70 shadow-sm"
+                      : "bg-[#181818]/80 border-[#262626] hover:border-[#3A3A3A] hover:bg-[#1E1E1E]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 w-full">
+                    <span
+                      className={`text-[11px] font-bold font-mono truncate transition-colors ${
+                        isSelected ? "text-[#60A5FA]" : "text-neutral-200"
+                      }`}
+                    >
+                      {formatDisplayEpisodeLabel(grp.episodeLabel)}
+                    </span>
+                    <span
+                      className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border shrink-0 ${
+                        epPanels.length > 0
+                          ? "bg-[#3B82F6]/15 border-[#3B82F6]/40 text-[#60A5FA]"
+                          : "bg-[#101010] border-[#2F2F2F] text-neutral-400"
+                      }`}
+                    >
+                      {epPanels.length}p
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
+                    <span className="text-neutral-400">
+                      {grp.count} frames
+                    </span>
+                    <span
+                      className={
+                        epPanels.length > 0
+                          ? "text-[#60A5FA] font-bold"
+                          : "text-neutral-500"
+                      }
+                    >
+                      {epPanels.length > 0 ? durationStr : "Empty"}
+                    </span>
+                  </div>
+                </button>
+              );
+            });
+          })()
+        ) : (
+          <div className="rounded-xl border border-dashed border-[#2F2F2F] bg-[#0E0E0E]/60 p-3 text-[10px] text-neutral-400 font-mono">
+            No episode sequence loaded yet.
+          </div>
+        )}
       </div>
     </aside>
   );

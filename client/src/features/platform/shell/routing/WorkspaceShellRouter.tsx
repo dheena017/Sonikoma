@@ -1,5 +1,8 @@
 import React from "react";
-import { getHumanEditorPath } from "@/shared/utils/workspaceNavigation";
+import {
+  getHumanEditorPath,
+  resolveWorkspaceReturnPath,
+} from "@/shared/utils/workspaceNavigation";
 import { useProjectStore } from "@/features/platform/projects/store/useProjectStore";
 import MainLayout from "@/features/platform/shell/components/MainLayout";
 import WorkspacePageViews from "./WorkspacePageViews";
@@ -247,7 +250,6 @@ export default function WorkspaceShellRouter(
         cleanPath.startsWith("/editor/"),
       isAISeriesConstructorPath: cleanPath === "/creative-suite/ai-series",
       isAISeriesStudioPath: cleanPath.startsWith("/creative-suite/ai-series/"),
-      isPanelAssistantPath: cleanPath === "/creative-suite/translation",
       isCreativeAgentPath: cleanPath === "/creative-suite/agent",
       isThumbnailStudioPath: cleanPath === "/creative-suite/thumbnails",
       isYouTubePath: cleanPath === "/creative-suite/youtube",
@@ -272,7 +274,6 @@ export default function WorkspaceShellRouter(
     isAISeriesStudioPath,
     isAISeriesConstructorPath,
     isEditorPath,
-    isPanelAssistantPath,
     isCreativeAgentPath,
     isThumbnailStudioPath,
     isYouTubePath,
@@ -346,8 +347,25 @@ export default function WorkspaceShellRouter(
     }
   }, [cleanPath, navigateTo]);
 
-  // Redirect legacy /editor or draft URLs back to canonical /scraper/editor routes
+  // Redirect legacy /creative-suite/translation and /editor URLs back to canonical /scraper/editor routes
   React.useEffect(() => {
+    if (cleanPath === "/creative-suite/translation") {
+      const incomingParams = new URLSearchParams(window.location.search);
+      const baseEditorPath = resolveWorkspaceReturnPath({
+        projectId,
+        seriesSlug: seriesSlugState,
+        chapterSlug: chapterSlugState,
+      });
+      const targetUrl = new URL(baseEditorPath, window.location.origin);
+      targetUrl.searchParams.set("tab", "translation");
+      const incomingIdx = incomingParams.get("idx");
+      if (incomingIdx) {
+        targetUrl.searchParams.set("idx", incomingIdx);
+      }
+      navigateTo(`${targetUrl.pathname}${targetUrl.search}`);
+      return;
+    }
+
     if (
       cleanPath.startsWith("/editor/draft-") ||
       cleanPath === "/editor/draft" ||
@@ -428,12 +446,26 @@ export default function WorkspaceShellRouter(
         return;
       }
 
-      const humanPath = getHumanEditorPath({
+      const baseHumanPath = getHumanEditorPath({
         projectId: projId,
         seriesSlug: activeSeriesSlug,
         chapterSlug: activeChapterSlug,
         jobId: params.get("job_id"),
       });
+
+      const humanUrl = new URL(baseHumanPath, window.location.origin);
+      const activeTabParam = params.get("tab");
+      const activeIdxParam = params.get("idx");
+      if (activeTabParam) {
+        humanUrl.searchParams.set("tab", activeTabParam);
+      }
+      if (activeIdxParam && activeTabParam === "translation") {
+        humanUrl.searchParams.set("idx", activeIdxParam);
+      }
+      const humanQuery = humanUrl.searchParams.toString();
+      const humanPath = `${humanUrl.pathname}${
+        humanQuery ? `?${humanQuery}` : ""
+      }`;
 
       const currentFullUrl = window.location.pathname + window.location.search;
       if (

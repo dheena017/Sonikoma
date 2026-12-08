@@ -2,15 +2,12 @@ import React from"react";
 import { resolveWorkspaceReturnPath } from"@/shared/utils/workspaceNavigation";
 import {
   Layout,
-  Scissors,
-  Film,
   Layers,
   Settings,
   ArrowLeft,
-  Mic,
+  Languages,
   type LucideIcon,
-} from"lucide-react";
-import { useImageEditorStore } from"@/features/workspace/shell/hooks/useEditorState";
+} from "lucide-react";
 import CollapsibleSidebarFrame, {
   type SidebarNavGroupConfig,
 } from "@/shared/ui/common/CollapsibleSidebar";
@@ -66,13 +63,6 @@ const EditorSidebar = ({
       title:"Main",
       items: [
         {
-          id:"storyboard",
-          label:"Storyboard",
-          icon: Layers,
-          badge: panelsCount > 0 ? panelsCount : undefined,
-          type:"section",
-        },
-        {
           id:"assets",
           label:"Imported Assets",
           icon: Layout,
@@ -80,10 +70,17 @@ const EditorSidebar = ({
           type:"section",
         },
         {
-          id:"monitor",
-          label:"Video Preview",
-          icon: Film,
+          id:"storyboard",
+          label:"Storyboard",
+          icon: Layers,
+          badge: panelsCount > 0 ? panelsCount : undefined,
           type:"section",
+        },
+        {
+          id:"translation",
+          label:"Translation",
+          icon: Languages,
+          type:"link",
         },
       ],
     },
@@ -92,20 +89,8 @@ const EditorSidebar = ({
       items: [
         {
           id:"settings",
-          label:"Video Settings",
+          label:"Studio Settings",
           icon: Settings,
-          type:"link",
-        },
-        {
-          id:"audio-settings",
-          label:"Audio Settings",
-          icon: Mic,
-          type:"link",
-        },
-        {
-          id:"autocrop-settings",
-          label:"Auto-Crop Settings",
-          icon: Scissors,
           type:"link",
         },
       ],
@@ -139,13 +124,19 @@ const EditorSidebar = ({
         locationSearch || window.location.search
       );
       const activeTab = params.get("tab");
-      const isSettingsTab =
-        item.id === "settings" ||
-        item.id === "audio-settings" ||
-        item.id === "autocrop-settings";
-      const isActive = isSettingsTab
-        ? activeTab === item.id
-        : !activeTab && currentSection === item.id;
+      const isQueryTab =
+        item.id === "settings" || item.id === "translation";
+      const isSettingsTabActive =
+        activeTab === "settings" ||
+        activeTab === "video-settings" ||
+        activeTab === "audio-settings" ||
+        activeTab === "autocrop-settings";
+      const isActive =
+        item.id === "settings"
+          ? isSettingsTabActive
+          : isQueryTab
+          ? activeTab === item.id
+          : !activeTab && currentSection === item.id;
 
       return {
         id: item.id,
@@ -155,10 +146,12 @@ const EditorSidebar = ({
         isProcessing: item.isProcessing,
         active: isActive,
         onClick: () => {
-          if (!isSettingsTab) {
+          if (!isQueryTab) {
             const p = new URLSearchParams(window.location.search);
-            if (p.has("tab")) {
+            if (p.has("tab") || p.has("idx") || p.has("section")) {
               p.delete("tab");
+              p.delete("idx");
+              p.delete("section");
               const searchStr = p.toString();
               const newPath = `${window.location.pathname}${
                 searchStr ? "?" + searchStr : ""
@@ -169,12 +162,19 @@ const EditorSidebar = ({
                 window.history.pushState({}, "", newPath);
                 window.dispatchEvent(new Event("popstate"));
               }
+              window.dispatchEvent(new Event("locationchange"));
             }
           }
 
-          if (isSettingsTab) {
+          if (isQueryTab) {
             const p = new URLSearchParams(window.location.search);
             p.set("tab", item.id);
+            if (item.id !== "translation") {
+              p.delete("idx");
+            }
+            if (item.id !== "settings") {
+              p.delete("section");
+            }
             const newPath = `${window.location.pathname}?${p.toString()}`;
             if (navigateTo) {
               navigateTo(newPath);
@@ -182,17 +182,12 @@ const EditorSidebar = ({
               window.history.pushState({}, "", newPath);
               window.dispatchEvent(new Event("popstate"));
             }
+            window.dispatchEvent(new Event("locationchange"));
           } else {
-            if (item.id === "monitor") {
-              useImageEditorStore
-                .getState()
-                .setPlayerSettings({ isPlayerOpen: true });
-            }
             setCurrentSection(item.id);
             requestAnimationFrame(() => {
               setTimeout(() => {
                 const targetMap: Record<string, string[]> = {
-                  monitor: ["section-monitor", "section-monitor-placeholder"],
                   storyboard: [
                     "section-storyboard",
                     "section-timeline",

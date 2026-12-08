@@ -5,11 +5,13 @@ import type { DashboardStatsMetrics } from "../types";
 
 export interface DashboardStatsProps {
   stats: DashboardStatsMetrics;
+  aiSeriesCount?: number;
   loading?: boolean;
 }
 
 export default function DashboardStats({
   stats,
+  aiSeriesCount = 0,
   loading = false,
 }: DashboardStatsProps) {
   if (loading) {
@@ -31,39 +33,39 @@ export default function DashboardStats({
   const metricCards = [
     {
       id: "series",
-      label: `Total Series (${completedCount} Done)`,
+      label: `Total Series (${aiSeriesCount} AI · ${completedCount} Done)`,
       value: projectsCount,
       icon: Layers,
-      color: "text-[#3B82F6]",
-      bg: "bg-[#3B82F6]/10 border-[#3B82F6]/25",
+      color: "text-[#60A5FA]",
+      bg: "bg-[#3B82F6]/15 border-[#3B82F6]/30",
     },
     {
       id: "panels",
       label: "Panels Sliced",
       value: totalPanels.toLocaleString(),
       icon: Zap,
-      color: "text-[#F59E0B]",
-      bg: "bg-[#F59E0B]/10 border-[#F59E0B]/25",
+      color: "text-[#60A5FA]",
+      bg: "bg-[#3B82F6]/15 border-[#3B82F6]/30",
     },
     {
       id: "runtime",
       label: "Reel Duration",
       value: `~${estimatedRuntimeMinutes}m`,
       icon: Clock,
-      color: "text-[#10B981]",
-      bg: "bg-[#10B981]/10 border-[#10B981]/25",
+      color: "text-[#60A5FA]",
+      bg: "bg-[#3B82F6]/15 border-[#3B82F6]/30",
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
+    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       {/* 1-3. Standard Metric Summary Cards */}
       {metricCards.map((card) => {
         const Icon = card.icon;
         return (
           <div
             key={card.id}
-            className="p-3.5 sm:p-5 rounded-2xl bg-[#1E1E1E] border border-[#2F2F2F] shadow-md flex items-center gap-3 sm:gap-4 hover:border-neutral-700 hover:bg-[#252525] hover:-translate-y-1 hover:shadow-xl transition-all duration-200 group"
+            className="p-3.5 sm:p-5 rounded-2xl bg-[#161616] border border-[#2F2F2F] shadow-md flex items-center gap-3 sm:gap-4 hover:border-[#3B82F6]/45 hover:bg-[#1C1C1C] hover:-translate-y-0.5 hover:shadow-xl transition-all duration-200 group"
           >
             <div
               className={`w-9 h-9 sm:w-12 sm:h-12 rounded-xl border flex items-center justify-center shrink-0 ${card.bg} ${card.color}`}
@@ -83,18 +85,18 @@ export default function DashboardStats({
       })}
 
       {/* 4. Production Health Progress Card */}
-      <div className="p-3.5 sm:p-5 rounded-2xl bg-[#1E1E1E] border border-[#2F2F2F] shadow-md flex items-center gap-3 sm:gap-4 hover:border-neutral-700 hover:bg-[#252525] hover:-translate-y-1 hover:shadow-xl transition-all duration-200 group">
-        <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-[#3B82F6]/10 text-[#3B82F6] border border-[#3B82F6]/25 flex items-center justify-center shrink-0">
+      <div className="p-3.5 sm:p-5 rounded-2xl bg-[#161616] border border-[#2F2F2F] shadow-md flex items-center gap-3 sm:gap-4 hover:border-[#3B82F6]/45 hover:bg-[#1C1C1C] hover:-translate-y-0.5 hover:shadow-xl transition-all duration-200 group">
+        <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-[#3B82F6]/15 text-[#60A5FA] border border-[#3B82F6]/30 flex items-center justify-center shrink-0">
           <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between text-[10px] sm:text-xs font-mono text-[#9CA3AF] mb-1.5">
-            <span>Health</span>
-            <span className="font-bold text-[#E5E5E5] font-mono">
+            <span>Studio Health</span>
+            <span className="font-bold text-[#93C5FD] font-mono">
               {healthPercentage}%
             </span>
           </div>
-          <div className="w-full bg-[#121212] rounded-full h-2 overflow-hidden border border-[#2F2F2F]">
+          <div className="w-full bg-[#0A0A0A] rounded-full h-2 overflow-hidden border border-[#262626]">
             <div
               className="bg-[#3B82F6] h-full rounded-full transition-all duration-700"
               style={{ width: `${healthPercentage}%` }}
