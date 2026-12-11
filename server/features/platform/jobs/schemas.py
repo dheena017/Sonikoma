@@ -43,7 +43,7 @@ class JobType(str, Enum):
     OCR = "OCR"                                 # Speech bubble dialogue extraction
     OCR_B64 = "OCR_B64"                         # OCR from base64 image
     OCR_FULL = "OCR_FULL"                       # Full bounding-box dialogue map
-    TRANSCRIBE_AUDIO = "TRANSCRIBE_AUDIO"       # Whisper speech-to-text
+    MASTER_AUDIO = "MASTER_AUDIO"             # 6-Layer audio cleanup & mastering
 
     # ── AI Generation ─────────────────────────────────────────────────────────
     GENERATE_STORYBOARD = "GENERATE_STORYBOARD" # AI storyboard script generation
@@ -55,7 +55,7 @@ class JobType(str, Enum):
 
     # ── Audio ─────────────────────────────────────────────────────────────────
     SYNTHESIZE_AUDIO = "SYNTHESIZE_AUDIO"       # TTS voice synthesis
-    ANALYZE_AUDIO = "ANALYZE_AUDIO"             # Librosa audio analysis
+    ANALYZE_AUDIO = "ANALYZE_AUDIO"             # Acoustic waveform analysis
     MIX_AUDIO = "MIX_AUDIO"                     # Audio track mixing
 
     # ── Video ─────────────────────────────────────────────────────────────────

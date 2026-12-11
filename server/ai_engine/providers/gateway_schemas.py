@@ -72,40 +72,22 @@ class ImageRequest(BaseModel):
 
 class SynthesizeRequest(BaseModel):
     """
-    Unified text-to-speech request.
+    Unified text-to-speech request (Kokoro-82M int8 primary or Edge-TTS multilingual fallback).
     """
 
     provider: Optional[str] = Field(
-        "edge_tts",
-        description="TTS provider: edge_tts · elevenlabs",
+        "kokoro",
+        description="TTS provider: kokoro (default, Apache 2.0 int8 local) · edge_tts (multilingual & Tamil)",
     )
     text: str = Field(..., description="Text to synthesize.")
     voice: Optional[str] = Field(
         None,
         description="Voice name/ID. Uses provider default if omitted.",
     )
-    rate: Optional[str] = Field("+0%", description="Speech rate (Edge TTS only).")
+    speed: float = Field(1.0, ge=0.5, le=2.0, description="Speech speed multiplier.")
+    rate: Optional[str] = Field("+0%", description="Speech rate string (Edge TTS only).")
     pitch: Optional[str] = Field("+0Hz", description="Pitch offset (Edge TTS only).")
-    model_id: Optional[str] = Field(None, description="ElevenLabs model (e.g. eleven_multilingual_v2).")
-    api_key: Optional[str] = Field(None, description="Per-request API key override.")
-
-
-class TranscribeRequest(BaseModel):
-    """
-    Unified speech-to-text request via Whisper.
-    """
-
-    audio_path: str = Field(..., description="Absolute path to the audio file.")
-    model_name: Optional[str] = Field(
-        "base",
-        description="Whisper model size: tiny · base · small · medium · large",
-    )
-    language: Optional[str] = Field(None, description="ISO language code (None = auto-detect).")
-    task: Optional[str] = Field("transcribe", description="'transcribe' or 'translate'.")
-    output_format: Optional[str] = Field(
-        "text",
-        description="Output format: text · srt · vtt · json",
-    )
+    api_key: Optional[str] = Field(None, description="Optional key override.")
 
 
 class EmbedRequest(BaseModel):

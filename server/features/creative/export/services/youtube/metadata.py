@@ -97,14 +97,18 @@ Analyze:
 - Video Format: "{'Shorts (9:16 vertical)' if is_short else 'Standard (16:9 widescreen)'}"
 
 Generate high-CTR, viral YouTube metadata:
-1. "youtube_title": Catchy, curiosity-gap title (under 90 chars, all caps emphasis, include #Shorts if shorts).
-2. "youtube_description": Professional description with chapter recap summary, timestamps, and viral hashtags (#webtoon #manhwa #animerecap).
-3. "tags": 10-15 high-ranking YouTube search tags as a list of strings.
-4. "timestamps": List of timestamps like ["00:00 - Introduction", "01:30 - The Climax Battle", "03:45 - Ending Hook"].
+1. "youtube_title": Punchy clickable title (under 60 chars so it never truncates on mobile, include #Shorts if shorts).
+2. "titles": 3-5 clickable titles (each under 60 chars).
+3. "thumbnail_text": 2-4 punchy words complementing the title without repeating it.
+4. "youtube_description": Professional description with chapter recap summary, timestamps, and viral hashtags (#webtoon #manhwa #animerecap).
+5. "tags": 10-15 high-ranking YouTube search tags as a list of strings.
+6. "timestamps": List of timestamps like ["00:00 - Introduction", "01:30 - The Climax Battle", "03:45 - Ending Hook"].
 
 Return STRICT JSON:
 {{
   "youtube_title": "...",
+  "titles": ["...", "...", "..."],
+  "thumbnail_text": "IT AWAKENED",
   "youtube_description": "...",
   "tags": ["webtoon recap", "manhwa recap", "anime recap"],
   "timestamps": ["00:00 - Introduction", "01:15 - Rising Tension", "02:30 - Final Climax"]
@@ -119,7 +123,9 @@ Return STRICT JSON:
         fallback_title = f"{fallback_title[:80]} #Shorts"
 
     result_data = {
-        "youtube_title": fallback_title,
+        "youtube_title": fallback_title[:60],
+        "titles": [fallback_title[:60]],
+        "thumbnail_text": "NO MERCY",
         "youtube_description": f"Full story recap of {clean_title}.\n\nTIMESTAMPS:\n00:00 - Introduction\n01:15 - Climax Awakening\n02:30 - Cliffhanger\n\n#webtoon #manhwa #animerecap",
         "tags": [clean_genre.lower(), "webtoon recap", "manhwa recap", "anime recap", "op mc"],
         "timestamps": ["00:00 - Introduction", "01:15 - Climax Awakening", "02:30 - Cliffhanger Ending"],
@@ -147,7 +153,9 @@ Return STRICT JSON:
                 if res and len(res.strip()) > 5:
                     parsed = json.loads(_clean_json_text(res))
                     if isinstance(parsed, dict):
-                        result_data["youtube_title"] = parsed.get("youtube_title", result_data["youtube_title"])
+                        result_data["youtube_title"] = str(parsed.get("youtube_title", result_data["youtube_title"]))[:60]
+                        result_data["titles"] = [str(t)[:60] for t in (parsed.get("titles") or [result_data["youtube_title"]]) if str(t).strip()]
+                        result_data["thumbnail_text"] = str(parsed.get("thumbnail_text", result_data["thumbnail_text"]))
                         result_data["youtube_description"] = parsed.get("youtube_description", result_data["youtube_description"])
                         result_data["tags"] = parsed.get("tags", result_data["tags"])
                         result_data["timestamps"] = parsed.get("timestamps", result_data["timestamps"])
@@ -162,7 +170,9 @@ Return STRICT JSON:
         if hub_res and len(hub_res.strip()) > 5:
             parsed = json.loads(_clean_json_text(hub_res))
             if isinstance(parsed, dict):
-                result_data["youtube_title"] = parsed.get("youtube_title", result_data["youtube_title"])
+                result_data["youtube_title"] = str(parsed.get("youtube_title", result_data["youtube_title"]))[:60]
+                result_data["titles"] = [str(t)[:60] for t in (parsed.get("titles") or [result_data["youtube_title"]]) if str(t).strip()]
+                result_data["thumbnail_text"] = str(parsed.get("thumbnail_text", result_data["thumbnail_text"]))
                 result_data["youtube_description"] = parsed.get("youtube_description", result_data["youtube_description"])
                 result_data["tags"] = parsed.get("tags", result_data["tags"])
                 result_data["timestamps"] = parsed.get("timestamps", result_data["timestamps"])

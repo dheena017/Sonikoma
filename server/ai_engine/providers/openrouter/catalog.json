@@ -1,0 +1,38 @@
+[
+  {
+    "id": "meta-llama/llama-3.3-70b-instruct:free",
+    "provider": "openrouter",
+    "name": "OpenRouter Llama 3.3 70B (:free)",
+    "category": "Free Multi-Model Gateway",
+    "context_window": 131072,
+    "max_output_tokens": 8192,
+    "limit_rpm": 20,
+    "limit_tpm": 200000,
+    "limit_rpd": 50,
+    "prompt_price_per_1m": 0.0,
+    "completion_price_per_1m": 0.0,
+    "speed_rating": "Fast",
+    "capabilities": ["text", "translation", "scriptwriting", "seo"],
+    "tags": [":free", "OpenRouter"],
+    "free_tier": true,
+    "recommended_for": ["Scriptwriting & Free Translation"]
+  },
+  {
+    "id": "qwen/qwen3-32b:free",
+    "provider": "openrouter",
+    "name": "OpenRouter Qwen3 32B (:free)",
+    "category": "Free Multi-Model Gateway",
+    "context_window": 65536,
+    "max_output_tokens": 8192,
+    "limit_rpm": 20,
+    "limit_tpm": 200000,
+    "limit_rpd": 50,
+    "prompt_price_per_1m": 0.0,
+    "completion_price_per_1m": 0.0,
+    "speed_rating": "Fast",
+    "capabilities": ["text", "translation", "scriptwriting"],
+    "tags": [":free", "CJK", "OpenRouter"],
+    "free_tier": true,
+    "recommended_for": ["CJK Manhwa Translation"]
+  }
+]

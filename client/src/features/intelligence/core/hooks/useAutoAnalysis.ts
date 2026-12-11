@@ -234,21 +234,11 @@ export function useAutoAnalysis({
             useProjectStore.getState().updateStoryMemory(data.story_memory);
           }
 
-          const tierLabel =
-            (data as any).tier_label ||
-            (data.results?.[0] as any)?.tier_label ||
-            "Tier 1: Primary";
           const modelUsed =
             (data as any).model ||
             (data.results?.[0] as any)?.model ||
             activeModel ||
             "Dynamic AI Model";
-          const attempt =
-            (data as any).attempt || (data.results?.[0] as any)?.attempt || 1;
-          const totalCandidates =
-            (data as any).total_candidates ||
-            (data.results?.[0] as any)?.total_candidates ||
-            1;
 
           setPanels((prev) =>
             prev.map((p) => {
@@ -346,11 +336,11 @@ export function useAutoAnalysis({
 
           setConsoleLogs((prev) => [
             `[Story Memory] [ROLLING UPDATE] Handled ${panelIds.length} panels${activeScene}${activeChars}`,
-            `[Sequence Analysis] [SUCCESS] [${tierLabel}] (Attempt ${attempt}/${totalCandidates}) | Model: ${modelUsed} | Context-aware storyboard script generated for ${imageUrls.length} frame(s)!`,
+            `[Sequence Analysis] [SUCCESS] Model: ${modelUsed} | Context-aware storyboard script generated for ${imageUrls.length} frame(s)!`,
             ...prev,
           ]);
           addNotification(
-            `[${tierLabel}] (Attempt ${attempt}/${totalCandidates}) | Model: ${modelUsed} | Sequence analysis completed for ${panelIds.length} panel(s)!`,
+            `Model: ${modelUsed} | Sequence analysis completed for ${panelIds.length} panel(s)!`,
             "success"
           );
           audioFeedback?.playSuccess();

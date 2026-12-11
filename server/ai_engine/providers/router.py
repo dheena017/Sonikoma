@@ -11,9 +11,9 @@ Master Router for all AI Foundation & Generation Provider APIs:
 - Hugging Face:          /api/v1/providers/huggingface
 - Pollinations.ai:       /api/v1/providers/pollinations
 - Stable Diffusion:      /api/v1/providers/stable-diffusion
+- Kokoro-82M Local TTS:  /api/v1/providers/kokoro
 - Microsoft Edge TTS:    /api/v1/providers/edge-tts
-- ElevenLabs Voice AI:   /api/v1/providers/elevenlabs
-- OpenAI Whisper:        /api/v1/providers/whisper
+- Cloud Audio Adapters:  /api/v1/providers/cloud-audio
 ─────────────────────────────────────────────────────────────────────────────
 """
 
@@ -29,13 +29,13 @@ from ai_engine.providers.groq.router import router as groq_router
 from ai_engine.providers.huggingface.router import router as huggingface_router
 from ai_engine.providers.pollinations.router import router as pollinations_router
 from ai_engine.providers.stable_diffusion.router import router as stable_diffusion_router
+from ai_engine.providers.kokoro.router import router as kokoro_router
 from ai_engine.providers.edge_tts.router import router as edge_tts_router
-from ai_engine.providers.elevenlabs.router import router as elevenlabs_router
-from ai_engine.providers.whisper.router import router as whisper_router
+from ai_engine.providers.cloud_audio.router import router as cloud_audio_router
 
 providers_router = APIRouter()
 
-# 0. Unified Gateway — /chat · /generate-image · /synthesize · /transcribe · /embed · /health
+# 0. Unified Gateway — /chat · /generate-image · /synthesize · /embed · /health
 providers_router.include_router(
     gateway_router,
     tags=["07. AI Gateway (Use Anywhere)"]
@@ -93,17 +93,17 @@ providers_router.include_router(
 
 # 4. Neural Speech & Audio Studio Providers
 providers_router.include_router(
+    kokoro_router,
+    prefix="/kokoro",
+    tags=["07J. Kokoro-82M Local CPU TTS Provider"]
+)
+providers_router.include_router(
     edge_tts_router,
     prefix="/edge-tts",
-    tags=["07J. Microsoft Edge TTS Provider"]
+    tags=["07K. Microsoft Edge TTS Provider"]
 )
 providers_router.include_router(
-    elevenlabs_router,
-    prefix="/elevenlabs",
-    tags=["07K. ElevenLabs Voice AI Provider"]
-)
-providers_router.include_router(
-    whisper_router,
-    prefix="/whisper",
-    tags=["07L. OpenAI Whisper Transcription Provider"]
+    cloud_audio_router,
+    prefix="/cloud-audio",
+    tags=["07L. Cloud GPU Audio Adapters Provider"]
 )

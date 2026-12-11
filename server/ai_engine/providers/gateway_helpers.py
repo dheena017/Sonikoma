@@ -5,12 +5,14 @@ Internal helper utilities for the Unified AI Gateway.
 ─────────────────────────────────────────────────────────────────────────────
 """
 
+import os
 import uuid
 from typing import Dict, List, Optional
 
 from fastapi import HTTPException
 
 from app.core.dependencies.auth import clean_api_key
+from database.config import MEDIA_AUDIO_DIR
 from ai_engine.providers.gateway_schemas import ChatRequest
 
 
@@ -32,12 +34,15 @@ def _messages_from_request(body: ChatRequest) -> List[Dict[str, str]]:
     raise HTTPException(status_code=400, detail="Provide either 'prompt' or 'messages'.")
 
 
-async def _cache_audio(audio_bytes: bytes, ext: str = "mp3") -> str:
-    """Store bytes in stitched_cache and return a /api/v1/images/cached/ URL."""
-    from app.core.cache import stitched_cache
-    cache_id = f"gw_{uuid.uuid4().hex[:14]}.{ext}"
-    stitched_cache.set(cache_id, {"data": audio_bytes, "content_type": f"audio/{ext}"})
-    return f"/api/v1/images/cached/{cache_id}"
+async def _cache_audio(audio_bytes: bytes, ext: str = "wav") -> str:
+    """Persist synthesized audio under MEDIA_AUDIO_DIR/voice and return a /media/audio URL."""
+    out_dir = os.path.join(MEDIA_AUDIO_DIR, "voice")
+    os.makedirs(out_dir, exist_ok=True)
+    clean_ext = ext.lstrip(".") or "wav"
+    filename = f"gw_{uuid.uuid4().hex[:14]}.{clean_ext}"
+    with open(os.path.join(out_dir, filename), "wb") as f:
+        f.write(audio_bytes)
+    return f"/media/audio/voice/{filename}"
 
 
 async def _cache_image(img_bytes: bytes, ext: str = "jpg") -> str:

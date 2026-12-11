@@ -58,9 +58,14 @@ const ChapterScraperPage = React.lazy(() =>
   ).then((m) => ({ default: m.ChapterScraperPage }))
 );
 
-// --- AI Core Suite (Lazy Loaded) ---
-const AIRoutingPage = React.lazy(
-  () => import("@/features/intelligence/core/pages/AIRoutingPage")
+// --- Audio Studio (Lazy Loaded) ---
+const AudioStudioPage = React.lazy(
+  () => import("@/features/audio/pages/AudioStudioPage")
+);
+
+// --- 6-Layer Text Studio (Lazy Loaded) ---
+const TextStudioPage = React.lazy(
+  () => import("@/features/text/pages/TextStudioPage")
 );
 
 interface WorkspacePageViewsProps extends AppRouterProps {
@@ -76,13 +81,14 @@ interface WorkspacePageViewsProps extends AppRouterProps {
   isAISeriesConstructorPath: boolean;
   isCreativeAgentPath: boolean;
   isThumbnailStudioPath: boolean;
+  isAudioStudioPath: boolean;
+  isTextStudioPath: boolean;
   isYouTubePath: boolean;
   isProfilePath: boolean;
   isNotificationsPath: boolean;
   isSeriesDetailsPath: boolean;
   isCreativeSuitePath: boolean;
   isCreativeSuiteDashboardPath: boolean;
-  isAICorePath: boolean;
   memoizedAppLogic: any;
   isProEditorPage: boolean;
   editorSeriesSlug: string | null;
@@ -287,7 +293,8 @@ export default function WorkspacePageViews(props: WorkspacePageViewsProps) {
     isSeriesDetailsPath,
     isCreativeSuitePath,
     isCreativeSuiteDashboardPath,
-    isAICorePath,
+    isAudioStudioPath,
+    isTextStudioPath,
     memoizedAppLogic,
     isProEditorPage,
     editorSeriesSlug,
@@ -492,6 +499,23 @@ export default function WorkspacePageViews(props: WorkspacePageViewsProps) {
                 addNotification={addNotification}
                 navigateTo={navigateTo}
               />
+            ) : isAudioStudioPath ? (
+              <AudioStudioPage
+                fetchWithInterceptor={fetchWithInterceptor}
+                panels={panels}
+                setPanels={setPanels}
+                projectId={projectId}
+                addNotification={addNotification}
+              />
+            ) : isTextStudioPath ? (
+              <TextStudioPage
+                fetchWithInterceptor={fetchWithInterceptor}
+                panels={panels}
+                setPanels={setPanels}
+                projectId={projectId}
+                seriesTitle={seriesTitle}
+                addNotification={addNotification}
+              />
             ) : isYouTubePath ? (
               <YouTubePage
                 panels={panels}
@@ -503,11 +527,7 @@ export default function WorkspacePageViews(props: WorkspacePageViewsProps) {
               />
             ) : isAISeriesConstructorPath ? (
               <React.Suspense fallback={<RouteLoadingFallback />}>
-                <div className="flex-1 min-h-0 overflow-y-auto w-full p-3 sm:p-4">
-                  <div className="w-full">
-                    <AIGeneratedSeries addNotification={addNotification} />
-                  </div>
-                </div>
+                <AIGeneratedSeries addNotification={addNotification} />
               </React.Suspense>
             ) : isAISeriesStudioPath ? (
               <React.Suspense fallback={<RouteLoadingFallback />}>
@@ -529,13 +549,6 @@ export default function WorkspacePageViews(props: WorkspacePageViewsProps) {
               />
             )}
           </CreativeSuiteLayout>
-        </div>
-      )}
-
-      {/* ── AI CORE MODELS & ROUTING ── */}
-      {isAICorePath && (
-        <div className="page-transition w-full flex-1 flex flex-col">
-          <AIRoutingPage addNotification={addNotification} />
         </div>
       )}
 

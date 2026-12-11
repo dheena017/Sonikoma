@@ -26,9 +26,14 @@ from ai_engine.providers import (
     ANTHROPIC_AVAILABLE,
     HUGGINGFACE_AVAILABLE,
     DIFFUSERS_AVAILABLE,
+    KOKORO_AVAILABLE,
     EDGE_TTS_AVAILABLE,
-    WHISPER_AVAILABLE,
     LIBROSA_AVAILABLE,
+    RAPIDOCR_AVAILABLE,
+    PYSUBS2_AVAILABLE,
+    FASTER_WHISPER_AVAILABLE,
+    KokoroClient,
+    CloudAudioClient,
 )
 from features.ai.schemas import ListModelsRequest, EnhancePromptRequest, TestModelLatencyRequest
 from features.ai.catalog.list_models import get_all_ai_models as facade_list_models
@@ -118,29 +123,29 @@ async def get_providers_status(user_keys: dict = Depends(get_all_user_keys)):
                 "primary_model": _get_primary("stable_diffusion", "stable-diffusion-xl"),
                 "supported_modalities": ["text_to_image", "inpaint", "upscale"],
             },
+            "kokoro": {
+                "name": "Kokoro-82M (int8 Local CPU)",
+                "category": "speech_synthesis",
+                "available": KOKORO_AVAILABLE,
+                "configured": KokoroClient.is_ready(),
+                "primary_model": _get_primary("kokoro", "kokoro-82m-int8"),
+                "supported_modalities": ["text_to_speech", "local_cpu", "apache_2_0"],
+            },
             "edge_tts": {
                 "name": "Microsoft Edge Neural TTS",
                 "category": "speech_synthesis",
                 "available": EDGE_TTS_AVAILABLE,
                 "configured": EDGE_TTS_AVAILABLE,
-                "primary_model": _get_primary("edge_tts", "edge-tts-neural"),
-                "supported_modalities": ["text_to_speech"],
+                "primary_model": _get_primary("edge_tts", "en-US-ChristopherNeural"),
+                "supported_modalities": ["text_to_speech", "tamil", "multilingual"],
             },
-            "elevenlabs": {
-                "name": "ElevenLabs Voice AI",
-                "category": "speech_synthesis",
+            "cloud_audio": {
+                "name": "6-Layer Audio & Cloud GPU Adapters",
+                "category": "audio_studio",
                 "available": True,
-                "configured": bool(clean_api_key(user_keys.get("elevenlabs"))),
-                "primary_model": _get_primary("elevenlabs", "eleven_multilingual_v2"),
-                "supported_modalities": ["text_to_speech", "voice_cloning"],
-            },
-            "whisper": {
-                "name": "OpenAI Whisper",
-                "category": "speech_transcription",
-                "available": WHISPER_AVAILABLE,
-                "configured": WHISPER_AVAILABLE,
-                "primary_model": _get_primary("whisper", "whisper-1"),
-                "supported_modalities": ["speech_to_text", "subtitles"],
+                "configured": CloudAudioClient.get_status()["configured_count"] > 0,
+                "primary_model": _get_primary("cloud_audio", "pedalboard-ffmpeg-master"),
+                "supported_modalities": ["acting", "mastering", "sfx", "bgm"],
             },
             "librosa": {
                 "name": "Librosa Audio Analysis",
@@ -149,6 +154,38 @@ async def get_providers_status(user_keys: dict = Depends(get_all_user_keys)):
                 "configured": LIBROSA_AVAILABLE,
                 "primary_model": _get_primary("librosa", "librosa-dsp"),
                 "supported_modalities": ["beat_detection", "bpm", "onset_detection"],
+            },
+            "mistral": {
+                "name": "Mistral AI (Free Tier)",
+                "category": "foundation_llm",
+                "available": True,
+                "configured": bool(clean_api_key(user_keys.get("mistral"))),
+                "primary_model": _get_primary("mistral", "mistral-small-latest"),
+                "supported_modalities": ["text", "translation"],
+            },
+            "openrouter": {
+                "name": "OpenRouter (:free Gateway)",
+                "category": "foundation_llm",
+                "available": True,
+                "configured": bool(clean_api_key(user_keys.get("openrouter"))),
+                "primary_model": _get_primary("openrouter", "meta-llama/llama-3.3-70b-instruct:free"),
+                "supported_modalities": ["text", "translation", "scriptwriting"],
+            },
+            "zai": {
+                "name": "Z.ai GLM-4.6V-Flash (Free Vision OCR)",
+                "category": "multimodal_ocr",
+                "available": True,
+                "configured": bool(clean_api_key(user_keys.get("zai"))),
+                "primary_model": _get_primary("zai", "glm-4.6v-flash"),
+                "supported_modalities": ["vision", "ocr", "text"],
+            },
+            "local_text": {
+                "name": "Local Text Studio (RapidOCR + PySubs2 + Faster-Whisper)",
+                "category": "local_text_pipeline",
+                "available": RAPIDOCR_AVAILABLE and PYSUBS2_AVAILABLE,
+                "configured": True,
+                "primary_model": "rapidocr-onnxruntime",
+                "supported_modalities": ["ocr", "bubble_typesetting", "subtitle_sync", "ass_captions"],
             },
         }
     }
@@ -183,31 +220,14 @@ async def get_catalog_alias():
 # 3. TASK-TO-MODEL ROUTING CONFIGURATION
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-@router.get("/routing", summary="Get task-to-model routing configuration")
+@router.get("/routing", summary="Get single-model task configuration")
 async def get_routing_config():
-    """Returns optimal model routing strategy dynamically resolved from AI Core Orchestrator."""
+    """Returns the single selected AI model per capability."""
     from ai_engine.core.orchestrator import AIOrchestrator
-    tasks = [
-        ("panel_detection", "panel_analysis", "AI-guided panel boundary discovery"),
-        ("storyboard_generation", "storyboard_narrative", "Multimodal visual storyboarding"),
-        ("script_dramatization", "storyboard_narrative", "Cinematic script dramatization & punch-up"),
-        ("translation", "translate", "Multilingual webtoon dialogue translation"),
-        ("image_generation", "image_diffusion", "Webtoon panel and character regeneration"),
-        ("voice_synthesis", "speech_synthesis", "Fast neural character voice dubbing"),
-        ("audio_transcription", "speech_synthesis", "Speech-to-text timing and subtitle alignment"),
-    ]
-    routing = {}
-    for key, cap, desc in tasks:
-        cascade = AIOrchestrator.get_task_cascade(cap)
-        routing[key] = {
-            "primary": cascade.get("primary", "gemini-2.5-flash"),
-            "fallback": cascade.get("fallback", "gpt-4o-mini"),
-            "tertiary": cascade.get("tertiary", "deepseek-chat"),
-            "description": desc,
-        }
+    AIOrchestrator.load_custom_routing()
     return {
         "success": True,
-        "routing": routing,
+        "routing": AIOrchestrator.get_all_task_models(),
     }
 
 
@@ -268,7 +288,10 @@ async def test_model_latency(body: TestModelLatencyRequest):
         "groq": "https://api.groq.com",
         "huggingface": "https://api-inference.huggingface.co",
         "pollinations": "https://image.pollinations.ai",
-        "elevenlabs": "https://api.elevenlabs.io",
+        "freesound": "https://freesound.org",
+        "mistral": "https://api.mistral.ai",
+        "openrouter": "https://openrouter.ai",
+        "zai": "https://open.bigmodel.cn",
     }
     target_url = url_map.get(body.provider.lower(), "https://generativelanguage.googleapis.com")
     try:

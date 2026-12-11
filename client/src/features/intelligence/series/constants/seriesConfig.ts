@@ -353,10 +353,10 @@ export const DIALOGUE_OPTIONS = [
 ];
 
 export const VOICE_DUBBING_OPTIONS = [
-  { value: "edge-tts", label: "Microsoft Edge Neural TTS — 300+ Voices (Built-in Zero Barrier)" },
-  { value: "gpt-sovits", label: "GPT-SoVITS — Zero-Shot Anime Character Voice Cloning" },
-  { value: "cosyvoice", label: "CosyVoice / F5-TTS — High-Fidelity Expressive Dialogue" },
-  { value: "elevenlabs", label: "ElevenLabs Multilingual v2 — Studio Grade Emotional Dubbing" },
+  { value: "kokoro-82m-int8", label: "Kokoro-82M int8 (Local Apache 2.0) + Edge-TTS Tamil — Commercial-Safe Voiceover" },
+  { value: "edge-tts", label: "Microsoft Edge Neural TTS — Tamil & 100+ Global Languages" },
+  { value: "qwen3-tts", label: "Qwen3-TTS / Step-Audio-EditX — Cloud GPU Emotional Acting & Editing" },
+  { value: "fish-audio-drama-3", label: "Fish Audio Drama 3 — Cloud Multi-Speaker Storytelling" },
   { value: "muted", label: "Muted — Visual Art & Text Bubbles Only" },
 ];
 
@@ -366,7 +366,7 @@ export const PRESET_IDEAS: PresetIdea[] = [
     title: "The Solo Monarch",
     format: "manhwa",
     genre: "Action Fantasy",
-    style: "manhwa_action_hunter",
+    style: "action_system_leveling",
     concept:
       "In a Seoul plagued by abyssal dungeon gates, an unranked scavenger awakens an immutable necromancy system, commanding fallen monster legions from the shadows.",
     imageModel: "flux-anime",
@@ -377,7 +377,7 @@ export const PRESET_IDEAS: PresetIdea[] = [
     title: "Empress of the Silver Spire",
     format: "manhwa",
     genre: "Otome Isekai / Romance",
-    style: "manhwa_otome_isekai",
+    style: "otome_isekai_rofan",
     concept:
       "Betrayed by the imperial court on her wedding eve, a poisoner grand duchess regresses ten years into the past with her memory intact to seize the throne.",
     imageModel: "flux-anime",
@@ -388,7 +388,7 @@ export const PRESET_IDEAS: PresetIdea[] = [
     title: "Demon Blade Reborn",
     format: "manhwa",
     genre: "Murim Wuxia Martial Arts",
-    style: "manhwa_murim_wuxia",
+    style: "rough_ink_murim",
     concept:
       "Slain by his envious sect elders atop Mount Hua, the Heavenly Demon reincarnates as the sickly third son of a bankrupt merchant clan.",
     imageModel: "flux",
@@ -399,7 +399,7 @@ export const PRESET_IDEAS: PresetIdea[] = [
     title: "Coffee, Rain & Convenience Store",
     format: "manhwa",
     genre: "Slice of Life / Comedy",
-    style: "manhwa_slice_of_life",
+    style: "realistic_modern_drama",
     concept:
       "A quiet midnight clerk discovers his regular customer—a mysterious trenchcoat-wearing woman—is actually the city's highest-ranking vigilante taking her coffee break.",
     imageModel: "flux-anime",
@@ -412,7 +412,7 @@ export const PRESET_IDEAS: PresetIdea[] = [
     title: "Overdrive Striker",
     format: "comic_manga",
     genre: "Weekly Shonen Battle",
-    style: "manga_shonen_jump",
+    style: "classic_shonen_action",
     concept:
       "In an underground cyber-futsal league where players use banned pneumatic cleats, an orphan prodigy aims for the Grand World Championship.",
     imageModel: "flux-anime",
@@ -423,7 +423,7 @@ export const PRESET_IDEAS: PresetIdea[] = [
     title: "Obsidian Berserker",
     format: "comic_manga",
     genre: "Dark Seinen / Grimdark",
-    style: "manga_berserk_seinen",
+    style: "dark_gritty_seinen",
     concept:
       "Bound to a cursed colossal slab of iron that consumes the user's lifespan, a scarred wandering mercenary hunts the demon lords who sacrificed his mercenary band.",
     imageModel: "flux",
@@ -434,7 +434,7 @@ export const PRESET_IDEAS: PresetIdea[] = [
     title: "Neon Knight Vigilante",
     format: "comic_manga",
     genre: "Silver Age Graphic Comic",
-    style: "comic_western_vintage",
+    style: "golden_silver_classic",
     concept:
       "A rogue detective in 1970s New York City investigates radioactive mob bosses with an experimental magnetic gauntlet and relentless grit.",
     imageModel: "stable-diffusion",
@@ -447,7 +447,7 @@ export const PRESET_IDEAS: PresetIdea[] = [
     title: "Cyberpunk Ronin 2099",
     format: "anime",
     genre: "Cyberpunk / Sci-Fi",
-    style: "anime_ufotable_cinematic",
+    style: "modern_cel_shaded",
     concept:
       "When the stratosphere energy grid shatters over Neo-Tokyo, a high-velocity courier with a cybernetic eye races against corporate hit-squads across neon rooftops.",
     imageModel: "flux-anime",
@@ -458,7 +458,7 @@ export const PRESET_IDEAS: PresetIdea[] = [
     title: "Spirited Valley of Starlight",
     format: "anime",
     genre: "Ghibli Fantasy",
-    style: "anime_ghibli_watercolor",
+    style: "kyoto_animation_soft",
     concept:
       "A clockwork apprentice stumbles upon a forgotten sanctuary where celestial spirits seek refuge from the industrial steam engines of the Northern Empire.",
     imageModel: "flux-anime",
@@ -469,7 +469,7 @@ export const PRESET_IDEAS: PresetIdea[] = [
     title: "Valkyrie Mech Protocol",
     format: "anime",
     genre: "Mecha Space Opera",
-    style: "anime_ufotable_cinematic",
+    style: "stylized_pop_action",
     concept:
       "Deep in Jupiter's radiation storm, the pilot of a forbidden sentient biomechanical frame defends humanity's last terraforming ark from an alien hive armada.",
     imageModel: "flux",
@@ -480,7 +480,7 @@ export const PRESET_IDEAS: PresetIdea[] = [
     title: "Retro 90s: Ghost Frequency",
     format: "anime",
     genre: "Retro Supernatural Cel",
-    style: "anime_90s_retro_cel",
+    style: "retro_90s_cel",
     concept:
       "A late-night pirate radio host in 1995 Shinjuku intercepts spectral distress frequencies from an alternate timeline where the millennium bug caused global collapse.",
     imageModel: "turbo",
@@ -493,7 +493,7 @@ export const PRESET_IDEAS: PresetIdea[] = [
     title: "Omniscient Apocalypse Hunter",
     format: "manhwa",
     genre: "Action Fantasy",
-    style: "manhwa_overpowered_regression",
+    style: "action_system_leveling",
     concept:
       "Armed with the only completed survival guide to the end of the world, a reawakened hunter binds celestial constellations and fractures abyssal dimensional rifts.",
     imageModel: "story-diffusion",
@@ -504,7 +504,7 @@ export const PRESET_IDEAS: PresetIdea[] = [
     title: "Spiral of the Eldritch King",
     format: "comic_manga",
     genre: "Cosmic Horror / Eldritch",
-    style: "manga_junji_horror",
+    style: "noir_heavy_shadow",
     concept:
       "In a remote coastal prefecture where the tide turns to black mercury, an archivist uncovers an cursed illustrated grimoire that redraws reality as it is read.",
     imageModel: "animagine-xl",
@@ -515,7 +515,7 @@ export const PRESET_IDEAS: PresetIdea[] = [
     title: "Sakuga Zero: Chrono Blade",
     format: "anime",
     genre: "Action Fantasy",
-    style: "anime_ufotable_cinematic",
+    style: "modern_cel_shaded",
     concept:
       "Mastering the forbidden technique that slices through milliseconds of time, a blind swordmaster executes impossible sakuga sword dances to sever the god of entropy.",
     imageModel: "wan-video",
@@ -529,10 +529,10 @@ export const DEFAULT_SERIES_STATE = {
   title: "",
   genre: "Action Fantasy",
   logline: "",
-  artStyle: "manhwa_action_hunter",
+  artStyle: "action_system_leveling",
   imageModel: "flux-anime",
   storyboardModel: "gemini-3.8-flash",
-  voiceDubbing: "edge-tts" as const,
+  voiceDubbing: "kokoro-82m-int8" as string,
   totalSessions: 1,
   chaptersPerSession: 8,
   panelsPerChapter: 8,

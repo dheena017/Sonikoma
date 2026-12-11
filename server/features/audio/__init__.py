@@ -1,125 +1,83 @@
 """
-backend/features/audio/__init__.py
+server/features/audio/__init__.py
 ─────────────────────────────────────────────────────────────────────────────
-Canonical Audio Domain Package.
-Exports unified AudioService, audio_router, sub-domain modules, schemas,
-and all canonical plain English functions.
+Public interface for Sonikoma's 6-Layer Commercial-Safe Audio Production Studio.
 ─────────────────────────────────────────────────────────────────────────────
 """
 
 from features.audio.router import audio_router, router
-from features.audio.service import AudioService, audio_service
 from features.audio import schemas
-from features.audio import speech
-from features.audio import mixer
-from features.audio import subtitles
-from features.audio import sync
-from features.audio import analysis
-from features.audio import settings
-from features.audio import utils
-
-# Speech
-from features.audio.speech import (
-    list_all_voices,
-    preview_voice,
-    make_panel_speech,
-    make_all_panel_speech,
+from features.audio.voiceover import (
+    get_unified_voices,
+    preview_studio_voice,
+    resolve_voice_and_engine,
+    synthesize_batch_panels,
+    synthesize_speech_track,
 )
-
-# Mixer
-from features.audio.mixer import (
-    lower_music_when_speaking,
-    loop_music,
-    balance_volume,
-    mix_sound_tracks,
+from features.audio.acting import (
+    apply_programmatic_pacing,
+    edit_cloud_acting,
 )
-
-# Subtitles
-from features.audio.subtitles import (
-    turn_speech_into_text,
-    make_srt_subtitles,
-    make_vtt_subtitles,
-    get_word_times,
-    turn_many_files_into_text,
+from features.audio.mastering import (
+    DEEPFILTER_AVAILABLE,
+    MASTERING_PRESETS,
+    PEDALBOARD_AVAILABLE,
+    list_mastering_presets,
+    master_audio_track,
 )
-
-# Sync
-from features.audio.sync import (
-    get_sound_waves,
-    estimate_speech_timing,
-    sync_text_to_speech,
+from features.audio.sfx import (
+    generate_cloud_sfx,
+    generate_procedural_sfx,
+    import_sfx_from_url,
+    list_sfx_library,
+    register_sfx_file,
+    search_sfx_sources,
 )
-
-# Analysis
-from features.audio.analysis import (
-    find_silent_parts,
-    split_audio_by_energy,
-    check_sound_details,
-    cut_audio_clip,
+from features.audio.bgm import (
+    build_bgm_credit,
+    generate_cloud_bgm,
+    list_bgm_library,
+    register_bgm_file,
 )
-
-# Settings & Presets
+from features.audio.mixing import (
+    align_dialogue_waveform_timing,
+    mix_multitrack_studio,
+)
 from features.audio.settings import (
-    load_audio_settings,
-    save_audio_settings,
-    get_preset_voices,
-)
-
-# Utils
-from features.audio.utils import (
-    clean_comic_text,
-    decibels_to_volume,
-    volume_to_decibels,
-    guess_speaking_seconds,
-    seconds_to_samples,
-    download_audio,
-    cache_audio,
-    save_audio,
+    collect_attribution_summary,
+    get_studio_settings,
+    update_studio_settings,
 )
 
 __all__ = [
     "audio_router",
     "router",
-    "AudioService",
-    "audio_service",
     "schemas",
-    "speech",
-    "mixer",
-    "subtitles",
-    "sync",
-    "analysis",
-    "settings",
-    "utils",
-    # Functions
-    "list_all_voices",
-    "preview_voice",
-    "make_panel_speech",
-    "make_all_panel_speech",
-    "lower_music_when_speaking",
-    "loop_music",
-    "balance_volume",
-    "mix_sound_tracks",
-    "turn_speech_into_text",
-    "make_srt_subtitles",
-    "make_vtt_subtitles",
-    "get_word_times",
-    "turn_many_files_into_text",
-    "get_sound_waves",
-    "estimate_speech_timing",
-    "sync_text_to_speech",
-    "find_silent_parts",
-    "split_audio_by_energy",
-    "check_sound_details",
-    "cut_audio_clip",
-    "load_audio_settings",
-    "save_audio_settings",
-    "get_preset_voices",
-    "clean_comic_text",
-    "decibels_to_volume",
-    "volume_to_decibels",
-    "guess_speaking_seconds",
-    "seconds_to_samples",
-    "download_audio",
-    "cache_audio",
-    "save_audio",
+    "get_unified_voices",
+    "resolve_voice_and_engine",
+    "synthesize_speech_track",
+    "synthesize_batch_panels",
+    "preview_studio_voice",
+    "apply_programmatic_pacing",
+    "edit_cloud_acting",
+    "DEEPFILTER_AVAILABLE",
+    "PEDALBOARD_AVAILABLE",
+    "MASTERING_PRESETS",
+    "master_audio_track",
+    "list_mastering_presets",
+    "list_sfx_library",
+    "register_sfx_file",
+    "search_sfx_sources",
+    "import_sfx_from_url",
+    "generate_procedural_sfx",
+    "generate_cloud_sfx",
+    "list_bgm_library",
+    "register_bgm_file",
+    "build_bgm_credit",
+    "generate_cloud_bgm",
+    "mix_multitrack_studio",
+    "align_dialogue_waveform_timing",
+    "get_studio_settings",
+    "update_studio_settings",
+    "collect_attribution_summary",
 ]

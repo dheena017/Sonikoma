@@ -193,78 +193,30 @@ async def _generate_image_from_prompt(
     """
     clean_prompt = prompt.strip().replace("\n", " ")
 
-    # 1. Resolve candidates from central AI Smart Routing
+    # 1. Resolve single assigned model cleanly
     AIOrchestrator.load_custom_routing()
-    cascade = AIOrchestrator.get_task_cascade("thumbnail_generation")
-    tier_labels = ["Tier 1: Primary", "Tier 2: Fallback", "Tier 3: Tertiary"]
-    candidates = [
-        cascade.get("primary") or "flux-anime",
-        cascade.get("fallback") or "flux-realism",
-        cascade.get("tertiary") or "turbo",
-    ]
-    logger.info(f"[AI Smart Routing] Thumbnail cascade resolved: {' -> '.join(candidates)}")
+    selected_model = AIOrchestrator.get_task_model("thumbnail_generation") or "flux-anime"
+    provider, model_id = ModelRegistry.resolve_model_provider(selected_model)
+    synthesizer = REAL_AI_SYNTHESIZERS.get(provider)
+    if not synthesizer:
+        raise HTTPException(
+            status_code=400,
+            detail=f"No image synthesizer registered for provider '{provider}' ({selected_model}). Please update Thumbnail Generation model in Profile -> AI Models.",
+        )
 
-    last_error: Optional[str] = None
-    attempts: List[str] = []
+    img, used_model, err = await synthesizer(clean_prompt, model_id, width=target_w, height=target_h)
+    if img:
+        resolved_name = used_model or model_id
+        prov_label = provider.capitalize() if provider != "pollinations" else "Pollinations AI"
+        logger.info(f"[AI Model] Thumbnail generated via {prov_label} '{resolved_name}'")
+        meta = {
+            "model_used": resolved_name,
+            "provider_used": prov_label,
+            "routing_message": f"Generated via {resolved_name} ({prov_label})",
+        }
+        return _cover_crop(img, target_w, target_h), meta
 
-    # 2. Iterate through real AI model cascade
-    for c_idx, candidate in enumerate(candidates):
-        if not candidate:
-            continue
-        tier_label = tier_labels[c_idx] if c_idx < len(tier_labels) else f"Tier {c_idx + 1}"
-
-        # Dynamically resolve real provider and clean model ID from ModelRegistry
-        provider, model_id = ModelRegistry.resolve_model_provider(candidate)
-        synthesizer = REAL_AI_SYNTHESIZERS.get(provider)
-        if not synthesizer:
-            logger.warning(f"[AI Smart Routing] No synthesizer registered for provider '{provider}' ({candidate})")
-            continue
-
-        img, used_model, err = await synthesizer(clean_prompt, model_id, width=target_w, height=target_h)
-        if img:
-            resolved_name = used_model or model_id
-            prov_label = provider.capitalize() if provider != "pollinations" else "Pollinations AI"
-            logger.info(f"[AI Smart Routing] Generated via {tier_label}: {prov_label} '{resolved_name}'")
-            status_msg = (
-                f"Generated via {tier_label}: {resolved_name} ({prov_label})"
-                if c_idx == 0
-                else f"Tier 1 failed. Auto-routed & recovered via {tier_label}: {resolved_name} ({prov_label})"
-            )
-            meta = {
-                "tier_used": tier_label,
-                "model_used": resolved_name,
-                "provider_used": prov_label,
-                "cascade_path": " -> ".join(attempts + [f"{tier_label}: {resolved_name}"]),
-                "routing_message": status_msg,
-            }
-            return _cover_crop(img, target_w, target_h), meta
-
-        last_error = err or f"Error generating with {provider}/{model_id}"
-        attempts.append(f"{tier_label} [{model_id}]: Failed")
-        logger.warning(f"[AI Smart Routing] Real AI candidate '{candidate}' ({provider}/{model_id}) failed: {last_error}")
-
-    # 3. Emergency Recovery Tier: If configured models failed (credits or rate limit),
-    # attempt real AI synthesis with reliable free diffusion models
-    logger.warning("[AI Smart Routing] All configured candidates failed. Attempting real AI emergency recovery...")
-    for rec_candidate in ("flux-anime", "flux-realism", "turbo"):
-        prov, m_id = ModelRegistry.resolve_model_provider(rec_candidate)
-        synth = REAL_AI_SYNTHESIZERS.get(prov)
-        if not synth:
-            continue
-        img, used_model, err = await synth(clean_prompt, m_id, width=target_w, height=target_h)
-        if img:
-            resolved_name = used_model or m_id
-            rec_meta = {
-                "tier_used": "Emergency Tier (Free Recovery)",
-                "model_used": resolved_name,
-                "provider_used": "Pollinations AI (100% Free)",
-                "cascade_path": " -> ".join(attempts + [f"Emergency Free Recovery: {resolved_name}"]),
-                "routing_message": f"Configured tiers failed. Auto-recovered via real AI {prov.capitalize()} model: {resolved_name}",
-            }
-            return _cover_crop(img, target_w, target_h), rec_meta
-
-    # 4. If all real AI models failed, raise real HTTP error
-    error_msg = last_error or "Image synthesis failed across configured real AI diffusion models."
+    error_msg = err or f"Image synthesis failed with configured model '{selected_model}'."
     raise HTTPException(status_code=400, detail=error_msg)
 
 
@@ -341,10 +293,8 @@ async def generate_thumbnail_package(
                 height=target_h,
                 aspect_ratio=aspect_ratio,
                 created_at=timestamp,
-                tier_used=meta.get("tier_used", "Tier 1: Primary"),
                 model_used=meta.get("model_used", "flux-anime"),
                 provider_used=meta.get("provider_used", "Pollinations AI"),
-                cascade_path=meta.get("cascade_path"),
                 routing_message=meta.get("routing_message"),
             )
         )

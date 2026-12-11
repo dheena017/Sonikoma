@@ -144,15 +144,6 @@ const SidebarInner = ({
           onMouseEnter: () =>
             (window as any).prefetchRoute?.("/creative-suite"),
         },
-        {
-          id: "ai-core",
-          label: "AI Core & Multi-Engine",
-          icon: Brain,
-          active:
-            currentPath === "/ai-core" || currentPath.startsWith("/ai-core/"),
-          onClick: () => navigateTo("/ai-core"),
-          onMouseEnter: () => (window as any).prefetchRoute?.("/ai-core"),
-        },
       ],
     },
     {

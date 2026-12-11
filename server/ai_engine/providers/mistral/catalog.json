@@ -1,0 +1,20 @@
+[
+  {
+    "id": "mistral-small-latest",
+    "provider": "mistral",
+    "name": "Mistral Small Latest (Free API)",
+    "category": "Multilingual Translation & Text",
+    "context_window": 128000,
+    "max_output_tokens": 8192,
+    "limit_rpm": 30,
+    "limit_tpm": 500000,
+    "limit_rpd": 1000,
+    "prompt_price_per_1m": 0.0,
+    "completion_price_per_1m": 0.0,
+    "speed_rating": "Fast",
+    "capabilities": ["text", "json_mode", "translation", "scriptwriting", "seo"],
+    "tags": ["Translation", "Multilingual", "Free Tier"],
+    "free_tier": true,
+    "recommended_for": ["Translation & Glossary Locking"]
+  }
+]

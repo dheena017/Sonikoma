@@ -417,21 +417,21 @@ class AISeriesProject(BaseModel):
         if not self.image_model:
             try:
                 from ai_engine.core.orchestrator import AIOrchestrator
-                self.image_model = AIOrchestrator.resolve_model_for_task("image_diffusion", "primary")
+                self.image_model = AIOrchestrator.get_task_model("image_diffusion")
             except Exception:
                 self.image_model = "flux-anime"
         if not self.storyboard_model:
             try:
                 from ai_engine.core.orchestrator import AIOrchestrator
-                self.storyboard_model = AIOrchestrator.resolve_model_for_task("storyboard_narrative", "primary")
+                self.storyboard_model = AIOrchestrator.get_task_model("storyboard_narrative")
             except Exception:
                 self.storyboard_model = "gemini-3.8-flash"
         if not self.voice_model:
             try:
                 from ai_engine.core.orchestrator import AIOrchestrator
-                self.voice_model = AIOrchestrator.resolve_model_for_task("speech_synthesis", "primary")
+                self.voice_model = AIOrchestrator.get_task_model("speech_synthesis")
             except Exception:
-                self.voice_model = "edge-tts-neural"
+                self.voice_model = "kokoro-82m-int8"
 
 
 class CreateAISeriesRequest(BaseModel):

@@ -11,7 +11,9 @@ export interface AIModelInfo {
     | "anthropic"
     | "groq"
     | "deepseek"
-    | "elevenlabs"
+    | "freesound"
+    | "kokoro"
+    | "edge_tts"
     | "deepl"
     | "huggingface"
     | "local"
@@ -32,11 +34,17 @@ let _lastCatalogFetch = 0;
 
 export const BUILTIN_ENV_PROVIDERS = new Set<string>([
   "local",
+  "local_text",
+  "kokoro",
+  "kokoro_onnx",
   "edgetts",
   "edge_tts",
+  "pedalboard",
+  "deepfilternet",
+  "cloud_audio",
+  "custom",
   "stablediffusion",
   "stable_diffusion",
-  "whisper",
   "pollinations",
   "video_kinetic",
   "video",
@@ -51,7 +59,10 @@ const ENV_KEY_PROVIDER_MAP: Record<string, string[]> = {
   HUGGINGFACE_API_KEY: ["huggingface", "flux"],
   DEEPSEEK_API_KEY: ["deepseek"],
   GROQ_API_KEY: ["groq"],
-  ELEVENLABS_API_KEY: ["elevenlabs"],
+  MISTRAL_API_KEY: ["mistral"],
+  OPENROUTER_API_KEY: ["openrouter"],
+  ZAI_API_KEY: ["zai"],
+  FREESOUND_API_KEY: ["freesound"],
   DEEPL_API_KEY: ["deepl"],
   REPLICATE_API_TOKEN: ["replicate"],
 };

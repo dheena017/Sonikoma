@@ -1,4 +1,4 @@
-// Export Single Canonical AI Smart Routing Drawer & Selector from AI Core
+// Export Canonical Single-Model Selector & Store Helpers
 export {
   default as AISmartRoutingDrawer,
   AISmartRoutingDrawer as AIModelSelector,
@@ -9,14 +9,7 @@ export type {
   AISmartRoutingDrawerProps as AIModelSelectorProps,
 } from "./components/AISmartRoutingDrawer";
 
-// Export Hooks & Stores
 export * from "./hooks/useAIModels";
 export * from "./hooks/useAutoAnalysis";
 export * from "./hooks/useAIModelStore";
-
-// Export Components
-export * from "./components";
-
-// ── Standardized Clean AI Core Pages ───────────────────────────────────────
-export { default as AIRoutingPage } from "./pages/AIRoutingPage";
-export { default as AIModelsRoutingPage } from "./pages/AIRoutingPage";
+export * from "./data/capabilityCatalog";

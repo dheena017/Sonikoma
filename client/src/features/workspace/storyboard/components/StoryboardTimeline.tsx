@@ -424,35 +424,31 @@ const StoryboardTimeline = React.memo(
                   };
                 }
 
-                // 2. Generate Audio TTS
+                // 2. Generate Audio TTS (6-Layer Commercial-Safe Pipeline)
                 const ttsRes = await api.generateTts(activeFetch, {
                   panel_id: panel.id,
                   text: panel.speech_text,
-                  dialogue_list: [panel.speech_text],
-                  target_duration:
-                    panel.duration && panel.duration > 0
-                      ? panel.duration
-                      : undefined,
                   voice: voiceActor || undefined,
-                  speech_rate: speechRate,
-                  speech_pitch: speechPitch,
+                  speed: speechRate || 1.0,
+                  emotion: (panel as any).emotion || "normal",
+                  pacing_mode: "auto",
+                  auto_master: true,
                 });
                 let audioUrl = null;
                 if (ttsRes && ttsRes.success && ttsRes.audio_url) {
                   audioUrl = ttsRes.audio_url;
                 } else if (ttsRes && ttsRes.success && ttsRes.audio_base64) {
-                  audioUrl = `data:${ttsRes.mime_type || "audio/mpeg"};base64,${
+                  audioUrl = `data:${ttsRes.mime_type || "audio/wav"};base64,${
                     ttsRes.audio_base64
                   }`;
                 }
 
                 // Capture actual audio duration for precise timing sync
+                const rawDur = Number(
+                  ttsRes?.duration || ttsRes?.duration_actual_s || 0
+                );
                 const audioDuration: number =
-                  ttsRes &&
-                  ttsRes.duration_actual_s &&
-                  ttsRes.duration_actual_s > 0
-                    ? Math.round(ttsRes.duration_actual_s * 10) / 10
-                    : 0;
+                  rawDur > 0 ? Math.round(rawDur * 10) / 10 : 0;
 
                 // 3. Dialogue Sync Alignment
                 let syncMapObj = null;
@@ -466,14 +462,17 @@ const StoryboardTimeline = React.memo(
                     String(panel.id),
                     {
                       audio_url: audioUrl,
-                      ocr_texts:
+                      dialogue_lines:
                         ocr_texts.length > 0 ? ocr_texts : [panel.speech_text],
                     }
                   );
-                  if (alignData.success && alignData.dialogue_map) {
+                  const resolvedMap =
+                    alignData.dialogue_map || alignData.segments;
+                  if (alignData.success && resolvedMap) {
                     syncMapObj = {
-                      dialogue_map: alignData.dialogue_map,
-                      audio_peaks: alignData.audio_peaks || [],
+                      dialogue_map: resolvedMap,
+                      audio_peaks:
+                        alignData.audio_peaks || alignData.peaks || [],
                       peaks_fps: alignData.peaks_fps,
                     };
                   }

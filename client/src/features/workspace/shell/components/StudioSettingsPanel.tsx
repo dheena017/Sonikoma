@@ -648,7 +648,7 @@ export const StudioSettingsPanel: React.FC<StudioSettingsPanelProps> = ({
     return [
       {
         name: "Action Comic",
-        voiceActor: DEFAULT_TTS_VOICES[0]?.code || "en-US-ChristopherNeural",
+        voiceActor: DEFAULT_TTS_VOICES[0]?.code || "af_heart",
         musicTheme: MUSIC_THEMES_CATALOG[0]?.id || "orchestral_battle",
         aspectRatio: "16:9",
         frameRate: 30,
@@ -669,7 +669,7 @@ export const StudioSettingsPanel: React.FC<StudioSettingsPanelProps> = ({
       },
       {
         name: "B&W Manga Shorts",
-        voiceActor: DEFAULT_TTS_VOICES[1]?.code || "en-US-JennyNeural",
+        voiceActor: DEFAULT_TTS_VOICES[1]?.code || "af_bella",
         musicTheme: MUSIC_THEMES_CATALOG[1]?.id || "mysterious_ambience",
         aspectRatio: "9:16",
         frameRate: 24,
@@ -1460,10 +1460,26 @@ export const StudioSettingsPanel: React.FC<StudioSettingsPanelProps> = ({
             <ToggleRow
               icon={Waves}
               label="Auto-Duck BGM During Speech"
-              hint="Smoothly attenuates background music when voice plays"
+              hint="Smoothly attenuates background music via FFmpeg sidechain when voice plays"
               checked={audioDucking}
               onChange={(v) => appLogic?.setAudioDucking?.(v)}
             />
+
+            <button
+              type="button"
+              onClick={() => {
+                const p = new URLSearchParams(window.location.search);
+                p.set("tab", "audio-studio");
+                const nextUrl = `${window.location.pathname}?${p.toString()}`;
+                window.history.pushState({}, "", nextUrl);
+                window.dispatchEvent(new Event("popstate"));
+                window.dispatchEvent(new Event("locationchange"));
+              }}
+              className="w-full h-9 px-3 rounded-xl bg-[#3B82F6]/15 hover:bg-[#3B82F6]/25 border border-[#3B82F6]/30 text-[#60A5FA] text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <Sliders className="w-3.5 h-3.5" />
+              <span>Open Full 6-Layer Audio Studio (Mastering, SFX &amp; BGM Mix)</span>
+            </button>
           </div>
 
           <div className="rounded-2xl border border-[#262626] bg-[#121212] p-5 space-y-4">

@@ -15,14 +15,21 @@ export function useThumbnailGenerator(
 ) {
   const [prompt, setPrompt] = useState("");
   const [count, setCount] = useState<ThumbnailCount>(1);
-  const [seriesTitle, setSeriesTitle] = useState("");
+  const [seriesTitle, setSeriesTitle] = useState(initialTitle || "");
   const [genre, setGenre] = useState("Action Fantasy");
   const [style, setStyle] = useState<string>("anime_manhwa");
   const [aspectRatio, setAspectRatio] = useState<string>("16:9");
+  const [hookOverride, setHookOverride] = useState<string>("");
 
   const [thumbnails, setThumbnails] = useState<GeneratedThumbnailItem[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [previewItem, setPreviewItem] = useState<GeneratedThumbnailItem | null>(null);
+
+  useEffect(() => {
+    if (initialTitle && !seriesTitle) {
+      setSeriesTitle(initialTitle);
+    }
+  }, [initialTitle, seriesTitle]);
 
   const handleGenerate = useCallback(async () => {
     try {
@@ -40,10 +47,11 @@ export function useThumbnailGenerator(
 
       const request: ThumbnailGenerateRequest = {
         prompt: prompt.trim() || undefined,
-        count: 1,
+        count,
         series_title: seriesTitle.trim() || undefined,
         genre,
         panels: mappedPanels,
+        hook_text_override: hookOverride.trim() || undefined,
         style,
         aspect_ratio: aspectRatio,
       };
@@ -51,15 +59,14 @@ export function useThumbnailGenerator(
       const res = await generateThumbnails(fetchWithInterceptor, request);
       setThumbnails(res.thumbnails || []);
       const topItem = res.thumbnails?.[0];
-      const tierUsed = res.tier_used || topItem?.tier_used || "Tier 1: Primary";
       const modelUsed = res.model_used || topItem?.model_used || "flux-anime";
-      const providerUsed = res.provider_used || topItem?.provider_used || "Pollinations AI (100% Free)";
+      const providerUsed = res.provider_used || topItem?.provider_used || "Pollinations AI";
       const seconds = res.execution_time_ms ? ` in ${(res.execution_time_ms / 1000).toFixed(1)}s` : "";
 
       const detailedMsg =
         res.routing_message ||
         topItem?.routing_message ||
-        `✨ Generated ${aspectRatio} thumbnail via ${tierUsed}: ${modelUsed} (${providerUsed})${seconds}`;
+        `Generated ${count} ${aspectRatio} thumbnail${count > 1 ? "s" : ""} via ${modelUsed} (${providerUsed})${seconds}`;
 
       addNotification?.(detailedMsg, "success");
     } catch (err: any) {
@@ -72,6 +79,7 @@ export function useThumbnailGenerator(
     count,
     seriesTitle,
     genre,
+    hookOverride,
     style,
     aspectRatio,
     activePanels,
@@ -86,7 +94,7 @@ export function useThumbnailGenerator(
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    addNotification?.(`Downloaded thumbnail (${item.width || 1280}x${item.height || 720})!`, "success");
+    addNotification?.(`Downloaded thumbnail (${item.width || 1280}×${item.height || 720})!`, "success");
   }, [addNotification]);
 
   return {
@@ -102,6 +110,8 @@ export function useThumbnailGenerator(
     setStyle,
     aspectRatio,
     setAspectRatio,
+    hookOverride,
+    setHookOverride,
     thumbnails,
     isGenerating,
     previewItem,

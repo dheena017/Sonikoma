@@ -39,9 +39,12 @@ export interface CyberSelectProps {
   label?: string;
   disabled?: boolean;
   className?: string;
+  triggerClassName?: string;
   dropdownClassName?: string;
   size?: "sm" | "md" | "lg";
   variant?: CyberSelectVariant;
+  triggerFont?: "mono" | "sans";
+  hideTriggerBadge?: boolean;
   searchable?: boolean;
   minDropdownWidth?: number;
   ariaLabel?: string;
@@ -133,9 +136,12 @@ export const CyberSelect: React.FC<CyberSelectProps> = ({
   label,
   disabled = false,
   className = "",
+  triggerClassName = "",
   dropdownClassName = "",
   size = "md",
   variant = "red",
+  triggerFont = "mono",
+  hideTriggerBadge = false,
   searchable = false,
   minDropdownWidth,
   ariaLabel,
@@ -382,7 +388,9 @@ export const CyberSelect: React.FC<CyberSelectProps> = ({
         }}
         className={`w-full flex items-center justify-between ${
           size === "sm" ? "gap-1.5" : "gap-2.5"
-        } text-left transition-all duration-200 cursor-pointer select-none font-mono ${
+        } text-left transition-all duration-200 cursor-pointer select-none ${
+          triggerFont === "sans" ? "font-sans" : "font-mono"
+        } ${
           sizeClasses[size]
         } ${
           disabled
@@ -390,7 +398,7 @@ export const CyberSelect: React.FC<CyberSelectProps> = ({
             : isOpen
             ? `bg-[#1E1E1E] ${currentTheme.openBorder} text-white`
             : "bg-[#161616] hover:bg-[#1E1E1E] border border-[#2F2F2F] hover:border-neutral-600 text-[#E5E5E5] hover:text-white shadow-inner"
-        }`}
+        } ${triggerClassName}`}
       >
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           {"icon" in (selectedOption || {}) &&
@@ -402,12 +410,16 @@ export const CyberSelect: React.FC<CyberSelectProps> = ({
           <span
             title={selectedOption ? selectedOption.label : placeholder}
             className={`truncate ${
-              !selectedOption ? "text-neutral-500" : currentTheme.activeText
+              !selectedOption
+                ? "text-neutral-500"
+                : triggerFont === "sans"
+                ? "text-[#E5E5E5] font-medium"
+                : currentTheme.activeText
             }`}
           >
             {selectedOption ? selectedOption.label : placeholder}
           </span>
-          {selectedOption?.badge && (
+          {!hideTriggerBadge && selectedOption?.badge && (
             <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-white/10 text-neutral-300 border border-white/10 shrink-0">
               {selectedOption.badge}
             </span>

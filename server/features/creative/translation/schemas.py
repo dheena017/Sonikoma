@@ -14,6 +14,7 @@ class TranslationRequest(BaseModel):
     target_lang: str = Field("Spanish", description="Target language e.g. Japanese, Korean, Spanish, French, German, Tamil, Chinese, English")
     tone: Optional[str] = Field("natural", description="Tone preset: natural, shonen, sakuga, slang")
     context: Optional[str] = Field(None, description="Optional scene or character context")
+    series_id: Optional[str] = Field(None, description="Optional series ID for Persistent Glossary locking")
     model: Optional[str] = Field(None, description="Optional LLM model override")
 
 
@@ -40,6 +41,7 @@ class BatchTranslationRequest(BaseModel):
     items: List[BatchTranslationItem] = Field(..., description="Batch list of panels or dialogue lines to translate")
     default_target_lang: str = Field("Spanish", description="Default target language for all items")
     default_tone: str = Field("natural", description="Default tone preset")
+    series_id: Optional[str] = Field(None, description="Optional series ID for Persistent Glossary locking")
     model: Optional[str] = Field(None, description="Optional LLM model override")
 
 

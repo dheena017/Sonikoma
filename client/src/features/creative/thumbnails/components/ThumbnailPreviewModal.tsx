@@ -54,7 +54,7 @@ export const ThumbnailPreviewModal: React.FC<ThumbnailPreviewModalProps> = ({
             <div>
               <h3 className="text-sm sm:text-base font-bold text-[#E5E5E5] line-clamp-1">{item.title}</h3>
               <p className="text-xs text-[#9CA3AF] font-mono">
-                {item.archetype_label} &bull; 1280x720 (16:9)
+                {item.archetype_label} &bull; {item.width || 1280}×{item.height || 720} ({item.aspect_ratio || "16:9"})
               </p>
             </div>
           </div>
@@ -95,7 +95,7 @@ export const ThumbnailPreviewModal: React.FC<ThumbnailPreviewModalProps> = ({
               className="px-4 sm:px-5 py-2.5 rounded-xl bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-mono font-bold flex items-center gap-2 transition-all cursor-pointer shadow-md active:scale-95"
             >
               <Download className="w-4 h-4" />
-              <span>Download HD 1280x720</span>
+              <span>Download HD {item.width || 1280}×{item.height || 720}</span>
             </button>
 
             {onSelectForYouTube && (

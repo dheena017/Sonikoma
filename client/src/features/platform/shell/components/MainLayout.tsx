@@ -26,7 +26,6 @@ export interface MainLayoutProps {
   navigateTo: (path: string) => void;
   isAnyAdmin: boolean;
   isCreativeSuitePath: boolean;
-  isAICorePath?: boolean;
   isImageEditorPage: boolean;
   isProEditorPage: boolean;
   isVideoEditorPage: boolean;
@@ -155,8 +154,7 @@ export default function MainLayout(props: MainLayoutProps) {
     navigateTo,
     isAnyAdmin,
     isCreativeSuitePath,
-    isAICorePath = false,
-    isImageEditorPage,
+      isImageEditorPage,
     isProEditorPage,
     isVideoEditorPage,
     isSidebarOpen,
@@ -274,8 +272,10 @@ export default function MainLayout(props: MainLayoutProps) {
     !isImageEditorPage &&
     !isVideoEditorPage;
 
+  const cleanCurrentPath =
+    currentPath.split("?")[0].split("#")[0].replace(/\/+$/, "") || "/";
   const isSeriesStudioRoute =
-    currentPath.startsWith("/creative-suite/ai-series");
+    cleanCurrentPath.startsWith("/creative-suite/ai-series/");
 
   const isFullBleedNoScroll =
     isImageEditorPage || isProEditorPage || isVideoEditorPage || isSeriesStudioRoute;

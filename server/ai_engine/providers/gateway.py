@@ -6,21 +6,19 @@ Unified AI Gateway â€” Provider-Agnostic API Endpoints
 Use these endpoints from ANYWHERE â€” frontend, services, external tools, n8n.
 Just change the `provider` field to route to any installed AI backend.
 
-  POST /api/v1/providers/chat            â†’ text generation (any LLM)
-  POST /api/v1/providers/generate-image  â†’ image diffusion (any image model)
-  POST /api/v1/providers/synthesize      â†’ text-to-speech (any TTS engine)
-  POST /api/v1/providers/transcribe      â†’ speech-to-text (Whisper)
-  POST /api/v1/providers/embed           â†’ text embeddings (Gemini / OpenAI)
-  GET  /api/v1/providers/health          â†’ all providers live health summary
+  POST /api/v1/providers/chat            -> text generation (any LLM)
+  POST /api/v1/providers/generate-image  -> image diffusion (any image model)
+  POST /api/v1/providers/synthesize      -> text-to-speech (Kokoro-82M / Edge-TTS)
+  POST /api/v1/providers/embed           -> text embeddings (Gemini / OpenAI)
+  GET  /api/v1/providers/health          -> all providers live health summary
 
 Supported provider values
-â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  chat:           gemini Â· openai Â· anthropic Â· deepseek Â· groq
-  generate-image: pollinations Â· huggingface Â· stable_diffusion
-  synthesize:     edge_tts Â· elevenlabs
-  transcribe:     whisper
-  embed:          gemini Â· openai
-â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+--------------------------
+  chat:           gemini · openai · anthropic · deepseek · groq
+  generate-image: pollinations · huggingface · stable_diffusion
+  synthesize:     kokoro · edge_tts
+  embed:          gemini · openai
+═════════════════════════════════════════════════════════════════════════════
 """
 
 import os
@@ -38,7 +36,6 @@ from ai_engine.providers.gateway_schemas import (
     ChatRequest,
     ImageRequest,
     SynthesizeRequest,
-    TranscribeRequest,
     EmbedRequest,
 )
 from ai_engine.providers.gateway_helpers import (
@@ -160,10 +157,49 @@ async def unified_chat(body: ChatRequest, user_keys: dict = Depends(get_all_user
             api_key=api_key,
         )
 
+    elif provider == "mistral":
+        from ai_engine.providers.mistral import MistralClient
+        api_key = api_key or MistralClient.get_api_key()
+        if not api_key:
+            raise HTTPException(400, "Mistral API key is required.")
+        content = await MistralClient.chat_completion(
+            messages=messages,
+            model=body.model or "mistral-small-latest",
+            temperature=body.temperature or 0.4,
+            max_tokens=body.max_tokens,
+            api_key=api_key,
+        )
+
+    elif provider == "openrouter":
+        from ai_engine.providers.openrouter import OpenRouterClient
+        api_key = api_key or OpenRouterClient.get_api_key()
+        if not api_key:
+            raise HTTPException(400, "OpenRouter API key is required.")
+        content = await OpenRouterClient.chat_completion(
+            messages=messages,
+            model=body.model or "meta-llama/llama-3.3-70b-instruct:free",
+            temperature=body.temperature or 0.5,
+            max_tokens=body.max_tokens,
+            api_key=api_key,
+        )
+
+    elif provider == "zai":
+        from ai_engine.providers.zai import ZaiClient
+        api_key = api_key or ZaiClient.get_api_key()
+        if not api_key:
+            raise HTTPException(400, "Z.ai API key is required.")
+        content = await ZaiClient.chat_completion(
+            messages=messages,
+            model=body.model or "glm-4.6v-flash",
+            temperature=body.temperature or 0.2,
+            max_tokens=body.max_tokens,
+            api_key=api_key,
+        )
+
     else:
         raise HTTPException(
             400,
-            f"Unknown chat provider '{provider}'. Valid: gemini Â· openai Â· anthropic Â· deepseek Â· groq"
+            f"Unknown chat provider '{provider}'. Valid: gemini | openai | anthropic | deepseek | groq | mistral | openrouter | zai"
         )
 
     if content is None:
@@ -287,28 +323,43 @@ async def unified_generate_image(body: ImageRequest, user_keys: dict = Depends(g
 
 @router.post(
     "/synthesize",
-    summary="Unified TTS â€” routes to Edge-TTS or ElevenLabs",
+    summary="Unified TTS — routes to Kokoro-82M (int8 local) or Edge-TTS",
     description=(
-        "Single endpoint for all speech synthesis. "
-        "Set `provider` to `edge_tts` (free, 300+ voices) or `elevenlabs` (studio quality). "
-        "Returns cached audio URL and base64 data URI."
+        "Single endpoint for speech synthesis. "
+        "Set `provider` to `kokoro` (Apache 2.0 int8 local CPU, default) or `edge_tts` (Tamil & 100+ languages). "
+        "Returns WAV/MP3 URL and base64 data URI."
     ),
 )
 async def unified_synthesize(body: SynthesizeRequest, user_keys: dict = Depends(get_all_user_keys)):
     t0 = time.perf_counter()
-    provider = (body.provider or "edge_tts").lower().strip()
-    api_key  = _resolve_key(body.api_key, user_keys, provider)
+    provider = (body.provider or "kokoro").lower().strip()
 
     if not body.text or not body.text.strip():
         raise HTTPException(400, "The 'text' field cannot be empty.")
 
     audio_bytes: Optional[bytes] = None
+    out_ext = "wav"
+    mime_type = "audio/wav"
 
-    # â”€â”€ Edge TTS (free) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-    if provider in ("edge_tts", "edge", "microsoft"):
+    # Kokoro-82M int8 (local Apache 2.0) — falls back cleanly to Edge-TTS if model weights aren't downloaded
+    if provider in ("kokoro", "kokoro_onnx", "kokoro-82m-int8"):
+        from ai_engine.providers.kokoro import KokoroClient
+        if KokoroClient.is_ready():
+            audio_bytes, _, _ = await KokoroClient.synthesize(
+                text=body.text.strip(),
+                voice=body.voice or "af_heart",
+                speed=body.speed,
+            )
+            out_ext = "wav"
+            mime_type = "audio/wav"
+        else:
+            provider = "edge_tts"
+
+    # Edge-TTS (Tamil & multilingual fallback)
+    if provider in ("edge_tts", "edge", "microsoft", "edgetts"):
         from ai_engine.providers.edge_tts import EdgeTTSClient, EDGE_TTS_AVAILABLE
         if not EDGE_TTS_AVAILABLE:
-            raise HTTPException(503, "edge-tts not installed. Run: pip install edge-tts")
+            raise HTTPException(503, "edge-tts not installed and Kokoro-82M int8 models are not ready.")
         clean_text = EdgeTTSClient.sanitize_text(body.text)
         audio_bytes = await EdgeTTSClient.synthesize(
             text=clean_text,
@@ -316,33 +367,18 @@ async def unified_synthesize(body: SynthesizeRequest, user_keys: dict = Depends(
             rate=body.rate or "+0%",
             pitch=body.pitch or "+0Hz",
         )
-
-    # â”€â”€ ElevenLabs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-    elif provider in ("elevenlabs", "eleven", "el"):
-        from ai_engine.providers.elevenlabs import ElevenLabsClient, VoiceSettings
-        if not api_key:
-            api_key = ElevenLabsClient.get_api_key()
-        if not api_key:
-            raise HTTPException(400, "ELEVENLABS_API_KEY is required in backend .env.")
-        settings = VoiceSettings(stability=0.5, similarity_boost=0.75)
-        audio_bytes = await ElevenLabsClient.synthesize_speech(
-            text=body.text,
-            voice_id=body.voice or "21m00Tcm4TlvDq8ikWAM",
-            model_id=body.model_id or "eleven_multilingual_v2",
-            settings=settings,
-            api_key=api_key,
-        )
-
-    else:
+        out_ext = "mp3"
+        mime_type = "audio/mpeg"
+    elif provider not in ("kokoro", "kokoro_onnx", "kokoro-82m-int8"):
         raise HTTPException(
             400,
-            f"Unknown TTS provider '{provider}'. Valid: edge_tts Â· elevenlabs"
+            f"Unknown TTS provider '{provider}'. Valid: kokoro · edge_tts"
         )
 
     if not audio_bytes:
         raise HTTPException(502, f"[{provider}] synthesis returned empty audio.")
 
-    audio_url  = await _cache_audio(audio_bytes, "mp3")
+    audio_url  = await _cache_audio(audio_bytes, out_ext)
     b64        = base64.b64encode(audio_bytes).decode("ascii")
     elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
 
@@ -350,86 +386,12 @@ async def unified_synthesize(body: SynthesizeRequest, user_keys: dict = Depends(
         "success":      True,
         "provider":     provider,
         "voice":        body.voice,
+        "format":       out_ext,
         "url":          audio_url,
         "audio_url":    audio_url,
-        "audio_base64": f"data:audio/mpeg;base64,{b64}",
+        "audio_base64": f"data:{mime_type};base64,{b64}",
         "bytes_length": len(audio_bytes),
         "latency_ms":   elapsed_ms,
-    }
-
-
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-# 4.  UNIFIED SPEECH-TO-TEXT / TRANSCRIPTION
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
-@router.post(
-    "/transcribe",
-    summary="Unified speech-to-text via Whisper",
-    description=(
-        "Transcribe audio to text using OpenAI Whisper. "
-        "Pass `audio_path` to an absolute local file path. "
-        "Supports output_format: `text`, `srt`, `vtt`, `json`."
-    ),
-)
-async def unified_transcribe(body: TranscribeRequest):
-    t0 = time.perf_counter()
-
-    from ai_engine.providers.whisper import WHISPER_AVAILABLE, get_whisper_engine
-    from ai_engine.providers.whisper.helpers import segments_to_srt, segments_to_vtt
-
-    if not WHISPER_AVAILABLE:
-        raise HTTPException(503, "openai-whisper not installed. Run: pip install openai-whisper")
-
-    if not os.path.exists(body.audio_path):
-        raise HTTPException(404, f"Audio file not found: {body.audio_path}")
-
-    engine = get_whisper_engine(model_name=body.model_name or "base")
-    result = await engine.transcribe(
-        audio_path=body.audio_path,
-        language=body.language,
-        task=body.task or "transcribe",
-    )
-
-    fmt = (body.output_format or "text").lower()
-    elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
-
-    if fmt == "srt":
-        return {
-            "success":    True,
-            "provider":   "whisper",
-            "format":     "srt",
-            "subtitles":  segments_to_srt(result.segments),
-            "latency_ms": elapsed_ms,
-        }
-    if fmt == "vtt":
-        return {
-            "success":    True,
-            "provider":   "whisper",
-            "format":     "vtt",
-            "subtitles":  segments_to_vtt(result.segments),
-            "latency_ms": elapsed_ms,
-        }
-    if fmt == "json":
-        return {
-            "success":    True,
-            "provider":   "whisper",
-            "format":     "json",
-            "text":       result.text,
-            "language":   result.language,
-            "duration":   result.duration,
-            "segments":   [s.to_dict() for s in result.segments],
-            "latency_ms": elapsed_ms,
-        }
-
-    # default: plain text
-    return {
-        "success":    True,
-        "provider":   "whisper",
-        "format":     "text",
-        "text":       result.text,
-        "language":   result.language,
-        "duration":   result.duration,
-        "latency_ms": elapsed_ms,
     }
 
 
@@ -526,7 +488,9 @@ async def gateway_health(user_keys: dict = Depends(get_all_user_keys)):
     from ai_engine.providers import (
         GEMINI_AVAILABLE, OPENAI_AVAILABLE, ANTHROPIC_AVAILABLE,
         HUGGINGFACE_AVAILABLE, DIFFUSERS_AVAILABLE,
-        EDGE_TTS_AVAILABLE, WHISPER_AVAILABLE, LIBROSA_AVAILABLE,
+        KOKORO_AVAILABLE, EDGE_TTS_AVAILABLE, LIBROSA_AVAILABLE,
+        RAPIDOCR_AVAILABLE, PYSUBS2_AVAILABLE, FASTER_WHISPER_AVAILABLE,
+        KokoroClient, CloudAudioClient,
     )
 
     def _kc(provider: str) -> bool:
@@ -579,6 +543,35 @@ async def gateway_health(user_keys: dict = Depends(get_all_user_keys)):
             "ready": _kc("groq"),
             "primary_model": _pm("groq", "llama-3.3-70b-versatile"),
         },
+        "mistral": {
+            "category": "llm",
+            "package_installed": True,
+            "key_configured": _kc("mistral"),
+            "ready": _kc("mistral"),
+            "primary_model": _pm("mistral", "mistral-small-latest"),
+        },
+        "openrouter": {
+            "category": "llm",
+            "package_installed": True,
+            "key_configured": _kc("openrouter"),
+            "ready": _kc("openrouter"),
+            "primary_model": _pm("openrouter", "meta-llama/llama-3.3-70b-instruct:free"),
+        },
+        "zai": {
+            "category": "vision_ocr",
+            "package_installed": True,
+            "key_configured": _kc("zai"),
+            "ready": _kc("zai"),
+            "primary_model": _pm("zai", "glm-4.6v-flash"),
+        },
+        "local_text": {
+            "category": "text_ocr_subtitles",
+            "package_installed": RAPIDOCR_AVAILABLE and PYSUBS2_AVAILABLE,
+            "key_configured": True,
+            "ready": RAPIDOCR_AVAILABLE and PYSUBS2_AVAILABLE,
+            "faster_whisper_installed": FASTER_WHISPER_AVAILABLE,
+            "primary_model": "rapidocr-onnxruntime",
+        },
         # ── Image ──
         "pollinations": {
             "category": "image",
@@ -601,7 +594,14 @@ async def gateway_health(user_keys: dict = Depends(get_all_user_keys)):
             "ready": DIFFUSERS_AVAILABLE,
             "primary_model": _pm("stable_diffusion", "runwayml/stable-diffusion-v1-5"),
         },
-        # ── Audio ──
+        # ── 6-Layer Audio Studio ──
+        "kokoro": {
+            "category": "tts",
+            "package_installed": KOKORO_AVAILABLE,
+            "key_configured": True,
+            "ready": KokoroClient.is_ready(),
+            "primary_model": _pm("kokoro", "kokoro-82m-int8"),
+        },
         "edge_tts": {
             "category": "tts",
             "package_installed": EDGE_TTS_AVAILABLE,
@@ -609,19 +609,12 @@ async def gateway_health(user_keys: dict = Depends(get_all_user_keys)):
             "ready": EDGE_TTS_AVAILABLE,
             "primary_model": _pm("edge_tts", "en-US-GuyNeural"),
         },
-        "elevenlabs": {
-            "category": "tts",
+        "cloud_audio": {
+            "category": "audio_cloud_gpu",
             "package_installed": True,
-            "key_configured": _kc("elevenlabs"),
-            "ready": _kc("elevenlabs"),
-            "primary_model": _pm("elevenlabs", "eleven_multilingual_v2"),
-        },
-        "whisper": {
-            "category": "stt",
-            "package_installed": WHISPER_AVAILABLE,
-            "key_configured": True,
-            "ready": WHISPER_AVAILABLE,
-            "primary_model": _pm("whisper", "base"),
+            "key_configured": CloudAudioClient.get_status()["configured_count"] > 0,
+            "ready": True,
+            "primary_model": _pm("cloud_audio", "step-audio-editx"),
         },
         "librosa": {
             "category": "audio_analysis",

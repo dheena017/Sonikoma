@@ -6,6 +6,8 @@ import {
   Bot,
   Image as ImageIcon,
   Film,
+  Headphones,
+  Type,
 } from "lucide-react";
 import { useThemeMode } from "@/shared/hooks/useThemeMode";
 import CollapsibleSidebarFrame, {
@@ -69,6 +71,25 @@ const CreativeSuiteSidebar: React.FC<CreativeSuiteSidebarProps> = ({
           label: "Thumbnail Studio",
           icon: ImageIcon,
           path: "/creative-suite/thumbnails",
+          requiresPanels: false,
+        },
+      ],
+    },
+    {
+      name: "Audio & Text Studios",
+      items: [
+        {
+          id: "audio-studio",
+          label: "Audio Studio",
+          icon: Headphones,
+          path: "/creative-suite/audio-studio",
+          requiresPanels: false,
+        },
+        {
+          id: "text-studio",
+          label: "Text Studio",
+          icon: Type,
+          path: "/creative-suite/text-studio",
           requiresPanels: false,
         },
       ],

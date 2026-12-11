@@ -24,6 +24,7 @@ from features.platform.scraper.proxy import proxy_router
 from features.workspace.router import storyboard_router, images_router, panels_detect_router
 from features.ai.router import ai_router
 from features.audio.router import audio_router
+from features.text.router import text_router
 from features.platform.jobs import jobs_router
 from features.creative.export.router import export_router
 from features.creative.router import creative_router
@@ -46,6 +47,7 @@ api_router.include_router(panels_detect_router,  prefix="/api/v1/panels/detect")
 api_router.include_router(ai_router,             prefix="/api/v1/ai")
 api_router.include_router(providers_router,      prefix="/api/v1/providers", tags=["07. AI Providers & Models"])
 api_router.include_router(audio_router,          prefix="/api/v1/audio", tags=["09. Audio Synthesis"])
+api_router.include_router(text_router,           prefix="/api/v1/text", tags=["09B. 6-Layer Text Processing Studio"])
 api_router.include_router(jobs_router,           prefix="/api/v1/jobs", tags=["11. Background Jobs"])
 api_router.include_router(export_router,         prefix="/api/v1/export", tags=["12. Export & Archiving"])
 api_router.include_router(creative_router,       prefix="/api/v1", tags=["Creative: Suite & Agent"])

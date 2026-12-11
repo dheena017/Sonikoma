@@ -593,8 +593,8 @@ class YouTubeService:
         # 1. Try real Gemini AI generation if available
         if ai_initialized and genai_client:
             from ai_engine.core.orchestrator import AIOrchestrator
-            candidates = AIOrchestrator.resolve_execution_candidates("seo_optimization")
-            models_to_try = [m for _, m in candidates] if candidates else [GEMINI_MODEL_PRIMARY]
+            selected = AIOrchestrator.get_task_model("seo_optimization") or GEMINI_MODEL_PRIMARY
+            models_to_try = [selected]
             for model_name in models_to_try:
                 try:
                     logger.info(f"[YouTube AI Playlist] Invoking Gemini model '{model_name}' for playlist generation...")
@@ -748,8 +748,8 @@ class YouTubeService:
 
         if ai_initialized and genai_client:
             from ai_engine.core.orchestrator import AIOrchestrator
-            candidates = AIOrchestrator.resolve_execution_candidates("thumbnail_concept")
-            models_to_try = [m for _, m in candidates] if candidates else [GEMINI_MODEL_PRIMARY]
+            selected = AIOrchestrator.get_task_model("thumbnail_concept") or GEMINI_MODEL_PRIMARY
+            models_to_try = [selected]
             for model_name in models_to_try:
                 try:
                     async def _call():

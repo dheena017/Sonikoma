@@ -223,31 +223,27 @@ export function useCompileActions({
         isTarget(p, i) ? { ...p, isAnalyzing: true } : p
       )
     );
-    const activeModel = selectedModel;
+    const activeModel = selectedModel || "gemini-2.5-flash";
     const originalText = targetPanel ? targetPanel.speech_text : "";
     const originalMotion = targetPanel ? targetPanel.motion_type : "";
 
-    let primaryModel = activeModel || "gemini-2.5-flash";
-    let fallbackModel = "gpt-4o-mini";
-    let emergencyModel = "claude-3-5-sonnet-20241022";
+    let selectedRouteModel = activeModel;
     try {
       const stored = localStorage.getItem("sonikoma_ai_routing_custom");
       if (stored) {
         const routes = JSON.parse(stored);
-        const match = routes.find((r: any) => r.task === "panel_analysis");
+        const match = Array.isArray(routes)
+          ? routes.find((r: any) => r.task === "panel_analysis")
+          : routes?.panel_analysis;
         if (match) {
-          primaryModel = match.primary_model || primaryModel;
-          fallbackModel = match.fallback_model || fallbackModel;
-          emergencyModel = match.tertiary_model || emergencyModel;
+          selectedRouteModel =
+            match.primary_model || match.model || selectedRouteModel;
         }
       }
     } catch {}
 
     console.log(
-      `[AI 3-Tier Cascade] Task: "Panel Analysis" | Tier 1 (Primary): ${primaryModel} | Tier 2 (Fallback): ${fallbackModel} | Tier 3 (Emergency): ${emergencyModel}`
-    );
-    console.log(
-      `[Smart Scanner] Analyzing Panel #${targetId} using Tier 1 (Primary: ${primaryModel})...`
+      `[Smart Scanner] Analyzing Panel #${targetId} using model: ${selectedRouteModel}...`
     );
 
     if (addNotification) {
@@ -364,14 +360,13 @@ export function useCompileActions({
           )
         );
 
-        const tierDisp = (data as any).tier_display || (data as any).tier_used || "Tier 1 (Primary)";
         console.log(
-          `[AI Execution Completed] Panel #${targetId} Analysis finished successfully via ${tierDisp} (${usedModel})${latMs}`
+          `[AI Execution Completed] Panel #${targetId} Analysis finished (${usedModel})${latMs}`
         );
 
         if (setConsoleLogs) {
           setConsoleLogs((prev) => [
-            `[Smart Auto-Analysis] [SUCCESS] Panel #${targetId} analyzed via ${tierDisp} (${usedModel})${latMs}!`,
+            `[Smart Auto-Analysis] [SUCCESS] Panel #${targetId} analyzed (${usedModel})${latMs}!`,
             `[Smart Auto-Analysis]   - Dialogue: "${speech}"`,
             `[Smart Auto-Analysis]   - Motion: "${aiMotion}" | Duration: ${aiDuration}s | SFX: "${sfx}"`,
             ...prev,
@@ -828,17 +823,27 @@ export function useCompileActions({
     try {
       const batchPayload = {
         voice: voiceToUse,
+        speed: speechRate || 1.0,
         speech_rate: speechRate,
         speech_pitch: speechPitch,
+        pacing_mode: "auto",
+        auto_master: true,
+        mastering_preset: "studio_host",
+        generate_dialogue: useDialogue,
+        generate_narrative: useNarrative,
         generate_dialogue_audio: useDialogue,
         generate_narrative_audio: useNarrative,
         panels: targetPanels.map((p, idx) => ({
           id: p.id,
           panel_index: idx + 1,
           image_url: p.image_url || (p as any).url || "",
+          speech_text: (p.speech_text || (p as any).dialogueSubtitleText || "").trim(),
+          dialogue: (p.speech_text || (p as any).dialogueSubtitleText || "").trim(),
           text: (p.speech_text || (p as any).dialogueSubtitleText || "").trim(),
           narrative: (p.narrative || "").trim(),
+          emotion: (p as any).emotion || "normal",
           voice: (p as any).voice || voiceToUse,
+          speed: speechRate || 1.0,
           target_duration: Number(p.duration) > 0 ? Number(p.duration) : 4.0,
           audio_url: p.audio_url || null,
           narrative_audio_url: p.narrative_audio_url || null,
@@ -847,7 +852,7 @@ export function useCompileActions({
 
       if (setConsoleLogs) {
         setConsoleLogs((prev) => [
-          `[Audio Endpoint] POST /api/v1/audio/synthesize-all-panel-audio -> Sending ${targetPanels.length} panels...`,
+          `[Audio Endpoint] POST /api/v1/audio/voice/batch -> Sending ${targetPanels.length} panels...`,
           ...prev,
         ]);
       }
@@ -857,9 +862,15 @@ export function useCompileActions({
         batchPayload
       );
 
-      if (res && res.success && Array.isArray(res.results)) {
+      const batchItems = Array.isArray(res?.results)
+        ? res.results
+        : Array.isArray(res?.panels)
+          ? res.panels
+          : null;
+
+      if (res && res.success && batchItems) {
         const resultMap = new Map<string, any>(
-          res.results.map((r: any) => [String(r.id), r])
+          batchItems.map((r: any) => [String(r.id), r])
         );
         let updatedCount = 0;
 
@@ -956,18 +967,19 @@ export function useCompileActions({
       const res = await (api as any).generateAudio(activeFetch, {
         text: textToSay,
         voice: voiceToUse,
-        speech_rate: speechRate,
-        speech_pitch: speechPitch,
-        target_duration:
-          Number(target.duration) > 0 ? Number(target.duration) : 4.0,
+        speed: speechRate || 1.0,
+        emotion: (target as any).emotion || "normal",
+        pacing_mode: "auto",
+        auto_master: true,
+        panel_id: panelId,
       });
 
       if (res && (res.audio_url || res.audio_base64)) {
         const audioUrl =
-          res.audio_url || `data:audio/mpeg;base64,${res.audio_base64}`;
-        const actualDur = res.duration_actual_s
-          ? Number(res.duration_actual_s)
-          : target.duration;
+          res.audio_url || `data:audio/wav;base64,${res.audio_base64}`;
+        const actualDur = Number(
+          res.duration || res.duration_actual_s || 0
+        ) || target.duration;
 
         setPanels((prev) =>
           prev.map((p) =>

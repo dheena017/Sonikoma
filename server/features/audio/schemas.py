@@ -1,242 +1,200 @@
 """
-backend/features/audio/schemas.py
+server/features/audio/schemas.py
 ─────────────────────────────────────────────────────────────────────────────
-Pydantic request and response schemas for all audio features:
-Speech generation, multi-track mixing, speech-to-text subtitles,
-dialogue alignment, audio analysis, and user presets.
+Pydantic v2 contracts for Sonikoma's 6-Layer Commercial-Safe Audio Studio.
 ─────────────────────────────────────────────────────────────────────────────
 """
 
-from typing import List, Optional, Union, Dict, Any
-from pydantic import BaseModel, Field, ConfigDict
-from ai_engine.providers.whisper import WhisperModel
+from enum import Enum
+from typing import Any, Dict, List, Literal, Optional
+from pydantic import BaseModel, Field
 
 
-# =============================================================================
-# 1. Speech Synthesis & Voice Audition
-# =============================================================================
+class MasteringPresetId(str, Enum):
+    STUDIO_HOST = "studio_host"
+    FLASHBACK = "flashback"
+    INNER_MONOLOGUE = "inner_monologue"
+    PHONE_CALL = "phone_call"
+    RAW_FLAT = "raw_flat"
 
-class AudioGenerateRequest(BaseModel):
-    """Voice synthesis settings using Microsoft Edge-TTS."""
-    dialogue_list: List[str] = Field(
-        default_factory=list,
-        description="Ordered list of dialogue strings to synthesize"
+
+class MixExportFormat(str, Enum):
+    WAV = "wav"
+    AAC = "aac"
+    MP3 = "mp3"
+    OPUS = "opus"
+
+
+# ── Layer 1: Voiceover (TTS) ──────────────────────────────────────────────────
+
+class VoiceSynthesizeRequest(BaseModel):
+    text: str = Field(..., min_length=1, description="Dialogue or narration script.")
+    voice: Optional[str] = Field(None, description="Kokoro-82M or Edge-TTS voice ID.")
+    engine: Optional[Literal["auto", "kokoro", "edge_tts"]] = Field(
+        "auto",
+        description="auto routes English/supported to Kokoro-82M int8 and Tamil/others to Edge-TTS.",
     )
-    text: Optional[str] = Field(
-        default=None,
-        description="Single text string to synthesize (convenience alias for dialogue_list)"
+    language: Optional[str] = Field(None, description="BCP-47 or short code, e.g. 'en-us', 'ta-IN'.")
+    speed: float = Field(1.0, ge=0.5, le=2.0)
+    emotion: Optional[str] = Field("normal", description="normal | tension | fight | whisper | reveal")
+    pacing_mode: Literal["none", "auto"] = Field(
+        "auto",
+        description="Apply Layer 2 programmatic beat splitting & pre-reveal pauses.",
     )
-    script: Optional[str] = Field(
-        default=None,
-        description="Script string to synthesize (convenience alias)"
+    reveal_pause_sec: float = Field(0.6, ge=0.0, le=1.5)
+    auto_master: bool = Field(
+        False,
+        description="Run Layer 3 Pedalboard + -14 LUFS mastering automatically.",
     )
-    prompt: Optional[str] = Field(
-        default=None,
-        description="Prompt string to synthesize (convenience alias)"
-    )
-    target_duration: float = Field(
-        default=4.5, ge=0.1, le=600.0,
-        description="Target duration of output audio in seconds"
-    )
-    voice: Optional[str] = Field(
-        default="en-US-GuyNeural",
-        description="Voice identifier (e.g. 'en-US-GuyNeural', 'en-GB-SoniaNeural')"
-    )
-    return_base64: bool = Field(
-        default=True,
-        description="If true, returns audio as base64 string; if false, saves to a temp file and returns path"
-    )
-    speech_rate: Optional[float] = Field(
-        default=1.0,
-        description="Speed rate multiplier of generated audio"
-    )
-    speech_pitch: Optional[float] = Field(
-        default=1.0,
-        description="Pitch multiplier of generated audio"
-    )
-    model_config = ConfigDict(extra="ignore")
+    mastering_preset: MasteringPresetId = Field(MasteringPresetId.STUDIO_HOST)
+    denoise: bool = Field(False, description="Apply Layer 3 DeepFilterNet3 / FFmpeg denoising.")
+    project_id: Optional[str] = None
+    panel_id: Optional[int | str] = None
+    track_role: Literal["dialogue", "narrative"] = "dialogue"
 
 
-class BatchPanelAudioItem(BaseModel):
-    """Single panel definition for batch voice generation."""
-    id: Union[int, str] = Field(..., description="Panel identifier")
-    panel_index: Optional[int] = Field(None, description="1-based sequence index of the panel")
-    image_url: Optional[str] = Field(None, description="Image URL or slice path for this panel")
-    text: Optional[str] = Field(None, description="Dialogue / spoken text")
-    dialogue_list: Optional[List[str]] = Field(None, description="List of dialogue lines")
-    narrative: Optional[str] = Field(None, description="Narrative recap or storytelling text")
-    voice: Optional[str] = Field(None, description="Optional per-panel voice override")
-    target_duration: Optional[float] = Field(4.0, description="Target duration in seconds")
-    audio_url: Optional[str] = Field(None, description="Existing dialogue audio URL if already generated")
-    narrative_audio_url: Optional[str] = Field(None, description="Existing narrative audio URL if already generated")
-    model_config = ConfigDict(extra="ignore")
+class BatchPanelInput(BaseModel):
+    id: int | str
+    speech_text: Optional[str] = ""
+    dialogue: Optional[str] = ""
+    narrative: Optional[str] = ""
+    emotion: Optional[str] = "normal"
+    voice: Optional[str] = None
+    speed: Optional[float] = 1.0
 
 
-class BatchAudioGenerateRequest(BaseModel):
-    """Request schema for batch generating voice across multiple panels."""
-    panels: List[BatchPanelAudioItem] = Field(default_factory=list, description="List of panels to generate audio for")
-    voice: Optional[str] = Field("en-US-GuyNeural", description="Global fallback voice")
-    speech_rate: Optional[float] = Field(1.0, description="Speech rate multiplier")
-    speech_pitch: Optional[float] = Field(1.0, description="Speech pitch multiplier")
-    generate_dialogue_audio: Optional[bool] = Field(True, description="Whether to synthesize dialogue text")
-    generate_narrative_audio: Optional[bool] = Field(True, description="Whether to synthesize narrative text")
-    force_regenerate: Optional[bool] = Field(False, description="Whether to regenerate audio even if audio_url already exists")
-    model_config = ConfigDict(extra="ignore")
+class BatchPanelVoiceRequest(BaseModel):
+    project_id: Optional[str] = None
+    panels: List[BatchPanelInput] = Field(..., min_length=1)
+    voice: Optional[str] = None
+    engine: Optional[Literal["auto", "kokoro", "edge_tts"]] = "auto"
+    speed: float = Field(1.0, ge=0.5, le=2.0)
+    pacing_mode: Literal["none", "auto"] = "auto"
+    auto_master: bool = True
+    mastering_preset: MasteringPresetId = MasteringPresetId.STUDIO_HOST
+    generate_dialogue: bool = True
+    generate_narrative: bool = True
 
 
-class AudioPreviewRequest(BaseModel):
-    """Request payload to audition a character voice with sample text."""
-    model_config = ConfigDict(protected_namespaces=())
-    text: str = Field(default="Welcome to Sonikoma. Turning comic panels into cinematic stories.", description="Sample dialogue text to speak")
-    voice: Optional[str] = Field(default="en-US-GuyNeural", description="Voice identifier")
-    speech_rate: Optional[float] = Field(default=1.0, ge=0.25, le=3.0, description="Speech rate multiplier")
-    speech_pitch: Optional[float] = Field(default=1.0, ge=0.25, le=3.0, description="Speech pitch multiplier")
-    provider: Optional[str] = Field(default="edge-tts", description="TTS Provider: 'edge-tts' or 'elevenlabs'")
-    return_base64: bool = Field(default=True, description="Return base64 audio data")
+class VoicePreviewRequest(BaseModel):
+    voice: str = "af_heart"
+    engine: Optional[Literal["auto", "kokoro", "edge_tts"]] = "auto"
+    text: Optional[str] = "This is a commercial-safe Kokoro studio audition."
 
 
-# =============================================================================
-# 2. Multi-Track Mixing
-# =============================================================================
+# ── Layer 2: Acting, Emotion & Pacing ─────────────────────────────────────────
 
-class AudioMixRequest(BaseModel):
-    """Request payload to mix voiceover, background music (BGM), and sound effects (SFX) tracks."""
-    model_config = ConfigDict(protected_namespaces=())
-    voice_audio_base64: Optional[str] = Field(default=None, description="Base64 encoded voiceover audio track")
-    voice_audio_path: Optional[str] = Field(default=None, description="Server file path to voiceover audio")
-    bgm_audio_url: Optional[str] = Field(default=None, description="URL or server path to background music")
-    bgm_volume: float = Field(default=0.35, ge=0.0, le=1.0, description="BGM volume multiplier")
-    voice_volume: float = Field(default=1.0, ge=0.0, le=2.0, description="Voice track volume multiplier")
-    auto_ducking: bool = Field(default=True, description="Enable automatic background music ducking")
-    ducking_factor: float = Field(default=0.25, ge=0.0, le=1.0, description="Ducking volume multiplier")
-    target_duration: Optional[float] = Field(default=None, description="Target total duration in seconds")
-    output_format: str = Field(default="mp3", description="Desired mixed audio format: 'mp3' or 'wav'")
-    return_base64: bool = Field(default=True, description="Return mixed audio as base64 string")
+class PacingScriptRequest(BaseModel):
+    text: str = Field(..., min_length=1)
+    voice: Optional[str] = None
+    engine: Optional[Literal["auto", "kokoro", "edge_tts"]] = "auto"
+    default_emotion: str = Field("normal", description="normal | tension | fight | whisper | reveal")
+    reveal_pause_sec: float = Field(0.65, ge=0.0, le=1.5)
+    tension_speed: float = Field(0.88, ge=0.75, le=1.0)
+    fight_speed: float = Field(1.08, ge=1.0, le=1.25)
 
 
-# =============================================================================
-# 3. Speech-to-Text & Subtitles
-# =============================================================================
-
-class TranscribeRequest(BaseModel):
-    """Transcribes speech using OpenAI Whisper."""
-    model_config = ConfigDict(protected_namespaces=())
-    audio_path: str
-    language: Optional[str] = None
-    task: Optional[str] = Field("transcribe", description="Either 'transcribe' or 'translate'")
-    verbose: Optional[bool] = False
-    model_name: Optional[WhisperModel] = WhisperModel.BASE
+class ActingEditRequest(BaseModel):
+    adapter: Literal["step-audio-editx", "qwen3-tts", "fish-audio-drama-3"] = "step-audio-editx"
+    source_audio_url: Optional[str] = Field(None, description="Existing WAV path/URL for Step-Audio-EditX.")
+    text: Optional[str] = Field(None, description="Script with inline cues like [sighs] or speakers.")
+    emotion: str = Field("serious", description="angry | fearful | sad | whisper | serious")
+    speakers: Optional[List[Dict[str, str]]] = None
 
 
-class SubtitleRequest(BaseModel):
-    """Generates subtitle files (.srt or .vtt) from audio."""
-    model_config = ConfigDict(protected_namespaces=())
-    audio_path: str
-    output_path: Optional[str] = None
-    language: Optional[str] = None
-    model_name: Optional[WhisperModel] = WhisperModel.BASE
+# ── Layer 3: Cleanup & Studio Mastering ───────────────────────────────────────
+
+class MasterAudioRequest(BaseModel):
+    audio_url: str = Field(..., description="Local /media/audio/... URL or file path.")
+    preset: MasteringPresetId = MasteringPresetId.STUDIO_HOST
+    denoise: bool = Field(True, description="Run DeepFilterNet3 (with FFmpeg afftdn fallback).")
+    highpass_hz: float = Field(90.0, ge=40.0, le=300.0)
+    low_shelf_db: float = Field(2.5, ge=-6.0, le=8.0)
+    presence_db: float = Field(3.0, ge=-6.0, le=8.0)
+    limiter_ceiling_db: float = Field(-1.5, ge=-6.0, le=-0.3)
+    target_lufs: float = Field(-14.0, ge=-24.0, le=-8.0)
+    normalize_loudness: bool = Field(True, description="Normalize integrated loudness via FFmpeg loudnorm.")
 
 
-class ExtractWordsRequest(BaseModel):
-    """Extracts word-level timestamps from audio."""
-    model_config = ConfigDict(protected_namespaces=())
-    audio_path: str
-    language: Optional[str] = None
-    model_name: Optional[WhisperModel] = WhisperModel.BASE
+# ── Layer 4: Sound Effects (SFX) ──────────────────────────────────────────────
+
+class SfxSearchRequest(BaseModel):
+    query: str = Field(..., min_length=1)
+    cc0_only: bool = Field(True, description="Prefer CC0 zero-attribution Freesound results.")
+    page_size: int = Field(12, ge=1, le=30)
 
 
-class BatchTranscribeRequest(BaseModel):
-    """Transcribes multiple audio files in batch."""
-    model_config = ConfigDict(protected_namespaces=())
-    audio_paths: List[str]
-    language: Optional[str] = None
-    model_name: Optional[WhisperModel] = WhisperModel.BASE
+class SfxImportUrlRequest(BaseModel):
+    name: str = Field(..., min_length=1)
+    url: str = Field(..., min_length=1)
+    source: Literal["freesound", "pixabay", "audo_ai", "audiocraft", "custom"] = "freesound"
+    license: str = Field("CC0", description="License string for attribution tracking.")
+    author: Optional[str] = None
+    tags: List[str] = Field(default_factory=list)
 
 
-# =============================================================================
-# 4. Dialogue Synchronization & Peak Extraction
-# =============================================================================
-
-class AlignDialogueRequest(BaseModel):
-    """Aligns speech audio with detected comic OCR text bubbles."""
-    audio_url: str = Field(..., description="URL or server path of the audio file to analyze")
-    ocr_texts: List[str] = Field(..., description="Array of OCR text strings detected in the panel")
+class SfxGenerateRequest(BaseModel):
+    prompt: str = Field(..., min_length=1)
+    preset: Optional[Literal["impact", "whoosh", "riser", "rain", "sword_clash"]] = None
+    duration_sec: float = Field(2.0, ge=0.3, le=15.0)
+    engine: Literal["local_procedural", "audiocraft"] = "local_procedural"
 
 
-# =============================================================================
-# 5. Audio Signal Analysis & Energy Segmentation
-# =============================================================================
+# ── Layer 5: Background Music (BGM) ───────────────────────────────────────────
 
-class AudioPathRequest(BaseModel):
-    """Simple file path wrapper for audio processing."""
-    audio_path: str
-
-
-class SilenceDetectRequest(BaseModel):
-    """Detects silence based on decibel threshold and duration."""
-    audio_path: str
-    threshold_db: Optional[float] = Field(default=-40.0, description="Silence threshold in dB")
-    min_duration: Optional[float] = Field(default=0.5, description="Minimum silence duration in seconds")
+class BgmGenerateRequest(BaseModel):
+    prompt: str = Field(..., min_length=1)
+    duration_sec: float = Field(30.0, ge=5.0, le=180.0)
+    engine: Literal["ace-step-1.5", "diffrhythm-2"] = "ace-step-1.5"
+    lyrics: Optional[str] = None
 
 
-class EnergySegmentRequest(BaseModel):
-    """Divides audio into segments based on energy levels."""
-    audio_path: str
-    num_segments: Optional[int] = Field(default=10, description="Number of segments to divide audio into")
-    energy_threshold: Optional[float] = Field(default=0.01, description="Energy threshold for segmentation")
+# ── Layer 6: Multi-Track Mixing, Ducking & Export ─────────────────────────────
+
+class SfxTrackCue(BaseModel):
+    audio_url: str = Field(..., description="Local /media/audio/... path or URL to SFX WAV.")
+    offset_ms: int = Field(0, ge=0, description="Timeline insertion offset in milliseconds.")
+    gain_db: float = Field(-9.0, ge=-18.0, le=0.0, description="Recommended -6 dB to -12 dB below voice.")
+    name: Optional[str] = None
+    license: Optional[str] = None
+    author: Optional[str] = None
+    source: Optional[str] = None
 
 
-# =============================================================================
-# 6. Audio Settings & Presets
-# =============================================================================
-
-class AudioSettingsModel(BaseModel):
-    """Global and user-level audio configuration settings."""
-    model_config = ConfigDict(protected_namespaces=())
-    default_voice: str = Field(default="en-US-GuyNeural", description="Default Edge-TTS voice identifier")
-    speech_rate: float = Field(default=1.0, ge=0.25, le=3.0, description="Speech rate speed multiplier (1.0 = normal)")
-    speech_pitch: float = Field(default=1.0, ge=0.25, le=3.0, description="Speech pitch modifier (1.0 = normal)")
-    master_volume: float = Field(default=1.0, ge=0.0, le=2.0, description="Master audio volume multiplier")
-    bgm_volume: float = Field(default=0.35, ge=0.0, le=1.0, description="Default background music track volume (0.0 to 1.0)")
-    sfx_volume: float = Field(default=0.75, ge=0.0, le=1.0, description="Default sound effects track volume (0.0 to 1.0)")
-    auto_ducking: bool = Field(default=True, description="Automatically lower background music volume when dialogue speaks")
-    ducking_factor: float = Field(default=0.25, ge=0.0, le=1.0, description="Volume level for BGM during dialogue ducking")
-    audio_format: str = Field(default="mp3", description="Audio container format: 'mp3', 'wav', 'aac', 'ogg'")
-    sample_rate: int = Field(default=44100, description="Target audio sample rate in Hz (44100 or 48000)")
-    enable_normalization: bool = Field(default=True, description="Apply dynamic range normalization")
-    whisper_model: Optional[str] = Field(default="base", description="Default OpenAI Whisper model for speech recognition")
-    elevenlabs_voice_id: Optional[str] = Field(default=None, description="Optional ElevenLabs voice ID for premium narration")
-    elevenlabs_stability: float = Field(default=0.5, ge=0.0, le=1.0, description="ElevenLabs voice stability setting")
-    elevenlabs_similarity_boost: float = Field(default=0.75, ge=0.0, le=1.0, description="ElevenLabs similarity boost setting")
+class MultiTrackMixRequest(BaseModel):
+    voice_url: str = Field(..., description="Mastered or raw Voiceover WAV URL/path.")
+    sfx_cues: List[SfxTrackCue] = Field(default_factory=list)
+    bgm_url: Optional[str] = Field(None, description="Optional BGM track URL/path.")
+    bgm_level_db: float = Field(-20.0, ge=-30.0, le=-10.0, description="Recommended -18 to -24 dB below voice.")
+    ducking_enabled: bool = Field(True, description="Enable FFmpeg sidechaincompress auto-ducking.")
+    ducking_db: float = Field(8.0, ge=4.0, le=14.0, description="BGM dip under speech (6-10 dB recommended).")
+    normalize_lufs: bool = Field(True)
+    target_lufs: float = Field(-14.0, ge=-20.0, le=-9.0)
+    export_format: MixExportFormat = MixExportFormat.AAC
+    project_id: Optional[str] = None
+    bgm_source: Optional[str] = None
+    bgm_title: Optional[str] = None
 
 
-class AudioPresetItem(BaseModel):
-    """Preset configuration for character voices and audio atmospheres."""
-    model_config = ConfigDict(protected_namespaces=())
-    id: str
-    name: str
-    category: str
-    voice: str
-    speech_rate: float
-    speech_pitch: float
-    description: str
-    sample_text: str
+class TimingAlignRequest(BaseModel):
+    panel_id: Optional[int | str] = None
+    audio_url: str
+    dialogue_lines: List[str] = Field(default_factory=list)
 
 
-__all__ = [
-    "AudioGenerateRequest",
-    "BatchPanelAudioItem",
-    "BatchAudioGenerateRequest",
-    "AudioPreviewRequest",
-    "AudioMixRequest",
-    "TranscribeRequest",
-    "SubtitleRequest",
-    "ExtractWordsRequest",
-    "BatchTranscribeRequest",
-    "AlignDialogueRequest",
-    "AudioPathRequest",
-    "SilenceDetectRequest",
-    "EnergySegmentRequest",
-    "AudioSettingsModel",
-    "AudioPresetItem",
-]
+class StudioSettingsModel(BaseModel):
+    voice_engine: Literal["auto", "kokoro", "edge_tts"] = "auto"
+    default_voice_en: str = "af_heart"
+    default_voice_tamil: str = "ta-IN-PallaviNeural"
+    default_speed: float = Field(1.0, ge=0.5, le=2.0)
+    pacing_mode: Literal["none", "auto"] = "auto"
+    reveal_pause_sec: float = Field(0.65, ge=0.0, le=1.5)
+    denoise_enabled: bool = True
+    mastering_preset: MasteringPresetId = MasteringPresetId.STUDIO_HOST
+    target_lufs: float = Field(-14.0, ge=-20.0, le=-9.0)
+    limiter_ceiling_db: float = Field(-1.5, ge=-6.0, le=-0.3)
+    sfx_default_gain_db: float = Field(-9.0, ge=-18.0, le=0.0)
+    bgm_default_level_db: float = Field(-20.0, ge=-30.0, le=-12.0)
+    ducking_enabled: bool = True
+    ducking_db: float = Field(8.0, ge=4.0, le=14.0)
+    default_export_format: MixExportFormat = MixExportFormat.AAC

@@ -86,22 +86,57 @@ class LibrosaEngine:
         )
 
     async def detect_silence(self, audio_path: str, threshold_db: float = -40, min_duration: float = 0.5) -> List[SilenceSegment]:
-        from features.audio.analysis import find_silent_parts
-        parts = find_silent_parts(audio_file=audio_path, min_silence_seconds=min_duration, silence_threshold_db=threshold_db)
-        return [SilenceSegment(start_time=p["start_time"], end_time=p["end_time"], duration=p["duration"]) for p in parts]
+        y, sr = await self.load_audio(audio_path)
+        if librosa is None or len(y) == 0:
+            return []
+        intervals = librosa.effects.split(y, top_db=abs(threshold_db))
+        total_dur = len(y) / float(sr)
+        silences: List[SilenceSegment] = []
+        cursor = 0.0
+        for s_idx, e_idx in intervals:
+            s_sec = s_idx / float(sr)
+            if s_sec - cursor >= min_duration:
+                silences.append(SilenceSegment(start_time=round(cursor, 3), end_time=round(s_sec, 3), duration=round(s_sec - cursor, 3)))
+            cursor = e_idx / float(sr)
+        if total_dur - cursor >= min_duration:
+            silences.append(SilenceSegment(start_time=round(cursor, 3), end_time=round(total_dur, 3), duration=round(total_dur - cursor, 3)))
+        return silences
 
     async def segment_by_energy(self, audio_path: str, num_segments: int = 10, energy_threshold: Optional[float] = None) -> List[EnergySegment]:
-        from features.audio.analysis import split_audio_by_energy
-        pieces = split_audio_by_energy(audio_file=audio_path, max_pieces=num_segments, energy_threshold=energy_threshold)
-        return [EnergySegment(start_time=p["start_time"], end_time=p["end_time"], duration=p["duration"], avg_energy=p.get("avg_energy", 0.0), is_peak=p.get("is_peak", False)) for p in pieces]
+        y, sr = await self.load_audio(audio_path)
+        if len(y) == 0:
+            return []
+        chunk_count = max(1, int(num_segments))
+        step = max(1, len(y) // chunk_count)
+        thresh = energy_threshold if energy_threshold is not None else float(np.mean(np.abs(y))) * 1.2
+        out: List[EnergySegment] = []
+        for idx in range(chunk_count):
+            start_i = idx * step
+            end_i = len(y) if idx == chunk_count - 1 else min(len(y), (idx + 1) * step)
+            seg = y[start_i:end_i]
+            if len(seg) == 0:
+                continue
+            rms = float(np.sqrt(np.mean(seg ** 2)))
+            st = start_i / float(sr)
+            et = end_i / float(sr)
+            out.append(EnergySegment(start_time=round(st, 3), end_time=round(et, 3), duration=round(et - st, 3), avg_energy=round(rms, 6), is_peak=rms >= thresh))
+        return out
 
     async def extract_summary_stats(self, audio_path: str) -> Dict[str, Any]:
-        from features.audio.analysis import check_sound_details
-        return check_sound_details(audio_file=audio_path)
+        y, sr = await self.load_audio(audio_path)
+        dur = round(len(y) / float(sr), 3) if sr else 0.0
+        rms = float(np.sqrt(np.mean(y ** 2))) if len(y) else 0.0
+        peak = float(np.max(np.abs(y))) if len(y) else 0.0
+        return {"duration": dur, "sample_rate": sr, "rms": round(rms, 6), "peak": round(peak, 6)}
 
     async def save_audio_segment(self, audio_path: str, start_time: float, end_time: float, output_path: str) -> str:
-        from features.audio.analysis import cut_audio_clip
-        return cut_audio_clip(audio_file=audio_path, start_second=start_time, end_second=end_time, output_file=output_path)
+        if sf is None:
+            raise RuntimeError("soundfile is not available")
+        y, sr = await self.load_audio(audio_path)
+        s_idx = max(0, int(start_time * sr))
+        e_idx = min(len(y), int(end_time * sr))
+        sf.write(output_path, y[s_idx:e_idx], sr, format="WAV", subtype="PCM_16")
+        return output_path
 
 
 _librosa_instance: Optional[LibrosaEngine] = None

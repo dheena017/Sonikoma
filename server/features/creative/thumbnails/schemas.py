@@ -76,15 +76,13 @@ class GeneratedThumbnailItem(BaseModel):
     height: int = 720
     aspect_ratio: Optional[str] = "16:9"
     created_at: float
-    tier_used: Optional[str] = "Tier 1: Primary"
     model_used: Optional[str] = "flux-anime"
     provider_used: Optional[str] = "Pollinations AI"
-    cascade_path: Optional[str] = None
     routing_message: Optional[str] = None
 
 
 class ThumbnailGenerateResponse(BaseModel):
-    """Response containing the generated thumbnail package and AI cascade telemetry."""
+    """Response containing the generated thumbnail package and active AI model telemetry."""
     success: bool = True
     count: int
     prompt: str
@@ -92,10 +90,8 @@ class ThumbnailGenerateResponse(BaseModel):
     thumbnails: List[GeneratedThumbnailItem]
     execution_time_ms: float
     aspect_ratio: Optional[str] = "16:9"
-    tier_used: Optional[str] = "Tier 1: Primary"
     model_used: Optional[str] = "flux-anime"
     provider_used: Optional[str] = "Pollinations AI"
-    cascade_path: Optional[str] = None
     routing_message: Optional[str] = None
 
 

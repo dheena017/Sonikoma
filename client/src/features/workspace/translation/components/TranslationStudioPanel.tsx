@@ -182,10 +182,19 @@ export const TranslationStudioPanel = React.memo(
 
     const requestTranslation = useCallback(
       async (text: string): Promise<string | null> => {
+        const seriesKey = (
+          activeProjectData?.project?.title ||
+          activeProjectData?.project?.id ||
+          ""
+        )
+          .trim()
+          .replace(/\s+/g, "_")
+          .toLowerCase();
         const json = await api.runTranslateSkill(fetchWithAuth, {
           text,
           target_lang: targetLang,
           tone: selectedTone,
+          series_id: seriesKey || undefined,
           model: localStorage.getItem("ai_comic_model") || undefined,
         });
         const translated =
@@ -195,7 +204,7 @@ export const TranslationStudioPanel = React.memo(
         }
         return translated;
       },
-      [targetLang, selectedTone]
+      [targetLang, selectedTone, activeProjectData?.project?.id, activeProjectData?.project?.title]
     );
 
     const scanSinglePanelArtwork = useCallback(

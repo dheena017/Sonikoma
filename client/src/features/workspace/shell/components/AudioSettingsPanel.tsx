@@ -121,12 +121,27 @@ export const AudioSettingsPanel: React.FC<AudioSettingsPanelProps> = ({
               Audio Settings
             </h2>
             <p className="text-xs text-neutral-400 font-mono mt-0.5">
-              Configure TTS narrator voices, background music themes, and mix
-              levels
+              Kokoro-82M &amp; Edge-TTS voices, -14 LUFS mastering presets, and
+              FFmpeg sidechain BGM ducking
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              const p = new URLSearchParams(window.location.search);
+              p.set("tab", "audio-studio");
+              const nextUrl = `${window.location.pathname}?${p.toString()}`;
+              window.history.pushState({}, "", nextUrl);
+              window.dispatchEvent(new Event("popstate"));
+              window.dispatchEvent(new Event("locationchange"));
+            }}
+            className="p-2 px-3 rounded-xl bg-[#3B82F6]/15 hover:bg-[#3B82F6]/25 border border-[#3B82F6]/30 text-[#60A5FA] transition-all flex items-center gap-1.5 cursor-pointer text-xs font-bold active:scale-95"
+          >
+            <Sliders className="h-3.5 w-3.5" />
+            Open 6-Layer Audio Studio
+          </button>
           <button
             onClick={handleSave}
             className="p-2 px-3 rounded-xl bg-[#2A2A2A] hover:bg-[#333333] text-white transition-all flex items-center gap-1.5 cursor-pointer text-xs font-bold active:scale-95 shadow-md"

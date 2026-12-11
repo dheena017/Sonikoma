@@ -67,15 +67,24 @@ class ModelDiscoveryService:
             keys["groq"] = os.getenv("GROQ_API_KEY", "")
         if os.getenv("DEEPSEEK_API_KEY"):
             keys["deepseek"] = os.getenv("DEEPSEEK_API_KEY", "")
-        if os.getenv("ELEVENLABS_API_KEY"):
-            keys["elevenlabs"] = os.getenv("ELEVENLABS_API_KEY", "")
+        if os.getenv("MISTRAL_API_KEY"):
+            keys["mistral"] = os.getenv("MISTRAL_API_KEY", "")
+        if os.getenv("OPENROUTER_API_KEY"):
+            keys["openrouter"] = os.getenv("OPENROUTER_API_KEY", "")
+        if os.getenv("ZAI_API_KEY"):
+            keys["zai"] = os.getenv("ZAI_API_KEY", "")
+        if os.getenv("FREESOUND_API_KEY"):
+            keys["freesound"] = os.getenv("FREESOUND_API_KEY", "")
         if os.getenv("DEEPL_API_KEY"):
             keys["deepl"] = os.getenv("DEEPL_API_KEY", "")
         if os.getenv("HUGGINGFACE_API_KEY"):
             keys["huggingface"] = os.getenv("HUGGINGFACE_API_KEY", "")
 
         # 2. Built-in providers (always configured)
+        keys["kokoro"] = "builtin_local"
         keys["edgetts"] = "builtin_free"
+        keys["cloud_audio"] = "builtin_adapter"
+        keys["local_text"] = "builtin_local"
         keys["pollinations"] = "builtin_free"
         keys["stablediffusion"] = "builtin_local"
 
@@ -131,7 +140,7 @@ class ModelDiscoveryService:
                     models = []
                     for m in data.get("data", []):
                         m_id = m.get("id", "")
-                        if any(k in m_id for k in ["gpt", "o1", "o3", "dall-e", "whisper", "tts"]):
+                        if any(k in m_id for k in ["gpt", "o1", "o3", "dall-e", "tts"]):
                             models.append({"id": m_id, "name": m_id})
                     cls._cache[cache_key] = models
                     cls._last_probe_time[cache_key] = now
@@ -214,10 +223,16 @@ class ModelDiscoveryService:
                     "openai": "OpenAI",
                     "anthropic": "Anthropic Claude",
                     "groq": "Groq LPU",
+                    "mistral": "Mistral AI",
+                    "openrouter": "OpenRouter (:free)",
+                    "zai": "Z.ai GLM Vision",
+                    "local_text": "Local CPU (RapidOCR · PySubs2 · Faster-Whisper)",
                     "deepseek": "DeepSeek AI",
-                    "elevenlabs": "ElevenLabs Voice AI",
+                    "kokoro": "Kokoro-82M (int8 Local CPU)",
+                    "cloud_audio": "Studio Audio & Cloud GPU",
                     "deepl": "DeepL Pro",
                     "edgetts": "Microsoft Edge Neural TTS",
+                    "edge_tts": "Microsoft Edge Neural TTS",
                     "pollinations": "Pollinations.ai Free Diffusion",
                     "stablediffusion": "Local Stable Diffusion",
                     "huggingface": "Hugging Face Hub",

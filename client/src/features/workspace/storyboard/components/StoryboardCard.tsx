@@ -599,32 +599,30 @@ const StoryboardCard = ({
         (currentMode ==="narrative"
           ? localStorage.getItem("ai_comic_narrator_voice")
           : null) ||
-        selectedVoiceModel ||"en-US-ChristopherNeural";
+        selectedVoiceModel ||"af_heart";
 
       const ttsRes = await generateTts(fetchWithInterceptor, {
         panel_id: panel.id,
         text: textToSpeak,
-        dialogue_list: [textToSpeak],
-        target_duration:
-          panel.duration && panel.duration > 0 ? panel.duration : undefined,
+        speed: customSpeechRate || speechRate || 1.0,
+        emotion: (panel as any).emotion || "normal",
+        pacing_mode: "auto",
+        auto_master: true,
         voice: chosenVoice,
-        speech_rate: customSpeechRate || speechRate || 1.0,
-        speech_pitch: customSpeechPitch || speechPitch || 1.0,
       });
 
       let audioUrl = null;
       if (ttsRes && ttsRes.success && ttsRes.audio_url) {
         audioUrl = ttsRes.audio_url;
       } else if (ttsRes && ttsRes.success && ttsRes.audio_base64) {
-        audioUrl =`data:${ttsRes.mime_type ||"audio/mpeg"};base64,${
+        audioUrl =`data:${ttsRes.mime_type ||"audio/wav"};base64,${
           ttsRes.audio_base64
         }`;
       }
 
+      const rawDur = Number(ttsRes?.duration || ttsRes?.duration_actual_s || 0);
       const audioDuration: number =
-        ttsRes && ttsRes.duration_actual_s && ttsRes.duration_actual_s > 0
-          ? Math.round(ttsRes.duration_actual_s * 10) / 10
-          : 0;
+        rawDur > 0 ? Math.round(rawDur * 10) / 10 : 0;
 
       if (audioUrl) {
         if (setPanels) {
@@ -759,14 +757,15 @@ const StoryboardCard = ({
           String(panel.id),
           {
             audio_url: audioUrl,
-            ocr_texts: ocr_texts.length > 0 ? ocr_texts : [panel.speech_text],
+            dialogue_lines: ocr_texts.length > 0 ? ocr_texts : [panel.speech_text],
           }
         );
 
-        if (alignData.success && alignData.dialogue_map) {
+        const resolvedMap = alignData.dialogue_map || alignData.segments;
+        if (alignData.success && resolvedMap) {
           syncMapObj = {
-            dialogue_map: alignData.dialogue_map,
-            audio_peaks: alignData.audio_peaks || [],
+            dialogue_map: resolvedMap,
+            audio_peaks: alignData.audio_peaks || alignData.peaks || [],
             peaks_fps: alignData.peaks_fps,
           };
         }

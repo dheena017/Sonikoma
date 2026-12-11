@@ -41,11 +41,8 @@ export const runSkill = async (
     });
     const elapsed = Math.round(performance.now() - start);
     logAITaskCompletion(`Skill: ${skillKey}`, {
-      tier_display: (res as any)?.tier_display || "Tier 1 (Primary)",
-      tier_used: (res as any)?.tier_used,
       model: (res as any)?.model || data?.model || cascade.primary,
       latency_ms: elapsed,
-      cascade: (res as any)?.cascade || cascade,
     });
     return res;
   } catch (err) {
@@ -206,18 +203,30 @@ export const alignDialogue = async (
   panelId: string,
   data: any
 ): Promise<ApiResponse<any>> => {
-  const endpoint = `/api/v1/audio/synchronize-dialogue/${panelId}`;
+  const endpoint = "/api/v1/audio/sync/waveform-timing";
+  const payload = {
+    panel_id: panelId,
+    audio_url: data?.audio_url || data?.audioUrl || "",
+    dialogue_lines:
+      Array.isArray(data?.dialogue_lines)
+        ? data.dialogue_lines
+        : Array.isArray(data?.ocr_texts)
+          ? data.ocr_texts
+          : typeof data?.text === "string" && data.text.trim()
+            ? data.text.split(/\n+/).map((l: string) => l.trim()).filter(Boolean)
+            : [],
+  };
   const startedAt = performance.now();
   try {
     const response = await apiRequest(fetchWithInterceptor, endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
+      body: JSON.stringify(payload),
     });
-    logAudioEndpoint("POST", endpoint, data, response, startedAt);
+    logAudioEndpoint("POST", endpoint, payload, response, startedAt);
     return response;
   } catch (error) {
-    logAudioEndpoint("POST", endpoint, data, undefined, startedAt, error);
+    logAudioEndpoint("POST", endpoint, payload, undefined, startedAt, error);
     throw error;
   }
 };
@@ -225,7 +234,7 @@ export const alignDialogue = async (
 export const getVoices = async (
   fetchWithInterceptor: FetchClient
 ): Promise<ApiResponse<any>> => {
-  const endpoint = "/api/v1/audio/list-tts-voices";
+  const endpoint = "/api/v1/audio/voices";
   const startedAt = performance.now();
   try {
     const response = await apiRequest(fetchWithInterceptor, endpoint);
@@ -242,19 +251,29 @@ export const generateAudio = async (
   data: any,
   options?: RequestInit
 ): Promise<ApiResponse<any>> => {
-  const endpoint = "/api/v1/audio/synthesize-panel-audio";
+  const endpoint = "/api/v1/audio/voice/synthesize";
+  const resolvedText =
+    data?.text ||
+    data?.dialogue ||
+    data?.speech_text ||
+    data?.narrative ||
+    "";
+  const payload = {
+    ...data,
+    text: resolvedText,
+  };
   const startedAt = performance.now();
   try {
     const response = await apiRequest(fetchWithInterceptor, endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
+      body: JSON.stringify(payload),
       ...options,
     });
-    logAudioEndpoint("POST", endpoint, data, response, startedAt);
+    logAudioEndpoint("POST", endpoint, payload, response, startedAt);
     return response;
   } catch (error) {
-    logAudioEndpoint("POST", endpoint, data, undefined, startedAt, error);
+    logAudioEndpoint("POST", endpoint, payload, undefined, startedAt, error);
     throw error;
   }
 };
@@ -266,7 +285,7 @@ export const batchGenerateAudio = async (
   data: any,
   options?: RequestInit
 ): Promise<ApiResponse<any>> => {
-  const endpoint = "/api/v1/audio/synthesize-all-panel-audio";
+  const endpoint = "/api/v1/audio/voice/batch";
   const startedAt = performance.now();
   try {
     const response = await apiRequest(fetchWithInterceptor, endpoint, {

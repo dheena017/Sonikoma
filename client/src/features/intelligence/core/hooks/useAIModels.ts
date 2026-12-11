@@ -71,9 +71,6 @@ export function useAIModels() {
         if (env.DEEPSEEK_API_KEY) {
           availableProviders.push({ id: "deepseek", name: "DeepSeek" });
         }
-        if (env.ELEVENLABS_API_KEY) {
-          availableProviders.push({ id: "elevenlabs", name: "ElevenLabs" });
-        }
         if (env.DEEPL_API_KEY) {
           availableProviders.push({ id: "deepl", name: "DeepL" });
         }

@@ -12,10 +12,12 @@ import {
   Loader2,
   Globe,
   Clock3,
+  Cpu,
 } from "lucide-react";
 
 import {
   ProfileAccountTab,
+  ProfileAIModelsTab,
   ProfileSecurityTab,
 } from "../components";
 
@@ -114,6 +116,11 @@ export default function ProfilePage(props: ProfilePageProps) {
         id: "account" as ProfileTabId,
         label: "Account & Studio Defaults",
         icon: User,
+      },
+      {
+        id: "ai-models" as ProfileTabId,
+        label: "AI Models",
+        icon: Cpu,
       },
       {
         id: "security" as ProfileTabId,
@@ -311,6 +318,10 @@ export default function ProfilePage(props: ProfilePageProps) {
               analytics={state.analytics}
               navigateTo={navigateTo}
             />
+          )}
+
+          {state.activeTab === "ai-models" && (
+            <ProfileAIModelsTab addNotification={props.addNotification} />
           )}
 
           {state.activeTab === "security" && (

@@ -50,7 +50,8 @@ const KNOWN_ROUTE_PATTERNS: RoutePattern[] = [
   "/settings",
   "/settings/account",
   "/notifications",
-  "/ai-core",
+  "/creative-suite/audio-studio",
+  "/creative-suite/text-studio",
 ];
 
 export function isGuestAccessibleRoute(cleanPath: string): boolean {

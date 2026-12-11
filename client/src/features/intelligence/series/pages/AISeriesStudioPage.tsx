@@ -681,16 +681,8 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
           ...freshChap,
           panels: timestampedPanels,
         });
-        const activeTier =
-          chosenModel === cascade.emergency
-            ?"Tier 3 (Emergency)"
-            : chosenModel === cascade.fallback
-            ?"Tier 2 (Fallback)"
-            :"Tier 1 (Primary)";
         logAITaskCompletion("Visual Diffusion", {
           model: chosenModel,
-          tier_display: activeTier,
-          cascade,
         });
         console.log(`[Series Studio] Synthesized visuals for Chapter ${selectedChapterNum} (${freshChap.panels?.length || 0} panels ready).`);
         addNotification("Chapter panels synthesized successfully!","success");
@@ -708,13 +700,13 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
     if (!resolvedSeriesId) return;
     const cascade = logAITaskCascade("Voiceover Synthesis", {
       taskKey:"speech_synthesis",
-      requestedModel:"edge-tts-neural",
+      requestedModel:"kokoro-82m-int8",
       details:`Chapter ${selectedChapterNum}`,
     });
     try {
       setIsSynthesizingAudio(true);
       console.log(`[Series Studio] Synthesizing vocal dubbing for Chapter ${selectedChapterNum}...`);
-      addNotification("Synthesizing Edge-TTS vocal audio for all character dialogue...","info");
+      addNotification("Synthesizing Kokoro-82M / Edge-TTS vocal audio for all character dialogue...","info");
       const updated = await aiSeriesApi.synthesizeChapterAudio(
         resolvedSeriesId,
         selectedSessionNum,
@@ -728,9 +720,7 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
         );
         setCurrentChapter(freshChap);
         logAITaskCompletion("Voiceover Synthesis", {
-          model:"edge-tts-neural",
-          tier_display:"Tier 1 (Primary)",
-          cascade,
+          model: cascade.primary || "kokoro-82m-int8",
         });
         console.log(`[Series Studio] Vocal dubbing completed for Chapter ${selectedChapterNum}.`);
         addNotification("Vocal dubbing synthesized successfully!","success");
@@ -792,16 +782,8 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
           panels: updatedPanels,
         });
         setEditingPrompt(promptToUse);
-        const activeTier =
-          chosenModel === cascade.emergency
-            ?"Tier 3 (Emergency)"
-            : chosenModel === cascade.fallback
-            ?"Tier 2 (Fallback)"
-            :"Tier 1 (Primary)";
         logAITaskCompletion(`Shot #${idx + 1} Visual Synthesis`, {
           model: chosenModel,
-          tier_display: activeTier,
-          cascade,
         });
         console.log(`[Series Studio] Shot #${idx + 1} regenerated successfully.`);
         addNotification(`Shot #${idx + 1} generated!`,"success");
@@ -1051,7 +1033,13 @@ export const AISeriesStudioPage: React.FC<AISeriesStudioPageProps> = ({
                 {project.voice_model && project.voice_model !== "muted" && (
                   <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-[#171717] border border-[#2B2B2B] text-[10px] font-mono whitespace-nowrap" title={project.voice_model}>
                     <span className="text-[9px] font-semibold tracking-wide text-neutral-500">VOICE</span>
-                    <span className="text-neutral-300">{project.voice_model.includes("eleven") ? "ElevenLabs" : "Edge-TTS"}</span>
+                    <span className="text-neutral-300">
+                      {project.voice_model.includes("kokoro")
+                        ? "Kokoro-82M"
+                        : project.voice_model.includes("qwen") || project.voice_model.includes("step-audio") || project.voice_model.includes("fish")
+                          ? "Cloud Acting"
+                          : "Edge-TTS"}
+                    </span>
                   </span>
                 )}
               </div>

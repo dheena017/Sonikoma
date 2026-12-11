@@ -144,7 +144,7 @@ export const AgentProgressTracker: React.FC<AgentProgressTrackerProps> = ({
                   :"bg-[#3B82F6]/10 border-[#3B82F6]/30 text-[#3B82F6] animate-pulse"
               }`}
             >
-              {status.replace(/_/g,"")}
+              {status.replace(/_/g, " ")}
             </span>
           </div>
         </div>
@@ -208,15 +208,15 @@ export const AgentProgressTracker: React.FC<AgentProgressTrackerProps> = ({
                       :"border-[#2F2F2F] bg-[#1E1E1E]"
                   }`}
                 >
-                  {s.logo ? (
+                  {s.key === "publishing_youtube" && !s.logo ? (
+                    <YouTubeOfficialLogo className="w-5 h-4 object-contain" />
+                  ) : s.logo ? (
                     <img
                       src={s.logo}
                       alt={s.label}
                       className="w-full h-full object-cover rounded-lg"
                       loading="lazy"
                     />
-                  ) : s.key ==="publishing_youtube" ? (
-                    <YouTubeOfficialLogo className="w-5 h-4 object-contain" />
                   ) : (
                     <Icon className="w-4 h-4 text-[#6B7280]" />
                   )}

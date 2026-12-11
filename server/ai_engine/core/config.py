@@ -23,8 +23,12 @@ class AIConfig:
     ANTHROPIC_API_KEY: Optional[str] = os.getenv("ANTHROPIC_API_KEY")
     DEEPSEEK_API_KEY: Optional[str] = os.getenv("DEEPSEEK_API_KEY")
     GROQ_API_KEY: Optional[str] = os.getenv("GROQ_API_KEY")
-    ELEVENLABS_API_KEY: Optional[str] = os.getenv("ELEVENLABS_API_KEY")
+    MISTRAL_API_KEY: Optional[str] = os.getenv("MISTRAL_API_KEY")
+    OPENROUTER_API_KEY: Optional[str] = os.getenv("OPENROUTER_API_KEY")
+    ZAI_API_KEY: Optional[str] = os.getenv("ZAI_API_KEY")
+    FREESOUND_API_KEY: Optional[str] = os.getenv("FREESOUND_API_KEY")
     HUGGINGFACE_API_KEY: Optional[str] = os.getenv("HUGGINGFACE_API_KEY")
+    CLOUD_AUDIO_API_KEY: Optional[str] = os.getenv("CLOUD_AUDIO_API_KEY")
 
     # Local Engine Binaries / Flags
     FFMPEG_PATH: str = os.getenv("FFMPEG_PATH", "ffmpeg")
@@ -39,12 +43,26 @@ class AIConfig:
             "anthropic": bool(cls.ANTHROPIC_API_KEY),
             "deepseek": bool(cls.DEEPSEEK_API_KEY),
             "groq": bool(cls.GROQ_API_KEY),
-            "elevenlabs": bool(cls.ELEVENLABS_API_KEY),
+            "mistral": bool(cls.MISTRAL_API_KEY),
+            "openrouter": bool(cls.OPENROUTER_API_KEY),
+            "zai": bool(cls.ZAI_API_KEY),
             "huggingface": bool(cls.HUGGINGFACE_API_KEY),
+            "local_text": True,
+            "freesound": bool(cls.FREESOUND_API_KEY),
+            "cloud_audio": bool(
+                os.getenv("STEP_AUDIO_EDITX_URL")
+                or os.getenv("QWEN3_TTS_URL")
+                or os.getenv("FISH_AUDIO_DRAMA3_URL")
+                or os.getenv("AUDIOCRAFT_URL")
+                or os.getenv("ACESTEP_URL")
+                or os.getenv("DIFFRHYTHM2_URL")
+            ),
             # Free / Local providers always available
             "pollinations": True,
+            "kokoro": True,
             "edge_tts": True,
-            "whisper": True,
+            "pedalboard": True,
+            "deepfilternet": True,
             "stable_diffusion": True,
             "ffmpeg": True,
         }

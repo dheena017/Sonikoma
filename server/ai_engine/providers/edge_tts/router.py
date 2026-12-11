@@ -9,6 +9,7 @@ Microsoft Edge Neural TTS Provider API Routes:
 ─────────────────────────────────────────────────────────────────────────────
 """
 
+import os
 import base64
 import uuid
 import logging
@@ -16,7 +17,7 @@ from typing import Optional, List, Dict, Any
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 
-from app.core.cache import stitched_cache
+from database.config import MEDIA_AUDIO_DIR
 from ai_engine.providers.edge_tts import (
     EdgeTTSProvider,
     EdgeTTSClient,
@@ -93,10 +94,12 @@ async def edge_tts_synthesize(body: EdgeTTSSynthesizeRequest):
         if not audio_bytes:
             raise HTTPException(status_code=502, detail="Edge-TTS synthesis produced empty audio data.")
 
-        # Cache in memory cache for instant streaming
+        out_dir = os.path.join(MEDIA_AUDIO_DIR, "voice")
+        os.makedirs(out_dir, exist_ok=True)
         cache_id = f"tts_{uuid.uuid4().hex[:12]}.mp3"
-        stitched_cache.set(cache_id, {"data": audio_bytes, "content_type": "audio/mpeg"})
-        audio_url = f"/api/v1/images/cached/{cache_id}"
+        with open(os.path.join(out_dir, cache_id), "wb") as f:
+            f.write(audio_bytes)
+        audio_url = f"/media/audio/voice/{cache_id}"
 
         b64_str = base64.b64encode(audio_bytes).decode("ascii")
 
@@ -127,12 +130,15 @@ async def edge_tts_preview(body: EdgeTTSPreviewRequest):
         if not audio_bytes:
             raise HTTPException(status_code=502, detail="Failed to synthesize preview audio.")
 
+        prev_dir = os.path.join(MEDIA_AUDIO_DIR, "previews")
+        os.makedirs(prev_dir, exist_ok=True)
         cache_id = f"prev_{uuid.uuid4().hex[:12]}.mp3"
-        stitched_cache.set(cache_id, {"data": audio_bytes, "content_type": "audio/mpeg"})
+        with open(os.path.join(prev_dir, cache_id), "wb") as f:
+            f.write(audio_bytes)
         return {
             "success": True,
             "voice": body.voice,
-            "preview_url": f"/api/v1/images/cached/{cache_id}",
+            "preview_url": f"/media/audio/previews/{cache_id}",
         }
     except Exception as exc:
         logger.error(f"[EdgeTTS API Preview] Error: {exc}", exc_info=True)

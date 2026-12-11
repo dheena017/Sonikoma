@@ -26,6 +26,7 @@ export interface ThumbnailGenerateRequest {
   series_title?: string;
   genre?: string;
   panels?: ThumbnailPanelInput[];
+  hook_text_override?: string;
   video_url?: string;
   style?: ThumbnailStylePreset;
   aspect_ratio?: ThumbnailAspectRatio | string;
@@ -44,10 +45,8 @@ export interface GeneratedThumbnailItem {
   height: number;
   aspect_ratio?: string;
   created_at: number;
-  tier_used?: string;
   model_used?: string;
   provider_used?: string;
-  cascade_path?: string;
   routing_message?: string;
 }
 
@@ -59,10 +58,8 @@ export interface ThumbnailGenerateResponse {
   thumbnails: GeneratedThumbnailItem[];
   execution_time_ms: number;
   aspect_ratio?: string;
-  tier_used?: string;
   model_used?: string;
   provider_used?: string;
-  cascade_path?: string;
   routing_message?: string;
 }
 

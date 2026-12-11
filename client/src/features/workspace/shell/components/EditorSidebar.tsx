@@ -6,6 +6,8 @@ import {
   Settings,
   ArrowLeft,
   Languages,
+  Headphones,
+  Type,
   type LucideIcon,
 } from "lucide-react";
 import CollapsibleSidebarFrame, {
@@ -82,6 +84,18 @@ const EditorSidebar = ({
           icon: Languages,
           type:"link",
         },
+        {
+          id:"text-studio",
+          label:"Text Studio",
+          icon: Type,
+          type:"link",
+        },
+        {
+          id:"audio-studio",
+          label:"Audio Studio",
+          icon: Headphones,
+          type:"link",
+        },
       ],
     },
     {
@@ -125,7 +139,10 @@ const EditorSidebar = ({
       );
       const activeTab = params.get("tab");
       const isQueryTab =
-        item.id === "settings" || item.id === "translation";
+        item.id === "settings" ||
+        item.id === "translation" ||
+        item.id === "text-studio" ||
+        item.id === "audio-studio";
       const isSettingsTabActive =
         activeTab === "settings" ||
         activeTab === "video-settings" ||

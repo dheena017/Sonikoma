@@ -297,10 +297,10 @@ export default function ProjectsStudioSummary({
           </button>
           <button
             type="button"
-            onClick={() => onNavigate("/ai-core")}
+            onClick={() => onNavigate("/profile?tab=ai-models")}
             className="flex-1 h-7 px-2.5 rounded-lg bg-[#111111] hover:bg-[#1C1C1C] border border-[#262626] hover:border-[#3B82F6]/45 text-[10px] font-mono font-bold text-[#93C5FD] hover:text-white transition-colors cursor-pointer"
           >
-            AI Core
+            AI Models
           </button>
         </div>
       </div>

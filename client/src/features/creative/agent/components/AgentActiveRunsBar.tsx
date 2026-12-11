@@ -94,13 +94,13 @@ export const AgentActiveRunsBar: React.FC<AgentActiveRunsBarProps> = ({
           onClick={onStartNew}
           className={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold tracking-wide transition-all cursor-pointer flex items-center gap-1.5 border active:scale-95 shadow-sm ${
             isCreatingNew
-              ?"bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-blue-400  ring-2 ring-blue-500/50"
-              :"bg-[#202020] hover:bg-[#2A2A2A] border-[#3B3B3B] text-gray-200 hover:text-white"
+              ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-blue-400 ring-2 ring-blue-500/50"
+              : "bg-[#202020] hover:bg-[#2A2A2A] border-[#3B3B3B] text-gray-200 hover:text-white"
           }`}
           title="Open creation form to start another video with a new agent"
         >
-          <Plus className="w-3.5 h-3.5 text-blue-400" />
-          <span>+ Create New Video</span>
+          <Plus className={`w-3.5 h-3.5 ${isCreatingNew ? "text-white" : "text-blue-400"}`} />
+          <span>Create New Video</span>
         </button>
       </div>
 

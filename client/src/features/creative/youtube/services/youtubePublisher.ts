@@ -220,8 +220,6 @@ export async function generateSeoMetadata(
   }
   logAITaskCompletion("YouTube SEO & Metadata", {
     model: data.model || cascade.primary,
-    tier_display: data.tier_display || "Tier 1 (Primary)",
-    cascade: data.cascade || cascade,
   });
   return data.result;
 }

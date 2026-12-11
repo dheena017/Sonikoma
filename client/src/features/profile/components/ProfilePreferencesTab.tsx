@@ -706,14 +706,17 @@ export default function ProfilePreferencesTab({
                       }
                       className={`w-full bg-black/50 border border-white/10 text-white text-xs font-medium rounded-lg px-3 py-2.5 focus:outline-none ${tc.focusBorder}`}
                     >
-                      <option value="google-tts-en-US-Standard-D">
-                        Google US Standard D
+                      <option value="af_heart">
+                        Kokoro-82M — Heart (English Female)
                       </option>
-                      <option value="google-tts-en-GB-Standard-A">
-                        Google UK Standard A
+                      <option value="am_adam">
+                        Kokoro-82M — Adam (English Male)
                       </option>
-                      <option value="elevenlabs-rachel">
-                        ElevenLabs Rachel
+                      <option value="ta-IN-PallaviNeural">
+                        Edge-TTS — Pallavi (Tamil Female)
+                      </option>
+                      <option value="ta-IN-ValluvarNeural">
+                        Edge-TTS — Valluvar (Tamil Male)
                       </option>
                     </select>
                   </div>
@@ -1059,8 +1062,10 @@ export default function ProfilePreferencesTab({
                       }
                       className={`w-full bg-black/50 border border-white/10 text-white text-xs font-medium rounded-lg px-3 py-2.5 focus:outline-none ${tc.focusBorder}`}
                     >
-                      <option value="mp3">MP3 (Compressed)</option>
-                      <option value="wav">WAV (Lossless)</option>
+                      <option value="aac">AAC (192 kbps YouTube/MP4)</option>
+                      <option value="wav">WAV (Lossless PCM)</option>
+                      <option value="mp3">MP3 (192 kbps Web Preview)</option>
+                      <option value="opus">OPUS (128 kbps Lightweight)</option>
                     </select>
                   </div>
                 </div>

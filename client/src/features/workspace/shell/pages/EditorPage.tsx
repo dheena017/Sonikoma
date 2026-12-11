@@ -12,6 +12,8 @@ import {
   type StudioSettingsSection,
 } from "@/features/workspace/shell/components/StudioSettingsPanel";
 import { TranslationStudioPanel } from "@/features/workspace/translation/components/TranslationStudioPanel";
+import TextStudioWorkspace from "@/features/text/components/TextStudioWorkspace";
+import AudioStudioWorkspace from "@/features/audio/components/AudioStudioWorkspace";
 import { useImageEditorStore } from "@/features/workspace/shell/hooks/useEditorState";
 import { useProjectStore } from "@/features/platform/projects/store/useProjectStore";
 import { getImageEditorPath } from "@/shared/utils/workspaceNavigation";
@@ -109,8 +111,12 @@ const EditorPage: React.FC<EditorPageProps> = ({
 
   const handleWorkspaceTabSelect = React.useCallback(
     (tab: WorkspaceTabId) => {
-      if (tab === "translation") {
-        syncEditorTabUrl("translation");
+      if (
+        tab === "translation" ||
+        tab === "text-studio" ||
+        tab === "audio-studio"
+      ) {
+        syncEditorTabUrl(tab);
         return;
       }
       if (tab === "assets" || tab === "storyboard") {
@@ -579,15 +585,29 @@ const EditorPage: React.FC<EditorPageProps> = ({
           ) : (
             (() => {
               const isTranslationTab = activeTab === "translation";
+              const isTextStudioTab = activeTab === "text-studio";
+              const isAudioStudioTab = activeTab === "audio-studio";
               const showStoryboardDesktop =
-                !isTranslationTab && activeDeckTab === "storyboard";
+                !isTranslationTab &&
+                !isTextStudioTab &&
+                !isAudioStudioTab &&
+                activeDeckTab === "storyboard";
               const showAssetsDesktop =
-                !isTranslationTab && activeDeckTab === "assets";
+                !isTranslationTab &&
+                !isTextStudioTab &&
+                !isAudioStudioTab &&
+                activeDeckTab === "assets";
               const showTranslationDesktop = isTranslationTab;
+              const showTextStudioDesktop = isTextStudioTab;
+              const showAudioStudioDesktop = isAudioStudioTab;
 
               const activeWorkspaceTab: WorkspaceTabId = isTranslationTab
                 ? "translation"
-                : activeDeckTab;
+                : isTextStudioTab
+                  ? "text-studio"
+                  : isAudioStudioTab
+                    ? "audio-studio"
+                    : activeDeckTab;
 
               const layoutRightNote = (
                 <span className="hidden xl:inline-flex items-center gap-1.5 text-[11px] font-mono text-neutral-400">
@@ -610,7 +630,10 @@ const EditorPage: React.FC<EditorPageProps> = ({
                     id="section-monitor"
                     data-section="section-monitor"
                     className={`w-full scroll-mt-20 min-h-0 lg:col-start-1 lg:row-start-1 lg:h-full lg:overflow-hidden ${
-                      !isTranslationTab && currentSection === "monitor"
+                      !isTranslationTab &&
+                      !isTextStudioTab &&
+                      !isAudioStudioTab &&
+                      currentSection === "monitor"
                         ? "flex flex-col"
                         : "hidden"
                     } lg:flex lg:flex-col`}
@@ -664,6 +687,8 @@ const EditorPage: React.FC<EditorPageProps> = ({
                       data-section="section-timeline"
                       className={`w-full scroll-mt-20 min-h-0 lg:flex-1 lg:overflow-hidden ${
                         !isTranslationTab &&
+                        !isTextStudioTab &&
+                        !isAudioStudioTab &&
                         (currentSection === "storyboard" ||
                           currentSection === "timeline")
                           ? "flex flex-col"
@@ -818,6 +843,45 @@ const EditorPage: React.FC<EditorPageProps> = ({
                         onOpenStoryboard={() =>
                           handleWorkspaceTabSelect("storyboard")
                         }
+                      />
+                    </div>
+
+                    {/* 6-Layer Text Processing Studio Workspace */}
+                    <div
+                      id="section-text-studio"
+                      className={`w-full scroll-mt-20 min-h-0 lg:flex-1 lg:overflow-y-auto ${
+                        isTextStudioTab ? "flex flex-col" : "hidden"
+                      } ${
+                        showTextStudioDesktop ? "lg:flex lg:flex-col" : "lg:hidden"
+                      }`}
+                    >
+                      <TextStudioWorkspace
+                        embedded
+                        panels={panels}
+                        setPanels={setPanels}
+                        projectId={projectId}
+                        seriesTitle={seriesTitle}
+                        fetchWithInterceptor={fetchWithInterceptor}
+                        addNotification={addNotification}
+                      />
+                    </div>
+
+                    {/* 6-Layer Audio Studio Workspace */}
+                    <div
+                      id="section-audio-studio"
+                      className={`w-full scroll-mt-20 min-h-0 lg:flex-1 lg:overflow-y-auto ${
+                        isAudioStudioTab ? "flex flex-col" : "hidden"
+                      } ${
+                        showAudioStudioDesktop ? "lg:flex lg:flex-col" : "lg:hidden"
+                      }`}
+                    >
+                      <AudioStudioWorkspace
+                        embedded
+                        panels={panels}
+                        setPanels={setPanels}
+                        projectId={projectId}
+                        fetchWithInterceptor={fetchWithInterceptor}
+                        addNotification={addNotification}
                       />
                     </div>
                   </div>

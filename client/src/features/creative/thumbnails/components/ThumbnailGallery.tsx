@@ -4,16 +4,27 @@ import {
   Maximize2,
   Sparkles,
   Youtube,
-  Layers,
-  Check,
+  Image as ImageIcon,
 } from "lucide-react";
-import { GeneratedThumbnailItem } from "../types";
+import { GeneratedThumbnailItem, ThumbnailCount } from "../types";
+
+const ASPECT_DIMENSIONS_MAP: Record<string, string> = {
+  "16:9": "1280×720",
+  "9:16": "720×1280",
+  "1:1": "1024×1024",
+  "4:5": "864×1080",
+  "4:3": "1024×768",
+  "21:9": "1680×720",
+};
 
 interface ThumbnailGalleryProps {
   thumbnails: GeneratedThumbnailItem[];
   onPreview: (item: GeneratedThumbnailItem) => void;
   onDownload: (item: GeneratedThumbnailItem) => void;
   onSelectForYouTube?: (item: GeneratedThumbnailItem) => void;
+  isGenerating?: boolean;
+  aspectRatio?: string;
+  count?: ThumbnailCount;
 }
 
 export const ThumbnailGallery: React.FC<ThumbnailGalleryProps> = ({
@@ -21,26 +32,113 @@ export const ThumbnailGallery: React.FC<ThumbnailGalleryProps> = ({
   onPreview,
   onDownload,
   onSelectForYouTube,
+  isGenerating = false,
+  aspectRatio = "16:9",
+  count = 1,
 }) => {
-  if (!thumbnails || thumbnails.length === 0) return null;
+  const activeDims = ASPECT_DIMENSIONS_MAP[aspectRatio] || "1280×720";
+
+  if (isGenerating && (!thumbnails || thumbnails.length === 0)) {
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-[#2F2F2F]">
+          <div>
+            <h2 className="text-base sm:text-lg font-bold text-[#E5E5E5] flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#3B82F6] animate-pulse" />
+              Synthesizing AI Thumbnail{count > 1 ? ` Package (${count} Variants)` : ""}...
+            </h2>
+            <p className="text-xs text-[#9CA3AF] mt-0.5">
+              Generating {activeDims} ({aspectRatio}) high-CTR composition
+            </p>
+          </div>
+          <div className="px-3.5 py-1.5 rounded-full bg-[#121212] border border-[#2F2F2F] text-[#93C5FD] text-xs font-mono flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-[#3B82F6] animate-ping" />
+            <span>{activeDims} &bull; {aspectRatio}</span>
+          </div>
+        </div>
+
+        <div
+          className={
+            count === 1
+              ? "max-w-md w-full"
+              : "grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-4"
+          }
+        >
+          {Array.from({ length: count }).map((_, idx) => (
+            <div
+              key={idx}
+              className="rounded-2xl overflow-hidden border border-[#262626] bg-[#141414] animate-pulse"
+            >
+              <div
+                className="w-full bg-[#1A1A1A]"
+                style={{
+                  aspectRatio: aspectRatio.replace(":", " / "),
+                  maxHeight: "360px",
+                }}
+              />
+              <div className="p-3.5 space-y-2">
+                <div className="h-3.5 w-2/3 rounded bg-[#222]" />
+                <div className="h-3 w-1/2 rounded bg-[#1E1E1E]" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (!thumbnails || thumbnails.length === 0) {
+    return (
+      <div className="rounded-2xl border border-dashed border-[#2A2A2A] bg-[#121212]/60 p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-left">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#181818] border border-[#2A2A2A] flex items-center justify-center text-[#3B82F6] shrink-0">
+            <ImageIcon className="w-5 h-5" />
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-[#E5E5E5]">
+              Output Thumbnail Canvas
+            </h3>
+            <p className="text-xs text-[#9CA3AF] mt-0.5 leading-relaxed">
+              Your generated {count === 1 ? "master thumbnail" : `${count}-variant package`} will appear here for full-resolution preview, HD download, and 1-click YouTube export.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
+          <span className="px-3 py-1 rounded-full bg-[#181818] border border-[#2A2A2A] text-[11px] font-mono text-[#9CA3AF]">
+            {activeDims} &bull; {aspectRatio}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  const firstItem = thumbnails[0];
+  const displayRatio = firstItem?.aspect_ratio || aspectRatio;
+  const displayDims =
+    firstItem?.width && firstItem?.height
+      ? `${firstItem.width}×${firstItem.height}`
+      : activeDims;
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between pb-3 border-b border-[#2F2F2F]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#2F2F2F]">
         <div>
           <h2 className="text-base sm:text-lg font-bold text-[#E5E5E5] flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-[#3B82F6]" />
             {thumbnails.length === 1
-              ? "Generated YouTube Thumbnail (16:9 HD)"
+              ? `Generated YouTube Thumbnail (${displayRatio} HD)`
               : `Generated Thumbnail Package (${thumbnails.length} Variants)`}
           </h2>
           <p className="text-xs text-[#9CA3AF] mt-0.5">
             Click thumbnail for full-resolution preview, instant HD download, or direct YouTube export
           </p>
         </div>
-        <div className="px-3.5 py-1.5 rounded-full bg-[#121212] border border-[#2F2F2F] text-[#9CA3AF] text-xs font-mono flex items-center gap-2">
+        <div className="px-3.5 py-1.5 rounded-full bg-[#121212] border border-[#2F2F2F] text-[#D1D5DB] text-xs font-mono flex items-center gap-2 w-fit">
           <span className="w-2 h-2 rounded-full bg-[#3B82F6]" />
-          <span>1280x720 &bull; 16:9 HD</span>
+          <span>
+            {displayDims} &bull; {displayRatio} HD
+          </span>
         </div>
       </div>
 
@@ -60,7 +158,10 @@ export const ThumbnailGallery: React.FC<ThumbnailGalleryProps> = ({
             <div
               className="relative bg-[#121212] overflow-hidden cursor-pointer w-full"
               style={{
-                aspectRatio: item.width && item.height ? `${item.width} / ${item.height}` : "16 / 9",
+                aspectRatio:
+                  item.width && item.height
+                    ? `${item.width} / ${item.height}`
+                    : "16 / 9",
                 maxHeight: "680px",
               }}
               onClick={() => onPreview(item)}
@@ -73,7 +174,9 @@ export const ThumbnailGallery: React.FC<ThumbnailGalleryProps> = ({
 
               {/* Overlay Badges */}
               <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#121212]/90 backdrop-blur-md text-[10px] font-mono font-bold text-[#E5E5E5] uppercase border border-[#2F2F2F]">
-                {thumbnails.length === 1 ? `${item.aspect_ratio || "16:9"} Master` : `Option #${index + 1}`}
+                {thumbnails.length === 1
+                  ? `${item.aspect_ratio || "16:9"} Master`
+                  : `Option #${index + 1}`}
               </div>
 
               <div className="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-[#3B82F6] text-white backdrop-blur-md text-[10px] font-mono font-bold uppercase shadow-md">
@@ -128,18 +231,14 @@ export const ThumbnailGallery: React.FC<ThumbnailGalleryProps> = ({
                 </div>
 
                 <h3 className="text-sm font-bold text-[#E5E5E5] tracking-wide truncate">
-                  "{item.hook_text}"
+                  &ldquo;{item.hook_text}&rdquo;
                 </h3>
                 <p className="text-[11px] text-[#9CA3AF] mt-0.5 line-clamp-1 font-mono">
                   Archetype: {item.archetype_label}
                 </p>
 
-                {/* AI Smart Routing Tier & Telemetry Badges */}
+                {/* Active Model & Resolution Badges */}
                 <div className="mt-2.5 pt-2 border-t border-[#2F2F2F]/60 flex flex-wrap items-center gap-1.5">
-                  <span className="px-2 py-0.5 rounded-md bg-[#3B82F6]/15 border border-[#3B82F6]/30 text-[#93c5fd] text-[10px] font-mono font-bold flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6]" />
-                    {item.tier_used || "Tier 1: Primary"}
-                  </span>
                   <span className="px-2 py-0.5 rounded-md bg-[#10B981]/15 border border-[#10B981]/30 text-[#6ee7b7] text-[10px] font-mono font-semibold">
                     {item.model_used || "flux-anime"}
                   </span>
@@ -152,12 +251,6 @@ export const ThumbnailGallery: React.FC<ThumbnailGalleryProps> = ({
                     </span>
                   )}
                 </div>
-
-                {item.cascade_path && item.cascade_path.includes("->") && (
-                  <p className="text-[10px] text-[#9CA3AF] font-mono truncate mt-1" title={item.cascade_path}>
-                    <span className="text-amber-400 font-bold">Route:</span> {item.cascade_path}
-                  </p>
-                )}
               </div>
 
               {/* Action Buttons */}

@@ -31,15 +31,13 @@ class CreativeThumbnailService:
         thumbnails = await generate_thumbnail_package(request)
 
         top_item = thumbnails[0] if thumbnails else None
-        tier_used = getattr(top_item, "tier_used", "Tier 1: Primary")
         model_used = getattr(top_item, "model_used", "flux-anime")
         provider_used = getattr(top_item, "provider_used", "Pollinations AI")
-        cascade_path = getattr(top_item, "cascade_path", None)
-        routing_msg = getattr(top_item, "routing_message", f"Generated via {tier_used}: {model_used} ({provider_used})")
+        routing_msg = getattr(top_item, "routing_message", f"Generated via {model_used} ({provider_used})")
 
         elapsed_ms = round((time.perf_counter() - start_time) * 1000, 2)
         logger.info(
-            f"[ThumbnailService] Generated {len(thumbnails)} AI thumbnail(s) for '{request.series_title}' in {elapsed_ms}ms | {tier_used} -> {model_used} ({provider_used})"
+            f"[ThumbnailService] Generated {len(thumbnails)} AI thumbnail(s) for '{request.series_title}' in {elapsed_ms}ms | {model_used} ({provider_used})"
         )
 
         return ThumbnailGenerateResponse(
@@ -50,10 +48,8 @@ class CreativeThumbnailService:
             thumbnails=thumbnails,
             execution_time_ms=elapsed_ms,
             aspect_ratio=getattr(top_item, "aspect_ratio", request.aspect_ratio or "16:9"),
-            tier_used=tier_used,
             model_used=model_used,
             provider_used=provider_used,
-            cascade_path=cascade_path,
             routing_message=routing_msg,
         )
 

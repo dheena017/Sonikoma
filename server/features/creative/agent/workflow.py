@@ -6,7 +6,7 @@ Autonomous End-to-End Execution Workflow for the One-Click Creative AI Agent:
 2. Merge Panels: POST /api/v1/images/merge (stitches sliced images into continuous chapter strip)
 3. Auto Crop: POST /api/v1/panels/detect/long-panels + POST /api/v1/images/crop/long-panels
 4. AI Analyze: POST /api/v1/ai/analyze-all-panels (dialogue, SFX, scene context & motion cues)
-5. Voice Audio: POST /api/v1/audio/synthesize-all-panel-audio (batch EdgeTTS synthesis)
+5. Voice Audio: POST /api/v1/audio/voice/batch (Kokoro-82M int8 & Edge-TTS synthesis)
 6. Render Video: POST /api/v1/video/render (compiles cinematic MP4 video with pan/zoom motion)
 7. YouTube Publication: Real AI viral SEO headers and upload to YouTube channel
 ─────────────────────────────────────────────────────────────────────────────
@@ -32,7 +32,7 @@ from features.creative.agent.schemas import (
 from features.creative.agent.cast_manager import CharacterCastManager
 from features.platform.scraper.services.scraper_service import scrape_chapter_service
 from features.platform.projects.schemas_project import DetectLongPanelsRequest
-from features.audio import make_all_panel_speech as batch_synthesize_panels_service
+from features.audio import synthesize_batch_panels as batch_synthesize_panels_service
 
 merge_images_service = None
 detect_long_panels = None
@@ -631,24 +631,22 @@ class AutonomousAgentWorkflow:
                     p.speaker_name = "Master Cinematic Narrator"
                     p.voice = self.cast_manager.default_narrator
 
-            # ── STAGE 4: VOICE AUDIO (POST /api/v1/audio/synthesize-all-panel-audio) ──
+            # ── STAGE 4: VOICE AUDIO (POST /api/v1/audio/voice/batch) ───────────
             self.state.status = "synthesizing_audio"
             self.log(
                 "audio",
-                f"[Voice Audio: POST /api/v1/audio/synthesize-all-panel-audio] Synthesizing multi-character neural voice dubbing ({len(self.state.character_cast)} cast members)...",
+                f"[Voice Audio: Layer 1-3 Studio] Synthesizing commercial-safe voiceover ({len(self.state.character_cast)} cast members)...",
                 progress=75,
             )
 
             audio_panel_inputs = [
                 {
                     "id": f"panel_{p.index}",
-                    "index": p.index,
-                    "panel_index": p.index,
-                    "dialogue_list": [p.speech_text] if p.speech_text else [],
-                    "text": p.speech_text or "",
+                    "speech_text": p.speech_text or "",
+                    "dialogue": p.speech_text or "",
                     "narrative": p.speech_text or "",
-                    "target_duration": p.duration or 3.5,
                     "voice": p.voice or self.cast_manager.default_narrator,
+                    "speed": 1.0,
                 }
                 for p in self.state.panels
             ]
@@ -656,11 +654,12 @@ class AutonomousAgentWorkflow:
                 audio_res = await batch_synthesize_panels_service(
                     panels=audio_panel_inputs,
                     voice=self.cast_manager.default_narrator,
-                    speech_rate=1.0,
-                    speech_pitch=1.0,
+                    engine="auto",
+                    speed=1.0,
+                    pacing_mode="auto",
+                    auto_master=True,
                     generate_dialogue=True,
                     generate_narrative=True,
-                    force_regenerate=True,
                 )
                 audio_map = {r.get("id"): r for r in (audio_res or [])}
                 for p in self.state.panels:

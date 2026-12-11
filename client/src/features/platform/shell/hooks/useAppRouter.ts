@@ -53,6 +53,8 @@ const ROUTE_PREFETCH_MAP: Record<string, () => Promise<any>> = {
     import("@/features/creative/agent/pages/CreativeAgentPage"),
   "/creative-suite/thumbnails": () =>
     import("@/features/creative/thumbnails/pages/CreativeThumbnailPage"),
+  "/creative-suite/audio-studio": () =>
+    import("@/features/audio/pages/AudioStudioPage"),
   "/creative-suite/youtube": () =>
     import("@/features/creative/youtube/pages/YouTubePage"),
   "/settings/account": () =>
@@ -60,7 +62,6 @@ const ROUTE_PREFETCH_MAP: Record<string, () => Promise<any>> = {
   "/notifications": () =>
     import("@/features/platform/notifications/pages/NotificationsPage"),
   "/profile": () => import("@/features/profile/pages/ProfilePage"),
-  "/ai-core": () => import("@/features/intelligence/core/pages/AIRoutingPage"),
 };
 
 const prefetchedRoutes = new Set<string>();
@@ -135,10 +136,10 @@ export function useAppRouter(props?: UseAppRouterProps) {
         "/scraper/editor",
         "/scraper",
         "/creative-suite",
+        "/creative-suite/audio-studio",
         "/profile",
         "/settings/account",
         "/notifications",
-        "/ai-core",
       ];
       topRoutes.forEach((route, idx) => {
         setTimeout(() => {

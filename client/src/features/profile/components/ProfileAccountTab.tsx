@@ -89,8 +89,8 @@ const ASPECT_OPTIONS: { id: "9:16" | "16:9" | "auto"; label: string; hint: strin
 const STUDIO_SHORTCUTS = [
   { label: "New Scrape", hint: "Import chapter", path: "/scraper", icon: Plus },
   { label: "All Projects", hint: "Manage library", path: "/projects", icon: FolderKanban },
-  { label: "Creative Suite", hint: "Dub & polish", path: "/creative-suite", icon: Sparkles },
-  { label: "AI Core", hint: "Models & routing", path: "/ai-core", icon: Brain },
+  { label: "Creative Suite", hint: "Dub & audio studio", path: "/creative-suite/audio-studio", icon: Sparkles },
+  { label: "AI Models", hint: "Select 1 engine per task", path: "/profile?tab=ai-models", icon: Brain },
 ];
 
 const formatDuration = (seconds: number): string => {

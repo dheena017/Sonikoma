@@ -33,6 +33,8 @@ export const CreativeThumbnailPage: React.FC<CreativeThumbnailPageProps> = ({
   const {
     prompt,
     setPrompt,
+    count,
+    setCount,
     seriesTitle: currentTitle,
     setSeriesTitle,
     genre,
@@ -41,6 +43,8 @@ export const CreativeThumbnailPage: React.FC<CreativeThumbnailPageProps> = ({
     setStyle,
     aspectRatio,
     setAspectRatio,
+    hookOverride,
+    setHookOverride,
     thumbnails,
     isGenerating,
     previewItem,
@@ -50,7 +54,7 @@ export const CreativeThumbnailPage: React.FC<CreativeThumbnailPageProps> = ({
   } = useThumbnailGenerator(
     fetchWithInterceptor,
     activePanels,
-    "",
+    seriesTitle,
     addNotification
   );
 
@@ -67,11 +71,14 @@ export const CreativeThumbnailPage: React.FC<CreativeThumbnailPageProps> = ({
   return (
     <div className="flex-1 w-full flex flex-col animate-fade-in text-left text-[#E5E5E5]">
       {/* ── MAIN STUDIO WRAPPER FRAME ── */}
-      <div className="flex-1 rounded-[24px] sm:rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-5 sm:p-7 lg:p-8 shadow-2xl space-y-8 relative overflow-hidden text-left">
+      <div className="flex-1 rounded-[24px] sm:rounded-[28px] border border-[#2F2F2F] bg-gradient-to-b from-[#181818] via-[#141414] to-[#0E0E0E] p-4 sm:p-6 lg:p-7 shadow-2xl space-y-6 relative text-left">
         {/* ── Top Hero Header ── */}
-        <ThumbnailHeroBanner />
+        <ThumbnailHeroBanner
+          aspectRatio={aspectRatio}
+          activePanelsCount={activePanels.length}
+        />
 
-        {/* ── Generation Input Form ── */}
+        {/* ── Composition Studio & Live Frame Blueprint ── */}
         <ThumbnailPromptCard
           prompt={prompt}
           setPrompt={setPrompt}
@@ -83,16 +90,24 @@ export const CreativeThumbnailPage: React.FC<CreativeThumbnailPageProps> = ({
           setStyle={setStyle}
           aspectRatio={aspectRatio}
           setAspectRatio={setAspectRatio}
+          count={count}
+          setCount={setCount}
+          hookOverride={hookOverride}
+          setHookOverride={setHookOverride}
+          activePanelsCount={activePanels.length}
           onGenerate={handleGenerate}
           isGenerating={isGenerating}
         />
 
-        {/* ── Generated 3 or 6 Thumbnails Gallery ── */}
+        {/* ── Generated Thumbnails Canvas / Gallery ── */}
         <ThumbnailGallery
           thumbnails={thumbnails}
           onPreview={setPreviewItem}
           onDownload={handleDownload}
           onSelectForYouTube={handleSelectForYouTube}
+          isGenerating={isGenerating}
+          aspectRatio={aspectRatio}
+          count={count}
         />
       </div>
 

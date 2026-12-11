@@ -34,11 +34,8 @@ export const analyzeImage = async (
     );
     const elapsed = Math.round(performance.now() - start);
     logAITaskCompletion("Panel Analysis", {
-      tier_display: res?.tier_display,
-      tier_used: res?.tier_used,
       model: res?.model || data?.model,
       latency_ms: elapsed,
-      cascade: res?.cascade,
     });
     console.log(
       `[AI Endpoint] /api/v1/ai/analyze-single-image success (${elapsed}ms):`,
@@ -86,11 +83,8 @@ export const analyzeAllPanels = async (
     );
     const elapsed = Math.round(performance.now() - start);
     logAITaskCompletion("Batch Panel Analysis", {
-      tier_display: res?.tier_display,
-      tier_used: res?.tier_used,
       model: res?.model || data?.model,
       latency_ms: elapsed,
-      cascade: res?.cascade,
     });
     console.log(
       `[AI Endpoint] /api/v1/ai/analyze-all-panels output (${elapsed}ms):`,
@@ -130,11 +124,8 @@ export const generateSpeechText = async (
     );
     const elapsed = Math.round(performance.now() - start);
     logAITaskCompletion("Voiceover Narration", {
-      tier_display: res?.tier_display,
-      tier_used: res?.tier_used,
       model: res?.model || data?.model,
       latency_ms: elapsed,
-      cascade: res?.cascade,
     });
     console.log(
       `[AI Endpoint] /api/v1/ai/generate-speech-text success (${elapsed}ms):`,
@@ -176,11 +167,8 @@ export const aiDetectPanels = async (
     );
     const elapsed = Math.round(performance.now() - start);
     logAITaskCompletion("Smart Crop & Panel Detection", {
-      tier_display: res?.tier_display,
-      tier_used: res?.tier_used,
       model: res?.model || data?.model,
       latency_ms: elapsed,
-      cascade: res?.cascade,
     });
     console.log(
       `[AI Endpoint] /api/v1/ai/ai-detect-panels success (${elapsed}ms):`,
@@ -288,11 +276,8 @@ export const executeSkill = async (
     });
     const elapsed = Math.round(performance.now() - start);
     logAITaskCompletion(`Skill: ${rawSkillName}`, {
-      tier_display: res?.tier_display,
-      tier_used: res?.tier_used,
       model: res?.model || payload?.model,
       latency_ms: elapsed,
-      cascade: res?.cascade,
     });
     console.log(`[AI Skill Response] ${endpoint} (${elapsed}ms):`, res);
     return res;

@@ -1,49 +1,35 @@
 """
-backend/features/audio/router/settings.py
+server/features/audio/router/settings.py
 ─────────────────────────────────────────────────────────────────────────────
-Audio configuration settings and curated voice presets:
-GET  /audio-settings     – Retrieve active audio settings
-POST /audio-settings     – Update and persist audio settings
-GET  /list-audio-presets – List curated voice actor and atmosphere presets
+6-Layer Audio Studio Settings & Attribution Export Routes.
 ─────────────────────────────────────────────────────────────────────────────
 """
 
-import logging
-from typing import Optional
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 
-from app.core.dependencies.auth import get_optional_current_user
-from features.audio.schemas import AudioSettingsModel
+from features.audio.schemas import StudioSettingsModel
 from features.audio.settings import (
-    load_audio_settings,
-    save_audio_settings,
-    get_preset_voices,
+    collect_attribution_summary,
+    get_studio_settings,
+    update_studio_settings,
 )
 
-logger = logging.getLogger("sonikoma.api.audio.settings")
 router = APIRouter()
 
 
-@router.get("/audio-settings", response_model=AudioSettingsModel, summary="Get active audio settings")
-async def get_audio_settings_endpoint(current_user: Optional[dict] = Depends(get_optional_current_user)):
-    """Retrieves current audio configuration, reading user preferences if authenticated."""
-    return load_audio_settings(current_user=current_user)
+@router.get("/settings", summary="Get saved 6-layer audio studio settings")
+async def get_settings_endpoint():
+    settings = get_studio_settings()
+    return {"success": True, "settings": settings.model_dump()}
 
 
-@router.post("/audio-settings", response_model=AudioSettingsModel, summary="Update active audio settings")
-async def update_audio_settings_endpoint(
-    body: AudioSettingsModel,
-    current_user: Optional[dict] = Depends(get_optional_current_user)
-):
-    """Updates active audio configuration settings and persists to user preferences if authenticated."""
-    return save_audio_settings(settings_data=body, current_user=current_user)
+@router.put("/settings", summary="Update 6-layer audio studio settings")
+async def update_settings_endpoint(body: StudioSettingsModel):
+    saved = update_studio_settings(body)
+    return {"success": True, "settings": saved.model_dump()}
 
 
-@router.get("/list-audio-presets", summary="List pre-configured voice and atmosphere presets")
-async def list_audio_presets_endpoint(category: Optional[str] = None):
-    """Returns curated cinematic character and atmosphere voice presets."""
-    presets = get_preset_voices(category=category)
-    return {"success": True, "presets": presets, "total": len(presets)}
-
-
-__all__ = ["router"]
+@router.get("/project/{project_id}/attributions", summary="Get aggregated commercial credit string for project description")
+async def get_project_attributions_endpoint(project_id: str):
+    summary = collect_attribution_summary()
+    return {"project_id": project_id, **summary}

@@ -41,7 +41,7 @@ const CHARACTERS: VoiceCharacter[] = [
     image:"/demo-action-cleaned.jpg",
     badge:"Deep & Resonant",
     badgeColor:"bg-blue-500/10 text-blue-400 border-blue-500/20",
-    voiceModel:"en-US-ChristopherNeural (Heroic)",
+    voiceModel:"am_adam • Kokoro-82M int8 (Apache 2.0)",
     sampleQuote:"Arise. The darkness no longer belongs to fear... it answers to my command.",
     context:"Battle Climax • Chapter 48",
     pitch:"-3 Semitones (Deep)",
@@ -56,7 +56,7 @@ const CHARACTERS: VoiceCharacter[] = [
     image: "/demo-romance.jpg",
     badge: "Melodic & Elegant",
     badgeColor: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-    voiceModel: "en-US-JennyNeural (Expressive)",
+    voiceModel: "af_heart • Kokoro-82M int8 (Apache 2.0)",
     sampleQuote: "Cast your eyes upon the northern barrier. Not even ancient dragon fire can shatter this celestial ward.",
     context: "Spells & Incantations • Chapter 22",
     pitch: "+1 Semitone (Bright)",
@@ -71,7 +71,7 @@ const CHARACTERS: VoiceCharacter[] = [
     image: "/demo-monarch.jpg",
     badge: "Epic Cinematic",
     badgeColor: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-    voiceModel: "en-US-GuyNeural (Cinematic)",
+    voiceModel: "bm_george • Kokoro-82M + Pedalboard -14 LUFS",
     sampleQuote: "In the twenty-fourth hour of the eclipse, the stone monolith groaned. All arise before the king.",
     context: "Prologue / Throne Room",
     pitch: "-2 Semitones (Warm)",
@@ -84,9 +84,9 @@ const CHARACTERS: VoiceCharacter[] = [
     archetype: "Cyberpunk Ninja",
     avatar: "/demo-cyberpunk.jpg",
     image: "/demo-cyberpunk-cleaned.jpg",
-    badge: "Fast & Edgy",
+    badge: "Tamil & Global Neural",
     badgeColor: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-    voiceModel: "en-US-BrianNeural (Youthful)",
+    voiceModel: "ta-IN-PallaviNeural • Edge-TTS Multilingual",
     sampleQuote: "The city waits... only death is certain. You really thought you could land a strike on lightning?",
     context: "Rooftop Duel • Chapter 15",
     pitch: "Default",
@@ -165,9 +165,9 @@ export function VoiceStudioShowcase({
               isLight ?"text-slate-600" :"text-neutral-400"
             }`}
           >
-            Forget robotic screen-reader audio. Sonikoma uses neural text-to-speech
-            with customizable pitch, timbre, and emotion to cast full voice ensembles
-            for your comic chapters.
+            Forget robotic screen-reader audio. Sonikoma combines offline Kokoro-82M (Apache 2.0)
+            and multilingual Edge-TTS with Pedalboard -14 LUFS mastering and sidechain ducking
+            to produce commercial-ready chapter audio.
           </p>
         </div>
 

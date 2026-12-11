@@ -4,7 +4,9 @@ description: Transform raw dialogue extracted via OCR into high-retention cinema
 response_schema: DramatizedScriptModel
 ---
 
-Translate or enhance these raw dialogue segments into a highly engaging, cinematic narration script.
+Transform raw comic OCR dialogue into high-retention, TTS-ready narration built for Kokoro-82M:
+- Keep sentences short and clear (10-25 words per beat), expanding abbreviations (Ch. 1 -> Chapter One, Lv. 99 -> Level ninety-nine).
+- Prefix beats with audio director tags ([scene:suspense], [scene:narrator], [scene:action], [scene:flashback], [scene:whisper]) and [pause:0.6] before dramatic reveals.
 Raw dialogue text extracted from OCR:
 {raw_ocr_text}
 

@@ -2,6 +2,8 @@
 // every feature-domain endpoint so legacy @/api imports resolve.
 export * from "./client/fetchWithInterceptor";
 export * from "./client/request";
+export * from "./client/audio";
+export * from "./client/text";
 export * from "./types";
 export * from "./hooks/useBackendHealth";
 // Feature domain endpoints (re-exported for backward compatibility)

@@ -773,8 +773,8 @@ export const GlobalSearchPanel: React.FC<GlobalSearchPanelProps> = ({
           },
         ],
         previewTags: caps.map(formatTitleCase),
-        primaryActionLabel: "Manage in AI Routing",
-        onSelect: () => navigateTo("/ai-core"),
+        primaryActionLabel: "Manage in Profile -> AI Models",
+        onSelect: () => navigateTo("/profile?tab=ai-models"),
       });
     });
 

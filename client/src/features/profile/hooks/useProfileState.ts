@@ -22,7 +22,7 @@ import {
 } from "@/features/platform/projects/api/projects";
 import { getUserAvatarUrl } from "@/shared/utils/avatar";
 
-export type ProfileTabId = "account" | "security";
+export type ProfileTabId = "account" | "ai-models" | "security";
 
 export interface ProfileUserFormState {
   fullName: string;
@@ -37,7 +37,7 @@ export interface StudioDefaultsState {
   aspectRatio: "9:16" | "16:9" | "auto";
   resolution: "720p" | "1080p" | "4k";
   framerate: "24fps" | "30fps" | "60fps";
-  audioFormat: "mp3" | "wav";
+  audioFormat: "mp3" | "wav" | "aac" | "opus";
   narrationStyle: "concise" | "balanced" | "detailed";
 }
 
@@ -93,12 +93,19 @@ export function useProfileState({
   const getInitialTab = (): ProfileTabId => {
     try {
       const searchParams = new URLSearchParams(window.location.search);
-      const tabParam = searchParams.get("tab")?.toLowerCase() as ProfileTabId;
+      const tabParam = searchParams.get("tab")?.toLowerCase();
+      if (tabParam === "ai-models" || tabParam === "models" || tabParam === "ai-core") {
+        return "ai-models";
+      }
       if (tabParam === "account" || tabParam === "security") {
         return tabParam;
       }
     } catch {}
-    return initialTab === "security" ? "security" : "account";
+    return initialTab === "security"
+      ? "security"
+      : initialTab === "ai-models"
+      ? "ai-models"
+      : "account";
   };
 
   const [activeTab, setActiveTab] = useState<ProfileTabId>(getInitialTab);
@@ -116,7 +123,9 @@ export function useProfileState({
     const handlePopState = () => {
       const searchParams = new URLSearchParams(window.location.search);
       const tabParam = searchParams.get("tab")?.toLowerCase();
-      if (tabParam === "account" || tabParam === "security") {
+      if (tabParam === "ai-models" || tabParam === "models" || tabParam === "ai-core") {
+        setActiveTab("ai-models");
+      } else if (tabParam === "account" || tabParam === "security") {
         setActiveTab(tabParam);
       }
     };
@@ -154,7 +163,12 @@ export function useProfileState({
           exp.framerate === "60fps"
             ? exp.framerate
             : "30fps",
-        audioFormat: exp.audioFormat === "wav" ? "wav" : "mp3",
+        audioFormat:
+          exp.audioFormat === "wav" ||
+          exp.audioFormat === "aac" ||
+          exp.audioFormat === "opus"
+            ? exp.audioFormat
+            : "mp3",
         narrationStyle:
           prefs.narrationStyle === "concise" ||
           prefs.narrationStyle === "detailed"

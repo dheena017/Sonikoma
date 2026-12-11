@@ -252,6 +252,8 @@ export default function WorkspaceShellRouter(
       isAISeriesStudioPath: cleanPath.startsWith("/creative-suite/ai-series/"),
       isCreativeAgentPath: cleanPath === "/creative-suite/agent",
       isThumbnailStudioPath: cleanPath === "/creative-suite/thumbnails",
+      isAudioStudioPath: cleanPath === "/creative-suite/audio-studio",
+      isTextStudioPath: cleanPath === "/creative-suite/text-studio",
       isYouTubePath: cleanPath === "/creative-suite/youtube",
       isProfilePath: cleanPath === "/profile",
       isNotificationsPath: cleanPath === "/notifications",
@@ -259,7 +261,8 @@ export default function WorkspaceShellRouter(
       isCreativeSuitePath:
         cleanPath === "/creative-suite" ||
         cleanPath.startsWith("/creative-suite/"),
-      isAICorePath: cleanPath === "/ai-core",
+      isLegacyAICorePath:
+        cleanPath === "/ai-core" || cleanPath === "/ai-core/routing",
     };
   }, [cleanPath]);
 
@@ -276,13 +279,15 @@ export default function WorkspaceShellRouter(
     isEditorPath,
     isCreativeAgentPath,
     isThumbnailStudioPath,
+    isAudioStudioPath,
+    isTextStudioPath,
     isYouTubePath,
     isProfilePath,
     isNotificationsPath,
     isSeriesDetailsPath,
     isCreativeSuitePath,
     isCreativeSuiteDashboardPath,
-    isAICorePath,
+    isLegacyAICorePath,
   } = pathFlags;
 
   const memoizedAppLogic = React.useMemo(
@@ -344,8 +349,12 @@ export default function WorkspaceShellRouter(
     }
     if (cleanPath === "/settings") {
       navigateTo("/settings/account");
+      return;
     }
-  }, [cleanPath, navigateTo]);
+    if (isLegacyAICorePath) {
+      navigateTo("/profile?tab=ai-models");
+    }
+  }, [cleanPath, isLegacyAICorePath, navigateTo]);
 
   // Redirect legacy /creative-suite/translation and /editor URLs back to canonical /scraper/editor routes
   React.useEffect(() => {
@@ -502,7 +511,6 @@ export default function WorkspaceShellRouter(
     isProjectsPath ||
     isSettingsAccountPath ||
     isCreativeSuitePath ||
-    isAICorePath ||
     isProfilePath ||
     isNotificationsPath ||
     isEpisodeScraperPath ||
@@ -537,7 +545,6 @@ export default function WorkspaceShellRouter(
       navigateTo={navigateTo}
       isAnyAdmin={false}
       isCreativeSuitePath={isCreativeSuitePath}
-      isAICorePath={isAICorePath}
       isImageEditorPage={false}
       isProEditorPage={isProEditorPage}
       isSidebarOpen={isSidebarOpen}

@@ -80,8 +80,8 @@ export const WORKFLOW_STAGES: WorkflowStageMeta[] = [
     desc: "Neural voiceover sync",
     description: "Synthesizes emotive character voices, narrator recap tracks, and binds multi-speaker dialogue.",
     logo: WORKFLOW_LOGOS.voice,
-    targetPath: "/creative-suite/ai-series",
-    badge: "Kokoro & ElevenLabs",
+    targetPath: "/creative-suite/audio-studio",
+    badge: "Kokoro-82M & Edge-TTS",
     accentColor: "#06B6D4",
   },
   {

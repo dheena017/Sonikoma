@@ -77,19 +77,28 @@ async def sync_models_endpoint():
 
 # ── Task-to-Model Routing Matrix ──────────────────────────────────────────────
 
-@router.get("/routing", summary="Get task-to-model routing configuration")
+@router.get("/routing", summary="Get active AI model per capability")
 @router.get("/models/routing", include_in_schema=False)
 async def get_ai_routing_endpoint():
-    """Returns active primary, fallback, and tertiary models per task."""
+    """Returns the single configured model per capability."""
     from ai_engine.providers.catalog import get_routing_config
     return await get_routing_config()
 
 
-@router.post("/routing", summary="Save task-to-model routing configuration")
+@router.put("/routing", summary="Save single AI model configuration per capability")
+@router.post("/routing", include_in_schema=False)
+@router.put("/models/routing", include_in_schema=False)
 @router.post("/models/routing", include_in_schema=False)
 async def save_ai_routing_endpoint(body: Dict[str, Any] = Body(...)):
-    """Saves updated task routing cascades."""
-    return {"success": True, "message": "Model routing cascades saved successfully"}
+    """Persists single-model selections per capability to SQLite admin_settings."""
+    from ai_engine.core.orchestrator import AIOrchestrator
+    payload = body.get("routing", body) if isinstance(body, dict) else body
+    AIOrchestrator.set_custom_routing(payload)
+    return {
+        "success": True,
+        "message": "AI model preferences saved successfully",
+        "routing": AIOrchestrator.get_all_task_models(),
+    }
 
 
 # ── Connected Providers & Live Key Verification ───────────────────────────────
@@ -103,8 +112,10 @@ async def get_ai_providers_list(user_keys: dict = Depends(get_all_user_keys)):
         ANTHROPIC_AVAILABLE,
         HUGGINGFACE_AVAILABLE,
         DIFFUSERS_AVAILABLE,
+        KOKORO_AVAILABLE,
         EDGE_TTS_AVAILABLE,
-        WHISPER_AVAILABLE,
+        KokoroClient,
+        CloudAudioClient,
     )
     from app.core.config import (
         GEMINI_API_KEY,
@@ -210,38 +221,61 @@ async def get_ai_providers_list(user_keys: dict = Depends(get_all_user_keys)):
             "available": DIFFUSERS_AVAILABLE,
         },
         {
+            "id": "kokoro",
+            "name": "Kokoro-82M (int8 Local CPU)",
+            "category": "Neural Speech (Apache 2.0)",
+            "badge": "Free Local CPU",
+            "models": ["kokoro-82m-int8"],
+            "primary_recommended_model": "kokoro-82m-int8",
+            "models_count": 1,
+            "is_configured": KokoroClient.is_ready(),
+            "available": KOKORO_AVAILABLE,
+        },
+        {
             "id": "edge_tts",
             "name": "Microsoft Edge Neural TTS",
-            "category": "Neural Speech",
+            "category": "Multilingual & Tamil TTS",
             "badge": "Free Engine",
-            "models": ["en-US-ChristopherNeural", "ja-JP-NanamiNeural"],
+            "models": ["en-US-ChristopherNeural", "ta-IN-PallaviNeural", "ja-JP-NanamiNeural"],
             "primary_recommended_model": "en-US-ChristopherNeural",
-            "models_count": 2,
+            "models_count": 3,
             "is_configured": EDGE_TTS_AVAILABLE,
             "available": EDGE_TTS_AVAILABLE,
         },
         {
-            "id": "elevenlabs",
-            "name": "ElevenLabs Voice AI",
-            "category": "Voice Cloning",
+            "id": "freesound",
+            "name": "Freesound API v2 (SFX)",
+            "category": "SFX & Foley",
             "badge": "Server .env",
-            "console_url": "https://elevenlabs.io/app/speech-synthesis",
-            "models": ["eleven_multilingual_v2", "eleven_turbo_v2_5"],
-            "primary_recommended_model": "eleven_multilingual_v2",
-            "models_count": 2,
-            "is_configured": bool(clean_api_key(user_keys.get("elevenlabs")) or os.getenv("ELEVENLABS_API_KEY")),
+            "console_url": "https://freesound.org/apiv2/apply/",
+            "models": ["freesound-cc0"],
+            "primary_recommended_model": "freesound-cc0",
+            "models_count": 1,
+            "is_configured": bool(clean_api_key(user_keys.get("freesound")) or os.getenv("FREESOUND_API_KEY")),
             "available": True,
         },
         {
-            "id": "whisper",
-            "name": "OpenAI Whisper",
-            "category": "Speech-to-Text",
-            "badge": "Local Engine",
-            "models": ["whisper-large-v3", "whisper-base"],
-            "primary_recommended_model": "whisper-large-v3",
-            "models_count": 2,
-            "is_configured": WHISPER_AVAILABLE,
-            "available": WHISPER_AVAILABLE,
+            "id": "cloud_audio",
+            "name": "6-Layer Audio & Cloud GPU Adapters",
+            "category": "Audio Studio",
+            "badge": "CPU + Cloud GPU",
+            "models": [
+                "local-pacing-engine",
+                "step-audio-editx",
+                "qwen3-tts",
+                "fish-audio-drama-3",
+                "pedalboard-ffmpeg-master",
+                "deepfilternet-3",
+                "local-procedural-sfx",
+                "audiocraft-sfx",
+                "elevenmusic-import",
+                "ace-step-1.5",
+                "diffrhythm-2",
+            ],
+            "primary_recommended_model": "pedalboard-ffmpeg-master",
+            "models_count": 11,
+            "is_configured": True,
+            "available": True,
         },
     ]
     return {
@@ -262,7 +296,7 @@ async def verify_provider_credentials(
     t0 = time.perf_counter()
     project_name = body.project_name
 
-    if not key and prov not in ("pollinations", "edge_tts", "whisper", "stable_diffusion"):
+    if not key and prov not in ("pollinations", "kokoro", "edge_tts", "cloud_audio", "stable_diffusion"):
         return {"success": False, "error": f"No API key set in .env for {prov}", "latency_ms": 0}
 
     try:

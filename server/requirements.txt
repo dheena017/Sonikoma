@@ -30,17 +30,22 @@ Pillow==12.3.0
 opencv-python==4.13.0.92
 opencv-python-headless==4.13.0.92
 rembg==2.0.76
+rapidocr-onnxruntime>=1.4.0
 easyocr==1.7.2
 pytesseract
 wand==0.7.2
 
-# ── 5. Audio, Speech & Video Processing ──────────────────────────────────────
+# ── 5. Audio, Speech, Subtitles & Video Processing ───────────────────────────
 moviepy==1.0.3
+kokoro-onnx>=0.4.7
+pedalboard>=0.9.16
+# Optional neural denoise (ONNX): pip install deepfilternet-slim
 edge-tts
-pydub==0.25.1
 soundfile==0.14.0
 librosa
 numba>=0.59.0
+pysubs2>=1.7.3
+faster-whisper>=1.1.0
 
 # ── 6. Web Scraping & Networking ─────────────────────────────────────────────
 httpx[http2]==0.28.1

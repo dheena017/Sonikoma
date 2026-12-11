@@ -68,7 +68,7 @@ export const DEFAULT_AUDIO_SETTINGS: AudioSettingsConfig = {
   sfxVolume: 85,
   speechRate: 1.0,
   speechPitch: 0.0,
-  voiceActor: "en-US-ChristopherNeural",
+  voiceActor: "af_heart",
   musicTheme: "",
   audioDucking: true,
   enableDialogueAudio: false,
@@ -140,7 +140,44 @@ export interface TTSVoiceOption {
 }
 
 export const DEFAULT_TTS_VOICES: TTSVoiceOption[] = [
-  // English
+  // Kokoro-82M (int8 Local Apache 2.0 Commercial-Safe)
+  {
+    code: "af_heart",
+    label: "Kokoro-82M (EN-US) — Heart (Female · Apache 2.0)",
+    gender: "Female",
+    lang: "English (Kokoro)",
+  },
+  {
+    code: "af_bella",
+    label: "Kokoro-82M (EN-US) — Bella (Female · Apache 2.0)",
+    gender: "Female",
+    lang: "English (Kokoro)",
+  },
+  {
+    code: "am_adam",
+    label: "Kokoro-82M (EN-US) — Adam (Male · Apache 2.0)",
+    gender: "Male",
+    lang: "English (Kokoro)",
+  },
+  {
+    code: "am_michael",
+    label: "Kokoro-82M (EN-US) — Michael (Male · Apache 2.0)",
+    gender: "Male",
+    lang: "English (Kokoro)",
+  },
+  {
+    code: "bf_emma",
+    label: "Kokoro-82M (EN-UK) — Emma (Female · Apache 2.0)",
+    gender: "Female",
+    lang: "English (Kokoro)",
+  },
+  {
+    code: "bm_george",
+    label: "Kokoro-82M (EN-UK) — George (Male · Apache 2.0)",
+    gender: "Male",
+    lang: "English (Kokoro)",
+  },
+  // English (Edge-TTS Neural)
   {
     code: "en-US-GuyNeural",
     label: "English (US) — Guy (Male)",

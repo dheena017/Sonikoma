@@ -1,22 +1,11 @@
-"""
-backend/features/audio/settings/__init__.py
-─────────────────────────────────────────────────────────────────────────────
-Audio settings and preset management services.
-─────────────────────────────────────────────────────────────────────────────
-"""
-
-from features.audio.settings.audio_settings_service import (
-    load_audio_settings,
-    save_audio_settings,
-)
-from features.audio.settings.preset_voices_service import (
-    PRESET_VOICE_LIST,
-    get_preset_voices,
+from features.audio.settings.studio_settings_service import (
+    collect_attribution_summary,
+    get_studio_settings,
+    update_studio_settings,
 )
 
 __all__ = [
-    "load_audio_settings",
-    "save_audio_settings",
-    "PRESET_VOICE_LIST",
-    "get_preset_voices",
+    "get_studio_settings",
+    "update_studio_settings",
+    "collect_attribution_summary",
 ]

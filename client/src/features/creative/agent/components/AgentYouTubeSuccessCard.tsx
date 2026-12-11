@@ -144,7 +144,7 @@ export const AgentYouTubeSuccessCard: React.FC<AgentYouTubeSuccessCardProps> = (
   };
 
   const handleCopyAll = async () => {
-    const tagsFormatted = metadata?.tags?.map((t) =>`#${t}`).join("") ||"";
+    const tagsFormatted = metadata?.tags?.map((t) => `#${t}`).join(" ") || "";
     const combined =`TITLE:\n${editedTitle}\n\nDESCRIPTION:\n${editedDescription}\n\nTAGS:\n${tagsFormatted}`;
     try {
       await navigator.clipboard.writeText(combined);
@@ -452,7 +452,7 @@ export const AgentYouTubeSuccessCard: React.FC<AgentYouTubeSuccessCardProps> = (
                   <span>Variant {v.key}</span>
                   <span className="text-emerald-400 text-[10px]">{v.ctr}</span>
                 </div>
-                <div className="text-[10px] text-[#9CA3AF] font-mono">Hook:"{v.hook}"</div>
+                <div className="text-[10px] text-[#9CA3AF] font-mono">Hook: &ldquo;{v.hook}&rdquo;</div>
                 <div className="text-[9px] text-[#60A5FA] font-mono">{v.style}</div>
               </div>
             ))}

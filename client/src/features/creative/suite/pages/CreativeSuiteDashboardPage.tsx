@@ -8,6 +8,7 @@ import {
   Youtube,
   Bot,
   Image as ImageIcon,
+  Type,
 } from "lucide-react";
 import CreativeSuiteDashboardStats from "@/features/creative/suite/components/CreativeSuiteDashboardStats";
 import CreativeSuiteDashboardTools from "@/features/creative/suite/components/CreativeSuiteDashboardTools";
@@ -103,6 +104,26 @@ const CreativeSuiteDashboardPage: React.FC<CreativeSuiteDashboardPageProps> = ({
       requiresPanels: false,
       badge: "Auto-Pilot",
       logo: WORKFLOW_LOGOS.render,
+    },
+    {
+      id: "audio-studio",
+      label: "6-Layer Audio Studio",
+      desc: "Commercial-safe Kokoro-82M & Edge-TTS voiceover, pacing, Pedalboard mastering, SFX library, ElevenMusic BGM & sidechain mixing.",
+      icon: Music,
+      path: "/creative-suite/audio-studio",
+      requiresPanels: false,
+      badge: "6-Layer Audio",
+      logo: WORKFLOW_LOGOS.voice,
+    },
+    {
+      id: "text-studio",
+      label: "6-Layer Text Studio",
+      desc: "RapidOCR ONNX extraction, glossary-locked translation, TTS-shaped recap scripts, Pillow bubble typesetting & PySubs2 .ass karaoke captions.",
+      icon: Type,
+      path: "/creative-suite/text-studio",
+      requiresPanels: false,
+      badge: "6-Layer Text",
+      logo: WORKFLOW_LOGOS.narrative,
     },
     {
       id: "thumbnails",

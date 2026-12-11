@@ -157,6 +157,10 @@ class AIProvidersStatus(BaseModel):
     gemini: bool = False
     openai: bool = False
     anthropic: bool = False
+    groq: bool = False
+    mistral: bool = False
+    openrouter: bool = False
+    zai: bool = False
     huggingface: bool = False
     youtube_oauth: bool = False
 
@@ -173,9 +177,15 @@ class EngineCapabilitiesStatus(BaseModel):
     pillow: CapabilityDetail
     numpy: CapabilityDetail
     moviepy: CapabilityDetail
+    kokoro_onnx: CapabilityDetail = Field(default_factory=CapabilityDetail)
+    pedalboard: CapabilityDetail = Field(default_factory=CapabilityDetail)
+    deepfilternet: CapabilityDetail = Field(default_factory=CapabilityDetail)
     edge_tts: CapabilityDetail
     pydub: CapabilityDetail
     easyocr: CapabilityDetail
+    rapidocr_onnxruntime: CapabilityDetail = Field(default_factory=CapabilityDetail)
+    pysubs2: CapabilityDetail = Field(default_factory=CapabilityDetail)
+    faster_whisper: CapabilityDetail = Field(default_factory=CapabilityDetail)
     google_genai: CapabilityDetail
     httpx: CapabilityDetail
     torch: CapabilityDetail

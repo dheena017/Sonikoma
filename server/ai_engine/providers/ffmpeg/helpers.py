@@ -180,14 +180,16 @@ def build_add_subtitles_cmd(
     subtitle_path: str,
     output_path: str,
 ) -> List[str]:
-    """Build the burn-in subtitles command."""
-    escaped = subtitle_path.replace("\\", "\\\\").replace(":", "\\:")
+    """Build the burn-in subtitles command supporting both .ass karaoke and .srt files."""
+    norm = subtitle_path.replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
+    vf_filter = f"ass='{norm}'" if subtitle_path.lower().endswith(".ass") else f"subtitles='{norm}'"
     return [
         ffmpeg_path, "-y",
         "-i", video_path,
-        "-vf", f"subtitles={escaped}",
+        "-vf", vf_filter,
         "-c:v", "libx264",
         "-preset", "fast",
+        "-c:a", "copy",
         output_path,
     ]
 
@@ -208,7 +210,10 @@ def build_mix_audio_cmd(
 
     filter_parts = [f"[{i+1}]volume={vol}[a{i}]" for i, vol in enumerate(audio_volumes)]
     mix_inputs = "".join(f"[a{i}]" for i in range(len(audio_paths)))
-    filter_parts.append(f"{mix_inputs}amix=inputs={len(audio_paths)}:duration=first[aout]")
+    filter_parts.append(
+        f"{mix_inputs}amix=inputs={len(audio_paths)}:duration=first:normalize=0,"
+        "loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
+    )
 
     cmd.extend([
         "-filter_complex", ";".join(filter_parts),
@@ -216,6 +221,7 @@ def build_mix_audio_cmd(
         "-map", "[aout]",
         "-c:v", "copy",
         "-c:a", "aac",
+        "-b:a", "192k",
         output_path,
     ])
     return cmd

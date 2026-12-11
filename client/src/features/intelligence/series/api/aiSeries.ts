@@ -351,8 +351,6 @@ export const aiSeriesApi = {
     const json = await res.json();
     logAITaskCompletion("Speech Bubble Translation", {
       model: cascade.primary,
-      tier_display: "Tier 1 (Primary)",
-      cascade,
     });
     return json;
   },
@@ -546,8 +544,6 @@ export const aiSeriesApi = {
     const json = await res.json();
     logAITaskCompletion("Series Arc Architect", {
       model: payload.model || cascade.primary,
-      tier_display: "Tier 1 (Primary)",
-      cascade,
     });
     return json;
   },

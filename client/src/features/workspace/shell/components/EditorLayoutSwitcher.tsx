@@ -1,7 +1,7 @@
 import React from "react";
-import { Layers, Layout, Languages, type LucideIcon } from "lucide-react";
+import { Layers, Layout, Languages, Headphones, Type, type LucideIcon } from "lucide-react";
 
-export type WorkspaceTabId = "assets" | "storyboard" | "translation";
+export type WorkspaceTabId = "assets" | "storyboard" | "translation" | "text-studio" | "audio-studio";
 
 export interface WorkspaceTabItem {
   id: WorkspaceTabId;
@@ -21,6 +21,8 @@ const TAB_ICONS: Record<WorkspaceTabItem["id"], LucideIcon> = {
   assets: Layout,
   storyboard: Layers,
   translation: Languages,
+  "text-studio": Type,
+  "audio-studio": Headphones,
 };
 
 /** Obsidian-blue workspace tab strip for the Split editor right pane. */
@@ -35,6 +37,8 @@ export const WorkspaceSectionTabs: React.FC<WorkspaceSectionTabsProps> = ({
     { id: "assets", label: "Imported Assets", count: scrapedCount },
     { id: "storyboard", label: "Storyboard", count: panelsCount },
     { id: "translation", label: "Translate" },
+    { id: "text-studio", label: "Text Studio" },
+    { id: "audio-studio", label: "Audio Studio" },
   ];
 
   return (

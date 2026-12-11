@@ -267,15 +267,26 @@ export const WORKSPACE_SEARCH_CATALOG: WorkspaceSearchEntry[] = [
     capabilities: ["Timeline", "Camera Motion", "TTS Narration", "Export"],
   },
   {
-    title: "AI Smart Model Routing",
-    subtitle: "Configure 3-tier task model cascades from backend .env",
+    title: "Audio Studio (6-Layer Master)",
+    subtitle: "Kokoro-82M voiceover, Pedalboard EQ, -14 LUFS & FFmpeg ducking",
     description:
-      "Inspect verified server .env AI providers and customize Primary, Secondary, and Fallback model routing per task.",
-    route: "/ai-core",
+      "Commercial-safe 6-layer audio production workspace for voice synthesis, acting pacing, denoising, SFX, BGM, and sidechain mixing.",
+    route: "/creative-suite/audio-studio",
+    icon: Sparkles,
+    badge: "Audio Studio",
+    section: "Creative Suite",
+    capabilities: ["Kokoro-82M", "Pedalboard", "-14 LUFS", "FFmpeg Ducking"],
+  },
+  {
+    title: "AI Models (Profile Preferences)",
+    subtitle: "Configure one clean AI model per studio capability",
+    description:
+      "Inspect .env API readiness and assign one dedicated AI model for each task across Audio, Vision, Diffusion, Video, and SEO.",
+    route: "/profile?tab=ai-models",
     icon: Workflow,
-    badge: "AI Core",
-    section: "Intelligence",
-    capabilities: ["3-Tier Cascade", ".env Status", "Task Routing"],
+    badge: "Profile",
+    section: "Account & Settings",
+    capabilities: ["Single Model", ".env Status", "All Tasks"],
   },
   {
     title: "AI Series Studio",

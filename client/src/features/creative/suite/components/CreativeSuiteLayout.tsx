@@ -90,7 +90,9 @@ const CreativeSuiteLayout: React.FC<CreativeSuiteLayoutProps> = ({
     currentPath === "/creative-suite/";
 
   if (hideSidebarAndHeader) {
-    const isFullBleed = currentPath.startsWith("/creative-suite/ai-series");
+    const cleanPath =
+      currentPath.split("?")[0].split("#")[0].replace(/\/+$/, "") || "/";
+    const isFullBleed = cleanPath.startsWith("/creative-suite/ai-series/");
 
     return (
       <div

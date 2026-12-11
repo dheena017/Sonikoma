@@ -5,7 +5,7 @@ Unified AI Center Hub (AIHub).
 The single universal entry point for all AI capabilities:
 - Text Generation & Chat
 - Image Generation & Diffusion
-- Speech Synthesis (TTS) & Audio Transcription (STT)
+- 6-Layer Speech Synthesis & Audio Studio
 - Multimodal Vision & OCR
 - AI Skills & Prompt Templates
 ─────────────────────────────────────────────────────────────────────────────
@@ -117,7 +117,7 @@ class AIHub:
         model: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
-        Synthesizes spoken audio from text using EdgeTTS or ElevenLabs.
+        Synthesizes spoken audio from text using Kokoro-82M (int8 local) or Edge-TTS.
         """
         res = await self.orchestrator.execute_capability(
             capability="speech_synthesis",
@@ -127,25 +127,6 @@ class AIHub:
             requested_model=model,
         )
         return res if isinstance(res, dict) else {"result": res}
-
-    # ── Audio Transcription (STT) ───────────────────────────────────────────
-
-    async def transcribe(
-        self,
-        audio_path: str,
-        language: Optional[str] = None,
-        model: Optional[str] = None,
-    ) -> Dict[str, Any]:
-        """
-        Transcribes speech from an audio file using Whisper.
-        """
-        res = await self.orchestrator.execute_capability(
-            capability="speech_to_text",
-            audio_path=audio_path,
-            language=language,
-            requested_model=model,
-        )
-        return res if isinstance(res, dict) else {"text": str(res)}
 
     # ── Multimodal Vision & OCR ──────────────────────────────────────────────
 

@@ -105,8 +105,11 @@ class CreativeTranslationService:
                 tone = match_tone.group(1).strip()
             text = match_tone.group(2).strip()
 
+        from features.text.translation.glossary_service import build_glossary_prompt_block
+        glossary_block = build_glossary_prompt_block(getattr(req, "series_id", None), target_lang)
+
         prompt = f"""You are an elite multilingual comic & webtoon localization master.
-Translate the following dialogue / narrative text into {target_lang}.
+{glossary_block}Translate the following dialogue / narrative text into {target_lang}.
 
 Context & Style Requirements:
 - Target Language: {target_lang}

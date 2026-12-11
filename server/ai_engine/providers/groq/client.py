@@ -62,6 +62,49 @@ class GroqClient:
             logger.error(f"[GroqClient] Error: {exc}")
             return None
 
+    @classmethod
+    async def transcribe_audio(
+        cls,
+        audio_path: str,
+        model: str = "whisper-large-v3",
+        language: Optional[str] = None,
+        api_key: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
+        """Transcribe WAV/MP3 via Groq whisper-large-v3 returning word-level timestamps."""
+        key = cls.get_api_key(api_key)
+        if not key:
+            logger.warning("[GroqClient] No GROQ_API_KEY configured for whisper-large-v3.")
+            return None
+
+        clean_model = "whisper-large-v3" if "whisper" in (model or "").lower() else model
+        try:
+            with open(audio_path, "rb") as f:
+                audio_bytes = f.read()
+            files = {"file": (os.path.basename(audio_path), audio_bytes, "audio/wav")}
+            data: Dict[str, Any] = {
+                "model": clean_model,
+                "response_format": "verbose_json",
+                "timestamp_granularities[]": ["word", "segment"],
+            }
+            if language and language.strip():
+                data["language"] = language.strip()[:2].lower()
+
+            headers = {"Authorization": f"Bearer {key}"}
+            async with httpx.AsyncClient(timeout=45.0) as client:
+                resp = await client.post(
+                    f"{cls.BASE_URL}/audio/transcriptions",
+                    headers=headers,
+                    data=data,
+                    files=files,
+                )
+                if resp.status_code == 200:
+                    return resp.json()
+                logger.warning(f"[GroqClient] Transcription failed ({resp.status_code}): {resp.text[:140]}")
+                return None
+        except Exception as exc:
+            logger.error(f"[GroqClient] Transcription error: {exc}")
+            return None
+
 
 # Backward compatibility alias
 GroqProvider = GroqClient

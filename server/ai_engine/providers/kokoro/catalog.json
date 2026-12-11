@@ -1,0 +1,15 @@
+[
+  {
+    "id": "kokoro-82m-int8",
+    "provider": "kokoro",
+    "name": "Kokoro-82M (int8 Local CPU)",
+    "category": "Neural Speech",
+    "description": "Fast 82M-parameter quantized int8 ONNX voiceover engine under Apache 2.0. Runs offline on low-RAM CPU hardware cleanly.",
+    "speed_rating": "Ultra Fast (Local CPU)",
+    "is_free_tier": true,
+    "license": "Apache-2.0",
+    "capabilities": ["tts", "audio", "narration", "multilingual_audio"],
+    "tags": ["Text-to-Speech", "Local CPU", "Apache-2.0"],
+    "status": "ready"
+  }
+]

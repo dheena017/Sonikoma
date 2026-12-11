@@ -161,7 +161,8 @@ class ModelRegistry:
     def resolve_model_provider(cls, model_str: str) -> Tuple[str, str]:
         """
         Extracts (provider, model_name) from any model identifier string.
-        Prioritizes dynamic catalog lookup.
+        Prioritizes exact catalog lookup before prefix heuristics so OpenRouter :free
+        or Groq-hosted prefixed models (e.g. openai/gpt-oss-120b) resolve accurately.
         """
         if not model_str:
             catalog = cls.get_catalog()
@@ -171,7 +172,16 @@ class ModelRegistry:
         m = model_str.strip()
         m_lower = m.lower()
 
-        # 1. Check explicit provider prefix e.g. "openai/gpt-4o", "gemini/gemini-2.5-flash"
+        # 1. Exact ID match against dynamic provider catalog
+        for entry in cls.get_catalog():
+            if entry["id"].lower() == m_lower:
+                return entry["provider"], entry["id"]
+
+        # 2. Free-tier OpenRouter models always end with ":free"
+        if m_lower.endswith(":free"):
+            return "openrouter", m
+
+        # 3. Check explicit provider prefix e.g. "groq/...", "mistral/...", "gemini/..."
         if "/" in m:
             parts = m.split("/", 1)
             prefix = parts[0].lower()
@@ -184,37 +194,48 @@ class ModelRegistry:
                 return "anthropic", model_id
             elif prefix in ("groq",):
                 return "groq", model_id
+            elif prefix in ("mistral",):
+                return "mistral", model_id
+            elif prefix in ("openrouter",):
+                return "openrouter", model_id
+            elif prefix in ("zai", "zhipu"):
+                return "zai", model_id
             elif prefix in ("deepseek",):
                 return "deepseek", model_id
-            elif prefix in ("elevenlabs",):
-                return "elevenlabs", model_id
+            elif prefix in ("kokoro",):
+                return "kokoro", model_id
+            elif prefix in ("cloud_audio",):
+                return "cloud_audio", model_id
+            elif prefix in ("local_text",):
+                return "local_text", model_id
             elif prefix in ("deepl",):
                 return "deepl", model_id
             elif prefix in ("edgetts", "edge-tts"):
                 return "edgetts", model_id
             elif prefix in ("stablediffusion", "sd"):
                 return "stablediffusion", model_id
-            elif prefix in ("whisper",):
-                return "whisper", model_id
             elif prefix in ("huggingface", "hf"):
                 return "huggingface", model_id
 
-        # 2. Match exact ID against dynamic catalog
-        for entry in cls.get_catalog():
-            if entry["id"].lower() == m_lower:
-                return entry["provider"], entry["id"]
-
-        # 3. Standard heuristics
-        if m_lower.startswith(("gpt-", "o1", "o3", "dall-e", "text-embedding", "whisper", "tts-")):
+        # 4. Standard model-family heuristics
+        if m_lower.startswith(("gpt-", "o1", "o3", "dall-e", "text-embedding", "tts-")):
             return "openai", m
         if m_lower.startswith("claude-"):
             return "anthropic", m
-        if m_lower.startswith(("llama-", "mixtral-", "gemma-")):
+        if m_lower.startswith(("llama-", "mixtral-", "gemma-", "groq-whisper")):
             return "groq", m
+        if m_lower.startswith(("mistral-", "open-mistral")):
+            return "mistral", m
+        if m_lower.startswith("glm-"):
+            return "zai", m
         if m_lower.startswith("deepseek-"):
             return "deepseek", m
-        if m_lower.startswith("eleven_") or "eleven" in m_lower:
-            return "elevenlabs", m
+        if m_lower.startswith("kokoro"):
+            return "kokoro", m
+        if m_lower.startswith(("rapidocr", "manga-ocr", "tesseract", "opencv-pillow", "faster-whisper", "zero-ram")):
+            return "local_text", m
+        if m_lower.startswith(("step-audio", "qwen3-tts", "fish-audio", "ace-step", "diffrhythm", "audiocraft", "local-pacing", "pedalboard", "deepfilternet", "freesound", "local-procedural", "elevenmusic")):
+            return "cloud_audio", m
         if m_lower.startswith("deepl") or "deepl" in m_lower:
             return "deepl", m
         if m_lower.startswith("edge-tts") or "neural" in m_lower:
@@ -225,44 +246,23 @@ class ModelRegistry:
         if m_lower.startswith(("flux.", "sdxl", "stabilityai/", "qwen", "meta-llama/", "mistralai/")):
             return "huggingface", m
         if "/" in m:
-            return "huggingface", m
+            return "openrouter", m
 
         return "gemini", m
 
     @classmethod
     def get_cross_provider_fallback_chain(cls, capability: str) -> List[Tuple[str, str]]:
-        """Returns capability-aware cross-provider fallbacks dynamically resolved from AI Core Orchestrator."""
+        """Resolves the single assigned model for a capability as a 1-element list."""
         from ai_engine.core.orchestrator import AIOrchestrator
-        cascade = AIOrchestrator.get_task_cascade(capability)
-        chain: List[Tuple[str, str]] = []
-
-        for tier in ("primary", "fallback", "tertiary"):
-            model_id = cascade.get(tier)
-            if model_id:
-                provider, clean_id = cls.resolve_model_provider(model_id)
-                if (provider, clean_id) not in chain:
-                    chain.append((provider, clean_id))
-
-        if chain:
-            return chain
-
-        matching: List[Tuple[str, str]] = []
-        for m in cls.get_catalog():
-            m_tags = [t.lower() for t in m.get("tags", [])]
-            m_caps = [c.lower() for c in m.get("capabilities", [])]
-            if any(capability.lower() in t for t in m_tags) or any(capability.lower() in c for c in m_caps):
-                matching.append((m["provider"], m["id"]))
-
-        if matching:
-            return matching
-        return [(m["provider"], m["id"]) for m in cls.get_catalog()[:3]]
+        model_id = AIOrchestrator.get_task_model(capability)
+        if model_id:
+            return [cls.resolve_model_provider(model_id)]
+        return [(m["provider"], m["id"]) for m in cls.get_catalog()[:1]]
 
     @classmethod
     def get_primary_model_for_capability(cls, capability: str) -> str:
-        """Dynamically finds the best primary model for any capability using AI Orchestrator."""
+        """Dynamically resolves the single configured model for any capability."""
         from ai_engine.core.orchestrator import AIOrchestrator
-        resolved = AIOrchestrator.resolve_model_for_task(capability, "primary")
-        if resolved:
-            return resolved
-        chain = cls.get_cross_provider_fallback_chain(capability)
-        return chain[0][1] if chain else (cls.get_catalog()[0]["id"] if cls.get_catalog() else "gemini-2.5-flash")
+        return AIOrchestrator.get_task_model(capability) or (
+            cls.get_catalog()[0]["id"] if cls.get_catalog() else "gemini-2.5-flash"
+        )

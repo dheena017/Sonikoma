@@ -269,10 +269,10 @@ export default function DashboardInsightsSidebar({
           </div>
           <button
             type="button"
-            onClick={() => navigateToDashboardPath("/ai-core")}
+            onClick={() => navigateToDashboardPath("/profile?tab=ai-models")}
             className="h-7 px-2.5 rounded-lg bg-[#181818] hover:bg-[#3B82F6] border border-[#3B82F6]/45 text-[11px] font-mono font-bold text-[#93C5FD] hover:text-white transition-colors cursor-pointer shrink-0"
           >
-            Configure
+            AI Models
           </button>
         </div>
       </div>

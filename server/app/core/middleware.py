@@ -119,6 +119,7 @@ PUBLIC_ROUTE_PREFIXES = (
     "/api/v1/export",     # YouTube publisher & export routes
     "/api/v1/scraper",
     "/api/v1/audio",
+    "/api/v1/text",
     "/api/v1/ocr",
     "/api/v1/panels",
     "/api/v1/video",

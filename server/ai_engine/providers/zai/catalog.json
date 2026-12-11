@@ -1,0 +1,20 @@
+[
+  {
+    "id": "glm-4.6v-flash",
+    "provider": "zai",
+    "name": "Z.ai GLM-4.6V-Flash (Free Vision OCR Tier)",
+    "category": "Zero-RAM Multimodal Vision OCR",
+    "context_window": 128000,
+    "max_output_tokens": 8192,
+    "limit_rpm": 60,
+    "limit_tpm": 1000000,
+    "limit_rpd": 5000,
+    "prompt_price_per_1m": 0.0,
+    "completion_price_per_1m": 0.0,
+    "speed_rating": "Fast Vision (<400ms)",
+    "capabilities": ["vision", "ocr", "text_extraction", "text"],
+    "tags": ["Multimodal OCR", "Free Vision", "Zero Local RAM"],
+    "free_tier": true,
+    "recommended_for": ["Comic Panel Reading-Order OCR", "Zero-RAM Vision"]
+  }
+]

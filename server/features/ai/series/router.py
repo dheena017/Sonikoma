@@ -521,38 +521,36 @@ async def get_epilogue_audit(series_id: str) -> Dict[str, Any]:
 
 @router.get("/{series_id}/dubbing/available-voices", summary="List available dubbing voices")
 async def list_available_voices(series_id: str) -> List[Dict[str, Any]]:
-    """Returns voice library for character dubbing."""
-    try:
-        from ai_engine.providers.edge_tts.client import EdgeTTSProvider
-        return EdgeTTSProvider.get_voice_list()
-    except Exception:
-        return [
-            {"id": "ja-JP-KeitaNeural", "name": "Keita (Male Shonen Hero)", "lang": "ja-JP"},
-            {"id": "ja-JP-NanamiNeural", "name": "Nanami (Female Heroine)", "lang": "ja-JP"},
-            {"id": "en-US-ChristopherNeural", "name": "Christopher (Authoritative Narrator)", "lang": "en-US"},
-            {"id": "en-US-JennyNeural", "name": "Jenny (Expressive Protagonist)", "lang": "en-US"},
-        ]
+    """Returns unified Kokoro-82M (Apache 2.0) and Edge-TTS dubbing voices."""
+    from features.audio import get_unified_voices
+    return get_unified_voices()
 
 
 @router.post("/{series_id}/dubbing/synthesize", summary="Synthesize custom voice line")
 async def synthesize_dubbing_line(series_id: str, payload: Dict[str, Any] = Body(...)) -> Dict[str, Any]:
-    """Synthesizes speech audio for a character dialogue line."""
+    """Synthesizes speech WAV audio for a character dialogue line via Layer 1-3 pipeline."""
     text = payload.get("text") or payload.get("dialogue") or ""
     if not text.strip():
         raise HTTPException(status_code=400, detail="Text is required for dubbing synthesis")
-    voice_id = payload.get("voice_id") or "en-US-JennyNeural"
+    voice_id = payload.get("voice_id") or "af_heart"
 
     audio_dir = FilePath(__file__).resolve().parent.parent.parent.parent / "data" / "media" / "series_audio" / series_id
     audio_dir.mkdir(parents=True, exist_ok=True)
-    filename = f"line_{uuid.uuid4().hex[:8]}.mp3"
+    filename = f"line_{uuid.uuid4().hex[:8]}.wav"
     out_file = audio_dir / filename
 
     try:
-        from ai_engine.providers.edge_tts.client import EdgeTTSProvider
-        provider = EdgeTTSProvider(voice=voice_id)
-        res = await provider.generate_to_file(text=text, output_path=str(out_file))
-        if not res or not out_file.exists():
-            raise RuntimeError("EdgeTTS synthesis returned no audio")
+        from features.audio import synthesize_speech_track
+        res = await synthesize_speech_track(
+            text=text,
+            voice=voice_id,
+            engine=payload.get("engine") or "auto",
+            pacing_mode="auto",
+            auto_master=False,
+            output_path=str(out_file),
+        )
+        if not res.get("success") or not out_file.exists():
+            raise RuntimeError("Studio TTS synthesis returned no audio")
     except Exception as e:
         logger.error(f"TTS synthesis error: {e}")
         raise HTTPException(status_code=500, detail=f"Audio synthesis failed: {e}")
@@ -560,7 +558,9 @@ async def synthesize_dubbing_line(series_id: str, payload: Dict[str, Any] = Body
     return {
         "success": True,
         "audio_url": f"/media/series_audio/{series_id}/{filename}",
-        "voice_id": voice_id,
+        "voice_id": res.get("voice") or voice_id,
+        "engine": res.get("engine"),
+        "duration": res.get("duration"),
         "text": text,
     }
 
@@ -572,7 +572,7 @@ async def synthesize_chapter_audio(
     chapter_number: int,
     body: Dict[str, Any] = Body(...),
 ) -> ChapterSession:
-    """Synthesizes voice tracks and background atmosphere for all dialogue in a chapter."""
+    """Synthesizes voiceover tracks for all dialogue in a chapter."""
     proj = ai_series_repo.get_project(series_id)
     if not proj:
         raise HTTPException(status_code=404, detail="Series not found")
@@ -584,21 +584,26 @@ async def synthesize_chapter_audio(
     audio_dir.mkdir(parents=True, exist_ok=True)
 
     try:
-        from ai_engine.providers.edge_tts.client import EdgeTTSProvider
+        from features.audio import synthesize_speech_track
         for p in chap.panels:
             dial = p.dialogue_text or p.speech_text
             if dial and dial.strip():
-                voice = "en-US-JennyNeural"
+                voice = "af_heart"
                 if p.character_id:
                     for c in proj.characters:
                         if (c.character_id == p.character_id or c.id == p.character_id) and c.voice_id:
                             voice = c.voice_id
                             break
                 p_num = p.panel_number or p.panel_index or 1
-                filename = f"ch_{chapter_number}_p_{p_num}_audio.mp3"
+                filename = f"ch_{chapter_number}_p_{p_num}_audio.wav"
                 out_file = audio_dir / filename
-                provider = EdgeTTSProvider(voice=voice)
-                await provider.generate_to_file(text=dial, output_path=str(out_file))
+                await synthesize_speech_track(
+                    text=dial,
+                    voice=voice,
+                    engine="auto",
+                    pacing_mode="auto",
+                    output_path=str(out_file),
+                )
                 p.audio_url = f"/media/series_audio/{series_id}/{filename}"
         ai_series_repo.update_project(proj)
     except Exception as err:

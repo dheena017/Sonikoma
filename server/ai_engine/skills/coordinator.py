@@ -531,6 +531,50 @@ async def execute_provider_call(
         cleaned_json_text = extract_json(raw_text)
         return cleaned_json_text
 
+    elif provider in ("mistral", "openrouter", "zai"):
+        from ai_engine.skills.utils import extract_json
+        key_to_use = resolve_api_key(provider, api_key, user_keys)
+        if not key_to_use:
+            raise RuntimeError(
+                f"Missing API Key for provider '{provider}'. Please add its key in backend .env."
+            )
+
+        if provider == "mistral":
+            from ai_engine.providers.mistral import MistralClient
+            raw_text = await MistralClient.chat_completion(
+                messages=[{"role": "user", "content": prompt}],
+                model=clean_model_id,
+                api_key=key_to_use,
+            ) or "{}"
+        elif provider == "openrouter":
+            from ai_engine.providers.openrouter import OpenRouterClient
+            raw_text = await OpenRouterClient.chat_completion(
+                messages=[{"role": "user", "content": prompt}],
+                model=clean_model_id,
+                api_key=key_to_use,
+            ) or "{}"
+        else:
+            from ai_engine.providers.zai import ZaiClient
+            if image_bytes and not isinstance(image_bytes, list):
+                raw_text = await ZaiClient.vision_ocr(
+                    prompt=prompt,
+                    image_bytes=image_bytes,
+                    model=clean_model_id,
+                    api_key=key_to_use,
+                ) or "{}"
+            else:
+                raw_text = await ZaiClient.chat_completion(
+                    messages=[{"role": "user", "content": prompt}],
+                    model=clean_model_id,
+                    api_key=key_to_use,
+                ) or "{}"
+
+        if skill:
+            skill.last_input_tokens = max(1, len(prompt) // 4)
+            skill.last_output_tokens = max(1, len(raw_text) // 4)
+
+        return extract_json(raw_text)
+
     elif provider == "deepl":
         import requests
 
@@ -574,57 +618,28 @@ async def execute_provider_call(
             "detected_source_language": res_data.get("translations", [{}])[0].get("detected_source_language", "AUTO")
         })
 
-    elif provider in ("edgetts", "edge_tts"):
-        from features.audio import make_panel_speech as generate_panel_audio
-        output_path = kwargs.get("output_path") or os.path.join(tempfile.gettempdir(), f"edgetts_{uuid.uuid4().hex[:8]}.mp3")
-        voice = kwargs.get("voice", "en-US-GuyNeural")
-        saved_path, dur = await generate_panel_audio(
-            dialogue_list=[prompt],
-            target_duration=float(kwargs.get("duration", 4.0)),
-            output_path=output_path,
+    elif provider in ("kokoro", "kokoro_onnx", "edgetts", "edge_tts"):
+        from features.audio import synthesize_speech_track
+        preferred_engine = "edge_tts" if provider in ("edgetts", "edge_tts") else "kokoro"
+        voice = kwargs.get("voice") or ("af_heart" if preferred_engine == "kokoro" else "en-US-GuyNeural")
+        result = await synthesize_speech_track(
+            text=prompt,
             voice=voice,
+            engine=preferred_engine,
+            output_path=kwargs.get("output_path"),
+            pacing_mode=kwargs.get("pacing_mode", "auto"),
+            auto_master=bool(kwargs.get("auto_master", False)),
         )
         if skill:
             skill.last_input_tokens = len(prompt) // 4
-            skill.last_output_tokens = int(dur * 50)
-        return json.dumps({"audio_path": saved_path, "duration": dur, "voice": voice})
-
-    elif provider == "elevenlabs":
-        import requests
-        key_to_use = resolve_api_key("elevenlabs", api_key, user_keys)
-        if not key_to_use:
-            raise RuntimeError(
-                "Missing ElevenLabs API Key. Please set ELEVENLABS_API_KEY in your backend .env file."
-            )
-
-        voice_id = kwargs.get("voice_id", "21m00Tcm4TlvDq8ikWAM")
-        url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
-        headers = {
-            "xi-api-key": key_to_use,
-            "Content-Type": "application/json"
-        }
-        payload = {
-            "text": prompt,
-            "model_id": clean_model_id if "eleven_" in clean_model_id else "eleven_multilingual_v2",
-        }
-
-        loop = asyncio.get_running_loop()
-        def make_eleven_request():
-            return requests.post(url, json=payload, headers=headers, timeout=30)
-
-        response = await loop.run_in_executor(None, make_eleven_request)
-        if response.status_code != 200:
-            raise RuntimeError(f"ElevenLabs API failed (HTTP {response.status_code}): {response.text}")
-
-        output_path = kwargs.get("output_path") or os.path.join(tempfile.gettempdir(), f"elevenlabs_{uuid.uuid4().hex[:8]}.mp3")
-        with open(output_path, "wb") as f:
-            f.write(response.content)
-
-        if skill:
-            skill.last_input_tokens = len(prompt) // 4
-            skill.last_output_tokens = len(response.content) // 100
-
-        return json.dumps({"audio_path": output_path, "size_bytes": len(response.content)})
+            skill.last_output_tokens = int(result.get("duration", 1.0) * 50)
+        return json.dumps({
+            "audio_path": result.get("file_path"),
+            "audio_url": result.get("audio_url"),
+            "duration": result.get("duration", 0.0),
+            "voice": result.get("voice"),
+            "engine": result.get("engine"),
+        })
 
     elif provider in ("stablediffusion", "stable_diffusion"):
         from ai_engine.providers.stable_diffusion import get_stable_diffusion_engine
@@ -709,15 +724,6 @@ async def execute_provider_call(
             raise RuntimeError(f"Replicate API failed (HTTP {response.status_code}): {response.text}")
         data = response.json()
         return json.dumps(data)
-
-    elif provider == "whisper":
-        from ai_engine.providers.whisper import get_whisper_engine
-        engine = get_whisper_engine()
-        audio_file = kwargs.get("audio_file") or kwargs.get("audio_path")
-        if not audio_file or not os.path.exists(audio_file):
-            raise RuntimeError(f"Whisper input audio file not found: {audio_file}")
-        transcription = engine.transcribe(audio_file)
-        return json.dumps(transcription if isinstance(transcription, dict) else {"text": str(transcription)})
 
     else:
         raise ValueError(f"Unsupported provider: {provider}")
